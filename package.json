@@ -1,0 +1,21 @@
+{
+  "name": "poke-collection",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "fast-deploy:heroku": "npm run build:heroku && npm run deploy:heroku",
+    "deploy:heroku": "git add . && git commit -m \"fast deploy\" && git push origin master && git push heroku master",
+    "start": "node server/dist/app.js",
+    "build": "cd ./server/dist && npm install",
+    "build:heroku": "cd ./server && npm run build && cd ../client && npm run build && cd ../"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://NicooRama@bitbucket.org/NicooRama/alimentary-front.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "homepage": "https://bitbucket.org/NicooRama/alimentary-front#readme"
+}

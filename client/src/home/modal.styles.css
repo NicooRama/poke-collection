@@ -1,0 +1,6 @@
+.ReactModal__Content.ReactModal__Content--after-open {
+    width: fill-available;
+    width: -webkit-fill-available;
+    width: -moz-available;
+    max-height: 85vh;
+}

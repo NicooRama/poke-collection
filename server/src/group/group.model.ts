@@ -1,0 +1,37 @@
+import {Document, model, Schema} from 'mongoose';
+import {Group} from "./group.interface";
+
+const ProviderSchema: Schema = new Schema(
+    {
+        name: String,
+        options: [
+            {
+                pokemons: [{name: String},{image: String}],
+                link: String,
+                price: Number,
+                country: String,
+                favorite: Boolean,
+            }
+        ],
+    }
+)
+
+const PokemonSchema: Schema = new Schema(
+    {
+        name: String,
+        image: String,
+        status: String,
+        providers: [ProviderSchema]
+    }
+)
+
+export const GroupSchema: Schema = new Schema(
+    {
+        pokemons: [PokemonSchema],
+        providers: [ProviderSchema]
+    }
+);
+
+
+export const GroupModel = model<Group & Document>('Group', GroupSchema, 'groups');
+

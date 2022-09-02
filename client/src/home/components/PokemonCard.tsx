@@ -1,0 +1,143 @@
+/** @jsxImportSource @emotion/react */
+
+import {fontAwesomeToIcon, Icon, ThemeColorIndex} from "@consus/react-ui-v2";
+import {css} from "@emotion/react";
+import styled from "@emotion/styled";
+import {getIn} from "formik";
+import {Pokemon, Position} from "../pokemon.interface";
+import {hasProviders, isOwned, isShipped, statusColorMap} from "../pokemon.utils";
+import {Group} from "../../../../server/src/group/group.interface";
+import {faInfo, faPlus} from "@fortawesome/free-solid-svg-icons";
+
+const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
+  padding: 16px;
+  position: relative;
+  background-color: ${({theme, color}: any) => getIn(theme.colors, color)};
+
+  &:hover {
+    transition-duration: 0.25s;
+    background-color: ${({theme}: any) => theme.colors.gray.white};
+    opacity: 0.5;
+    cursor: pointer;
+  }
+
+  ${({theme, position}: any) =>
+          position === 'unique' &&
+          css`
+            border: 1px solid ${theme.colors.gray.darkest};
+            border-radius: 4px;
+          `}
+
+  ${({theme, position}: any) =>
+          position === 'first' &&
+          css`
+            border-top: 1px solid ${theme.colors.gray.darkest};
+            border-left: 1px solid ${theme.colors.gray.darkest};
+            border-bottom: 1px solid ${theme.colors.gray.darkest};
+            border-top-left-radius: 4px;
+            border-bottom-left-radius: 4px;
+            margin-right: -8px;
+          `}
+
+  ${({theme, position}: any) =>
+          position === 'last' &&
+          css`
+            border-top: 1px solid ${theme.colors.gray.darkest};
+            border-right: 1px solid ${theme.colors.gray.darkest};
+            border-bottom: 1px solid ${theme.colors.gray.darkest};
+            border-top-right-radius: 4px;
+            border-bottom-right-radius: 4px;
+            margin-left: -8px;
+          `}
+
+  ${({theme, position}: any) =>
+          position === 'middle' &&
+          css`
+            border-top: 1px solid ${theme.colors.gray.darkest};
+            border-bottom: 1px solid ${theme.colors.gray.darkest};
+            margin-left: -8px;
+            margin-right: -8px;
+          `}
+
+`
+
+const InfoIcon = styled(Icon as any)`
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  line-height: 0;
+  background-color: ${({theme}: any) => getIn(theme.colors, 'gray.darkest')};
+  border: 1px solid ${({theme}: any) => getIn(theme.colors, 'gray.darkest')};
+  padding: 4px;
+  border-radius: 50px;
+
+  &:hover {
+    background-color: ${({theme}: any) => getIn(theme.colors, 'success.darkest')};
+  }
+`
+
+const ControlGroupButton = styled.div<{ hasInfo: boolean }>`
+  position: absolute;
+  right: -10px;
+  bottom: -10px;
+  line-height: 0;
+  background-color: ${({theme, hasInfo}: any) => hasInfo ? 'white' : getIn(theme.colors, 'gray.darkest')};
+  padding: 4px;
+  border-radius: 50px;
+
+  &:hover {
+    background-color: ${({theme}: any) => getIn(theme.colors, 'success.darkest')};
+  }
+
+  ${({theme, hasInfo}: any) =>
+          hasInfo &&
+          css`
+            border: 1px solid ${theme.colors.gray.dakest};
+
+            &:hover {
+              background-color: ${theme.colors.info.light};
+            }
+          `}
+`
+
+interface Props {
+    pokemon: Pokemon;
+    group: Group;
+    onMiddleClick: () => void;
+    onClick: (pokemon: Pokemon, event?: any) => void;
+    onRightClick: (pokemon: Pokemon, event?: any) => void;
+}
+
+export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClick}: Props) => {
+    const onGroupClick = (event: any) => {
+        event.stopPropagation();
+        onMiddleClick();
+    }
+
+    return (<Container position={pokemon.position}
+                       color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
+                       onMouseDown={(event) => {
+                           event.button === 1 && onMiddleClick()
+                       }}
+                       onClick={(event) => onClick(pokemon, event)}
+                       onContextMenu={(event: any) => {
+                           event.preventDefault();
+                           event.stopPropagation();
+                           onRightClick(pokemon, event);
+                       }}
+    >
+        {
+            pokemon.status !== 'owned' && pokemon.status !== 'shipped' && hasProviders(pokemon) &&
+            <InfoIcon icon={fontAwesomeToIcon(faInfo)}
+                  color={'gray.white'} width={12} height={12}/>
+        }
+        <img src={pokemon.image} alt={pokemon.name}/>
+        {
+            !isOwned(group) && !isShipped(group) && pokemon.position === 'last' &&
+            <ControlGroupButton onClick={onGroupClick} hasInfo={hasProviders(group)}>
+                <Icon icon={fontAwesomeToIcon(hasProviders(group) ? faInfo : faPlus)}
+                      color={hasProviders(group) ? 'gray.darkest' : 'gray.white'} width={12} height={12}/>
+            </ControlGroupButton>
+        }
+    </Container>)
+};
