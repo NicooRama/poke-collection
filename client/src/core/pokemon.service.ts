@@ -5,7 +5,6 @@ import {serverAxiosInstance} from "./axios";
 import {Group, Pokemon} from "../home/pokemon.interface";
 import { Provider } from '../providers/provider.interface';
 
-
 export const getGroups = async () => {
     try {
         const response = await serverAxiosInstance.get('/groups');

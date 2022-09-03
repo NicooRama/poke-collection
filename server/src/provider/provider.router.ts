@@ -6,6 +6,7 @@ import {ProviderModel} from "./provider.model";
 import {providerValidationSchema} from "./provider.validation";
 import {providerMessages} from "./provider.messages";
 import {logger} from "../core/logger";
+import {apiKeyValidator} from "../core/apikey.middleware";
 
 export const providerRouter = Router();
 
@@ -16,6 +17,7 @@ const providerController = ApiController(ProviderModel, {
     notFound: providerMessages.NOT_FOUND,
 }, apiLogging(logger, 'Provider'));
 
+providerRouter.use(apiKeyValidator);
 providerRouter.post('', [validateBody(providerValidationSchema)], providerController.create);
 providerRouter.get('', [parseQueryParams], providerController.all);
 providerRouter.get('/:id', [parseQueryParams], providerController.find);

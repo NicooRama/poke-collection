@@ -7,9 +7,8 @@
     "inlineSources": true,
     "esModuleInterop": true,
     "baseUrl": "./src",
-    "declaration": true,
-    "resolveJsonModule": true
+    "declaration": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", ".vscode", ".idea"]
+  "exclude": ["src/data.migration.ts","node_modules", ".vscode", ".idea", "src/**/*.test.ts"]
 }

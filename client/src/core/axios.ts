@@ -1,7 +1,8 @@
 import axios from "axios";
 import {config} from "./config";
+import {getStoredApiKey} from "../authorization/authorization.service";
 
-const token = localStorage.getItem('token');
+const apiKey = getStoredApiKey();
 
 const apiAxiosConfig: any = {
     baseURL: `${config.apiUrl}/api`,
@@ -17,14 +18,14 @@ const authAxiosConfig: any = {
 
 const axiosConfigs = [apiAxiosConfig, authAxiosConfig, serverAxiosConfig];
 
-const setConfigAuthorizationHeader = (config: any) => {
+const setApiKeyHeader = (config: any) => {
     config.headers = {
-        Authorization: `Bearer ${token}`
+        ['x-api-key']: apiKey
     }
 };
 
-if(token) {
-    axiosConfigs.forEach(axiosConfig => setConfigAuthorizationHeader(axiosConfig));
+if(apiKey) {
+    axiosConfigs.forEach(axiosConfig => setApiKeyHeader(axiosConfig));
 }
 
 export const alimentaryApiAxiosInstance = axios.create(apiAxiosConfig);
@@ -35,10 +36,10 @@ export const serverAxiosInstance = axios.create(serverAxiosConfig);
 
 const axiosInstances = [alimentaryApiAxiosInstance, authAxiosInstance, serverAxiosInstance];
 
-export const setAuthorizationHeader = (token: string) => {
-    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`);
+export const setAuthorizationHeader = (xApiKey: string) => {
+    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common['x-api-key'] = xApiKey);
 }
 
 export const deleteAuthorizationHeader = () => {
-    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common.Authorization = ``);
+    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common['x-api-key'] = ``);
 };

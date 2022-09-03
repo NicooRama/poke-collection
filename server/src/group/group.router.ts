@@ -7,6 +7,7 @@ import {groupValidationSchema} from "./group.validation";
 import {groupMessages} from "./group.messages";
 import {logger} from "../core/logger";
 import {updatePokemon} from "./group.controller";
+import {apiKeyValidator} from "../core/apikey.middleware";
 
 export const groupRouter = Router();
 
@@ -17,6 +18,8 @@ const groupController = ApiController(GroupModel, {
     notFound: groupMessages.NOT_FOUND,
 }, apiLogging(logger, 'Group'));
 
+
+groupRouter.use(apiKeyValidator);
 groupRouter.post('', [validateBody(groupValidationSchema)], groupController.create);
 groupRouter.patch('/:id/:pokemonName', [], updatePokemon);
 groupRouter.get('', [parseQueryParams], groupController.all);
