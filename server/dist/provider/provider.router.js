@@ -9,6 +9,7 @@ const provider_model_1 = require("./provider.model");
 const provider_validation_1 = require("./provider.validation");
 const provider_messages_1 = require("./provider.messages");
 const logger_1 = require("../core/logger");
+const apikey_middleware_1 = require("../core/apikey.middleware");
 exports.providerRouter = (0, express_1.Router)();
 const providerController = (0, node_core_3.ApiController)(provider_model_1.ProviderModel, {
     created: provider_messages_1.providerMessages.SAVE_SUCCESSFULLY,
@@ -16,6 +17,7 @@ const providerController = (0, node_core_3.ApiController)(provider_model_1.Provi
     removed: provider_messages_1.providerMessages.REMOVED_SUCCESSFULLY,
     notFound: provider_messages_1.providerMessages.NOT_FOUND,
 }, (0, node_core_3.apiLogging)(logger_1.logger, 'Provider'));
+exports.providerRouter.use(apikey_middleware_1.apiKeyValidator);
 exports.providerRouter.post('', [(0, node_core_1.validateBody)(provider_validation_1.providerValidationSchema)], providerController.create);
 exports.providerRouter.get('', [node_core_2.parseQueryParams], providerController.all);
 exports.providerRouter.get('/:id', [node_core_2.parseQueryParams], providerController.find);

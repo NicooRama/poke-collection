@@ -6,5 +6,6 @@ const dotenv_1 = require("dotenv");
 exports.config = {
     port: process.env.PORT,
     mongoUri: process.env.MONGO_URI,
+    apiKey: process.env.API_KEY,
 };
 //# sourceMappingURL=config.js.map
