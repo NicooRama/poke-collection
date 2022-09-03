@@ -1,6 +1,6 @@
 /** @jsxImportSource @emotion/react */
 
-import {Card, Container, List} from "@consus/react-ui-v2";
+import {Card, Container, List, mobileMediaQuery} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import {useEffect, useState} from "react";
 import {getProviders, removeProvider, saveProvider, updateProvider} from "../core/pokemon.service";
@@ -15,6 +15,10 @@ const StyledContainer = styled(Container)`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+  
+  ${mobileMediaQuery} {
+    grid-template-columns: 1fr;
+  }
 `
 
 interface Props {

@@ -16,15 +16,10 @@ import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
 import { Provider } from "../../providers/provider.interface";
 import {displayPokemon} from "../pokemon.utils";
+import {ModalContainer, modalStyles} from "./modal.layout";
 
 
 /** @jsxImportSource @emotion/react */
-
-const ModalContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-`
 
 const PokemonImageContainer = styled.div`
   text-align: center;
@@ -75,6 +70,7 @@ export const PokemonModal = ({
     return (<Modal
         isOpen={isOpen}
         onRequestClose={onClose}
+        style={modalStyles}
     >
         {
             pokemon && (

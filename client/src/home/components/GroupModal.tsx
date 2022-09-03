@@ -4,20 +4,12 @@ import Modal from 'react-modal';
 import {Group, Pokemon, Provider} from "../pokemon.interface";
 import {mobileMediaQuery, Text, ToggleButton} from '@consus/react-ui-v2';
 import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
-import {StrUtils} from '@consus/js-utils';
-import {PokemonForm} from "./PokemonForm";
-import {PokemonDetails} from "./PokemonDetails";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
 import {GroupForm} from "./GroupForm";
 import {GroupDetails} from "./GroupDetails";
 import {displayPokemon} from "../pokemon.utils";
-
-const ModalContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-`
+import {ModalContainer, modalStyles} from "./modal.layout";
 
 const PokemonImageContainer = styled.div`
   display: flex;
@@ -50,7 +42,7 @@ const GroupModalContentContainer = styled.div`
   display: grid;
   grid-template-columns: auto 1fr;
   grid-gap: ${({theme}: any) => theme.spacing.md}px;
-
+  
   ${mobileMediaQuery} {
     grid-template-columns: 1fr;
   }
@@ -88,6 +80,7 @@ export const GroupModal = ({
         <Modal
             isOpen={isOpen}
             onRequestClose={onClose}
+            style={modalStyles}
         >
             {
                 group && <ModalContainer>

@@ -58,8 +58,14 @@ const StyledInput = styled(Input)`
 `
 
 const SearchContainer = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 12px;
+  
+  ${mobileMediaQuery}{
+    grid-template-columns: 1fr;
+    justify-content: stretch;
+  }
 `
 
 const StyledTagList = styled(TagList)`
@@ -72,6 +78,7 @@ const StyledTagList = styled(TagList)`
   }
 
   button.tag.owned-tag {
+    flex-grow: 1;
     background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('owned') as ThemeColorIndex)};
     border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('owned') as ThemeColorIndex)}`};
 
@@ -85,6 +92,7 @@ const StyledTagList = styled(TagList)`
   }
 
   .shipped-tag {
+    flex-grow: 1;
     background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('shipped') as ThemeColorIndex)};
     border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('shipped') as ThemeColorIndex)}`};
 
@@ -98,6 +106,7 @@ const StyledTagList = styled(TagList)`
   }
 
   .pending-tag {
+    flex-grow: 1;
     background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('pending') as ThemeColorIndex)};
     border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('pending') as ThemeColorIndex)}`};
 
@@ -109,19 +118,9 @@ const StyledTagList = styled(TagList)`
       box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('pending') as ThemeColorIndex)};,
     }
   }
-
-  ${mobileMediaQuery} {
-    display: none;
-  }
 `
 
 const emptyGroup = {pokemons: [], providers: []}
-
-const forwardGroupId = (group: any) => {
-    group.pokemons.forEach((pokemon: any) => {
-        pokemon.groupId = group._id;
-    })
-}
 
 const calculatePosition = (group: any) => {
     group.pokemons.forEach((pokemon: any, i: number) => {

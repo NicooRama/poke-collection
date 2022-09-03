@@ -1,4 +1,4 @@
-import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, Text} from '@consus/react-ui-v2';
+import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from '@consus/react-ui-v2';
 import styled from '@emotion/styled';
 import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 
@@ -28,6 +28,13 @@ const ProviderOptions = styled.div`
   grid-template-columns: auto 80px 80px 20px;
   grid-gap: 12px;
   align-items: center;
+  
+  ${mobileMediaQuery} {
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
 `
 
 const ProvidersCard = styled(Card)`
