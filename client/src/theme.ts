@@ -1,15 +1,15 @@
 import {ConsusTheme} from "@consus/react-ui-v2";
 
 const primary = {
-    black: 'hsla(159, 100%, 16%, 1)',
-    darkest: 'hsla(159, 100%, 25%, 1)',
-    darken: 'hsla(159, 100%, 34%, 1)',
-    dark: 'hsla(159, 100%, 40%, 1)',
-    normal: 'hsla(159, 100%, 43%, 1)',
-    light: 'hsla(159, 99%, 46%, 0.9)',
-    lighten: 'hsla(161,79%,65%,0.85)',
-    lightest: 'hsl(160,63%,70%)',
-    white: 'hsla(158,100%,85%,0.68)',
+    black: 'hsla(13, 100%, 41%, 1)',
+    darkest: 'hsla(16, 100%, 45%, 1)',
+    darken: 'hsla(22, 100%, 50%, 1)',
+    dark: 'hsla(22, 100%, 53%, 0.85)',
+    normal: 'hsla(35, 100%, 50%, 1)',
+    light: 'hsla(36, 100%, 50%, 0.85)',
+    lighten: 'hsla(35, 100%, 71%, 1)',
+    lightest: 'hsla(35, 96%, 83%, 1)',
+    white: 'hsla(35, 100%, 82%, 0.24)',
 };
 
 const gray = {
