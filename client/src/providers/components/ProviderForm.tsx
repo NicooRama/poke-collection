@@ -20,7 +20,6 @@ interface ProviderFormsProps {
 
 const validationSchema = () => Yup.object().shape({});
 const initialValues = (provider: any = {}) => {
-    console.log(provider);
     return ({...provider})
 };
 

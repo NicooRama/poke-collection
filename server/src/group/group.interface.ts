@@ -4,6 +4,9 @@ export interface Group {
     pokemons: {
         name: string;
         image: string;
+        isBootLeg: boolean;
+        isOriginal: boolean;
+        isVintage: boolean;
         status: 'owned' | 'shipped' | 'pending'
         providers: Provider[];
     }[];

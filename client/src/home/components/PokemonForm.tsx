@@ -29,6 +29,11 @@ const StyledLoaderWrapper = styled(LoaderWrapper as any)`
   text-align: right;
 `
 
+const VariantsCheckboxes = styled.div`
+  display: flex;
+  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
+`
+
 interface PokemonFormProps {
     pokemon: Pokemon;
     providers: Provider[];
@@ -37,12 +42,12 @@ interface PokemonFormProps {
 
 const validationSchema = () => Yup.object().shape({});
 const initialValues = (pokemon: Pokemon) => ({
-    ...pokemon
+    ...pokemon,
 });
 
 export const PokemonForm = ({
                                 pokemon,
-    providers,
+                                providers,
                                 onSubmit,
                             }: PokemonFormProps) => {
     const handleSubmit = async (values: any, {setSubmitting}: any) => {
@@ -73,15 +78,20 @@ export const PokemonForm = ({
           }) => (
             <Form>
                 <FormContainer>
-                        <FormContainer>
-                            <FormRadioGroup
-                                label={'Estado'}
-                                name={'status'}
-                                options={['pending', 'shipped', 'owned']}
-                                render={statusToDisplay}
-                            />
-                            <PokemonProvidersForm providers={providers} />
-                        </FormContainer>
+                    <FormContainer>
+                        <FormRadioGroup
+                            label={'Estado'}
+                            name={'status'}
+                            options={['pending', 'shipped', 'owned']}
+                            render={statusToDisplay}
+                        />
+                        <VariantsCheckboxes>
+                            <FormCheckbox name={'isOriginal'} label={'Es original'}/>
+                            <FormCheckbox name={'isVintage'} label={'Es vintage'}/>
+                            <FormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
+                        </VariantsCheckboxes>
+                        <PokemonProvidersForm providers={providers}/>
+                    </FormContainer>
                     <StyledLoaderWrapper loading={isSubmitting}>
                         <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
                     </StyledLoaderWrapper>

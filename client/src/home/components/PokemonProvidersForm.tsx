@@ -8,6 +8,9 @@ import {createOption, createProvider, displayPokemon} from "../pokemon.utils";
 
 /** @jsxImportSource @emotion/react */
 
+const ProviderNameOptionSelector = styled(OptionSelector)`
+    flex-wrap: wrap;
+`
 
 const ControlLabelContainer = styled.div`
   display: flex;
@@ -133,7 +136,7 @@ export const PokemonProvidersForm = ({
                                         <FormInput label={<ControlLabel label={'Nombre'}
                                                                         onRemove={() => removeProvider(providerIndex)}/>}
                                                    name={`providers.${providerIndex}.name`}/>
-                                        <OptionSelector options={providers} render={'name'} onChange={(provider: Provider) => {
+                                        <ProviderNameOptionSelector options={providers} render={'name'} onChange={(provider: Provider) => {
                                             if(!provider) {
                                                 form.setFieldValue(`providers.${providerIndex}.name`, '');
                                             }else{

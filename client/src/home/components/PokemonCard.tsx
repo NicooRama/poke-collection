@@ -4,10 +4,10 @@ import {fontAwesomeToIcon, Icon, ThemeColorIndex} from "@consus/react-ui-v2";
 import {css} from "@emotion/react";
 import styled from "@emotion/styled";
 import {getIn} from "formik";
-import {Pokemon, Position} from "../pokemon.interface";
+import {Group, Pokemon, Position} from "../pokemon.interface";
 import {hasProviders, isOwned, isShipped, statusColorMap} from "../pokemon.utils";
-import {Group} from "../../../../server/src/group/group.interface";
-import {faInfo, faPlus} from "@fortawesome/free-solid-svg-icons";
+import {faBug, faInfo, faPlus, faSkullCrossbones, faStar} from "@fortawesome/free-solid-svg-icons";
+import { faVimeoV } from "@fortawesome/free-brands-svg-icons";
 
 const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
   padding: 16px;
@@ -100,6 +100,15 @@ const ControlGroupButton = styled.div<{ hasInfo: boolean }>`
           `}
 `
 
+const VariantIcons = styled.div`
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: flex;
+  gap: ${({theme}: any) => theme.spacing.xxs}px;
+  align-items: center;
+`
+
 interface Props {
     pokemon: Pokemon;
     group: Group;
@@ -129,8 +138,13 @@ export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClic
         {
             pokemon.status !== 'owned' && pokemon.status !== 'shipped' && hasProviders(pokemon) &&
             <InfoIcon icon={fontAwesomeToIcon(faInfo)}
-                  color={'gray.white'} width={12} height={12}/>
+                      color={'gray.white'} width={12} height={12}/>
         }
+        <VariantIcons>
+            {pokemon.isOriginal && <Icon icon={fontAwesomeToIcon(faStar)} width={12} height={12} color={'gray.black'}/>}
+            {pokemon.isVintage && <Icon icon={fontAwesomeToIcon(faVimeoV)} width={12} height={12} color={'gray.black'}/>}
+            {pokemon.isBootLeg && <Icon icon={fontAwesomeToIcon(faBug)} width={12} height={12} color={'gray.black'}/>}
+        </VariantIcons>
         <img src={pokemon.image} alt={pokemon.name}/>
         {
             !isOwned(group) && !isShipped(group) && pokemon.position === 'last' &&

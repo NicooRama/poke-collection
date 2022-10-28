@@ -1,5 +1,6 @@
 import {
     Card,
+    Checkbox,
     Container,
     Input,
     LoaderWrapper,
@@ -59,7 +60,7 @@ const StyledInput = styled(Input)`
 
 const SearchContainer = styled.div`
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: 1fr auto auto;
   gap: 12px;
   
   ${mobileMediaQuery}{
@@ -120,6 +121,11 @@ const StyledTagList = styled(TagList)`
   }
 `
 
+const VariantsContainer = styled.div`
+  display: flex;
+  gap: 12px;
+`
+
 const emptyGroup = {pokemons: [], providers: []}
 
 const calculatePosition = (group: any) => {
@@ -150,6 +156,9 @@ export const HomePage = ({}: Props) => {
     const [isGroupModalOpen, {turnOn: turnGroupModalOn, turnOff: turnGroupModalOff}]: any = useToggle(false);
     const [search, setSearch] = useState('');
     const [status, setStatus] = useState('');
+    const [isOriginal, setIsOriginal] = useState(false);
+    const [isVintage, setIsVintage] = useState(false);
+    const [isBootLeg, setIsBootLeg] = useState(false);
     const [isFormView, setIsFormView] = useState(true);
     const [providers, setProviders] = useState<any[]>([]);
     const [providerLoading, setProviderLoading] = useState(true);
@@ -164,12 +173,15 @@ export const HomePage = ({}: Props) => {
             return group.pokemons.some((pokemon: any) => {
                 const filterName = pokemon.name.toLowerCase().startsWith(text)
                 const filterStatus = status ? pokemon.status === status : true;
-                return filterName && filterStatus;
+                const isOriginalFilter = !isOriginal || pokemon.isOriginal;
+                const isVintageFilter = !isVintage || pokemon.isVintage;
+                const isBootLegFilter = !isBootLeg || pokemon.isBootLeg;
+                return filterName && filterStatus && isOriginalFilter && isVintageFilter && isBootLegFilter;
             })
         });
 
         setFilteredGroups(filteredGroups);
-    }, [groups, search, status])
+    }, [groups, search, status, isOriginal, isVintage, isBootLeg])
 
     useEffect(() => {
         loadProviders();
@@ -265,6 +277,11 @@ export const HomePage = ({}: Props) => {
                 </TotalChartCard>
                 <SearchContainer>
                     <StyledInput onTextChange={setSearch} placeholder={'Busca un pokemon...'}/>
+                    <VariantsContainer>
+                        <Checkbox onChange={setIsOriginal}>Es original</Checkbox>
+                        <Checkbox onChange={setIsVintage}>Es vintage</Checkbox>
+                        <Checkbox onChange={setIsBootLeg}>Es bootleg</Checkbox>
+                    </VariantsContainer>
                     <StyledTagList className={'status-tag-list'}
                                    items={statusList}
                                    render={statusToDisplay}

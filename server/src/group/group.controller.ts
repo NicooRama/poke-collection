@@ -23,7 +23,6 @@ export const updatePokemon = async (req: LoggedRequest, res: Response, next: Nex
     } catch (e) {
         return next(e);
     }
-
     const index = group.pokemons.findIndex((pokemon) => pokemon.name === pokemonName);
     if(index < 0) {
         const error =  new Error('Doesn\'t find pokemon in the group');

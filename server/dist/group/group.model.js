@@ -18,6 +18,9 @@ const PokemonSchema = new mongoose_1.Schema({
     name: String,
     image: String,
     status: String,
+    isOriginal: Boolean,
+    isBootLeg: Boolean,
+    isVintage: Boolean,
     providers: [ProviderSchema]
 });
 exports.GroupSchema = new mongoose_1.Schema({

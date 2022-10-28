@@ -1,7 +1,4 @@
 import Joi from "joi";
-import {Group} from "./group.interface";
-import {checkExists} from "@consus/node-core";
-import {GroupModel} from "./group.model";
 import {metadataSchema, timemstampSchema} from "@consus/node-core";
 
 export const groupValidationSchema = Joi.object({
@@ -9,6 +6,9 @@ export const groupValidationSchema = Joi.object({
         _id: Joi.string(),
         name: Joi.string(),
         image: Joi.string(),
+        isBootLeg: Joi.boolean(),
+        isOriginal: Joi.boolean(),
+        isVintage: Joi.boolean(),
         status: Joi.string().valid('owned', 'shipped', 'pending'),
         providers: Joi.array(),
     })),
