@@ -1,20 +1,10 @@
-import {Button, LoaderWrapper, mobileMediaQuery, Text, PlusButton, IconButton, Divider} from "@consus/react-ui-v2"
-import {FieldArray, Form, Formik} from "formik"
+import {Button, LoaderWrapper} from "@consus/react-ui-v2"
+import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import PropTypes from 'prop-types';
-import {
-    FormArray,
-    FormCheckbox,
-    FormCheckOptionSelector,
-    FormInput,
-    FormRadioGroup,
-    StandardValidations
-} from "@consus/react-forms-v2";
+import {FormCheckbox, FormRadioGroup} from "@consus/react-forms-v2";
 import styled from '@emotion/styled';
-import {Option, Pokemon, Provider} from "../pokemon.interface";
-import {StrUtils} from '@consus/js-utils';
-import {createOption, createProvider, statusToDisplay} from "../pokemon.utils";
-import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
+import {Pokemon, Provider} from "../pokemon.interface";
+import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 
 /** @jsxImportSource @emotion/react */
@@ -88,6 +78,7 @@ export const PokemonForm = ({
                         <VariantsCheckboxes>
                             <FormCheckbox name={'isOriginal'} label={'Es original'}/>
                             <FormCheckbox name={'isVintage'} label={'Es vintage'}/>
+                            <FormCheckbox name={'withBox'} label={'Con caja'}/>
                             <FormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
                         </VariantsCheckboxes>
                         <PokemonProvidersForm providers={providers}/>

@@ -6,8 +6,8 @@ import styled from "@emotion/styled";
 import {getIn} from "formik";
 import {Group, Pokemon, Position} from "../pokemon.interface";
 import {hasProviders, isOwned, isShipped, statusColorMap} from "../pokemon.utils";
-import {faBug, faInfo, faPlus, faSkullCrossbones, faStar} from "@fortawesome/free-solid-svg-icons";
-import { faVimeoV } from "@fortawesome/free-brands-svg-icons";
+import {faBox, faBug, faInfo, faPlus, faStar} from "@fortawesome/free-solid-svg-icons";
+import {faVimeoV} from "@fortawesome/free-brands-svg-icons";
 
 const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
   padding: 16px;
@@ -143,6 +143,7 @@ export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClic
         <VariantIcons>
             {pokemon.isOriginal && <Icon icon={fontAwesomeToIcon(faStar)} width={12} height={12} color={'gray.black'}/>}
             {pokemon.isVintage && <Icon icon={fontAwesomeToIcon(faVimeoV)} width={12} height={12} color={'gray.black'}/>}
+            {pokemon.withBox && <Icon icon={fontAwesomeToIcon(faBox)} width={12} height={12} color={'gray.black'}/>}
             {pokemon.isBootLeg && <Icon icon={fontAwesomeToIcon(faBug)} width={12} height={12} color={'gray.black'}/>}
         </VariantIcons>
         <img src={pokemon.image} alt={pokemon.name}/>

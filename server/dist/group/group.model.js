@@ -21,6 +21,7 @@ const PokemonSchema = new mongoose_1.Schema({
     isOriginal: Boolean,
     isBootLeg: Boolean,
     isVintage: Boolean,
+    withBox: Boolean,
     providers: [ProviderSchema]
 });
 exports.GroupSchema = new mongoose_1.Schema({

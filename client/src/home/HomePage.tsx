@@ -13,19 +13,15 @@ import styled from "@emotion/styled";
 import {useEffect, useState} from "react";
 import {getGroups, getProviders, updateGroup, updatePokemon} from "../core/pokemon.service";
 import {PokemonCard} from "./components/PokemonCard";
-import {Pokemon, statusList} from "./pokemon.interface";
+import {Group, Pokemon, statusList} from "./pokemon.interface";
 import {TotalChart} from "./components/TotalChart";
 import {statusColorMap, statusStrongColorMap, statusStrongestColorMap, statusToDisplay} from "./pokemon.utils";
 import {getIn} from "formik";
 import './modal.styles.css';
 import {PokemonModal} from "./components/PokemonModal";
-import {Group} from "./pokemon.interface";
 import {GroupModal} from "./components/GroupModal";
 
 /** @jsxImportSource @emotion/react */
-
-interface Props {
-}
 
 const Pokemons = styled.div`
   display: grid;
@@ -146,7 +142,7 @@ const calculatePosition = (group: any) => {
     })
 }
 
-export const HomePage = ({}: Props) => {
+export const HomePage = () => {
     const [filteredGroups, setFilteredGroups] = useState<any[]>([emptyGroup]);
     const [groups, setGroups] = useState<any[]>([emptyGroup]);
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
@@ -158,6 +154,7 @@ export const HomePage = ({}: Props) => {
     const [status, setStatus] = useState('');
     const [isOriginal, setIsOriginal] = useState(false);
     const [isVintage, setIsVintage] = useState(false);
+    const [withBox, setWithBox] = useState(false);
     const [isBootLeg, setIsBootLeg] = useState(false);
     const [isFormView, setIsFormView] = useState(true);
     const [providers, setProviders] = useState<any[]>([]);
@@ -175,13 +172,14 @@ export const HomePage = ({}: Props) => {
                 const filterStatus = status ? pokemon.status === status : true;
                 const isOriginalFilter = !isOriginal || pokemon.isOriginal;
                 const isVintageFilter = !isVintage || pokemon.isVintage;
+                const withBoxFilter = !withBox || pokemon.withBox;
                 const isBootLegFilter = !isBootLeg || pokemon.isBootLeg;
-                return filterName && filterStatus && isOriginalFilter && isVintageFilter && isBootLegFilter;
+                return filterName && filterStatus && isOriginalFilter && isVintageFilter && withBoxFilter && isBootLegFilter;
             })
         });
 
         setFilteredGroups(filteredGroups);
-    }, [groups, search, status, isOriginal, isVintage, isBootLeg])
+    }, [groups, search, status, isOriginal, isVintage, withBox, isBootLeg])
 
     useEffect(() => {
         loadProviders();
@@ -281,6 +279,7 @@ export const HomePage = ({}: Props) => {
                         <Checkbox onChange={setIsOriginal}>Es original</Checkbox>
                         <Checkbox onChange={setIsVintage}>Es vintage</Checkbox>
                         <Checkbox onChange={setIsBootLeg}>Es bootleg</Checkbox>
+                        <Checkbox onChange={setWithBox}>Con caja</Checkbox>
                     </VariantsContainer>
                     <StyledTagList className={'status-tag-list'}
                                    items={statusList}

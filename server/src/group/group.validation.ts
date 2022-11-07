@@ -9,6 +9,7 @@ export const groupValidationSchema = Joi.object({
         isBootLeg: Joi.boolean(),
         isOriginal: Joi.boolean(),
         isVintage: Joi.boolean(),
+        withBox: Joi.boolean(),
         status: Joi.string().valid('owned', 'shipped', 'pending'),
         providers: Joi.array(),
     })),

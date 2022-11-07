@@ -13,6 +13,7 @@ exports.groupValidationSchema = joi_1.default.object(Object.assign(Object.assign
         isBootLeg: joi_1.default.boolean(),
         isOriginal: joi_1.default.boolean(),
         isVintage: joi_1.default.boolean(),
+        withBox: joi_1.default.boolean(),
         status: joi_1.default.string().valid('owned', 'shipped', 'pending'),
         providers: joi_1.default.array(),
     })), providers: joi_1.default.array() }, node_core_1.metadataSchema), node_core_1.timemstampSchema));

@@ -7,6 +7,7 @@ export interface Group {
         isBootLeg: boolean;
         isOriginal: boolean;
         isVintage: boolean;
+        withBox: boolean;
         status: 'owned' | 'shipped' | 'pending'
         providers: Provider[];
     }[];
