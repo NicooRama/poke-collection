@@ -9,7 +9,8 @@
     "deploy:heroku": "git add . && git commit -m \"fast deploy\" && git push origin master && git push heroku master",
     "start": "node server/dist/app.js",
     "build": "cd ./server/dist && npm install",
-    "build:heroku": "cd ./server && npm run build && cd ../client && npm run build && cd ../"
+    "build:heroku": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
+    "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../"
   },
   "repository": {
     "type": "git",
