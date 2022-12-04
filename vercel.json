@@ -6,11 +6,10 @@
       "use": "@vercel/node"
     }
   ],
-  "redirects": [
-    { "source": "/view-source", "destination": "https://github.com/vercel/vercel" },
+  "routes": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "src": "/(.*)",
+      "dest": "/"
     }
   ]
 }
