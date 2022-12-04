@@ -10,7 +10,7 @@
     { "source": "/view-source", "destination": "https://github.com/vercel/vercel" },
     {
       "source": "/(.*)",
-      "destination": "./server/dist/app.js"
+      "destination": "/"
     }
   ]
 }
