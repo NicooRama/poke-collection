@@ -1,13 +1,11 @@
-// @ts-ignore
-import axios from 'axios';
-import { toast } from 'react-toastify';
-import {serverAxiosInstance} from "./axios";
+import {toast} from 'react-toastify';
+import {apiAxiosInstance} from "./axios";
 import {Group, Pokemon} from "../home/pokemon.interface";
-import { Provider } from '../providers/provider.interface';
+import {Provider} from '../providers/provider.interface';
 
 export const getGroups = async () => {
     try {
-        const response = await serverAxiosInstance.get('/groups');
+        const response = await apiAxiosInstance.get('/groups');
         return response.data;
     } catch (e) {
         toast.error('No se pudo cargar la lista de pokemones')
@@ -17,7 +15,7 @@ export const getGroups = async () => {
 
 export const updateGroup = async (group: Group) => {
     try {
-        const response = await serverAxiosInstance.patch(`/groups/${group._id as string}`, group);
+        const response = await apiAxiosInstance.patch(`/groups/${group._id as string}`, group);
         toast.success('¡Grupo modificado exitosamente!')
         return response.data.data
     }catch (e) {
@@ -27,7 +25,7 @@ export const updateGroup = async (group: Group) => {
 
 export const getProviders = async () => {
     try {
-        const response = await serverAxiosInstance.get('/providers');
+        const response = await apiAxiosInstance.get('/providers');
         return response.data;
     } catch (e) {
         toast.error('No se pudo cargar la lista de proveedores')
@@ -37,7 +35,7 @@ export const getProviders = async () => {
 
 export const saveProvider = async (provider: Provider) => {
     try {
-        const response = await serverAxiosInstance.post(`/providers`, provider);
+        const response = await apiAxiosInstance.post(`/providers`, provider);
         toast.success('¡Proveedor guardado exitosamente!')
         return response.data.data
     }catch (e) {
@@ -47,7 +45,7 @@ export const saveProvider = async (provider: Provider) => {
 
 export const updateProvider = async (provider: Provider) => {
     try {
-        const response = await serverAxiosInstance.patch(`/providers/${provider._id as string}`, provider);
+        const response = await apiAxiosInstance.patch(`/providers/${provider._id as string}`, provider);
         toast.success('¡Proveedor modificado exitosamente!')
         return response.data.data
     }catch (e) {
@@ -57,7 +55,7 @@ export const updateProvider = async (provider: Provider) => {
 
 export const removeProvider = async (provider: Provider) => {
     try {
-        await serverAxiosInstance.delete(`/providers/${provider._id as string}`);
+        await apiAxiosInstance.delete(`/providers/${provider._id as string}`);
         toast.success('¡Proveedor eliminado exitosamente!')
         return true;
     }catch (e) {
@@ -67,7 +65,7 @@ export const removeProvider = async (provider: Provider) => {
 
 export const updatePokemon = async (groupId: string, pokemon: Pokemon) => {
     try {
-        const response = await serverAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, pokemon);
+        const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, pokemon);
         toast.success('¡Pokemon actualizado exitosamente!')
         return response.data.data
     }catch (e) {

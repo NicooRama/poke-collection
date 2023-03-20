@@ -197,7 +197,6 @@ export const HomePage = () => {
         getGroups().then((groups) => {
             groups.forEach((group: any) => {
                 calculatePosition(group);
-                // forwardGroupId(group);
             })
             setGroups(groups);
         }).finally(() => setLoading(false))
@@ -213,9 +212,9 @@ export const HomePage = () => {
     }
 
     const saveAsOwned = async (values: Pokemon, group: any) => {
-        const pokemon = {...values, _id: undefined};
+        const pokemon = {...values, _id: undefined, position: undefined};
         pokemon.status = 'owned';
-        await handleSavePokemon(pokemon, group);
+        await handleSavePokemon(pokemon as any, group);
     }
 
     const handleSavePokemon = async (values: Pokemon, selectedGroup = group) => {

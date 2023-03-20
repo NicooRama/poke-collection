@@ -1,11 +1,9 @@
 /** @jsxImportSource @emotion/react */
 
-import {Button, Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from "@consus/react-ui-v2";
+import {Text} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
-import {Link} from "react-router-dom";
 import {Provider} from "../../providers/provider.interface";
 import {Pokemon} from "../pokemon.interface";
-import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {ProvidersButton} from "./ProvidersButton";
@@ -38,11 +36,11 @@ export const PokemonDetails = ({pokemon, providers}: Props) => {
     }
 
     //FIXME: no funciona
-    const goToAllProviderSites = () => {
-        providers.forEach((provider) => {
-            goToProviderSite(provider)
-        })
-    }
+    // const goToAllProviderSites = () => {
+    //     providers.forEach((provider) => {
+    //         goToProviderSite(provider)
+    //     })
+    // }
 
     return (<Container>
         <Row>

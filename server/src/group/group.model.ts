@@ -31,6 +31,7 @@ const PokemonSchema: Schema = new Schema(
 
 export const GroupSchema: Schema = new Schema(
     {
+        userId: String,
         pokemons: [PokemonSchema],
         providers: [ProviderSchema]
     }

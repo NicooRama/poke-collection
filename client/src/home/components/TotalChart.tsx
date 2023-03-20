@@ -3,7 +3,7 @@
 import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui-v2';
 import {Pokemon, Status} from "../pokemon.interface";
 import {Cell, Pie, PieChart} from "recharts";
-import {statusColorMap, statusStrongColorMap, statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
+import {statusStrongColorMap, statusStrongestColorMap} from "../pokemon.utils";
 import {useTheme} from '@emotion/react';
 import {getIn} from 'formik';
 import styled from '@emotion/styled';

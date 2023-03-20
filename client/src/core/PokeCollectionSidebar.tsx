@@ -1,11 +1,11 @@
 import React from 'react';
-import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui-v2';
+import {Sidebar, useActiveSidebarButton} from '@consus/react-ui-v2';
 import { useLocation } from 'react-router-dom';
-import {getStoredApiKey} from "../authorization/authorization.service";
+import {useLoggedIn} from "../authentication/authentication.hooks";
 
 export const PokeCollectionSidebar = () => {
     const {pathname} = useLocation();
-    const isLoggedIn = !!getStoredApiKey();
+    const isLoggedIn = useLoggedIn();
 
     const sections = [
         {
@@ -27,15 +27,6 @@ export const PokeCollectionSidebar = () => {
         },
     ]
 
-    const topButtons = !isLoggedIn ? [
-        {
-            id: 'signIn',
-            label: 'Acceder',
-            to: '/ingresar',
-            icon: icons.user,
-        },
-    ] : [];
-
     const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
 
     const homeButton = buttons.find(button => button.id === 'home');
@@ -46,8 +37,8 @@ export const PokeCollectionSidebar = () => {
 
     return (
         <Sidebar sections={sections}
-                 topButtons={topButtons}
                  active={getActive()}
+                 logoutLink={'/salir'}
                  isLoggedIn={isLoggedIn} />
     )
 }

@@ -1,20 +1,20 @@
 import React from 'react';
-import {Route, Switch} from "react-router-dom";
+import {Switch} from "react-router-dom";
 import {HomePage} from "./home/HomePage";
 import {ProvidersPage} from "./providers/ProvidersPage";
-import {getStoredApiKey} from "./authorization/authorization.service";
 import {GuardedRoute} from "./shared/components/guarded-route/GuardedRoute";
-import {AuthorizationPage} from "./authorization/AuthorizationPage";
+import {useLoggedIn} from "./authentication/authentication.hooks";
+import {authenticationRoutes} from "./authentication/authentication.routes";
 
 export const Routes = () => {
-    const isLoggedIn = !!getStoredApiKey();
+    const isLoggedIn = useLoggedIn();
 
     return (
         <main>
             <Switch>
                 <GuardedRoute exact path={['', '/']} isLoggedIn={isLoggedIn} component={HomePage}/>
                 <GuardedRoute exact path={['/proveedores']} isLoggedIn={isLoggedIn} component={ProvidersPage}/>
-                <Route exact path={'/ingresar'} component={AuthorizationPage}/>
+                {authenticationRoutes()}
             </Switch>
         </main>
     )

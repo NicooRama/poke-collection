@@ -12,6 +12,7 @@ import {createPokemonCollectionApiErrorHandler} from "./core/error.middleware";
 import * as path from "path";
 import {groupRouter} from "./group/group.router";
 import {providerRouter} from "./provider/provider.router";
+import {userRouter} from "./user/user.router";
 
 export const app = express();
 connectToMongo();
@@ -22,6 +23,7 @@ app.use(compression());
 app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json({limit: '50mb'}));
 
+app.use('/api/users', userRouter);
 app.use('/api/providers', providerRouter);
 app.use('/api/groups', groupRouter);
 app.get("/api/health", (_, res) => {

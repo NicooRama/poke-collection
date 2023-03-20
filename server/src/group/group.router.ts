@@ -1,13 +1,13 @@
 import {Router} from "express";
-import {validateBody} from "@consus/node-core";
+import {validateBody, validateOwnership} from "@consus/node-core";
 import {parseQueryParams} from "@consus/node-core";
 import {ApiController, apiLogging} from "@consus/node-core";
 import {GroupModel} from "./group.model";
-import {groupValidationSchema} from "./group.validation";
+import {groupValidationSchema, pokemonValidationSchema} from "./group.validation";
 import {groupMessages} from "./group.messages";
 import {logger} from "../core/logger";
 import {updatePokemon} from "./group.controller";
-import {apiKeyValidator} from "../core/apikey.middleware";
+import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
 
 export const groupRouter = Router();
 
@@ -18,11 +18,16 @@ const groupController = ApiController(GroupModel, {
     notFound: groupMessages.NOT_FOUND,
 }, apiLogging(logger, 'Group'));
 
+groupRouter.use((req,res, next) => {console.log('entree'); next()})
+groupRouter.use(validateToken);
+groupRouter.use((req,res, next) => {console.log('entree2'); next()})
 
-groupRouter.use(apiKeyValidator);
-groupRouter.post('', [validateBody(groupValidationSchema)], groupController.create);
-groupRouter.patch('/:id/:pokemonName', [], updatePokemon);
-groupRouter.get('', [parseQueryParams], groupController.all);
-groupRouter.get('/:id', [parseQueryParams], groupController.find);
-groupRouter.patch('/:id', [validateBody(groupValidationSchema)], groupController.update);
-groupRouter.delete('/:id', [], groupController.remove);
+// groupRouter.post('', [
+//     validateBody(groupValidationSchema),
+//     addUserToBody
+// ], groupController.create);
+groupRouter.patch('/:id/:pokemonName', [validateBody(pokemonValidationSchema), validateOwnership(GroupModel), addUserToBody], updatePokemon);
+groupRouter.get('', [parseQueryParams, addUserIdToQuery], groupController.all);
+groupRouter.get('/:id', [parseQueryParams, addUserIdToQuery], groupController.find);
+groupRouter.patch('/:id', [validateBody(groupValidationSchema), validateOwnership(GroupModel), addUserToBody], groupController.update);
+// groupRouter.delete('/:id', [], groupController.remove);
