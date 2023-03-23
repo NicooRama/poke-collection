@@ -18,16 +18,21 @@ const groupController = ApiController(GroupModel, {
     notFound: groupMessages.NOT_FOUND,
 }, apiLogging(logger, 'Group'));
 
-groupRouter.use((req,res, next) => {console.log('entree'); next()})
 groupRouter.use(validateToken);
-groupRouter.use((req,res, next) => {console.log('entree2'); next()})
 
 // groupRouter.post('', [
 //     validateBody(groupValidationSchema),
 //     addUserToBody
 // ], groupController.create);
 groupRouter.patch('/:id/:pokemonName', [validateBody(pokemonValidationSchema), validateOwnership(GroupModel), addUserToBody], updatePokemon);
-groupRouter.get('', [parseQueryParams, addUserIdToQuery], groupController.all);
+groupRouter.get('', [
+    parseQueryParams,
+    addUserIdToQuery,
+    (req, res,next) => {
+        console.log(req.mongoParams);
+        next();
+    }],
+    groupController.all);
 groupRouter.get('/:id', [parseQueryParams, addUserIdToQuery], groupController.find);
 groupRouter.patch('/:id', [validateBody(groupValidationSchema), validateOwnership(GroupModel), addUserToBody], groupController.update);
 // groupRouter.delete('/:id', [], groupController.remove);

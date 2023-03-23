@@ -8,4 +8,4 @@ import {config} from "../core/config";
 
 export const validateToken = validateTokenCore(config.jwtSecret);
 export const addUserToBody = addUserToBodyCore();
-export const addUserIdToQuery = addUserIdToQueryCore();
+export const addUserIdToQuery = addUserIdToQueryCore({exclusive: true});

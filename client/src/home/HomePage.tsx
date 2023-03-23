@@ -20,6 +20,7 @@ import {getIn} from "formik";
 import './modal.styles.css';
 import {PokemonModal} from "./components/PokemonModal";
 import {GroupModal} from "./components/GroupModal";
+import {DonationButton} from "../shared/components/donation-button/DonationButton";
 
 /** @jsxImportSource @emotion/react */
 
@@ -40,15 +41,22 @@ const Content = styled.div`
   position: relative;
 `
 
-const TotalChartCard = styled(Card)`
+const LeftColumn = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
   width: fit-content;
   position: fixed;
   left: 5%;
-  box-shadow: none;
 
   @media (max-width: 1880px) {
     display: none;
   }
+`
+
+const TotalChartCard = styled(Card)`
+  width: fill-available;
+  box-shadow: none;
 `
 
 const StyledInput = styled(Input)`
@@ -58,8 +66,8 @@ const SearchContainer = styled.div`
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 12px;
-  
-  ${mobileMediaQuery}{
+
+  ${mobileMediaQuery} {
     grid-template-columns: 1fr;
     justify-content: stretch;
   }
@@ -168,7 +176,7 @@ export const HomePage = () => {
         const text = search.toLowerCase();
         const filteredGroups = groups.filter((group: any) => {
             return group.pokemons.some((pokemon: any) => {
-                const filterName = pokemon.name.toLowerCase().startsWith(text)
+                const filterName = pokemon.name.toLowerCase().startsWith(text) || pokemon.id == text;
                 const filterStatus = status ? pokemon.status === status : true;
                 const isOriginalFilter = !isOriginal || pokemon.isOriginal;
                 const isVintageFilter = !isVintage || pokemon.isVintage;
@@ -268,12 +276,14 @@ export const HomePage = () => {
                             onClose={turnGroupModalOff}
                             providers={providers}
                 />
-
-                <TotalChartCard>
-                    <TotalChart pokemons={pokemons}/>
-                </TotalChartCard>
+                <LeftColumn>
+                    <TotalChartCard>
+                        <TotalChart pokemons={pokemons}/>
+                    </TotalChartCard>
+                    <DonationButton/>
+                </LeftColumn>
                 <SearchContainer>
-                    <StyledInput onTextChange={setSearch} placeholder={'Busca un pokemon...'}/>
+                    <StyledInput onTextChange={setSearch} placeholder={'Busca por nombre o numero...'}/>
                     <VariantsContainer>
                         <Checkbox onChange={setIsOriginal}>Es original</Checkbox>
                         <Checkbox onChange={setIsVintage}>Es vintage</Checkbox>

@@ -13,6 +13,8 @@ import * as path from "path";
 import {groupRouter} from "./group/group.router";
 import {providerRouter} from "./provider/provider.router";
 import {userRouter} from "./user/user.router";
+import { generationRouter } from 'generations/generation.router';
+import {contactRouter} from "./contact/contact.router";
 
 export const app = express();
 connectToMongo();
@@ -26,6 +28,8 @@ app.use(bodyParser.json({limit: '50mb'}));
 app.use('/api/users', userRouter);
 app.use('/api/providers', providerRouter);
 app.use('/api/groups', groupRouter);
+app.use('/api/generations', generationRouter);
+app.use('/api/contact', contactRouter);
 app.get("/api/health", (_, res) => {
     res.json({status: "UP"})
 });
