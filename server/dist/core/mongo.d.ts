@@ -1,1 +1,1 @@
-export declare const connectToMongo: () => void;
+export declare const connectToMongo: () => Promise<void>;

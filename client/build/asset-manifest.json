@@ -1,7 +1,7 @@
 {
   "files": {
     "main.css": "/static/css/main.b3c93123.css",
-    "main.js": "/static/js/main.e1b8f95f.js",
+    "main.js": "/static/js/main.a058e4e2.js",
     "static/js/27.cab173e1.chunk.js": "/static/js/27.cab173e1.chunk.js",
     "service-worker.js": "/service-worker.js",
     "static/media/error.jpg": "/static/media/error.1208f9c05897671d45b1.jpg",
@@ -9,6 +9,6 @@
   },
   "entrypoints": [
     "static/css/main.b3c93123.css",
-    "static/js/main.e1b8f95f.js"
+    "static/js/main.a058e4e2.js"
   ]
 }

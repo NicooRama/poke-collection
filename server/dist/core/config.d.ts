@@ -1,5 +1,6 @@
 export declare const config: {
-    port: string;
+    port: string | number;
     mongoUri: string;
     apiKey: string;
+    jwtSecret: string;
 };

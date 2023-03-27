@@ -1,0 +1,25 @@
+"use strict";
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.ProviderService = void 0;
+const provider_model_1 = require("./provider.model");
+const findOfSystem = () => __awaiter(void 0, void 0, void 0, function* () {
+    return yield provider_model_1.ProviderModel.find({ userId: { $exists: false } }).lean().exec();
+});
+const addProvidersToUser = (userId) => __awaiter(void 0, void 0, void 0, function* () {
+    const providers = yield findOfSystem();
+    return yield provider_model_1.ProviderModel.insertMany(providers.map((provider) => (Object.assign(Object.assign({}, provider), { userId, _id: undefined }))));
+});
+exports.ProviderService = {
+    findOfSystem,
+    addProvidersToUser,
+};
+//# sourceMappingURL=provider.service.js.map

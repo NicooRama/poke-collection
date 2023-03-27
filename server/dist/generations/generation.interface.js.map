@@ -1,0 +1,1 @@
+{"version":3,"file":"generation.interface.js","sourceRoot":"","sources":["../../src/generations/generation.interface.ts"],"names":[],"mappings":"","sourcesContent":["export interface Generation {\r\n    number: number;\r\n    firstPokemon: number;\r\n    lastPokemon: number;\r\n    lastEvolutionChain: number,\r\n}\r\n"]}

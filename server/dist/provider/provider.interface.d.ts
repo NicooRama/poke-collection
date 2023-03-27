@@ -1,5 +1,6 @@
 export interface Provider {
     name: string;
+    userId: string;
     searchPage?: string;
     options: {
         pokemons?: {
