@@ -1,22 +1,15 @@
 import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
-import {Pokemon} from "../pokemon.interface";
 import {PokemonForm} from "./PokemonForm";
 import Modal from 'react-modal';
-import {
-    fontAwesomeToIcon,
-    mobileMediaQuery,
-    Text,
-    ToggleButton
-} from "@consus/react-ui-v2";
-
-import {StrUtils} from "@consus/js-utils";
+import {mobileMediaQuery, Text, ToggleButton} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import {PokemonDetails} from "./PokemonDetails";
-import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
+import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
-import { Provider } from "../../providers/provider.interface";
+import {Provider} from "../../providers/provider.interface";
 import {displayPokemon} from "../pokemon.utils";
 import {ModalContainer, modalStyles} from "./modal.layout";
+import {Pokemon} from "../../groups/group.interface";
 
 
 /** @jsxImportSource @emotion/react */

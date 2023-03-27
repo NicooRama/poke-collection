@@ -1,129 +1,142 @@
 /** @jsxImportSource @emotion/react */
 
-import {Card, Container, List, mobileMediaQuery} from "@consus/react-ui-v2";
+import {Card, Container, List, mobileMediaQuery, NotFound, SkeletonList, SkeletonLoader, SkeletonSquare} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import {useEffect, useState} from "react";
-import {getProviders, removeProvider, saveProvider, updateProvider} from "../core/pokemon.service";
 import {NewEntityCard} from "../shared/components/new-entity-card/NewEntityCard";
 import {SelectEntityCard} from "../shared/components/select-entity/SelectEntityCard";
 import {Provider} from "./provider.interface";
 import {ProviderCard} from "./components/ProviderCard";
 import {ProviderForm} from "./components/ProviderForm";
 import {ProviderDetails} from "./components/ProviderDetails";
+import {useHistory} from "react-router-dom";
+import {useParams} from "react-router-dom";
+import {
+    useProviders,
+    useRemoveProvider,
+    useSaveProvider,
+    useSelectedProvider,
+    useUpdateProvider
+} from "./provider.hooks";
 
 const StyledContainer = styled(Container)`
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
-  
+
   ${mobileMediaQuery} {
     grid-template-columns: 1fr;
   }
 `
 
+const StyledNotFound = styled(NotFound)`
+  margin-top: 0;
+  min-height: calc(400px - ${({theme}: any) => theme.spacing.md * 2}px);
+
+  p {
+    margin-bottom: 0
+  }
+`
+
 interface Props {
-    initialShowForm: boolean;
+    formView: boolean;
 }
 
 const StyledNewEntityCard = styled(NewEntityCard)`
   width: fill-available;
 `
 
-export const ProvidersPage = ({initialShowForm = false}: Props) => {
-    const [providers, setProviders] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [activeProvider, setActiveProvider] = useState<Provider | undefined>(undefined);
-    const [providerToEdit, setProviderToEdit] = useState<Provider | undefined>(undefined);
-    const [showForm, setShowForm] = useState(initialShowForm);
+export const ProvidersPage = ({formView = false}: Props) => {
+    const params = useParams<{ id: string }>();
+    const history = useHistory();
 
-    useEffect(() => {
-        loadProviders();
-    }, [])
+    const [providers, loading] = useProviders();
 
-    const loadProviders = () => {
-        setLoading(true)
-        getProviders().then((providers) => {
-            setProviders([{type: 'form'}, ...providers]);
-        }).finally(() => setLoading(false));
+    const [saveProvider] = useSaveProvider();
+    const [removeProvider] = useRemoveProvider();
+    const [updateProvider] = useUpdateProvider(true);
+
+    const [selectedProvider, loadingProvider, providerError] = useSelectedProvider(params.id);
+
+    const selectProvider = (provider: Provider) => {
+        history.push(`/proveedores/${provider._id}`);
     }
 
-    const handleSubmitForm = async (values: any) => {
-        if (!providerToEdit) {
-            await saveProvider(values);
+    const handleSubmitForm = async (provider: Provider) => {
+        let response;
+        if (!selectedProvider) {
+            response = await handleSaveProvider(provider);
         } else {
-            await updateProvider(values);
+            response = await handleUpdateProvider(provider);
         }
-        reloadPage();
+        history.push(`/proveedores/${response.data.data._id}`)
     }
 
-    const reloadPage = () => {
-        cleanPage();
-        loadProviders();
+    const handleSaveProvider = async (provider: Provider) => {
+        return await saveProvider(provider);
     }
 
-    const cleanPage = () => {
-        setActiveProvider(undefined);
-        setProviderToEdit(undefined);
-        setShowForm(false);
+    const handleUpdateProvider = async (provider: Provider) => {
+        return await updateProvider(provider);
     }
 
-    const handleRemoveProvider = async (provider: Provider) => {
-        const response = await removeProvider(provider);
-        if (!response) {
-            return;
-        }
-        reloadPage();
+    const handleRemoveProvider = async (event: Event, provider: Provider) => {
+        event.stopPropagation();
+        await removeProvider(provider._id as string);
+        history.push('/proveedores');
     }
 
-    const switchToForm = () => {
-        setShowForm(false);
-        setProviderToEdit(undefined);
-        setActiveProvider(undefined);
-        //FIXME: re villa pero funciona
-        setTimeout(() => {
-            setShowForm(true);
-        }, 0)
-    }
+    const renderProviders: any[] = [{type: 'form'}, ...providers]
 
-    const showProviderDetails = (provider: Provider) => {
-        setActiveProvider(provider);
-        setShowForm(false);
+    const switchToFormMode = () => {
+        history.push('/proveedores/nuevo')
     }
 
     const handleShowEditForm = () => {
-        setProviderToEdit(activeProvider);
-        setShowForm(true);
+        history.push(`/proveedores/${selectedProvider._id}/editar`)
     }
-
     return (<StyledContainer>
-        <List items={providers}
-              activeItem={activeProvider}
-              loading={loading}
-              paginated={true}
-              paginationProps={{
-                  hideOnSinglePage: true,
-              }}
-              render={((provider: any, active: boolean) => {
-                  return (provider.type === 'form') ?
-                      <StyledNewEntityCard description={'Crear un nuevo proveedor'}
-                                           onClick={switchToForm}/> :
-                      <ProviderCard
-                          provider={provider}
-                          onClick={() => showProviderDetails(provider)}
-                          active={active}
-                          onClickRemove={() => handleRemoveProvider(provider)}/>
-              }) as any}
-        />
+        <SkeletonLoader loading={loading} skeleton={<SkeletonList cardQuantity={5} cardWidth={'88px'}/>}>
+            <List items={renderProviders}
+                  activeItem={selectedProvider}
+                  paginated={true}
+                  paginationProps={{
+                      hideOnSinglePage: true,
+                  }}
+                  render={((provider: any, active: boolean) => {
+                      return (provider.type === 'form') ?
+                          <StyledNewEntityCard description={'Crear un nuevo proveedor'}
+                                               onClick={switchToFormMode}/> :
+                          <ProviderCard
+                              provider={provider}
+                              onClick={() => selectProvider(provider)}
+                              active={selectedProvider?._id === provider._id}
+                              onClickRemove={(event) => handleRemoveProvider(event, provider)}/>
+                  }) as any}
+            />
+        </SkeletonLoader>
         {
-            !showForm && !activeProvider && <SelectEntityCard text={"Seleccioná un proveedor"}/>
+            !switchToFormMode && !selectedProvider && !loadingProvider && !providerError &&
+            <SelectEntityCard text={"Seleccioná un proveedor"}/>
         }
         {
-            showForm ? <Card>
-                <ProviderForm provider={providerToEdit} onSubmit={handleSubmitForm}/>
+            formView ? <Card>
+                <ProviderForm provider={selectedProvider} onSubmit={handleSubmitForm}/>
             </Card> : (
-                activeProvider ? <Card>
-                    <ProviderDetails provider={activeProvider} onEditClick={handleShowEditForm}/>
-                </Card> : <div/>
+                <SkeletonLoader loading={loadingProvider} skeleton={<SkeletonSquare height={'400px'}/>}>
+                    {
+                        selectedProvider ? <Card>
+                                <ProviderDetails provider={selectedProvider} onEditClick={handleShowEditForm}/>
+                            </Card> :
+                            providerError ? <Card>
+                                <StyledNotFound message={'No pudimos encontrar el proveedor que estas buscando'}
+                                                showButton={false}
+                                                onClick={() => {
+                                                }}
+                                />
+                            </Card> : <div/>
+                    }
+                </SkeletonLoader>
             )
         }
 

@@ -1,6 +1,7 @@
 import { Provider } from "../provider/provider.interface";
 
 export interface Group {
+    userId: string,
     pokemons: {
         name: string;
         image: string;

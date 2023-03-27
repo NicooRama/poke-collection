@@ -5,7 +5,7 @@ import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 /** @jsxImportSource @emotion/react */
 import {Provider} from "../../providers/provider.interface";
 import {displayPokemon, isIn} from "../pokemon.utils";
-import {Group, Pokemon} from "../pokemon.interface";
+import {Group} from "../../groups/group.interface";
 
 interface Props {
     providers: Provider[];

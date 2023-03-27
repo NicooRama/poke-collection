@@ -1,13 +1,27 @@
 /** @jsxImportSource @emotion/react */
 
-import {fontAwesomeToIcon, Icon, ThemeColorIndex} from "@consus/react-ui-v2";
+import {fontAwesomeToIcon, Icon, SkeletonSquare, ThemeColorIndex} from "@consus/react-ui-v2";
 import {css} from "@emotion/react";
 import styled from "@emotion/styled";
 import {getIn} from "formik";
-import {Group, Pokemon, Position} from "../pokemon.interface";
 import {hasProviders, isOwned, isShipped, statusColorMap} from "../pokemon.utils";
 import {faBox, faBug, faInfo, faPlus, faStar} from "@fortawesome/free-solid-svg-icons";
 import {faVimeoV} from "@fortawesome/free-brands-svg-icons";
+import {useState} from "react";
+import {Group, Pokemon, Position} from "../../groups/group.interface";
+import {PokemonImage} from "./PokemonImage/PokemonImage";
+
+const marginAndBorderFixCss = (position: string) => css`
+  margin-right: ${['first', 'middle'].includes(position) ? '-8px' : 'auto'};
+  margin-left: ${['last', 'middle'].includes(position) ? '-8px' : 'auto'};
+
+  border-top-left-radius: ${['first'].includes(position) ? '4px' : '0'};
+  border-bottom-left-radius: ${['first'].includes(position) ? '4px' : '0'};
+
+  border-top-right-radius: ${['last'].includes(position) ? '4px' : '0'};
+  border-bottom-right-radius: ${['last'].includes(position) ? '4px' : '0'};
+
+`
 
 const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
   padding: 16px;
@@ -20,6 +34,8 @@ const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
     opacity: 0.5;
     cursor: pointer;
   }
+
+  ${({position}: any) => marginAndBorderFixCss(position)};
 
   ${({theme, position}: any) =>
           position === 'unique' &&
@@ -34,9 +50,6 @@ const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
             border-top: 1px solid ${theme.colors.gray.darkest};
             border-left: 1px solid ${theme.colors.gray.darkest};
             border-bottom: 1px solid ${theme.colors.gray.darkest};
-            border-top-left-radius: 4px;
-            border-bottom-left-radius: 4px;
-            margin-right: -8px;
           `}
 
   ${({theme, position}: any) =>
@@ -45,9 +58,6 @@ const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
             border-top: 1px solid ${theme.colors.gray.darkest};
             border-right: 1px solid ${theme.colors.gray.darkest};
             border-bottom: 1px solid ${theme.colors.gray.darkest};
-            border-top-right-radius: 4px;
-            border-bottom-right-radius: 4px;
-            margin-left: -8px;
           `}
 
   ${({theme, position}: any) =>
@@ -55,8 +65,6 @@ const Container = styled.div<{ position: Position, color: ThemeColorIndex }>`
           css`
             border-top: 1px solid ${theme.colors.gray.darkest};
             border-bottom: 1px solid ${theme.colors.gray.darkest};
-            margin-left: -8px;
-            margin-right: -8px;
           `}
 
 `
@@ -109,6 +117,12 @@ const VariantIcons = styled.div`
   align-items: center;
 `
 
+const PokemonCardSkeleton = styled(SkeletonSquare)<{position: string}>`
+  width: fill-available;
+  border-radius: 0;
+  ${({position}: any) => marginAndBorderFixCss(position)};
+`
+
 interface Props {
     pokemon: Pokemon;
     group: Group;
@@ -118,10 +132,25 @@ interface Props {
 }
 
 export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClick}: Props) => {
+    const [updating, setUpdating] = useState(false);
+
     const onGroupClick = (event: any) => {
         event.stopPropagation();
         onMiddleClick();
     }
+
+    const handleRightClick = async (event: any) => {
+        event.preventDefault();
+        event.stopPropagation();
+        setUpdating(true);
+        try {
+            await onRightClick(pokemon, event);
+        } finally {
+            setUpdating(false);
+        }
+    }
+
+    if(updating) return <PokemonCardSkeleton position={pokemon.position} height={'auto'} />;
 
     return (<Container position={pokemon.position}
                        color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
@@ -129,11 +158,7 @@ export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClic
                            event.button === 1 && onMiddleClick()
                        }}
                        onClick={(event) => onClick(pokemon, event)}
-                       onContextMenu={(event: any) => {
-                           event.preventDefault();
-                           event.stopPropagation();
-                           onRightClick(pokemon, event);
-                       }}
+                       onContextMenu={handleRightClick}
     >
         {
             pokemon.status !== 'owned' && pokemon.status !== 'shipped' && hasProviders(pokemon) &&
@@ -142,11 +167,12 @@ export const PokemonCard = ({pokemon, group, onClick, onMiddleClick, onRightClic
         }
         <VariantIcons>
             {pokemon.isOriginal && <Icon icon={fontAwesomeToIcon(faStar)} width={12} height={12} color={'gray.black'}/>}
-            {pokemon.isVintage && <Icon icon={fontAwesomeToIcon(faVimeoV)} width={12} height={12} color={'gray.black'}/>}
+            {pokemon.isVintage &&
+            <Icon icon={fontAwesomeToIcon(faVimeoV)} width={12} height={12} color={'gray.black'}/>}
             {pokemon.withBox && <Icon icon={fontAwesomeToIcon(faBox)} width={12} height={12} color={'gray.black'}/>}
             {pokemon.isBootLeg && <Icon icon={fontAwesomeToIcon(faBug)} width={12} height={12} color={'gray.black'}/>}
         </VariantIcons>
-        <img src={pokemon.image} alt={pokemon.name}/>
+        <PokemonImage src={pokemon.image} alt={pokemon.name}/>
         {
             !isOwned(group) && !isShipped(group) && pokemon.position === 'last' &&
             <ControlGroupButton onClick={onGroupClick} hasInfo={hasProviders(group)}>

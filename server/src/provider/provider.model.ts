@@ -3,6 +3,7 @@ import {Provider} from "./provider.interface";
 
 export const ProviderSchema: Schema = new Schema(
     {
+        userId: String,
         name: String,
         searchPage: String,
     }

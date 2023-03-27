@@ -1,0 +1,148 @@
+import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "react-query";
+import {calculatePosition, GroupService, groupsPerPage} from "./group.service";
+import {Group, Status, Summary} from "./group.interface";
+import {AxiosResponse} from "axios";
+import {NotifierService} from "../shared/notifier/notifier.service";
+import {GroupMessages} from "./group.messages";
+import { deleteUndefinedProps, objectToQueryParam, ObjectUtils } from "@consus/js-utils";
+import {useQueryParams, useQueryParamValue} from "../core/router.hooks";
+import {stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
+
+const key = 'groups';
+const summaryKey = 'summary';
+
+export const useSummary = (): [Summary, boolean] => {
+    const {data, isFetching} = useQuery([summaryKey], GroupService.summary);
+    return [data || {total: 0, pending: 0, owned: 0, shipped: 0}, isFetching]
+}
+
+export const useGroupParams = () => {
+    let {name, status, original, vintage, box, bootleg, page} = useQueryParams();
+    const filters: any = deleteUndefinedProps({
+        'pokemons.name': name || undefined,
+        'pokemons.status': status || undefined,
+        'pokemons.isOriginal': original || undefined,
+        'pokemons.isVintage': vintage || undefined,
+        'pokemons.withBox': box || undefined,
+        'pokemons.isBootLeg': bootleg || undefined,
+    });
+
+
+    const pageParam = !page ? 1 : Number(page);
+
+    const params: any = deleteUndefinedProps({
+        filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
+        sort: '_id',
+        limit: groupsPerPage,
+    });
+
+    return {pageParam, params}
+}
+
+export const useInfiniteGroups = (): [Group[], boolean, boolean, () => void] => {
+    const {params} = useGroupParams();
+
+    const {
+        data,
+        isLoading,
+        isFetching,
+        fetchNextPage,
+    } = useInfiniteQuery([key, {params}],
+        ({pageParam = 1}) => GroupService.allPaginated(pageParam, params),
+        {
+            getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
+            getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
+        },
+    );
+
+    const pages = data?.pages || [];
+    const normalizedPages = pages as any[];
+    const groups: Group[] = normalizedPages.length > 0 ? normalizedPages.map(page => page.items).flat() : [];
+    const normalizedFetchNextPage = fetchNextPage || (() => {});
+
+    return [
+        groups,
+        isLoading,
+        isFetching,
+        normalizedFetchNextPage,
+    ]
+};
+
+export const useGroup = (id: string): [Group, boolean, boolean] => {
+    const {data, isError, isLoading} = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(null)
+        return GroupService.find(id)
+    });
+    return [data, isLoading, isError]
+}
+
+export const useUpdateGroup = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(GroupService.update, {
+        onSuccess: async (res) => {
+            console.log('entree');
+            queryClient.invalidateQueries({queryKey: [key]});
+            NotifierService.showSuccess(res.data.message);
+        },
+        onError: async () => {
+            NotifierService.showError(GroupMessages.UPDATE_ERROR);
+        }
+    })
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+const updateGroup = (queryData: {pages: {items: Group[]}[]}, updatedGroup: Group) => {
+    const pages = queryData.pages;
+    for(let i=0; i<pages.length; i++) {
+        const page = pages[i];
+        const index = page.items.findIndex((group: Group) => group._id === updatedGroup._id);
+        if(index >= 0) {
+            page.items[index] = updatedGroup;
+            calculatePosition(page.items[index]);
+            break;
+        }
+    }
+    return queryData;
+}
+
+export const useUpdatePokemon = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(({groupId, pokemon}: any) => GroupService.updatePokemon(groupId, pokemon), {
+        onSuccess: async (res, sentData: any) => {
+            queryClient.setQueryData(summaryKey, (summary: any) => {
+                const prevStatus = sentData.prevPokemonState.status as Status;
+                const newStatus = sentData.pokemon.status as Status;
+                summary[prevStatus] = summary[prevStatus] - 1;
+                summary[newStatus] = summary[newStatus] + 1;
+                return summary;
+            });
+            queryClient.setQueriesData({predicate: query => query.queryKey[0] === key}, (queryData: any) => {
+                return updateGroup(queryData, res.data)
+            });
+            NotifierService.showSuccess(res.message);
+        },
+        onError: async () => {
+            NotifierService.showError(GroupMessages.UPDATE_ERROR);
+        }
+    })
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const useGroups = (): [Group[], boolean] => {
+    const {data, isFetching} = useQuery([key], GroupService.all);
+    return [data || [], isFetching]
+}
+
+export const useSearchedName = () => {
+    return (useQueryParamValue('name') as string)?.replace('contains:', '') || '';
+}
+
+export const useFiltersSelected = () => (
+    {
+        status: useQueryParamValue('status'),
+        original: stringToBoolean(useQueryParamValue('original') as string),
+        vintage: stringToBoolean(useQueryParamValue('vintage') as string),
+        box: stringToBoolean(useQueryParamValue('box') as string),
+        bootleg: stringToBoolean(useQueryParamValue('bootleg') as string),
+    }
+)

@@ -1,11 +1,18 @@
 import React from 'react';
-import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui-v2';
-import { useLocation } from 'react-router-dom';
-import {getStoredApiKey} from "../authorization/authorization.service";
+import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui-v2';
+import {useLocation} from 'react-router-dom';
+import {useLoggedIn} from "../authentication/authentication.hooks";
+import {faCoffee, faIdBadge, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import {Donation} from "../shared/components/donation-button/donation.utils";
+import styled from '@emotion/styled';
+
+const StyledSidebar = styled(Sidebar)`
+    
+`
 
 export const PokeCollectionSidebar = () => {
     const {pathname} = useLocation();
-    const isLoggedIn = !!getStoredApiKey();
+    const isLoggedIn = useLoggedIn();
 
     const sections = [
         {
@@ -13,41 +20,76 @@ export const PokeCollectionSidebar = () => {
             buttons: isLoggedIn ? [
                 {
                     id: 'home',
-                    to: '/',
+                    to: '/pokes',
                     label: 'Pokemones',
-                    icon: {viewBox: '', path: ''},
+                    icon: {
+                        viewBox: '0 0 24 24',
+                        path: 'M19,14h-1v-1h-2v-2.184c1.161-0.414,2-1.514,2-2.816V5c0-1.654-1.346-3-3-3H8C6.346,2,5,3.346,5,5v3 c0,1.302,0.839,2.402,2,2.816V13H5c-1.657,0-3,1.343-3,3v2c0,1.657,1.343,3,3,3h13v-1h1c1.657,0,3-1.343,3-3S20.657,14,19,14z M8,18 H7v1H5v-1H4v-2h1v-1h2v1h1V18z M14,13H9v-2h5V13z M15,9H8C7.448,9,7,8.551,7,8V5c0-0.551,0.448-1,1-1h7c0.552,0,1,0.449,1,1v3 C16,8.551,15.552,9,15,9z M19,18c-0.552,0-1-0.448-1-1c0-0.552,0.448-1,1-1s1,0.448,1,1C20,17.552,19.552,18,19,18z',
+                        stroke: 'none'
+                    },
                 },
                 {
                     id: 'providers',
                     to: '/proveedores',
                     label: 'Proveedores',
-                    icon: {viewBox: '', path: ''},
+                    icon: fontAwesomeToIcon(faShoppingCart),
                 },
             ] : []
         },
+        {
+            title: 'Contacto',
+            buttons: [
+                {
+                    id: 'contact',
+                    to: '/contacto',
+                    icon: fontAwesomeToIcon(faIdBadge),
+                    label: 'Contacto',
+                },
+            ]
+        }
     ]
 
-    const topButtons = !isLoggedIn ? [
+    const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
+
+    const homeButton = buttons.find(button => button.id === 'home');
+    const active = useActiveSidebarButton(buttons);
+
+    const getActive = () => pathname === "/" ? homeButton?.id : active;
+
+    const topButtons = isLoggedIn ? [
+        {
+            id: 'donation',
+            label: '¡Ayudame!',
+            to: Donation.link,
+            icon: Donation.icon,
+            type: 'button'
+        },
+        {
+            id: 'logout',
+            label: 'Salir',
+            to: '/salir',
+            icon: icons.logout,
+        },
+    ] : [
         {
             id: 'signIn',
             label: 'Acceder',
             to: '/ingresar',
             icon: icons.user,
         },
-    ] : [];
+        {
+            id: 'signUp',
+            label: 'Registrarse',
+            to: '/registrarse',
+            icon: icons.signUp,
+        },
+    ]
 
-    const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
-
-    const homeButton = buttons.find(button => button.id === 'home');
-
-    const active = useActiveSidebarButton(buttons);
-
-    const getActive = () => pathname === "/" ? homeButton?.id : active;
 
     return (
-        <Sidebar sections={sections}
-                 topButtons={topButtons}
+        <StyledSidebar sections={sections}
                  active={getActive()}
-                 isLoggedIn={isLoggedIn} />
+                 topButtons={topButtons as any}
+                 isLoggedIn={isLoggedIn}/>
     )
 }

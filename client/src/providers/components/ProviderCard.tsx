@@ -7,7 +7,7 @@ import {Text} from '@consus/react-ui-v2';
 interface Props {
     provider: Provider;
     className?: string;
-    onClickRemove: (provider: Provider) => void;
+    onClickRemove: (event: any) => void;
     [props: string]: any
 }
 

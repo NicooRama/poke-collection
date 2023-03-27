@@ -6,12 +6,15 @@ import cors from "cors";
 import {config} from "./core/config";
 import {logger} from "./core/logger";
 import {logId, Result} from "@consus/node-core";
-import {createErrorHandlerMiddleware} from "@consus/node-core";
+import {createErrorHandlerMiddleware, uncaughtExceptionHandler} from "@consus/node-core";
 import {createPokemonCollectionApiErrorHandler} from "./core/error.middleware";
 
 import * as path from "path";
 import {groupRouter} from "./group/group.router";
 import {providerRouter} from "./provider/provider.router";
+import {userRouter} from "./user/user.router";
+import { generationRouter } from 'generations/generation.router';
+import {contactRouter} from "./contact/contact.router";
 
 export const app = express();
 connectToMongo();
@@ -22,8 +25,11 @@ app.use(compression());
 app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json({limit: '50mb'}));
 
+app.use('/api/users', userRouter);
 app.use('/api/providers', providerRouter);
 app.use('/api/groups', groupRouter);
+app.use('/api/generations', generationRouter);
+app.use('/api/contact', contactRouter);
 app.get("/api/health", (_, res) => {
     res.json({status: "UP"})
 });
@@ -38,6 +44,7 @@ app.get(`**`, (req: Request, res: Response) => {
 
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
+uncaughtExceptionHandler(logger);
 
 export const server = app.listen(config.port, () => {
     logger.info(`App listening in port: ${config.port}`, {

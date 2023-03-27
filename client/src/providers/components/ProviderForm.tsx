@@ -1,10 +1,8 @@
 import {Button, LoaderWrapper, Text} from "@consus/react-ui-v2"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import PropTypes from 'prop-types';
-import {FormInput, StandardValidations} from "@consus/react-forms-v2";
+import {FormInput} from "@consus/react-forms-v2";
 import styled from '@emotion/styled';
-import {Provider} from "../provider.interface";
 
 /** @jsxImportSource @emotion/react */
 const Container = styled.div`

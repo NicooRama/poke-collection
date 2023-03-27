@@ -1,0 +1,30 @@
+import {Provider} from "../providers/provider.interface";
+
+export type Position = 'unique' | 'first' | 'last' | 'middle';
+export type Status = 'owned' | 'shipped' | 'pending';
+export const statusList = ['owned', 'shipped', 'pending'];
+
+export interface Pokemon {
+    name: string;
+    image: string;
+    position: Position;
+    isBootLeg: boolean;
+    isOriginal: boolean;
+    isVintage: boolean;
+    withBox: boolean;
+    status: 'owned' | 'shipped' | 'pending'
+    providers: Provider[];
+}
+
+export interface Summary {
+    total: number;
+    owned: number;
+    shipped: number;
+    pending: number;
+}
+
+export interface Group {
+    _id?: string;
+    pokemons: Pokemon[];
+    providers: Provider[]
+}

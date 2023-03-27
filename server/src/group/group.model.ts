@@ -1,5 +1,6 @@
 import {Document, model, Schema} from 'mongoose';
 import {Group} from "./group.interface";
+import {GenerationSchema} from "../generations/generation.model";
 
 const ProviderSchema: Schema = new Schema(
     {
@@ -19,6 +20,8 @@ const ProviderSchema: Schema = new Schema(
 const PokemonSchema: Schema = new Schema(
     {
         name: String,
+        id: Number,
+        generation: GenerationSchema,
         image: String,
         status: String,
         isOriginal: Boolean,
@@ -31,6 +34,7 @@ const PokemonSchema: Schema = new Schema(
 
 export const GroupSchema: Schema = new Schema(
     {
+        userId: String,
         pokemons: [PokemonSchema],
         providers: [ProviderSchema]
     }

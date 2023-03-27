@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
 
 /** @jsxImportSource @emotion/react */
-
-import {Text, IconButton, ConsusTheme, EditButton} from "@consus/react-ui-v2";
+import {ConsusTheme, EditButton, Text} from "@consus/react-ui-v2";
 import {Badge} from "../badge/Badge";
 import {faEdit} from "@fortawesome/free-regular-svg-icons";
 
