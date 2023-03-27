@@ -16,6 +16,7 @@ const all = () => __awaiter(void 0, void 0, void 0, function* () {
 });
 const findUntilGeneration = (generationNumber) => __awaiter(void 0, void 0, void 0, function* () {
     return yield group_model_1.GroupModel.aggregate([
+        { $match: { userId: { $exists: false } } },
         { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
         { $unwind: '$pokemons' },
         { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
