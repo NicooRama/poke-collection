@@ -6,7 +6,7 @@ import cors from "cors";
 import {config} from "./core/config";
 import {logger} from "./core/logger";
 import {logId, Result} from "@consus/node-core";
-import {createErrorHandlerMiddleware} from "@consus/node-core";
+import {createErrorHandlerMiddleware, uncaughtExceptionHandler} from "@consus/node-core";
 import {createPokemonCollectionApiErrorHandler} from "./core/error.middleware";
 
 import * as path from "path";
@@ -44,6 +44,7 @@ app.get(`**`, (req: Request, res: Response) => {
 
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
+uncaughtExceptionHandler(logger);
 
 export const server = app.listen(config.port, () => {
     logger.info(`App listening in port: ${config.port}`, {

@@ -3,13 +3,18 @@
 import {Button } from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import { Link } from "react-router-dom";
-import {Pokemon, Provider} from "../pokemon.interface";
+import {Pokemon} from "../../groups/group.interface";
+import {Provider} from "../../providers/provider.interface";
 
 const Container = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   flex-direction: row;
+  
+  a {
+    text-decoration: none;
+  }
 `
 
 interface Props {

@@ -1,9 +1,5 @@
 import {GroupModel} from "../group/group.model";
-import {GenerationService} from "../generations/generation.service";
 import {Generation} from "../generations/generation.interface";
-import {EvolutionChain} from "../evolutionChain/evolutionChain.interface";
-import {EvolutionChainService} from "../evolutionChain/evolutionChain.service";
-import {PokemonService} from "../pokemon/pokemon.service";
 import {ProviderService} from "../provider/provider.service";
 import {GroupService} from "../group/group.service";
 
@@ -35,33 +31,6 @@ const buildChain = (pokes: Map<number, any>, generation: Generation, node, chain
     }
     return chain;
 }
-
-// const initialize = async (userId: string, generationNumber: number) => {
-//     if(await isInitialized(userId)) {
-//         return;
-//     }
-//
-//     const generation: Generation = await GenerationService.findByNumber(generationNumber);
-//     const chains: EvolutionChain[] = await EvolutionChainService.all(generation.lastEvolutionChain);
-//     const pokesArray: any[] = await PokemonService.all(generation.number);
-//     const groups = [];
-//
-//     const pokes = new Map<number, any>();
-//     pokesArray.forEach((poke) => {
-//         const id = getPokemonId(poke.species?.url);
-//         if(id) { pokes.set(Number(id), poke); }
-//     })
-//
-//     for(let i = 0; i<chains.length;i++){
-//         const group = buildChain(pokes, generation, chains[i].chain, []);
-//         groups.push({
-//             // userId,
-//             pokemons: group
-//         })
-//     }
-//     await GroupModel.insertMany(groups);
-//     await ProviderService.addProvidersToUser(userId);
-// }
 
 const initialize = async (userId: string, generationNumber: number) => {
         if(await isInitialized(userId)) {

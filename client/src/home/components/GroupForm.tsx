@@ -2,8 +2,9 @@ import {Button, LoaderWrapper} from "@consus/react-ui-v2"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import styled from '@emotion/styled';
-import {Group, Provider} from "../pokemon.interface";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
+import {Group} from "../../groups/group.interface";
+import {Provider} from "../../providers/provider.interface";
 
 /** @jsxImportSource @emotion/react */
 const Container = styled.div`

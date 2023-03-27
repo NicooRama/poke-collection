@@ -8,6 +8,7 @@ import {authenticationRoutes} from "./authentication/authentication.routes";
 import { generationRoutes } from './generations/generation.routes';
 import {contactRoutes} from "./contact/contact.routes";
 import {useIsInitialized} from "./generations/generation.hooks";
+import {providerRoutes} from "./providers/provider.routes";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -28,6 +29,7 @@ export const Routes = () => {
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
+                {providerRoutes(isLoggedIn, {initialized, loading})}
                 <Redirect to='/' />
             </Switch>
         </main>

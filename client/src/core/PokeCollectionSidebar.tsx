@@ -4,6 +4,11 @@ import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
 import {faCoffee, faIdBadge, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
+import styled from '@emotion/styled';
+
+const StyledSidebar = styled(Sidebar)`
+    
+`
 
 export const PokeCollectionSidebar = () => {
     const {pathname} = useLocation();
@@ -46,19 +51,15 @@ export const PokeCollectionSidebar = () => {
 
     const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
 
-    console.log(buttons);
-
     const homeButton = buttons.find(button => button.id === 'home');
     const active = useActiveSidebarButton(buttons);
-
-    console.log(pathname, active);
 
     const getActive = () => pathname === "/" ? homeButton?.id : active;
 
     const topButtons = isLoggedIn ? [
         {
             id: 'donation',
-            label: Donation.text,
+            label: '¡Ayudame!',
             to: Donation.link,
             icon: Donation.icon,
             type: 'button'
@@ -86,7 +87,7 @@ export const PokeCollectionSidebar = () => {
 
 
     return (
-        <Sidebar sections={sections}
+        <StyledSidebar sections={sections}
                  active={getActive()}
                  topButtons={topButtons as any}
                  isLoggedIn={isLoggedIn}/>

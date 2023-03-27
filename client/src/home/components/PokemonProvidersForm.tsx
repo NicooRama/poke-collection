@@ -3,8 +3,9 @@ import {Divider, IconButton, mobileMediaQuery, PlusButton, Text, OptionSelector}
 import styled from "@emotion/styled";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
-import {Option, Provider} from "../pokemon.interface";
+import {Option} from "../pokemon.interface";
 import {createOption, createProvider, displayPokemon} from "../pokemon.utils";
+import {Provider} from "../../providers/provider.interface";
 
 /** @jsxImportSource @emotion/react */
 

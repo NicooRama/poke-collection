@@ -1,12 +1,12 @@
 /** @jsxImportSource @emotion/react */
 
 import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui-v2';
-import {Pokemon, Status} from "../pokemon.interface";
 import {Cell, Pie, PieChart} from "recharts";
-import {statusStrongColorMap, statusStrongestColorMap} from "../pokemon.utils";
+import {statusNormalColorMap, statusStrongestColorMap} from "../pokemon.utils";
 import {useTheme} from '@emotion/react';
 import {getIn} from 'formik';
 import styled from '@emotion/styled';
+import {Pokemon, Status, Summary} from "../../groups/group.interface";
 
 const Container = styled.div`
   display: flex;
@@ -18,26 +18,19 @@ const StyledText = styled(Text)<{color?: ThemeColorIndex}>`
     color: ${({theme, color}: any) => getIn(theme.colors, color)};
 `
 
-const Summary = styled.div`
-
-`
-
 interface Props {
-    pokemons: Pokemon[];
+    summary: Summary;
     className?: string;
 }
 
-export const TotalChart = ({pokemons, className}: Props) => {
+export const TotalChart = ({summary, className}: Props) => {
     const theme = useTheme() as ConsusTheme;
 
-    const total = pokemons.length;
-    const owned = pokemons.filter((pokemon) => pokemon.status === 'owned').length;
-    const shipped = pokemons.filter((pokemon) => pokemon.status === 'shipped').length;
-    const pending = pokemons.filter((pokemon) => pokemon.status === 'pending').length;
-
     const getColor = (status: Status) => {
-        return getIn(theme.colors, statusStrongColorMap.get(status) as ThemeColorIndex)
+        return getIn(theme.colors, statusNormalColorMap.get(status) as ThemeColorIndex)
     }
+
+    const {total, owned, shipped, pending} = {...summary};
 
     const data = [
         {
@@ -54,7 +47,7 @@ export const TotalChart = ({pokemons, className}: Props) => {
         }
     ]
 
-    return (<Container>
+    return (<Container className={className}>
         <PieChart width={100} height={100} className={'macro-graph'}>
             <Pie
                 data={data}
@@ -75,10 +68,10 @@ export const TotalChart = ({pokemons, className}: Props) => {
                   fontWeight={800}
             >{total}</text>
         </PieChart>
-        <Summary>
+        <div>
             <StyledText size={'xs'} color={statusStrongestColorMap.get('owned') as any}>{owned} conseguidos</StyledText>
             <StyledText size={'xs'} color={statusStrongestColorMap.get('shipped') as any}>{shipped} en camino</StyledText>
             <StyledText size={'xs'} color={statusStrongestColorMap.get('pending') as any}>{pending} faltantes</StyledText>
-        </Summary>
+        </div>
     </Container>)
 };

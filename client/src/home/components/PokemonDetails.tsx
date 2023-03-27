@@ -3,10 +3,10 @@
 import {Text} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import {Provider} from "../../providers/provider.interface";
-import {Pokemon} from "../pokemon.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {ProvidersButton} from "./ProvidersButton";
+import {Pokemon} from "../../groups/group.interface";
 
 const Container = styled.div`
   display: grid;

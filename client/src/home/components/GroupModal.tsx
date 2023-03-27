@@ -1,7 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import styled from '@emotion/styled';
 import Modal from 'react-modal';
-import {Group, Pokemon, Provider} from "../pokemon.interface";
 import {mobileMediaQuery, Text, ToggleButton} from '@consus/react-ui-v2';
 import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
@@ -10,6 +9,8 @@ import {GroupForm} from "./GroupForm";
 import {GroupDetails} from "./GroupDetails";
 import {displayPokemon} from "../pokemon.utils";
 import {ModalContainer, modalStyles} from "./modal.layout";
+import {Group, Pokemon} from "../../groups/group.interface";
+import {Provider} from "../../providers/provider.interface";
 
 const PokemonImageContainer = styled.div`
   display: flex;

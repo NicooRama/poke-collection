@@ -6,7 +6,7 @@ import {GroupModel} from "./group.model";
 import {groupValidationSchema, pokemonValidationSchema} from "./group.validation";
 import {groupMessages} from "./group.messages";
 import {logger} from "../core/logger";
-import {updatePokemon} from "./group.controller";
+import {summary, updatePokemon} from "./group.controller";
 import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
 
 export const groupRouter = Router();
@@ -20,18 +20,12 @@ const groupController = ApiController(GroupModel, {
 
 groupRouter.use(validateToken);
 
-// groupRouter.post('', [
-//     validateBody(groupValidationSchema),
-//     addUserToBody
-// ], groupController.create);
+groupRouter.get('/summary', [], summary)
 groupRouter.patch('/:id/:pokemonName', [validateBody(pokemonValidationSchema), validateOwnership(GroupModel), addUserToBody], updatePokemon);
 groupRouter.get('', [
-    parseQueryParams,
-    addUserIdToQuery,
-    (req, res,next) => {
-        console.log(req.mongoParams);
-        next();
-    }],
+        parseQueryParams,
+        addUserIdToQuery
+    ],
     groupController.all);
 groupRouter.get('/:id', [parseQueryParams, addUserIdToQuery], groupController.find);
 groupRouter.patch('/:id', [validateBody(groupValidationSchema), validateOwnership(GroupModel), addUserToBody], groupController.update);

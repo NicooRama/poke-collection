@@ -1,11 +1,12 @@
-import {Button, LoaderWrapper} from "@consus/react-ui-v2"
+import {Button, LoaderWrapper, mobileMediaQuery} from "@consus/react-ui-v2"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms-v2";
 import styled from '@emotion/styled';
-import {Pokemon, Provider} from "../pokemon.interface";
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
+import {Pokemon} from "../../groups/group.interface";
+import {Provider} from "../../providers/provider.interface";
 
 /** @jsxImportSource @emotion/react */
 
@@ -20,8 +21,17 @@ const StyledLoaderWrapper = styled(LoaderWrapper as any)`
 `
 
 const VariantsCheckboxes = styled.div`
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
   grid-gap: ${({theme}: any) => theme.spacing.sm}px;
+  
+  ${mobileMediaQuery} {
+    grid-template-columns: 1fr 1fr;
+  }
+`
+
+const StyledFormCheckbox = styled(FormCheckbox)`
+    flex-grow: 1;
 `
 
 interface PokemonFormProps {
@@ -76,10 +86,10 @@ export const PokemonForm = ({
                             render={statusToDisplay}
                         />
                         <VariantsCheckboxes>
-                            <FormCheckbox name={'isOriginal'} label={'Es original'}/>
-                            <FormCheckbox name={'isVintage'} label={'Es vintage'}/>
-                            <FormCheckbox name={'withBox'} label={'Con caja'}/>
-                            <FormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
+                            <StyledFormCheckbox name={'isOriginal'} label={'Es original'}/>
+                            <StyledFormCheckbox name={'isVintage'} label={'Es vintage'}/>
+                            <StyledFormCheckbox name={'withBox'} label={'Con caja'}/>
+                            <StyledFormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
                         </VariantsCheckboxes>
                         <PokemonProvidersForm providers={providers}/>
                     </FormContainer>
@@ -91,21 +101,3 @@ export const PokemonForm = ({
         )}
     </Formik>
 }
-
-// <FormArray name={'provider'} onNewElement={() => ({
-//     time: null,
-//     meal: null,
-// })}>
-//     {
-//         ({index, name, AddButton, RemoveButton}) => (
-//             <div className={'drink-row'} key={index}>
-//                 <FormInput name={`${name}.time`}/>
-//                 <FormInput name={`${name}.meal`}/>
-//                 <ButtonsPanel>
-//                     <AddButton className={''}/>
-//                     <RemoveButton className={''}/>
-//                 </ButtonsPanel>
-//             </div>
-//         )
-//     }
-// </FormArray>

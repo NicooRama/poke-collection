@@ -1,11 +1,12 @@
 /** @jsxImportSource @emotion/react */
 import styled from "@emotion/styled";
-import {Group, Provider} from "../pokemon.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {Text} from '@consus/react-ui-v2';
 import {displayPokemon, getStatus} from "../pokemon.utils";
 import {ProvidersButton} from "./ProvidersButton";
+import {Group} from "../../groups/group.interface";
+import {Provider} from "../../providers/provider.interface";
 
 const Container = styled.div`
   display: grid;

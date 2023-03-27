@@ -1,10 +1,53 @@
-import {LoggedRequest, Result} from "@consus/node-core";
+import {LoggedRequest, Result, UserRequest} from "@consus/node-core";
 import {NextFunction, Response} from "express";
 import {logger} from "../core/logger";
-import {Group} from "./group.interface";
 import {GroupModel} from "./group.model";
 import {groupMessages} from "./group.messages";
 import {Types} from "mongoose";
+
+const pokemonToUpdateQuery = (pokemon: any): any => {
+    const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers'];
+    const prefixedObj = {};
+    for (const key in pokemon) {
+        if (fields.includes(key)) {
+            if (pokemon[key] !== null && pokemon[key] !== undefined) {
+                const prefixedKey = `pokemons.$.${key}`;
+                prefixedObj[prefixedKey] = pokemon[key];
+            }
+        }
+    }
+    return prefixedObj;
+}
+
+export const summary = async (req: UserRequest & LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
+    logger.info('Trying to get collection summary', {
+        req,
+        result: Result.IN_PROGRESS,
+    });
+    const result = await GroupModel.aggregate([
+        { $match: { userId: req.user._id } },
+        { $unwind: '$pokemons' },
+        { $group: { _id: '$pokemons.status', count: { $sum: 1 } } }
+    ]);
+
+    const counts = result.reduce((obj, item) => {
+        obj[item._id] = item.count;
+        return obj;
+    }, {});
+
+    const defaults = { owned: 0, pending: 0, shipped: 0 };
+    const summary = {...defaults, ...counts};
+
+    res.json({
+        ...summary,
+        total: Object.values(summary).reduce((acc: number, val: number) => acc + val, 0)
+    });
+
+    logger.info('Collection summary found successfully', {
+        req,
+        result: Result.SUCCESS,
+    });
+}
 
 export const updatePokemon = async (req: LoggedRequest, res: Response, next: NextFunction) => {
     const {id, pokemonName} = req.params;
@@ -16,35 +59,15 @@ export const updatePokemon = async (req: LoggedRequest, res: Response, next: Nex
         params,
     });
 
-    let group: Group;
-
-    try {
-        group = await GroupModel.findById(id).lean();
-    } catch (e) {
-        return next(e);
-    }
-    const index = group.pokemons.findIndex((pokemon) => pokemon.name === pokemonName);
-    if(index < 0) {
-        const error =  new Error('Doesn\'t find pokemon in the group');
-        logger.error('Doesn\'t find pokemon in the group', {
-            req,
-            error,
-            params
-        });
-        return next(error);
-    }
-
-    delete pokemon._id;
-    group.pokemons[index] = pokemon;
-
     let updatedGroup;
     try {
         updatedGroup = await GroupModel.findOneAndUpdate({
-                //@ts-ignore
+                'pokemons.name': pokemonName,
                 _id: Types.ObjectId(id),
             },
-            {$set: {...group}},
-            {new: true})
+            {
+                $set: pokemonToUpdateQuery(pokemon)
+            }, {new: true})
     } catch (error) {
         logger.error('Error found on updated pokemon', {
             req,
@@ -57,5 +80,11 @@ export const updatePokemon = async (req: LoggedRequest, res: Response, next: Nex
     res.json({
         message: groupMessages.POKEMON_UPDATE_SUCCESSFULLY,
         data: updatedGroup
+    });
+
+    logger.info('Pokemon updated successfully', {
+        req,
+        result: Result.SUCCESS,
+        params,
     });
 }

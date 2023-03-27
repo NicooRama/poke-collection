@@ -1,6 +1,6 @@
 import { StrUtils } from "@consus/js-utils";
 import {ThemeColorIndex} from "@consus/react-ui-v2";
-import {Group, Pokemon, Status} from "./pokemon.interface";
+import {Group, Pokemon, Status} from "../groups/group.interface";
 
 export const createProvider = () => ({
     name: '',
@@ -25,7 +25,7 @@ export const statusToDisplay = (status: Status) => {
 
 export const getStatus = (group: Group) => {
     if(isOwned(group)) return 'owned';
-    if(group.pokemons.some((pokemon) => pokemon.status === 'pending')) return 'pending';
+    if(group.pokemons.some((pokemon: Pokemon) => pokemon.status === 'pending')) return 'pending';
     return 'shipped';
 }
 
@@ -43,10 +43,16 @@ export const statusColorMap: Map<string, ThemeColorIndex> = new Map([
     ['pending', 'error.lighten'],
 ]);
 
+export const statusNormalColorMap: Map<string, ThemeColorIndex> = new Map([
+    ['owned', 'success.normal'],
+    ['shipped', 'warn.normal'],
+    ['pending', 'error.normal'],
+]);
+
 export const statusStrongColorMap: Map<string, ThemeColorIndex> = new Map([
-    ['owned', 'success.light'],
-    ['shipped', 'warn.light'],
-    ['pending', 'error.light'],
+    ['owned', 'success.darken'],
+    ['shipped', 'warn.darken'],
+    ['pending', 'error.darken'],
 ]);
 
 export const statusStrongestColorMap: Map<string, ThemeColorIndex> = new Map([
