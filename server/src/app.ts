@@ -13,7 +13,7 @@ import * as path from "path";
 import {groupRouter} from "./group/group.router";
 import {providerRouter} from "./provider/provider.router";
 import {userRouter} from "./user/user.router";
-import { generationRouter } from 'generations/generation.router';
+import { generationRouter } from './generations/generation.router';
 import {contactRouter} from "./contact/contact.router";
 
 export const app = express();

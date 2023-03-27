@@ -41,7 +41,7 @@ const path = __importStar(require("path"));
 const group_router_1 = require("./group/group.router");
 const provider_router_1 = require("./provider/provider.router");
 const user_router_1 = require("./user/user.router");
-const generation_router_1 = require("generations/generation.router");
+const generation_router_1 = require("./generations/generation.router");
 const contact_router_1 = require("./contact/contact.router");
 exports.app = (0, express_1.default)();
 (0, mongo_1.connectToMongo)();
