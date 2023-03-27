@@ -1,5 +1,6 @@
 import { Provider } from "../provider/provider.interface";
 export interface Group {
+    order: number;
     userId: string;
     pokemons: {
         name: string;

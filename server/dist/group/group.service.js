@@ -15,10 +15,21 @@ const all = () => __awaiter(void 0, void 0, void 0, function* () {
     return yield group_model_1.GroupModel.find({ userId: { $exists: false } }).lean().exec();
 });
 const findUntilGeneration = (generationNumber) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield group_model_1.GroupModel.find({
-        userId: { $exists: false },
-        pokemons: { $elemMatch: { 'generation.number': { $lte: generationNumber } } }
-    }).lean().exec();
+    return yield group_model_1.GroupModel.aggregate([
+        { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
+        { $unwind: '$pokemons' },
+        { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
+        {
+            $group: {
+                _id: '$_id',
+                order: { $first: '$order' },
+                userId: { $first: '$userId' },
+                pokemons: { $push: '$pokemons' },
+                providers: { $first: '$providers' },
+            },
+        },
+        { $sort: { order: 1 } },
+    ]);
 });
 exports.GroupService = {
     all,

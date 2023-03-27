@@ -28,6 +28,7 @@ const PokemonSchema = new mongoose_1.Schema({
     providers: [ProviderSchema]
 });
 exports.GroupSchema = new mongoose_1.Schema({
+    order: Number,
     userId: String,
     pokemons: [PokemonSchema],
     providers: [ProviderSchema]

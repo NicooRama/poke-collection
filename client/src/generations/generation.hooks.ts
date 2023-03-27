@@ -1,6 +1,6 @@
-import { AxiosResponse } from "axios";
+import {AxiosResponse} from "axios";
 import {useMutation, useQuery, useQueryClient} from "react-query";
-import { useHistory } from "react-router-dom";
+import {useHistory} from "react-router-dom";
 import {getGenerations, initGeneration, isInitialized} from "../core/pokemon.service";
 
 const key = 'generations';
@@ -16,16 +16,12 @@ export const useIsInitialized = () => {
     return [data, isLoading];
 }
 
-export const useInitGeneration = (): [(values: any) => Promise<AxiosResponse>, boolean]  => {
+export const useInitGeneration = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const history = useHistory();
-    const queryClient = useQueryClient();
 
     const mutation = useMutation(initGeneration, {
         onSuccess: async () => {
-            queryClient.setQueryData([initializedKey], () => true);
-            setTimeout(() => {
-                history.push('/');
-            }, 100);
+            window.location.href = '/';
         },
         onError: async () => {
             history.push('/inicializar/error')

@@ -5,10 +5,21 @@ const all = async () => {
 }
 
 const findUntilGeneration = async (generationNumber: number) => {
-    return await GroupModel.find({
-        userId: {$exists: false},
-        pokemons : { $elemMatch: {  'generation.number' : { $lte: generationNumber } } }
-    }).lean().exec();
+    return await GroupModel.aggregate([
+        { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
+        { $unwind: '$pokemons' },
+        { $match: { 'pokemons.generation.number': { $lte: generationNumber } } },
+        {
+            $group: {
+                _id: '$_id',
+                order: { $first: '$order' },
+                userId: { $first: '$userId' },
+                pokemons: { $push: '$pokemons' },
+                providers: { $first: '$providers' },
+            },
+        },
+        { $sort: { order: 1 } },
+    ])
 }
 
 export const GroupService = {

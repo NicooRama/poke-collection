@@ -34,6 +34,7 @@ const PokemonSchema: Schema = new Schema(
 
 export const GroupSchema: Schema = new Schema(
     {
+        order: Number,
         userId: String,
         pokemons: [PokemonSchema],
         providers: [ProviderSchema]

@@ -32,7 +32,7 @@ export const useGroupParams = () => {
 
     const params: any = deleteUndefinedProps({
         filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
-        sort: '_id',
+        sort: 'order',
         limit: groupsPerPage,
     });
 

@@ -39,7 +39,7 @@ const initialize = async (userId: string, generationNumber: number) => {
 
     const groups = generationNumber === 9 ? await GroupService.all() : await GroupService.findUntilGeneration(generationNumber);
 
-    await GroupModel.insertMany(groups.map((group => ({...group, _id: undefined, userId}))));
+    await GroupModel.insertMany(groups.map(((group, order) => ({...group, _id: undefined, userId, order}))));
     await ProviderService.addProvidersToUser(userId);
 }
 

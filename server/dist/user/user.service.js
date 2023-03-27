@@ -43,7 +43,7 @@ const initialize = (userId, generationNumber) => __awaiter(void 0, void 0, void 
         return;
     }
     const groups = generationNumber === 9 ? yield group_service_1.GroupService.all() : yield group_service_1.GroupService.findUntilGeneration(generationNumber);
-    yield group_model_1.GroupModel.insertMany(groups.map((group => (Object.assign(Object.assign({}, group), { _id: undefined, userId })))));
+    yield group_model_1.GroupModel.insertMany(groups.map(((group, order) => (Object.assign(Object.assign({}, group), { _id: undefined, userId, order })))));
     yield provider_service_1.ProviderService.addProvidersToUser(userId);
 });
 exports.UserService = {
