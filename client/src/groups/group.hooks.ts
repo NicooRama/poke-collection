@@ -4,9 +4,9 @@ import {Group, Status, Summary} from "./group.interface";
 import {AxiosResponse} from "axios";
 import {NotifierService} from "../shared/notifier/notifier.service";
 import {GroupMessages} from "./group.messages";
-import { deleteUndefinedProps, objectToQueryParam, ObjectUtils } from "@consus/js-utils";
+import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
 import {useQueryParams, useQueryParamValue} from "../core/router.hooks";
-import {stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
+import {extractBetween, stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
 
 const key = 'groups';
 const summaryKey = 'summary';
@@ -58,7 +58,8 @@ export const useInfiniteGroups = (): [Group[], boolean, boolean, () => void] => 
     const pages = data?.pages || [];
     const normalizedPages = pages as any[];
     const groups: Group[] = normalizedPages.length > 0 ? normalizedPages.map(page => page.items).flat() : [];
-    const normalizedFetchNextPage = fetchNextPage || (() => {});
+    const normalizedFetchNextPage = fetchNextPage || (() => {
+    });
 
     return [
         groups,
@@ -91,12 +92,12 @@ export const useUpdateGroup = (): [(values: any) => Promise<AxiosResponse>, bool
     return [mutation.mutateAsync, mutation.isLoading];
 };
 
-const updateGroup = (queryData: {pages: {items: Group[]}[]}, updatedGroup: Group) => {
+const updateGroup = (queryData: { pages: { items: Group[] }[] }, updatedGroup: Group) => {
     const pages = queryData.pages;
-    for(let i=0; i<pages.length; i++) {
+    for (let i = 0; i < pages.length; i++) {
         const page = pages[i];
         const index = page.items.findIndex((group: Group) => group._id === updatedGroup._id);
-        if(index >= 0) {
+        if (index >= 0) {
             page.items[index] = updatedGroup;
             calculatePosition(page.items[index]);
             break;
@@ -116,7 +117,21 @@ export const useUpdatePokemon = (): [(values: any) => Promise<AxiosResponse>, bo
                 summary[newStatus] = summary[newStatus] + 1;
                 return summary;
             });
-            queryClient.setQueriesData({predicate: query => query.queryKey[0] === key}, (queryData: any) => {
+            //TODO: crear otra "setquery" que sea por estado y actualizar ese grupo en los estados
+            queryClient.invalidateQueries({
+                predicate: query => {
+                    const partOne = query?.queryKey[0];
+                    const partTwo = (query?.queryKey[1] as any)?.params?.filters;
+                    const statusToken = 'pokemons.status';
+                    return partOne && partTwo && partTwo.includes(statusToken);
+                }
+            });
+            //TODO: agregar para que no modifique las query con estado
+            queryClient.setQueriesData({
+                predicate: query => {
+                    return query.queryKey[0] === key
+                }
+            }, (queryData: any) => {
                 return updateGroup(queryData, res.data)
             });
             NotifierService.showSuccess(res.message);

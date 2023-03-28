@@ -22,11 +22,15 @@ export const LeftColumn = styled.div`
 `
 
 export const VariantsContainer = styled.div`
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-gap: 12px;
   align-items: center;
+  
+  ${mobileMediaQuery} {
+    grid-template-columns: 1fr 1fr;
+  }
 `
-
 export const SearchContainer = styled.div`
   display: grid;
   grid-template-columns: 1fr auto auto;

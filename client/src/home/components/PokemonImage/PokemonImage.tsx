@@ -1,4 +1,6 @@
 /** @jsxImportSource @emotion/react */
+import { mobileMediaQuery } from '@consus/react-ui-v2';
+import { css } from '@emotion/react';
 import styled from '@emotion/styled';
 import { useState } from 'react';
 import loadingImg from './defaultPokemon.png';
@@ -8,19 +10,27 @@ interface Props {
     alt: string;
 }
 
+const size = css`
+  height: 85px;
+  min-width: 85px;
+  max-width: 85px;
+
+  @media (max-width: 320px) {
+    height: 120px;
+    width: 120px;
+    max-width: 120px;
+  }
+`
+
 const LoadingImage = styled.img`
   display: flex;
   margin: 0 auto;
   filter: brightness(3) grayscale(1);
-  height: 85px;
-  min-width: 85px;
-  max-width: 85px;
+  ${size};
 `
 
 const PokeImage = styled.img<{loaded: boolean}>`
-  height: 85px;
-  min-width: 85px;
-  max-width: 85px;
+  ${size};
   display: ${({loaded}) => loaded ? 'flex' : 'none'};
   margin: 0 auto;
 `
