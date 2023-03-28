@@ -26,7 +26,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.server = exports.app = void 0;
+exports.app = void 0;
 const express_1 = __importDefault(require("express"));
 const compression_1 = __importDefault(require("compression"));
 const body_parser_1 = __importDefault(require("body-parser"));
@@ -66,7 +66,7 @@ exports.app.get(`**`, (req, res) => {
 exports.app.use((0, node_core_2.createErrorHandlerMiddleware)(logger_1.logger));
 exports.app.use((0, error_middleware_1.createPokemonCollectionApiErrorHandler)(logger_1.logger));
 (0, node_core_2.uncaughtExceptionHandler)(logger_1.logger);
-exports.server = exports.app.listen(config_1.config.port, () => {
+exports.app.listen(config_1.config.port, () => {
     logger_1.logger.info(`App listening in port: ${config_1.config.port}`, {
         action: 'SERVER_START',
         result: node_core_1.Result.SUCCESS,

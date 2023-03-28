@@ -46,7 +46,7 @@ app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);
 
-export const server = app.listen(config.port, () => {
+app.listen(config.port, () => {
     logger.info(`App listening in port: ${config.port}`, {
         action: 'SERVER_START',
         result: Result.SUCCESS,
