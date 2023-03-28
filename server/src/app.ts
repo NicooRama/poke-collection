@@ -16,7 +16,7 @@ import {userRouter} from "./user/user.router";
 import { generationRouter } from './generations/generation.router';
 import {contactRouter} from "./contact/contact.router";
 
-export const app = express();
+const app = express();
 connectToMongo();
 
 app.use(logId);

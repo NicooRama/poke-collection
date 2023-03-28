@@ -26,7 +26,6 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.app = void 0;
 const express_1 = __importDefault(require("express"));
 const compression_1 = __importDefault(require("compression"));
 const body_parser_1 = __importDefault(require("body-parser"));
@@ -43,30 +42,30 @@ const provider_router_1 = require("./provider/provider.router");
 const user_router_1 = require("./user/user.router");
 const generation_router_1 = require("./generations/generation.router");
 const contact_router_1 = require("./contact/contact.router");
-exports.app = (0, express_1.default)();
+const app = (0, express_1.default)();
 (0, mongo_1.connectToMongo)();
-exports.app.use(node_core_1.logId);
-exports.app.use((0, cors_1.default)({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
-exports.app.use((0, compression_1.default)());
-exports.app.use(body_parser_1.default.urlencoded({ extended: false }));
-exports.app.use(body_parser_1.default.json({ limit: '50mb' }));
-exports.app.use('/api/users', user_router_1.userRouter);
-exports.app.use('/api/providers', provider_router_1.providerRouter);
-exports.app.use('/api/groups', group_router_1.groupRouter);
-exports.app.use('/api/generations', generation_router_1.generationRouter);
-exports.app.use('/api/contact', contact_router_1.contactRouter);
-exports.app.get("/api/health", (_, res) => {
+app.use(node_core_1.logId);
+app.use((0, cors_1.default)({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
+app.use((0, compression_1.default)());
+app.use(body_parser_1.default.urlencoded({ extended: false }));
+app.use(body_parser_1.default.json({ limit: '50mb' }));
+app.use('/api/users', user_router_1.userRouter);
+app.use('/api/providers', provider_router_1.providerRouter);
+app.use('/api/groups', group_router_1.groupRouter);
+app.use('/api/generations', generation_router_1.generationRouter);
+app.use('/api/contact', contact_router_1.contactRouter);
+app.get("/api/health", (_, res) => {
     res.json({ status: "UP" });
 });
-exports.app.use(express_1.default.static(path.join(__dirname, '../../client/build')));
-exports.app.use(`/`, express_1.default.static(path.join(__dirname, '../../client/build')));
-exports.app.get(`**`, (req, res) => {
+app.use(express_1.default.static(path.join(__dirname, '../../client/build')));
+app.use(`/`, express_1.default.static(path.join(__dirname, '../../client/build')));
+app.get(`**`, (req, res) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
 });
-exports.app.use((0, node_core_2.createErrorHandlerMiddleware)(logger_1.logger));
-exports.app.use((0, error_middleware_1.createPokemonCollectionApiErrorHandler)(logger_1.logger));
+app.use((0, node_core_2.createErrorHandlerMiddleware)(logger_1.logger));
+app.use((0, error_middleware_1.createPokemonCollectionApiErrorHandler)(logger_1.logger));
 (0, node_core_2.uncaughtExceptionHandler)(logger_1.logger);
-exports.app.listen(config_1.config.port, () => {
+app.listen(config_1.config.port, () => {
     logger_1.logger.info(`App listening in port: ${config_1.config.port}`, {
         action: 'SERVER_START',
         result: node_core_1.Result.SUCCESS,
