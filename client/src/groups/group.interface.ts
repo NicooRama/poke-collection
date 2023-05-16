@@ -3,6 +3,7 @@ import {Provider} from "../providers/provider.interface";
 export type Position = 'unique' | 'first' | 'last' | 'middle';
 export type Status = 'owned' | 'shipped' | 'pending';
 export const statusList = ['owned', 'shipped', 'pending'];
+export const typeList = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
 
 export interface Pokemon {
     name: string;
@@ -21,6 +22,10 @@ export interface Summary {
     owned: number;
     shipped: number;
     pending: number;
+    isBootLeg: number;
+    isOriginal: number;
+    isVintage: number;
+    withBox: number;
 }
 
 export interface Group {

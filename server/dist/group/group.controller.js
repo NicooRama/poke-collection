@@ -15,6 +15,7 @@ const logger_1 = require("../core/logger");
 const group_model_1 = require("./group.model");
 const group_messages_1 = require("./group.messages");
 const mongoose_1 = require("mongoose");
+const group_interface_1 = require("./group.interface");
 const pokemonToUpdateQuery = (pokemon) => {
     const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers'];
     const prefixedObj = {};
@@ -33,18 +34,24 @@ const summary = (req, res, next) => __awaiter(void 0, void 0, void 0, function* 
         req,
         result: node_core_1.Result.IN_PROGRESS,
     });
+    const statusList = Object.values(group_interface_1.Status);
+    const statusGroupConditions = statusList.reduce((acum, status) => (Object.assign(Object.assign({}, acum), { [status]: { $sum: { $cond: [{ $eq: ['$pokemons.status', status] }, 1, 0] } } })), {});
+    const conditions = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
+    const countFields = conditions.reduce((acum, condition) => (Object.assign(Object.assign({}, acum), { [condition]: { $sum: { $cond: [`$pokemons.${condition}`, 1, 0] } } })), {});
     const result = yield group_model_1.GroupModel.aggregate([
         { $match: { userId: req.user._id } },
         { $unwind: '$pokemons' },
-        { $group: { _id: '$pokemons.status', count: { $sum: 1 } } }
+        {
+            $group: Object.assign(Object.assign({ _id: null }, statusGroupConditions), countFields),
+        },
     ]);
-    const counts = result.reduce((obj, item) => {
-        obj[item._id] = item.count;
-        return obj;
-    }, {});
-    const defaults = { owned: 0, pending: 0, shipped: 0 };
-    const summary = Object.assign(Object.assign({}, defaults), counts);
-    res.json(Object.assign(Object.assign({}, summary), { total: Object.values(summary).reduce((acc, val) => acc + val, 0) }));
+    const defaultCounts = {};
+    statusList.reduce((acum, status) => (Object.assign(Object.assign({}, acum), { [status]: 0 })), defaultCounts);
+    conditions.reduce((acum, condition) => (Object.assign(Object.assign({}, acum), { [condition]: 0 })), defaultCounts);
+    const summary = result.length > 0 ? result[0] : defaultCounts;
+    res.json(Object.assign(Object.assign({}, summary), { total: Object.keys(summary).reduce((acum, key) => {
+            return statusList.some(status => status === key) ? summary[key] + acum : acum;
+        }, 0) }));
     logger_1.logger.info('Collection summary found successfully', {
         req,
         result: node_core_1.Result.SUCCESS,

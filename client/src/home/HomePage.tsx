@@ -1,4 +1,4 @@
-import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle} from "@consus/react-ui-v2";
+import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle, Text} from "@consus/react-ui-v2";
 import styled from "@emotion/styled";
 import {useEffect, useState} from "react";
 import {PokemonCard} from "./components/PokemonCard";
@@ -21,6 +21,11 @@ import {GroupSkeletons} from "../groups/components/GroupSkeletons";
 const TotalChartCard = styled(Card)`
   width: fill-available;
   box-shadow: none;
+`
+
+const SummaryTypesCard = styled(TotalChartCard)`
+    display: grid;
+  gap: ${({theme}: any) => theme.spacing.xxs}px;
 `
 
 export const HomePage = () => {
@@ -81,9 +86,17 @@ export const HomePage = () => {
     return (<Container>
         <LeftColumn>
             {
-                loadingSummary ? <SkeletonSquare width={'252px'} height={'134px'}/> : <TotalChartCard>
+                loadingSummary ? <SkeletonSquare width={'244px'} height={'134px'}/> : <TotalChartCard>
                     <TotalChart summary={summary}/>
                 </TotalChartCard>
+            }
+            {
+                loadingSummary ? <SkeletonSquare width={'244px'} height={'114px'}/> : <SummaryTypesCard>
+                    <Text size={'xs'}>Originales: {summary.isOriginal}</Text>
+                    <Text size={'xs'}>Bootlegs: {summary.isBootLeg}</Text>
+                    <Text size={'xs'}>Vintage: {summary.isVintage}</Text>
+                    <Text size={'xs'}>Con caja: {summary.withBox}</Text>
+                </SummaryTypesCard>
             }
             <DonationButton/>
         </LeftColumn>

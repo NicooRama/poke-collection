@@ -4,6 +4,7 @@ import {logger} from "../core/logger";
 import {GroupModel} from "./group.model";
 import {groupMessages} from "./group.messages";
 import {Types} from "mongoose";
+import {Status} from "./group.interface";
 
 const pokemonToUpdateQuery = (pokemon: any): any => {
     const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers'];
@@ -24,23 +25,46 @@ export const summary = async (req: UserRequest & LoggedRequest, res: Response, n
         req,
         result: Result.IN_PROGRESS,
     });
+    const statusList = Object.values(Status);
+    const statusGroupConditions = statusList.reduce((acum, status) => ({
+        ...acum,
+        [status]: {$sum: {$cond: [{$eq: ['$pokemons.status', status]}, 1, 0]}},
+    }), {});
+
+    const conditions = ['isBootLeg', 'isOriginal', 'isVintage','withBox'];
+    const countFields = conditions.reduce((acum, condition) => ({
+        ...acum,
+        [condition]: {$sum: {$cond: [`$pokemons.${condition}`, 1, 0]}},
+    }), {});
     const result = await GroupModel.aggregate([
-        { $match: { userId: req.user._id } },
-        { $unwind: '$pokemons' },
-        { $group: { _id: '$pokemons.status', count: { $sum: 1 } } }
+        {$match: {userId: req.user._id}},
+        {$unwind: '$pokemons'},
+        {
+            $group: {
+                _id: null,
+                ...statusGroupConditions,
+                ...countFields,
+            },
+        },
     ]);
 
-    const counts = result.reduce((obj, item) => {
-        obj[item._id] = item.count;
-        return obj;
-    }, {});
+    const defaultCounts = {};
+    statusList.reduce((acum, status) => ({
+        ...acum,
+        [status]: 0
+    }), defaultCounts);
+    conditions.reduce((acum, condition) => ({
+        ...acum,
+        [condition]: 0
+    }), defaultCounts);
 
-    const defaults = { owned: 0, pending: 0, shipped: 0 };
-    const summary = {...defaults, ...counts};
+    const summary = result.length > 0 ? result[0] : defaultCounts;
 
     res.json({
         ...summary,
-        total: Object.values(summary).reduce((acc: number, val: number) => acc + val, 0)
+        total: Object.keys(summary).reduce((acum, key) => {
+            return statusList.some(status => status === key) ? summary[key] + acum : acum;
+        }, 0)
     });
 
     logger.info('Collection summary found successfully', {

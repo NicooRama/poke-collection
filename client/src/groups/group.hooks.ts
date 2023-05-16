@@ -1,6 +1,6 @@
 import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "react-query";
 import {calculatePosition, GroupService, groupsPerPage} from "./group.service";
-import {Group, Status, Summary} from "./group.interface";
+import {Group, Status, Summary, typeList} from "./group.interface";
 import {AxiosResponse} from "axios";
 import {NotifierService} from "../shared/notifier/notifier.service";
 import {GroupMessages} from "./group.messages";
@@ -81,7 +81,6 @@ export const useUpdateGroup = (): [(values: any) => Promise<AxiosResponse>, bool
     const queryClient = useQueryClient();
     const mutation = useMutation(GroupService.update, {
         onSuccess: async (res) => {
-            console.log('entree');
             queryClient.invalidateQueries({queryKey: [key]});
             NotifierService.showSuccess(res.data.message);
         },
@@ -115,6 +114,15 @@ export const useUpdatePokemon = (): [(values: any) => Promise<AxiosResponse>, bo
                 const newStatus = sentData.pokemon.status as Status;
                 summary[prevStatus] = summary[prevStatus] - 1;
                 summary[newStatus] = summary[newStatus] + 1;
+                typeList.forEach((type) => {
+                    const prevType = sentData.prevPokemonState[type];
+                    const newType = sentData.pokemon[type];
+                    if(!prevType && newType) {
+                        summary[type] = summary[type] + 1;
+                    } else if(prevType && !newType) {
+                        summary[type] = summary[type] - 1;
+                    }
+                })
                 return summary;
             });
             //TODO: crear otra "setquery" que sea por estado y actualizar ese grupo en los estados

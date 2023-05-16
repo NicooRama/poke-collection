@@ -1,4 +1,9 @@
 import { Provider } from "../provider/provider.interface";
+export declare enum Status {
+    owned = "owned",
+    shipped = "shipped",
+    pending = "pending"
+}
 export interface Group {
     order: number;
     userId: string;
@@ -9,7 +14,7 @@ export interface Group {
         isOriginal: boolean;
         isVintage: boolean;
         withBox: boolean;
-        status: 'owned' | 'shipped' | 'pending';
+        status: Status;
         providers: Provider[];
     }[];
     providers: Provider[];

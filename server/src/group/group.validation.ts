@@ -1,6 +1,7 @@
 import Joi from "joi";
 import {metadataSchema, timemstampSchema} from "@consus/node-core";
 import {generationValidationSchema} from "../generations/generation.validation";
+import {Status} from "./group.interface";
 
 export const pokemonValidationSchema = Joi.object({
     userId: Joi.string(),
@@ -12,7 +13,7 @@ export const pokemonValidationSchema = Joi.object({
     isOriginal: Joi.boolean(),
     isVintage: Joi.boolean(),
     withBox: Joi.boolean(),
-    status: Joi.string().valid('owned', 'shipped', 'pending'),
+    status: Joi.string().valid(...Object.values(Status)),
     generation: generationValidationSchema,
     providers: Joi.array(),
     ...metadataSchema,
