@@ -1,13 +1,14 @@
 {
   "compilerOptions": {
-    "target": "es6",
+    "target": "es2020",
     "module": "commonjs",
     "outDir": "dist",
     "sourceMap": true,
     "inlineSources": true,
     "esModuleInterop": true,
     "baseUrl": "./src",
-    "declaration": true
+    "declaration": true,
+    "allowJs": true
   },
   "include": ["src/**/*.ts"],
   "exclude": ["src/data.migration.ts","node_modules", ".vscode", ".idea", "src/**/*.test.ts"]
