@@ -1,7 +1,7 @@
 import {authenticationService} from "./authentication.service";
+import {NotifierService} from "../shared/notifier.service";
 import {history} from "../shared/history";
 import {messages} from "../core/messages";
-import {NotifierService} from "../shared/notifier.service";
 
 export const sendActivationEmail = async (email: string) => {
     let response;

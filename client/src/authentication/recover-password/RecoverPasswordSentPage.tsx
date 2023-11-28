@@ -1,4 +1,3 @@
-
 import {RecoverPasswordEmailSentPage} from "@consus/react-forms";
 import {LocationDescriptorObject} from "history";
 import {useLocation} from "react-router-dom";

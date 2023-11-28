@@ -1,5 +1,3 @@
-
-
 import { Container, Loader, ResultMessage } from "@consus/react-ui";
 import { activateAccount } from "../authentication.actions";
 import {useEffect, useState} from "react";

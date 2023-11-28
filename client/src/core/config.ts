@@ -1,3 +1,3 @@
 export const config = {
-    authenticationApiUrl: process.env.REACT_APP_AUTHENTICATION_API,
+    authenticationApiUrl: import.meta.env.VITE_AUTHENTICATION_API,
 }

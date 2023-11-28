@@ -1,5 +1,3 @@
-
-
 import { SignUpForm } from "@consus/react-forms";
 import { Container } from "@consus/react-ui";
 import {signUp} from "../authentication.actions";

@@ -1,17 +1,16 @@
 import React from 'react';
-import './App.css';
 import {ThemeProvider} from "styled-components";
 import {theme} from "./theme";
 import {ToastContainer} from "react-toastify";
 import {ConsusGlobalStyles, SidebarProvider, toastContainerConfig} from "@consus/react-ui";
 import {ConsusFormGlobalStyles} from "@consus/react-forms";
 import {Routes} from './routes';
-// @ts-ignore
+import 'react-toastify/dist/ReactToastify.css';
 import './shared/dateformat.spanish';
 import {PokeCollectionSidebar} from "./core/PokeCollectionSidebar";
 import {QueryClient, QueryClientProvider} from 'react-query';
 import {ErrorBoundary} from 'react-error-boundary';
-import {ErrorPage} from "./shared/components/ErrorPage/ErrorPage";
+import {ErrorPage} from "@consus/react-ui";
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -29,7 +28,7 @@ function App() {
             <ThemeProvider theme={theme}>
                 <QueryClientProvider client={queryClient}>
                     <SidebarProvider>
-                        <PokeCollectionSidebar/>
+                        <PokeCollectionSidebar />
                         <ToastContainer {...toastContainerConfig as any} />
                         <ConsusGlobalStyles/>
                         <ConsusFormGlobalStyles/>

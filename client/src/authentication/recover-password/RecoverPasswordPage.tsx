@@ -1,5 +1,3 @@
-
-
 import { RecoverPasswordEmailPage } from "@consus/react-forms";
 import {sendRecoverPasswordEmail} from "../authentication.actions";
 

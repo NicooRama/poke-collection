@@ -1,5 +1,3 @@
-
-
 import { ActivateAccountEmailPage } from "@consus/react-forms";
 import { sendActivationEmail } from "../authentication.actions";
 

@@ -1,5 +1,3 @@
-
-
 import { useEffect } from "react";
 import { logout } from "../authentication.actions";
 

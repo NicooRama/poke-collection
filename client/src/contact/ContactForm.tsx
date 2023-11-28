@@ -19,7 +19,7 @@ interface ContactFormProps {
 }
 
 const validationSchema = () => Yup.object().shape({
-    email: StandardValidations.mail() as any,
+    email: StandardValidations.mail(),
     reason: Yup.string().required('Debe ingresar un motivo de contacto'),
     description: Yup.string().required('Debe ingresar una descripción')
 });

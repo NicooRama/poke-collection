@@ -1,5 +1,3 @@
-
-
 import { useLocation } from "react-router-dom";
 import {LocationDescriptorObject} from "history";
 import { ActivationEmailSentPage } from "@consus/react-forms";

@@ -2,7 +2,6 @@ import {Container} from '@consus/react-ui';
 import styled from 'styled-components';
 import React from 'react';
 
-
 const Section = styled.div`
   p {
     > p {
