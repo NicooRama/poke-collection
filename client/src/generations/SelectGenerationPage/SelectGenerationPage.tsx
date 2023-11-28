@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import {
     Text,
     ButtonWrapper,
@@ -7,7 +7,7 @@ import {
     SkeletonLoader,
     LoaderWrapper,
     Button
-} from '@consus/react-ui-v2';
+} from '@consus/react-ui';
 import styled from '@emotion/styled';
 import {useGenerations, useInitGeneration} from "../generation.hooks";
 import {GenerationCard} from "../components/GenerationCard";

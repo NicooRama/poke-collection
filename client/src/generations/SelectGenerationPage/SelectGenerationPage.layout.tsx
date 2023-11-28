@@ -1,4 +1,4 @@
-import { mobileMediaQuery } from "@consus/react-ui-v2"
+import { mobileMediaQuery } from "@consus/react-ui"
 import styled from "@emotion/styled"
 
 export const CardsContainer = styled.div`

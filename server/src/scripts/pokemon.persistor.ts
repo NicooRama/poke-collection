@@ -1,48 +1,52 @@
 import {connectToMongo} from "../core/mongo";
-import axios, {AxiosResponse} from 'axios';
-import {Generation} from "../generations/generation.interface";
-import {GenerationService} from "../generations/generation.service";
 import {PokemonService} from "../pokemon/pokemon.service";
+import {getPokemonFamilyInfo} from "../pokemon/api/pokemonApi.service";
 
-const findGeneration = (generations: Generation[], pokemonId: number) => {
-    for(let i=0; i<generations.length;i++) {
-        if(pokemonId <= generations[i].lastPokemon) {
-            return generations[i];
-        }
-    };
-    return generations[generations.length - 1];
+const sleep = (seconds: number) => {
+    return new Promise(resolve => setTimeout(resolve, seconds * 1000));
 }
 
 const main = async () => {
     await connectToMongo();
 
-    const generations: Generation[] = await GenerationService.all();
-    generations.sort((a, b) => a.number - b.number);
-
     const ids = [...(Array(1010)).keys()];
     ids.shift();
-    console.log("Looking for chains data");
+    console.log("Looking for pokemons data");
 
     for(let i=0; i<ids.length; i++) {
         const id = ids[i];
+
+        if(await PokemonService.exists(id)) {
+            console.log(`Pokemon ${[id]} already persisted`);
+            continue;
+        }
+
         console.log(`Looking for pokemon [${id}]`)
-        let response: AxiosResponse;
+        let pokemonFamily;
         try {
-            response = await axios.get(`https://pokeapi.co/api/v2/pokemon/${id}`)
+            pokemonFamily = await getPokemonFamilyInfo(id);
         } catch (e) {
-            console.log(`Error found looking for pokemon ${[id]}`);
+            console.log(`Error found looking for family pokemon ${[id]}`);
             continue;
         }
-        const pokemon = response.data;
-        pokemon.generation = findGeneration(generations, id);
-        console.log(`Persisting pokemon [${pokemon.id}]`);
-        try {
-            await PokemonService.save(pokemon);
-        } catch (e) {
-            console.log(`Error found persisting pokemon ${[pokemon.id]}`);
-            continue;
+
+        for(let i=0; i<pokemonFamily.length; i++) {
+            const pokemon = pokemonFamily[i];
+            console.log(`Persisting pokemon [${pokemon.id}]`);
+            if(await PokemonService.exists(pokemon.id)) {
+                console.log(`Pokemon ${[pokemon.id]} already persisted`);
+                continue;
+            }
+            try {
+                await PokemonService.save(pokemon);
+            } catch (e) {
+                console.log(`Error found persisting pokemon ${[pokemon.id]}`);
+                continue;
+            }
+            console.log(`Pokemon ${[pokemon.id]} persisted successfully`);
         }
-        console.log(`Pokemon ${[pokemon.id]} persisted successfully`);
+
+        await sleep(0.5);
     }
 };
 

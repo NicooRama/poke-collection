@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
 
-import {Text} from "@consus/react-ui-v2";
+
+import {Text} from "@consus/react-ui";
 import styled from "@emotion/styled";
 import {Provider} from "../../providers/provider.interface";
 import {StatusText} from "./StatusText";

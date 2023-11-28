@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+
 import styled from '@emotion/styled';
 import {SearchContainer, VariantsContainer} from "./homePaye.layout";
 import {statusColorMap, statusStrongColorMap, statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
-import { Checkbox, TagList, ThemeColorIndex } from '@consus/react-ui-v2';
+import { Checkbox, TagList, ThemeColorIndex } from '@consus/react-ui';
 import { getIn } from 'formik';
 import {Status, statusList} from "../../groups/group.interface";
 import {PokemonFilterName} from "../../groups/components/PokemonFilterName";

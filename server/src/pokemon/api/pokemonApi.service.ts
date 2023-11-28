@@ -1,18 +1,23 @@
-import PokeAPI from "pokedex-promise-v2";
 import {Pokemon, regionTypes} from "../pokemon.interface";
+import axios from 'axios';
 
-const Pokedex = new PokeAPI();
+const api = axios.create({
+    baseURL: 'https://pokeapi.co/api/v2',
+});
 
-export const getPokemon = async (id: number): Promise<PokeAPI.Pokemon> => {
-    return await Pokedex.getPokemonByName(id);
+export const getPokemon = async (idOrName: string | number): Promise<any> => {
+    const response = await api.get(`/pokemon/${idOrName}`);
+    return response.data
 }
 
-export const getSpecie = async (id: number): Promise<PokeAPI.PokemonSpecies> => {
-    return await Pokedex.getPokemonSpeciesByName(id);
+export const getSpecie = async (idOrName: number): Promise<any> => {
+    const response = await api.get(`/pokemon-species/${idOrName}`);
+    return response.data
 }
 
-export const getEvolutionChain = async (id: number): Promise<PokeAPI.EvolutionChain> => {
-    return await Pokedex.getEvolutionChainById(id);
+export const getEvolutionChain = async (idOrName: number): Promise<any> => {
+    const response = await api.get(`/evolution-chain/${idOrName}`);
+    return response.data
 }
 
 const buildEvolutionFamilyIds = (evolutionChain, family: number[]) => {
@@ -33,10 +38,10 @@ export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
     const evolutionChain = await getEvolutionChain(Number(evolutionChainId));
 
     const evolutionOrderedIds = buildEvolutionFamilyIds(evolutionChain.chain, []);
-    const species: PokeAPI.PokemonSpecies[] = await Promise.all(evolutionOrderedIds.map(async (pokemonId) => {
+    const species: any[] = await Promise.all(evolutionOrderedIds.map(async (pokemonId) => {
         return await getSpecie(pokemonId);
     }));
-    const pokemons: PokeAPI.Pokemon[] = await Promise.all(evolutionOrderedIds.map(async (pokemonId) => {
+    const pokemons: any[] = await Promise.all(evolutionOrderedIds.map(async (pokemonId) => {
         return await getPokemon(pokemonId);
     }));
     species.sort((a, b) => evolutionOrderedIds.indexOf(a.id) - evolutionOrderedIds.indexOf(b.id));
@@ -92,15 +97,15 @@ export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
 
 const getRegionGeneration = (region: string) => {
     if(region === 'alola') return 7;
-    if(region === 'galar') return 8;
+    if(region === 'galar' || region === 'hisui') return 8;
     return 0;
 }
 
-const getRegionVariant = (specie: PokeAPI.PokemonSpecies, region: string): PokeAPI.Variety => {
+const getRegionVariant = (specie: any, region: string): any => {
     return specie.varieties.find((variety) => variety.pokemon.name.endsWith(region));
 }
 
-const hasOtherRegionVariants = (specie: PokeAPI.PokemonSpecies): boolean => {
+const hasOtherRegionVariants = (specie: any): boolean => {
     return specie.varieties.some((variety) => regionTypes.some((region) => variety.pokemon.name.endsWith(region)));
 }
 

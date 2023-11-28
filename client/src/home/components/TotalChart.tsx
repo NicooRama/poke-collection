@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
 
-import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui-v2';
+
+import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui';
 import {Cell, Pie, PieChart} from "recharts";
 import {statusNormalColorMap, statusStrongestColorMap} from "../pokemon.utils";
 import {useTheme} from '@emotion/react';

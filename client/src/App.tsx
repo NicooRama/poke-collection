@@ -3,8 +3,8 @@ import './App.css';
 import {ThemeProvider} from "@emotion/react";
 import {theme} from "./theme";
 import {ToastContainer} from "react-toastify";
-import {ConsusGlobalStyles, SidebarProvider, toastContainerConfig} from "@consus/react-ui-v2";
-import {ConsusFormGlobalStyles} from "@consus/react-forms-v2";
+import {ConsusGlobalStyles, SidebarProvider, toastContainerConfig} from "@consus/react-ui";
+import {ConsusFormGlobalStyles} from "@consus/react-forms";
 import {Routes} from './routes';
 // @ts-ignore
 import './shared/dateformat.spanish';

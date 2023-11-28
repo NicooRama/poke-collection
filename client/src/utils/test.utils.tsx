@@ -1,7 +1,7 @@
 import {ThemeProvider} from "@emotion/react";
 import {render} from '@testing-library/react';
 import React, {ReactElement} from 'react';
-import {ConsusTheme} from "@consus/react-ui-v2";
+import {ConsusTheme} from "@consus/react-ui";
 import {Router} from "react-router-dom";
 import {history} from "../shared/history";
 
@@ -162,6 +162,11 @@ export const testTheme: ConsusTheme = {
         x2: 64,
         x3: 96,
         x4: 128,
+    },
+    breakpoints: {
+        mobile: {
+            max: 991,
+        }
     }
 }
 

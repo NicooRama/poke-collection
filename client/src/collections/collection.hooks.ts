@@ -1,0 +1,102 @@
+import {useMutation, useQuery, useQueryClient} from "react-query";
+import {useQueryParams, useQueryParamValue} from "@consus/react-ui";
+import {CollectionService} from "./collection.service";
+import {deleteUndefinedProps, objectToQueryParam} from "@consus/js-utils";
+import {ObjectUtils} from "@consus/js-utils";
+import {Collection} from "./collection.interface";
+import {AxiosResponse} from "axios";
+import {useHistory} from "react-router-dom";
+import {NotifierService} from "../shared/notifier.service";
+import {CollectionMessages} from "./collection.messages";
+
+const key = 'collections';
+
+export const useCollection = (id: string): [Collection, boolean] => {
+    const {data, isLoading} = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(null)
+        return CollectionService.find(id)
+    });
+    return [data, isLoading]
+}
+
+export const useSaveCollection = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const history = useHistory();
+    const mutation = useMutation(CollectionService.create, {
+        onSuccess: async (res) => {
+            const collection = res.data.data;
+            queryClient.invalidateQueries({ queryKey: [key] });
+            history.push(`/collections/${collection._id}`);
+        },
+        onError: async(error: any) => {
+            const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
+            if (invalidBodyAttributes?.length >= 0 && invalidBodyAttributes[0].reason === "is already in use") {
+                NotifierService.showError(invalidBodyAttributes[0].name === 'name' && CollectionMessages.NAME_ALREADY_IN_USE);
+                return;
+            }
+            NotifierService.showError(CollectionMessages.SAVE_ERROR);
+        }
+    })
+    return [mutation.mutateAsync, mutation.isLoading];
+}
+
+export const useRemoveCollection = (): [(id: string) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient()
+    const mutation = useMutation(CollectionService.delete, {
+        //@ts-ignore
+        onSuccess: async (res, id) => {
+            await queryClient.invalidateQueries({
+                predicate: query =>
+                    query.queryKey[0] === key && query.queryKey[1]!== id,
+            });
+        },
+        onError: async () => {
+            NotifierService.showError(CollectionMessages.REMOVE_ERROR);
+        }
+    });
+    return [mutation.mutateAsync, mutation.isLoading]
+}
+
+export const useUpdateCollection = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const history = useHistory();
+    const mutation = useMutation(CollectionService.update, {
+        onSuccess: async (res) => {
+            const collection = res.data.data;
+            queryClient.invalidateQueries({ queryKey: [key] });
+            history.push(`/collections/${collection._id}`);
+        },
+        onError: async(error: any) => {
+            const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
+            if (invalidBodyAttributes?.length >= 0 && invalidBodyAttributes[0].reason === "is already in use") {
+                NotifierService.showError(invalidBodyAttributes[0].name === 'name' && CollectionMessages.NAME_ALREADY_IN_USE);
+                return;
+            }
+            NotifierService.showError(CollectionMessages.UPDATE_ERROR);
+        }
+    })
+    return [mutation.mutateAsync, mutation.isLoading];
+}
+
+export const useCollections = () => {
+    const {name} = useQueryParams();
+    const filters: any = deleteUndefinedProps({
+        name: name || undefined,
+    });
+
+    const params: any = deleteUndefinedProps({
+        filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
+        sort: 'name',
+    })
+
+    const {data, isLoading} = useQuery([key, {filters}], () => CollectionService.all(params));
+    return [data || [], isLoading]
+}
+
+export const useSelectedCollection = (id: string) => {
+    const {data, isLoading} = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(null)
+        return CollectionService.find(id)
+    });
+    return [data, isLoading]
+}

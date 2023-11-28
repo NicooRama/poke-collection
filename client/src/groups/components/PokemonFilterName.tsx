@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+
 import {useEffect, useState } from 'react';
 import {useSearchedName} from "../group.hooks";
 import {useDebounceFilterName} from "../../shared/hooks/useDebounceFilterName";
-import {Input, scrollToTop } from '@consus/react-ui-v2';
+import {Input, scrollToTop } from '@consus/react-ui';
 
 export const PokemonFilterName = () => {
     const initialName = useSearchedName() as string;

@@ -1,8 +1,8 @@
-/** @jsxImportSource @emotion/react */
+
 import styled from "@emotion/styled";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
-import {Text} from '@consus/react-ui-v2';
+import {Text} from '@consus/react-ui';
 import {displayPokemon, getStatus} from "../pokemon.utils";
 import {ProvidersButton} from "./ProvidersButton";
 import {Group} from "../../groups/group.interface";

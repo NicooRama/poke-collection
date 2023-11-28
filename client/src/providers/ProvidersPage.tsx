@@ -1,10 +1,5 @@
-/** @jsxImportSource @emotion/react */
-
-import {Card, Container, List, mobileMediaQuery, NotFound, SkeletonList, SkeletonLoader, SkeletonSquare} from "@consus/react-ui-v2";
-import styled from "@emotion/styled";
-import {useEffect, useState} from "react";
-import {NewEntityCard} from "../shared/components/new-entity-card/NewEntityCard";
-import {SelectEntityCard} from "../shared/components/select-entity/SelectEntityCard";
+import {Card, Container, List, mobileMediaQuery, NewEntityCard, NotFound,
+    SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare} from "@consus/react-ui";
 import {Provider} from "./provider.interface";
 import {ProviderCard} from "./components/ProviderCard";
 import {ProviderForm} from "./components/ProviderForm";
@@ -18,6 +13,7 @@ import {
     useSelectedProvider,
     useUpdateProvider
 } from "./provider.hooks";
+import styled from "styled-components";
 
 const StyledContainer = styled(Container)`
   display: grid;

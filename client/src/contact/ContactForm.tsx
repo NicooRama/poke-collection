@@ -1,11 +1,11 @@
-import {Button, fontAwesomeToIcon, FormFrame, LoaderWrapper} from "@consus/react-ui-v2"
+import {Button, fontAwesomeToIcon, FormFrame, LoaderWrapper} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import styled from '@emotion/styled';
-import {FormInput, FormSelect, FormTextArea, StandardValidations} from "@consus/react-forms-v2";
+import {FormInput, FormSelect, FormTextArea, StandardValidations} from "@consus/react-forms";
 import {faEnvelope} from "@fortawesome/free-regular-svg-icons";
 
-/** @jsxImportSource @emotion/react */
+
 const Container = styled.div`
   display: grid;
   grid-template-columns: 1fr;

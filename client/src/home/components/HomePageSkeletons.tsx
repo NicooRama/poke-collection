@@ -1,4 +1,4 @@
-/** @jsxImportSource @emotion/react */
+
 import {Pokemons} from './homePaye.layout';
 import {FirstGroupSquare, LastGroupSquare, MiddleGroupSquare} from '../../groups/components/GroupSkeletons';
 

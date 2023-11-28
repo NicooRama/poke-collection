@@ -1,8 +1,8 @@
-import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from '@consus/react-ui-v2';
+import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from '@consus/react-ui';
 import styled from '@emotion/styled';
 import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 
-/** @jsxImportSource @emotion/react */
+
 import {Provider} from "../../providers/provider.interface";
 import {displayPokemon, isIn} from "../pokemon.utils";
 import {Group} from "../../groups/group.interface";

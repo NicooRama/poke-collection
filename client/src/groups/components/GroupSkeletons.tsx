@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import {mobileMediaQuery, SkeletonSquare } from '@consus/react-ui-v2';
+
+import {mobileMediaQuery, SkeletonSquare } from '@consus/react-ui';
 import styled from '@emotion/styled';
 
 const height = '119px';

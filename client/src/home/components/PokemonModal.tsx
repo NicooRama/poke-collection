@@ -1,7 +1,7 @@
 import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
 import {PokemonForm} from "./PokemonForm";
 import Modal from 'react-modal';
-import {mobileMediaQuery, Text, ToggleButton} from "@consus/react-ui-v2";
+import {mobileMediaQuery, Text, ToggleButton} from "@consus/react-ui";
 import styled from "@emotion/styled";
 import {PokemonDetails} from "./PokemonDetails";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
@@ -12,7 +12,7 @@ import {ModalContainer, modalStyles} from "./modal.layout";
 import {Pokemon} from "../../groups/group.interface";
 
 
-/** @jsxImportSource @emotion/react */
+
 
 const PokemonImageContainer = styled.div`
   text-align: center;

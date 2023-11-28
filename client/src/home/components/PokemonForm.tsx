@@ -1,14 +1,14 @@
-import {Button, LoaderWrapper, mobileMediaQuery} from "@consus/react-ui-v2"
+import {Button, LoaderWrapper, mobileMediaQuery} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import {FormCheckbox, FormRadioGroup} from "@consus/react-forms-v2";
+import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
 import styled from '@emotion/styled';
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {Pokemon} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
-/** @jsxImportSource @emotion/react */
+
 
 const FormContainer = styled.div`
   display: grid;

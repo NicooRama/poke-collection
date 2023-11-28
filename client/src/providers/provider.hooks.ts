@@ -1,11 +1,10 @@
 import {useMutation, useQuery, useQueryClient} from "react-query";
 import {ProviderService} from "./provider.service";
-import {ObjectUtils} from "@consus/js-utils";
 import {Provider} from "./provider.interface";
 import {AxiosResponse} from "axios";
 import {useHistory} from "react-router-dom";
-import {NotifierService} from "../shared/notifier/notifier.service";
 import {ProviderMessages} from "./provider.messages";
+import {NotifierService} from "../shared/notifier.service";
 
 const key = 'providers';
 

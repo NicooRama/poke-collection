@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
 
-import {fontAwesomeToIcon, Icon, SkeletonSquare, ThemeColorIndex} from "@consus/react-ui-v2";
+
+import {fontAwesomeToIcon, Icon, SkeletonSquare, ThemeColorIndex} from "@consus/react-ui";
 import {css} from "@emotion/react";
 import styled from "@emotion/styled";
 import {getIn} from "formik";

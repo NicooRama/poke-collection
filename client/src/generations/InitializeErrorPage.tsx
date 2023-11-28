@@ -1,4 +1,4 @@
-import {Container, ErrorPage as ConsusErrorPage} from '@consus/react-ui-v2';
+import {Container, ErrorPage as ConsusErrorPage} from '@consus/react-ui';
 import { useHistory } from 'react-router-dom';
 import {GenerationMessages} from "./generation.messages";
 

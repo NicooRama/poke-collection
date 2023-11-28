@@ -1,8 +1,5 @@
 import {Provider} from "../provider.interface";
-import {EntityListCard} from "../../shared/components/entity-list-card/EntityListCard";
-import {Text} from '@consus/react-ui-v2';
-
-/** @jsxImportSource @emotion/react */
+import {EntityListCard, Text} from '@consus/react-ui';
 
 interface Props {
     provider: Provider;

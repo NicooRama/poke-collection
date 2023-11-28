@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { SkeletonSquare } from '@consus/react-ui-v2';
+
+import { SkeletonSquare } from '@consus/react-ui';
 
 const height = '101px';
 

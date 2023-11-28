@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
 
-import {Button } from "@consus/react-ui-v2";
+
+import {Button } from "@consus/react-ui";
 import styled from "@emotion/styled";
 import { Link } from "react-router-dom";
 import {Pokemon} from "../../groups/group.interface";

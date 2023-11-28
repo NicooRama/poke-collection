@@ -1,4 +1,4 @@
-import {GuardedRoute} from "../shared/components/guarded-route/GuardedRoute";
+import { GuardedRoute } from "@consus/react-ui";
 import { ProvidersPage } from "./ProvidersPage";
 
 export const providerRoutes = (isLoggedIn: boolean, {initialized, loading}: any) => {

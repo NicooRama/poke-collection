@@ -1,9 +1,6 @@
-/** @jsxImportSource @emotion/react */
-
-import { HeaderTitleCard } from "../../shared/components/header-title-card/HeaderTitleCard";
 import {Provider} from "../provider.interface";
-import {Text} from '@consus/react-ui-v2';
-import styled from "@emotion/styled";
+import {HeaderTitleCard, Text} from '@consus/react-ui';
+import styled from "styled-components";
 
 const Container = styled.div`
     display: grid;

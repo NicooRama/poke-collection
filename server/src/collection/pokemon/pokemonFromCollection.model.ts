@@ -9,9 +9,10 @@ export const CollectionSchema: Schema = new Schema(
         region: String,
         variant: String,
         quantity: Number,
+        observations: [String]
     }
 );
 
 
-export const PokemonFromCollectionModel = model<PokemonFromCollection & Document>('Collection', CollectionSchema, 'collections');
+export const PokemonFromCollectionModel = model<PokemonFromCollection & Document>('PokemonFromCollection', CollectionSchema, 'pokesCollected');
 

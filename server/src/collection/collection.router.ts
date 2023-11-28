@@ -5,6 +5,7 @@ import {collectionValidationSchema} from "./collection.validation";
 import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
 import {collectionController} from "./collection.controller";
 import {pokemonFromCollectionValidationSchema} from "./pokemon/pokemonFromCollection.validation";
+import {PokemonFromCollectionModel} from "./pokemon/pokemonFromCollection.model";
 
 export const collectionRouter = Router();
 
@@ -17,8 +18,8 @@ collectionRouter.delete('/:id', [validateOwnership(CollectionModel)], collection
 
 collectionRouter.patch('/:id', [validateBody(collectionValidationSchema), validateOwnership(CollectionModel), addUserToBody], collectionController.update);
 
-collectionRouter.patch('/:collectionId/pokemons/:pokemonId', [
+collectionRouter.patch('/:collectionId/pokemons/:id', [
     validateBody(pokemonFromCollectionValidationSchema),
-    //TODO: validate ownership
+    validateOwnership(PokemonFromCollectionModel),
     addUserToBody
 ], collectionController.updatePokemon);

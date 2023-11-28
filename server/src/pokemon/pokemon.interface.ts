@@ -3,7 +3,7 @@ export type PokemonVariant = 'normal' | 'shiny';
 export const regionTypes = [
     'alola',
     'galar',
-    //TODO: add hisui
+    'hisui',
 ];
 
 export interface Pokemon {

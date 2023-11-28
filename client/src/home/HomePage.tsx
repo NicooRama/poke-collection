@@ -1,4 +1,4 @@
-import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle, Text} from "@consus/react-ui-v2";
+import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle, Text} from "@consus/react-ui";
 import styled from "@emotion/styled";
 import {useEffect, useState} from "react";
 import {PokemonCard} from "./components/PokemonCard";
@@ -16,7 +16,7 @@ import {Group, Pokemon} from "../groups/group.interface";
 import {useInView} from "react-intersection-observer";
 import {GroupSkeletons} from "../groups/components/GroupSkeletons";
 
-/** @jsxImportSource @emotion/react */
+
 
 const TotalChartCard = styled(Card)`
   width: fill-available;

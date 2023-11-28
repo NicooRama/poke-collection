@@ -1,5 +1,5 @@
-/** @jsxImportSource @emotion/react */
-import { Card, Text } from '@consus/react-ui-v2';
+
+import { Card, Text } from '@consus/react-ui';
 import styled from '@emotion/styled';
 import {Generation} from "../generation.interface";
 import {EntityListCard} from "../../shared/components/entity-list-card/EntityListCard";

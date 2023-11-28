@@ -1,5 +1,5 @@
 import React from 'react';
-import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui-v2';
+import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
 import {faCoffee, faIdBadge, faShoppingCart } from '@fortawesome/free-solid-svg-icons';

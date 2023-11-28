@@ -1,5 +1,5 @@
 import { StrUtils } from "@consus/js-utils";
-import {ThemeColorIndex} from "@consus/react-ui-v2";
+import {ThemeColorIndex} from "@consus/react-ui";
 import {Group, Pokemon, Status} from "../groups/group.interface";
 
 export const createProvider = () => ({

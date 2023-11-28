@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
 
-import { Container } from "@consus/react-ui-v2";
+
+import { Container } from "@consus/react-ui";
 import {useUserData} from "../authentication/authentication.hooks";
 import {ContactForm} from "./ContactForm";
 import {useEffect, useState} from "react";

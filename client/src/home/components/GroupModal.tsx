@@ -1,7 +1,7 @@
-/** @jsxImportSource @emotion/react */
+
 import styled from '@emotion/styled';
 import Modal from 'react-modal';
-import {mobileMediaQuery, Text, ToggleButton} from '@consus/react-ui-v2';
+import {mobileMediaQuery, Text, ToggleButton} from '@consus/react-ui';
 import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";

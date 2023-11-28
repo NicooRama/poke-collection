@@ -1,5 +1,5 @@
-import {FormCheckbox, FormCheckOptionSelector, FormInput} from "@consus/react-forms-v2";
-import {Divider, IconButton, mobileMediaQuery, PlusButton, Text, OptionSelector} from "@consus/react-ui-v2";
+import {FormCheckbox, FormCheckOptionSelector, FormInput} from "@consus/react-forms";
+import {Divider, IconButton, mobileMediaQuery, PlusButton, Text, OptionSelector} from "@consus/react-ui";
 import styled from "@emotion/styled";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
@@ -7,7 +7,7 @@ import {Option} from "../pokemon.interface";
 import {createOption, createProvider, displayPokemon} from "../pokemon.utils";
 import {Provider} from "../../providers/provider.interface";
 
-/** @jsxImportSource @emotion/react */
+
 
 const ProviderNameOptionSelector = styled(OptionSelector)`
     flex-wrap: wrap;

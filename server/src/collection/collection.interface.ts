@@ -7,6 +7,7 @@ export interface PokemonFromCollection {
     region: string;
     variant: PokemonVariant
     quantity: number;
+    observations: string[];
 }
 
 export interface Collection {

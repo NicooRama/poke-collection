@@ -1,6 +1,6 @@
-/** @jsxImportSource @emotion/react */
+
 import styled from '@emotion/styled';
-import {Container, ProgressBar, Text} from '@consus/react-ui-v2';
+import {Container, ProgressBar, Text} from '@consus/react-ui';
 import {useEffect, useState } from 'react';
 
 const StyledContainer = styled(Container)`

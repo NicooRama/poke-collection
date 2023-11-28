@@ -1,9 +1,9 @@
-import {Text} from '@consus/react-ui-v2';
+import {Text} from '@consus/react-ui';
 import styled from '@emotion/styled';
 import { getIn } from 'formik';
 import {statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
 
-/** @jsxImportSource @emotion/react */
+
 
 const StyledText = styled(Text)`
     &.status-text{
