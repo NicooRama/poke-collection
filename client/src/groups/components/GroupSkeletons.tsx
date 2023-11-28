@@ -1,6 +1,5 @@
-
-import {mobileMediaQuery, SkeletonSquare } from '@consus/react-ui';
-import styled from '@emotion/styled';
+import {SkeletonSquare} from '@consus/react-ui';
+import styled from 'styled-components';
 
 const height = '119px';
 const mediaHeight = '154px';

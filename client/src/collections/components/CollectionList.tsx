@@ -1,9 +1,8 @@
 
 import styled from 'styled-components';
-import {EntityListCard, Text} from "@consus/react-ui";
+import {EmptyMessageCard, EntityListCard, Text} from "@consus/react-ui";
 import {EntityCardsList} from '@consus/react-ui';
 import {Collection} from "../collection.interface";
-import {EmptyMessage} from "../../shared/components/EmptyMessage";
 
 const EntityListCardContainer = styled.div`
   display: flex;
@@ -41,7 +40,7 @@ export const CollectionList = ({
                                      </EntityListCardContainer>
                                  </EntityListCard>
                              )) as any}
-                             emptyMessage={<EmptyMessage message={'Las plural_entity_name que vayas creando se mostraran aquí'} />}
+                             emptyMessage={<EmptyMessageCard message={'Las plural_entity_name que vayas creando se mostraran aquí'} />}
                              onClick={onCollectionClick}
     />)
 };

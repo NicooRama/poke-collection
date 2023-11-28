@@ -1,5 +1,5 @@
 import {Text} from '@consus/react-ui';
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import { getIn } from 'formik';
 import {statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
 

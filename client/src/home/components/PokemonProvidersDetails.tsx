@@ -1,5 +1,5 @@
 import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from '@consus/react-ui';
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 
 

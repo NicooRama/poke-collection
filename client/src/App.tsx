@@ -1,6 +1,6 @@
 import React from 'react';
 import './App.css';
-import {ThemeProvider} from "@emotion/react";
+import {ThemeProvider} from "styled-components";
 import {theme} from "./theme";
 import {ToastContainer} from "react-toastify";
 import {ConsusGlobalStyles, SidebarProvider, toastContainerConfig} from "@consus/react-ui";
@@ -11,7 +11,7 @@ import './shared/dateformat.spanish';
 import {PokeCollectionSidebar} from "./core/PokeCollectionSidebar";
 import {QueryClient, QueryClientProvider} from 'react-query';
 import {ErrorBoundary} from 'react-error-boundary';
-import {ErrorPage} from "./shared/components/error-page/ErrorPage";
+import {ErrorPage} from "./shared/components/ErrorPage/ErrorPage";
 
 const queryClient = new QueryClient({
     defaultOptions: {

@@ -1,7 +1,7 @@
-import {GuardedRoute} from "../shared/components/router/GuardedRoute";
 import {CollectionPage} from "./CollectionPage";
 import { CollectionFormPage } from "./CollectionFormPage";
 import { CollectionDetailsPage } from "./CollectionDetailsPage";
+import { GuardedRoute } from "@consus/react-ui";
 
 const baseUrl = `/collections`;
 

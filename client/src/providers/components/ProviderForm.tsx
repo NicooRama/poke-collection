@@ -2,7 +2,7 @@ import {Button, LoaderWrapper, Text} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormInput} from "@consus/react-forms";
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 
 
 const Container = styled.div`

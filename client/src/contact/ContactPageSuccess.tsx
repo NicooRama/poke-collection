@@ -1,7 +1,7 @@
 
 
 import {Container, fontAwesomeToIcon, FormFrame, Text} from "@consus/react-ui";
-import styled from "@emotion/styled";
+import styled from "styled-components";
 import {faCheckCircle} from "@fortawesome/free-regular-svg-icons";
 
 const Content = styled.div`

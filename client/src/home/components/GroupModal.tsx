@@ -1,8 +1,7 @@
 
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import Modal from 'react-modal';
-import {mobileMediaQuery, Text, ToggleButton} from '@consus/react-ui';
-import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
+import {mobileMediaQuery, ModalHeader, Text, ToggleButton} from '@consus/react-ui';
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
 import {GroupForm} from "./GroupForm";
@@ -99,6 +98,7 @@ export const GroupModal = ({
                                 }
                             </PokemonImages>
                             <StyledToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
+                                //@ts-ignore
                                                 variant={'secondary'}
                                                 onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
                         </PokemonImageContainer>

@@ -1,8 +1,8 @@
 import {apiAxiosInstance} from "../core/axios";
 import {Group, Pokemon} from "./group.interface";
-import {NotifierService} from "../shared/notifier/notifier.service";
 import {GroupMessages} from "./group.messages";
 import {deleteUndefinedOrNullProps} from "../lib/@consus/js-utils/ObjectUtils";
+import {NotifierService} from "../shared/notifier.service";
 
 export const groupsPerPage = 40;
 

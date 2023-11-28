@@ -2,9 +2,9 @@ import React from 'react';
 import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
-import {faCoffee, faIdBadge, faShoppingCart } from '@fortawesome/free-solid-svg-icons';
+import {faIdBadge, faShoppingCart} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 
 const StyledSidebar = styled(Sidebar)`
     

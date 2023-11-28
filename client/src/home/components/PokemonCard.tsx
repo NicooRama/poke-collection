@@ -1,8 +1,8 @@
 
 
 import {fontAwesomeToIcon, Icon, SkeletonSquare, ThemeColorIndex} from "@consus/react-ui";
-import {css} from "@emotion/react";
-import styled from "@emotion/styled";
+import {css} from "styled-components";
+import styled from "styled-components";
 import {getIn} from "formik";
 import {hasProviders, isOwned, isShipped, statusColorMap} from "../pokemon.utils";
 import {faBox, faBug, faInfo, faPlus, faStar} from "@fortawesome/free-solid-svg-icons";

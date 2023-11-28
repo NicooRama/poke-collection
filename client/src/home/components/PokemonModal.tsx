@@ -1,8 +1,7 @@
-import {ModalHeader} from "../../shared/components/modal-header/ModalHeader";
 import {PokemonForm} from "./PokemonForm";
 import Modal from 'react-modal';
-import {mobileMediaQuery, Text, ToggleButton} from "@consus/react-ui";
-import styled from "@emotion/styled";
+import {mobileMediaQuery, ModalHeader, Text, ToggleButton} from "@consus/react-ui";
+import styled from "styled-components";
 import {PokemonDetails} from "./PokemonDetails";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
@@ -75,6 +74,7 @@ export const PokemonModal = ({
                         <PokemonImageContainer>
                             <PokemonImage src={pokemon.image} alt={pokemon.image}/>
                             <StyledToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
+                                                //@ts-ignore
                                           variant={'secondary'}
                                           onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
                         </PokemonImageContainer>

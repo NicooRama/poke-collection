@@ -1,5 +1,5 @@
 
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {SearchContainer, VariantsContainer} from "./homePaye.layout";
 import {statusColorMap, statusStrongColorMap, statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
 import { Checkbox, TagList, ThemeColorIndex } from '@consus/react-ui';

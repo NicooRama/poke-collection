@@ -2,11 +2,11 @@ import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "react-que
 import {calculatePosition, GroupService, groupsPerPage} from "./group.service";
 import {Group, Status, Summary, typeList} from "./group.interface";
 import {AxiosResponse} from "axios";
-import {NotifierService} from "../shared/notifier/notifier.service";
 import {GroupMessages} from "./group.messages";
 import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
 import {useQueryParams, useQueryParamValue} from "../core/router.hooks";
-import {extractBetween, stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
+import {stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
+import {NotifierService} from "../shared/notifier.service";
 
 const key = 'groups';
 const summaryKey = 'summary';

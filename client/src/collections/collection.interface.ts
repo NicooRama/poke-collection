@@ -1,5 +1,6 @@
 export type PokemonVariant = 'normal' | 'shiny';
 export interface PokemonFromCollection {
+    _id: string;
     userId: string;
     collectionId: string;
     id: number;
@@ -10,6 +11,7 @@ export interface PokemonFromCollection {
 }
 
 export interface Collection {
+    _id: string;
     name: string;
     userId: string;
     description: string;

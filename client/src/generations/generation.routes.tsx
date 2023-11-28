@@ -1,8 +1,7 @@
-import {Route} from "react-router-dom"
 import {SelectGenerationPage} from "./SelectGenerationPage/SelectGenerationPage";
 import {InitializeErrorPage} from "./InitializeErrorPage";
-import {GuardedRoute} from "../shared/components/guarded-route/GuardedRoute";
 import {InitializingPage} from "./InitializingPage";
+import {GuardedRoute} from "@consus/react-ui";
 
 export const generationRoutes = (isLoggedIn = false,
                                  props:any = {}) => {

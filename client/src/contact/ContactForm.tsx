@@ -1,7 +1,7 @@
 import {Button, fontAwesomeToIcon, FormFrame, LoaderWrapper} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {FormInput, FormSelect, FormTextArea, StandardValidations} from "@consus/react-forms";
 import {faEnvelope} from "@fortawesome/free-regular-svg-icons";
 
@@ -19,7 +19,7 @@ interface ContactFormProps {
 }
 
 const validationSchema = () => Yup.object().shape({
-    email: StandardValidations.mail(),
+    email: StandardValidations.mail() as any,
     reason: Yup.string().required('Debe ingresar un motivo de contacto'),
     description: Yup.string().required('Debe ingresar una descripción')
 });

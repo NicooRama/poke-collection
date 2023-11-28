@@ -1,9 +1,7 @@
-import {ThemeProvider} from "@emotion/react";
+import {ThemeProvider} from "styled-components";
 import {render} from '@testing-library/react';
 import React, {ReactElement} from 'react';
 import {ConsusTheme} from "@consus/react-ui";
-import {Router} from "react-router-dom";
-import {history} from "../shared/history";
 
 const primary = {
     black: 'hsla(159, 100%, 16%, 1)',

@@ -1,8 +1,6 @@
-
-import { Card, Text } from '@consus/react-ui';
-import styled from '@emotion/styled';
+import {EntityListCard, Text} from '@consus/react-ui';
+import styled from 'styled-components';
 import {Generation} from "../generation.interface";
-import {EntityListCard} from "../../shared/components/entity-list-card/EntityListCard";
 
 const StyledEntityListCard = styled(EntityListCard)`
   .entity-card-content {

@@ -1,6 +1,5 @@
 import {apiAxiosInstance} from "../core/axios";
 import {Provider} from "./provider.interface";
-import {ProviderMessages} from "./provider.messages";
 
 export const ProviderService = {
     delete: (id: string) => apiAxiosInstance.delete(`/providers/${id}`),

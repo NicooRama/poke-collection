@@ -1,5 +1,5 @@
 import { mobileMediaQuery } from "@consus/react-ui"
-import styled from "@emotion/styled"
+import styled from "styled-components"
 
 export const CardsContainer = styled.div`
   display: grid;

@@ -1,6 +1,6 @@
 import {FormCheckbox, FormCheckOptionSelector, FormInput} from "@consus/react-forms";
 import {Divider, IconButton, mobileMediaQuery, PlusButton, Text, OptionSelector} from "@consus/react-ui";
-import styled from "@emotion/styled";
+import styled from "styled-components";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
 import {Option} from "../pokemon.interface";

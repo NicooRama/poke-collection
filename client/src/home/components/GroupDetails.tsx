@@ -1,5 +1,5 @@
 
-import styled from "@emotion/styled";
+import styled from "styled-components";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {Text} from '@consus/react-ui';

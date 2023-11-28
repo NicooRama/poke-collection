@@ -1,7 +1,7 @@
 
 
 import {Button } from "@consus/react-ui";
-import styled from "@emotion/styled";
+import styled from "styled-components";
 import { Link } from "react-router-dom";
 import {Pokemon} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";

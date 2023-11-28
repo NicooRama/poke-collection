@@ -1,7 +1,7 @@
 import {Button, LoaderWrapper} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {Group} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";

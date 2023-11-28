@@ -1,5 +1,4 @@
-/** @jsxImportSource @emotion/react */
-import { IconButton } from '@consus/react-ui-v2';
+import { IconButton } from '@consus/react-ui';
 import {Donation} from "./donation.utils";
 
 const openLink = () => {

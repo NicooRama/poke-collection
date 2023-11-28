@@ -1,12 +1,9 @@
-
-
 import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui';
 import {Cell, Pie, PieChart} from "recharts";
 import {statusNormalColorMap, statusStrongestColorMap} from "../pokemon.utils";
-import {useTheme} from '@emotion/react';
+import styled, {useTheme} from 'styled-components';
 import {getIn} from 'formik';
-import styled from '@emotion/styled';
-import {Pokemon, Status, Summary} from "../../groups/group.interface";
+import {Status, Summary} from "../../groups/group.interface";
 
 const Container = styled.div`
   display: flex;

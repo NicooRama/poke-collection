@@ -2,7 +2,7 @@ import {Button, LoaderWrapper, mobileMediaQuery} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {Pokemon} from "../../groups/group.interface";

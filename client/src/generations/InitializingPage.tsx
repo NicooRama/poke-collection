@@ -1,5 +1,5 @@
 
-import styled from '@emotion/styled';
+import styled from 'styled-components';
 import {Container, ProgressBar, Text} from '@consus/react-ui';
 import {useEffect, useState } from 'react';
 

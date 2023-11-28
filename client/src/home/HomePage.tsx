@@ -1,5 +1,5 @@
 import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle, Text} from "@consus/react-ui";
-import styled from "@emotion/styled";
+import styled from "styled-components";
 import {useEffect, useState} from "react";
 import {PokemonCard} from "./components/PokemonCard";
 import {TotalChart} from "./components/TotalChart";

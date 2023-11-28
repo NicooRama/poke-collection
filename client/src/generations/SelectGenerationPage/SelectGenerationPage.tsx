@@ -1,14 +1,5 @@
-
-import {
-    Text,
-    ButtonWrapper,
-    Container,
-    mobileMediaQuery,
-    SkeletonLoader,
-    LoaderWrapper,
-    Button
-} from '@consus/react-ui';
-import styled from '@emotion/styled';
+import {Button, ButtonWrapper, Container, LoaderWrapper, SkeletonLoader, Text} from '@consus/react-ui';
+import styled from 'styled-components';
 import {useGenerations, useInitGeneration} from "../generation.hooks";
 import {GenerationCard} from "../components/GenerationCard";
 import {Generation} from "../generation.interface";
@@ -16,9 +7,6 @@ import {useState} from 'react';
 import {useHistory} from 'react-router-dom';
 import {CardsContainer, Content} from './SelectGenerationPage.layout';
 import {GenerationCardSkeletons} from "./GenerationCardSkeletons";
-
-interface Props {
-}
 
 const InitButton = styled(Button)`
   min-width: 200px;
@@ -29,7 +17,7 @@ const StyledLoaderWrapper = styled(LoaderWrapper as any)`
   justify-self: right;
 `
 
-export const SelectGenerationPage = ({}: Props) => {
+export const SelectGenerationPage = () => {
     const [generations, loading] = useGenerations();
     const [selectedGeneration, setSelectedGeneration] = useState<Generation | undefined>(undefined);
     const [initGeneration, initing] = useInitGeneration();
