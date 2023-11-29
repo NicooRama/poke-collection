@@ -5,7 +5,7 @@ import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
 import styled from 'styled-components';
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
-import {Pokemon} from "../../groups/group.interface";
+import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
 
@@ -35,13 +35,13 @@ const StyledFormCheckbox = styled(FormCheckbox)`
 `
 
 interface PokemonFormProps {
-    pokemon: Pokemon;
+    pokemon: PokemonFigure;
     providers: Provider[];
     onSubmit: (values: any) => Promise<void>;
 }
 
 const validationSchema = () => Yup.object().shape({});
-const initialValues = (pokemon: Pokemon) => ({
+const initialValues = (pokemon: PokemonFigure) => ({
     ...pokemon,
 });
 

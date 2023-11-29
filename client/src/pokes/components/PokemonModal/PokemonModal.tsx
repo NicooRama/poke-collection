@@ -1,17 +1,16 @@
-import {PokemonForm} from "./PokemonForm";
+import React from 'react';
+import styled from 'styled-components';
+import {mobileMediaQuery, ModalHeader, ToggleButton, Text} from "@consus/react-ui";
+import {ModalContainer, modalStyles} from "../../../home/components/modal.layout";
+import {displayPokemon} from "../../../home/pokemon.utils";
+import {PokemonForm} from "../../../home/components/PokemonForm";
+import {PokemonDetails} from "../../../home/components/PokemonDetails";
+import {PokemonFigure} from "../../../groups/group.interface";
+import {Pokemon} from "../../../collections/collection.interface";
 import Modal from 'react-modal';
-import {mobileMediaQuery, ModalHeader, Text, ToggleButton} from "@consus/react-ui";
-import styled from "styled-components";
-import {PokemonDetails} from "./PokemonDetails";
+import {getPokemonImage} from "../../pokemon.utils";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
-import {Provider} from "../../providers/provider.interface";
-import {displayPokemon} from "../pokemon.utils";
-import {ModalContainer, modalStyles} from "./modal.layout";
-import {Pokemon} from "../../groups/group.interface";
-
-
-
 
 const PokemonImageContainer = styled.div`
   text-align: center;
@@ -22,7 +21,7 @@ const PokemonImage = styled.img`
   height: auto;
 `
 
-const PokemonModalContentContainer = styled.div`
+export const PokemonModalContentContainer = styled.div`
   display: grid;
   grid-template-columns: auto 1fr;
   grid-gap: ${({theme}: any) => theme.spacing.md}px;
@@ -40,29 +39,36 @@ const StyledToggleButton = styled(ToggleButton)`
   }
 `
 
-interface Props {
-    pokemon?: Pokemon,
+export interface PokemonModalProps {
+    pokemon?: PokemonFigure | Pokemon,
     isOpen: boolean,
     onClose: () => void,
     onFormSubmit: (values: any) => Promise<void>,
     isFormView: boolean,
     onChangeFormView: () => void;
-    providers: Provider[];
+    imageVariant?: string;
+    "data-testid"?: string;
+    formComponent?: any;
+    detailsComponent: any;
 }
 
 export const PokemonModal = ({
                                  pokemon,
-                                 providers,
                                  isOpen,
                                  onClose,
                                  onFormSubmit,
                                  isFormView,
                                  onChangeFormView,
-                             }: Props) => {
+                                 imageVariant = 'normal',
+                                 formComponent: FormComponent,
+                                 detailsComponent: DetailsComponent,
+                                 ...props
+                             }: PokemonModalProps) => {
     return (<Modal
         isOpen={isOpen}
         onRequestClose={onClose}
         style={modalStyles}
+        {...props}
     >
         {
             pokemon && (
@@ -72,14 +78,14 @@ export const PokemonModal = ({
                     </ModalHeader>
                     <PokemonModalContentContainer>
                         <PokemonImageContainer>
-                            <PokemonImage src={pokemon.image} alt={pokemon.image}/>
+                            <PokemonImage src={getPokemonImage(pokemon, imageVariant)} alt={pokemon.name}/>
                             <StyledToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
-                                                //@ts-ignore
-                                          variant={'secondary'}
-                                          onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
+                                //@ts-ignore
+                                                variant={'secondary'}
+                                                onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
                         </PokemonImageContainer>
                         {
-                            isFormView ? <PokemonForm pokemon={pokemon} providers={providers} onSubmit={onFormSubmit}/> : <PokemonDetails providers={providers}  pokemon={pokemon}/>
+                            isFormView ? FormComponent : DetailsComponent
                         }
                     </PokemonModalContentContainer>
                 </ModalContainer>
@@ -87,3 +93,4 @@ export const PokemonModal = ({
         }
     </Modal>)
 };
+;

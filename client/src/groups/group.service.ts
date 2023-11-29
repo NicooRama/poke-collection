@@ -1,5 +1,5 @@
 import {apiAxiosInstance} from "../core/axios";
-import {Group, Pokemon} from "./group.interface";
+import {Group, PokemonFigure} from "./group.interface";
 import {GroupMessages} from "./group.messages";
 import {deleteUndefinedOrNullProps} from "../lib/@consus/js-utils/ObjectUtils";
 import {NotifierService} from "../shared/notifier.service";
@@ -83,7 +83,7 @@ export const GroupService = {
         const response = await apiAxiosInstance.get(`/groups/${id}`, {params});
         return response.data;
     },
-    updatePokemon: async (groupId: string, pokemon: Pokemon) => {
+    updatePokemon: async (groupId: string, pokemon: PokemonFigure) => {
         try {
             const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, deleteUndefinedOrNullProps(pokemon));
             return response.data

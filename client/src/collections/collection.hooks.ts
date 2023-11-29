@@ -3,9 +3,9 @@ import {useQueryParams, useQueryParamValue} from "@consus/react-ui";
 import {CollectionService} from "./collection.service";
 import {deleteUndefinedProps, objectToQueryParam} from "@consus/js-utils";
 import {ObjectUtils} from "@consus/js-utils";
-import {Collection} from "./collection.interface";
+import {Collection, PokemonFromCollection} from "./collection.interface";
 import {AxiosResponse} from "axios";
-import {useHistory} from "react-router-dom";
+import {useHistory,useParams} from "react-router-dom";
 import {NotifierService} from "../shared/notifier.service";
 import {CollectionMessages} from "./collection.messages";
 
@@ -19,6 +19,43 @@ export const useCollection = (id: string): [Collection, boolean] => {
     return [data, isLoading]
 }
 
+export const usePokesCollected = (id: string): [Map<String, PokemonFromCollection>, boolean] => {
+    const {data, isLoading} = useQuery(
+        {
+            queryKey: [key, id, 'pokes'],
+            queryFn: async () => {
+                const data = await CollectionService.pokemons(id);
+                const map: Map<string, PokemonFromCollection> = new Map([]);
+
+                (data || []).forEach((poke: PokemonFromCollection) => {
+                    map.set(`${poke.id}-${poke.region}-${poke.variant}`, poke);
+                });
+                return map;
+            },
+            enabled: !!id,
+        });
+    return [data || new Map<string, PokemonFromCollection>([]), isLoading]
+}
+
+export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) => Promise<void>, boolean] => {
+    const queryClient = useQueryClient();
+    const {id} = useParams<{id: string}>();
+    const mutation = useMutation((values: PokemonFromCollection) => CollectionService.updatePokemon(id, values.id, values), {
+        onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection}>) => {
+            const pokemonSaved = res.data.data;
+            queryClient.setQueriesData({ queryKey: [key, id, 'pokes'] }, (pokesFromCollection: Map<string, PokemonFromCollection> = new Map()) => {
+                pokesFromCollection.set(`${pokemonSaved.id}-${pokemonSaved.region}-${pokemonSaved.variant}`, pokemonSaved);
+                return pokesFromCollection;
+            });
+            return pokemonSaved;
+        },
+        onError: async() => {
+            NotifierService.showError(CollectionMessages.UPDATE_ERROR);
+        }
+    })
+    return [mutation.mutateAsync as any, mutation.isLoading];
+}
+
 export const useSaveCollection = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
     const history = useHistory();
@@ -26,7 +63,7 @@ export const useSaveCollection = (): [(values: any) => Promise<AxiosResponse>, b
         onSuccess: async (res) => {
             const collection = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/collections/${collection._id}`);
+            history.push(`/colecciones/${collection._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
@@ -64,7 +101,7 @@ export const useUpdateCollection = (): [(values: any) => Promise<AxiosResponse>,
         onSuccess: async (res) => {
             const collection = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/collections/${collection._id}`);
+            history.push(`/colecciones/${collection._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;

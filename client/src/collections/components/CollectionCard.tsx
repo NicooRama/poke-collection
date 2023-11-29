@@ -54,7 +54,7 @@ export const CollectionCard = ({
                 <Text size={'sm'} weight={'semiBold'}>{collection.name}</Text>
             </HeaderContainer>
         </Container>
-        <CardFooter editLink={`/collections/${collection._id}/editar`}
+        <CardFooter editLink={`/colecciones/${collection._id}/editar`}
                     actionText={'Ver detalle'}
                     showActionButton={true}
                     onActionClick={onDetailsClick}

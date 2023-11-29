@@ -12,6 +12,11 @@ export const CollectionService = {
     const response = await apiAxiosInstance.get(`${baseUrl}/${id}`, {params});
     return response.data;
     },
+    updatePokemon: (collectionId: string, pokemonId: string | number, pokemon: any) => apiAxiosInstance.patch(`${baseUrl}/${collectionId}/pokemons/${pokemonId}`, pokemon),
+    pokemons: async (id: string, params = {}) => {
+        const response = await apiAxiosInstance.get(`${baseUrl}/${id}/pokemons`, {params});
+        return response.data;
+    },
     all: async (params: any = {}) => {
         try {
             const response = await apiAxiosInstance.get(`${baseUrl}`, {params});

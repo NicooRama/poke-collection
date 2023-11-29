@@ -1,5 +1,3 @@
-import {Provider} from "../providers/provider.interface";
-
 export interface Option {
     pokemons?: {
         name: string;

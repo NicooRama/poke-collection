@@ -1,4 +1,7 @@
 import {apiAxiosInstance} from "./axios";
+import {NotifierService} from "../shared/notifier.service";
+import {calculatePosition, groupsPerPage} from "../groups/group.service";
+import {PokemonMessages} from "./pokemon.messages";
 
 export const getGenerations = async () => {
     const response = await apiAxiosInstance.get('/generations');
@@ -12,4 +15,37 @@ export const isInitialized = async () => {
 
 export const initGeneration = async (generationNumber: number) => {
     return await apiAxiosInstance.post('/users/generations', {generation: generationNumber});
+}
+
+export const getGroupByEvolutionChain = async (generation: number, pageNumber: number, queryParams: any = {}) => {
+    const limit = groupsPerPage;
+    const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;
+    const offset = (normalizedPageNumber - 1) * limit;
+    try {
+        const response = await apiAxiosInstance.get(`/pokes/evolution-chains/${generation}`, {
+            params: {
+                ...queryParams,
+                offset,
+                limit
+            }
+        });
+        const totalCount = Number(response.headers['x-total-count']);
+        const totalPages = Math.ceil(totalCount / limit);
+        const hasNextPage = (normalizedPageNumber * limit) < totalCount;
+
+        const groups = response.data;
+        groups.forEach(calculatePosition);
+
+        return {
+            items: groups,
+            pageNumber: normalizedPageNumber - 1,
+            totalPages,
+            prevPage: normalizedPageNumber !== 1 ? normalizedPageNumber - 1 : undefined,
+            nextPage: hasNextPage ? normalizedPageNumber + 1 : undefined,
+        }
+    } catch (e) {
+        console.log(e);
+        NotifierService.showError(PokemonMessages.LOAD_LIST_ERROR);
+        throw e;
+    }
 }

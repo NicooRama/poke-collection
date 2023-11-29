@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
@@ -18,9 +9,9 @@ const config_1 = require("./config");
 const logger_1 = require("./logger");
 const node_core_1 = require("@consus/node-core");
 const START_DB_ACTION = 'START_DB';
-const connectToMongo = () => __awaiter(void 0, void 0, void 0, function* () {
+const connectToMongo = async () => {
     logger_1.logger.info('Starting database connection...', { action: START_DB_ACTION, result: node_core_1.Result.IN_PROGRESS });
-    yield mongoose_1.default.connect(config_1.config.mongoUri, { useNewUrlParser: true, useFindAndModify: false, useUnifiedTopology: true }, (error) => {
+    await mongoose_1.default.connect(config_1.config.mongoUri, { useNewUrlParser: true, useFindAndModify: false, useUnifiedTopology: true }, (error) => {
         if (!error) {
             logger_1.logger.info('Database connection started...', { action: START_DB_ACTION, result: node_core_1.Result.SUCCESS });
         }
@@ -28,6 +19,6 @@ const connectToMongo = () => __awaiter(void 0, void 0, void 0, function* () {
             logger_1.logger.error('Error ocurred on mongo connection', { error });
         }
     });
-});
+};
 exports.connectToMongo = connectToMongo;
 //# sourceMappingURL=mongo.js.map

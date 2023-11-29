@@ -1,0 +1,36 @@
+import {apiLogging, LoggedRequest, MongoRequest, UserRequest} from "@consus/node-core";
+import {logger} from "../core/logger";
+import {NextFunction, Response} from 'express';
+import {PokemonService} from "./pokemon.service";
+
+const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
+
+const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingChain.all.start(req);
+    const {generation} = req.params;
+    let pokemons;
+    try {
+        pokemons = await PokemonService.groupByEvolutionChain(Number(generation), req.mongoParams)
+    } catch (e) {
+        loggingChain.all.error(req, e);
+        return next(e);
+    }
+
+    let count = 0;
+    try {
+        count = await PokemonService.countGroupByEvolutionChain(Number(generation), req.mongoParams)
+    } catch (error) {
+        loggingChain.all.countError(req,error);
+        return next(error);
+    }
+
+    res.setHeader('X-Total-Count', count);
+
+    res.json(pokemons);
+    loggingChain.all.finish(req);
+}
+
+
+export const pokemonController = {
+    groupByEvolutionChain
+}

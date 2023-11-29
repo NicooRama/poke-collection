@@ -8,7 +8,7 @@ import {GroupForm} from "./GroupForm";
 import {GroupDetails} from "./GroupDetails";
 import {displayPokemon} from "../pokemon.utils";
 import {ModalContainer, modalStyles} from "./modal.layout";
-import {Group, Pokemon} from "../../groups/group.interface";
+import {Group, PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
 const PokemonImageContainer = styled.div`
@@ -86,7 +86,7 @@ export const GroupModal = ({
                 group && <ModalContainer>
                     <ModalHeader onClose={onClose}>
                         <Text size={'md'}
-                              weight={'semiBold'}>Evoluciones {displayPokemon(group.pokemons[0] as Pokemon)}</Text>
+                              weight={'semiBold'}>Evoluciones {displayPokemon(group.pokemons[0] as PokemonFigure)}</Text>
                     </ModalHeader>
                     <GroupModalContentContainer>
                         <PokemonImageContainer>

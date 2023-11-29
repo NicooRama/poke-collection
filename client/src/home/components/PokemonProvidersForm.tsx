@@ -131,7 +131,7 @@ export const PokemonProvidersForm = ({
                 ({form, push: pushProvider, remove: removeProvider}: any) => (
                     <ProvidersContainer>
                         {form.values.providers && form.values.providers.map(
-                            (provider: Provider, providerIndex: number) => (
+                            (_: Provider, providerIndex: number) => (
                                 <ProviderContainer>
                                     <NameContainer>
                                         <FormInput label={<ControlLabel label={'Nombre'}
@@ -152,7 +152,7 @@ export const PokemonProvidersForm = ({
                                                     <Text size={'sm'}>Opciones</Text>
                                                     <StyledDivider/>
                                                     {
-                                                        form.values.providers[providerIndex].options && form.values.providers[providerIndex].options.map((option: Option, optionIndex: number) => (
+                                                        form.values.providers[providerIndex].options && form.values.providers[providerIndex].options.map((_: Option, optionIndex: number) => (
                                                             <OptionContainer>
                                                                 {optionIndex !== 0 &&
                                                                 <StyledDivider/>}

@@ -3,7 +3,7 @@
 import {Button } from "@consus/react-ui";
 import styled from "styled-components";
 import { Link } from "react-router-dom";
-import {Pokemon} from "../../groups/group.interface";
+import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
 const Container = styled.div`
@@ -19,7 +19,7 @@ const Container = styled.div`
 
 interface Props {
     providers: Provider[],
-    pokemon: Pokemon,
+    pokemon: PokemonFigure,
 }
 
 export const ProvidersButton = ({providers, pokemon}: Props) => {

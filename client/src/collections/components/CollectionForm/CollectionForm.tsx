@@ -1,10 +1,10 @@
 import {Button, LoaderWrapper, Text} from "@consus/react-ui"
+import {FormContainer, FormInput, FormRadioGroup, SubmitButton} from "@consus/react-forms"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import PropTypes from 'prop-types';
-import {FormInput, StandardValidations} from "@consus/react-forms";
-import styled from 'styled-components';
 import {Collection} from "../../collection.interface";
+import styled from "styled-components";
+import {numberToRoman} from "../../collection.utils";
 
 
 const Container = styled.div`
@@ -19,7 +19,13 @@ interface CollectionFormProps {
 }
 
 const validationSchema = () => Yup.object().shape({});
-const initialValues = () => ({});
+const initialValues = (collection?: Collection) => collection || ({
+    name: '',
+    description: '',
+    generation: 9,
+});
+
+const generations = [1,2,3,4,5,6,7,8,9]
 
 export const CollectionForm = ({
                                 collection,
@@ -37,21 +43,21 @@ export const CollectionForm = ({
     }
 
     return <Formik
-        initialValues={initialValues()}
+        initialValues={initialValues(collection)}
         validationSchema={validationSchema()}
         enableReinitialize={true}
         onSubmit={handleSubmit}
     >
         {({
-              handleSubmit,
-              isSubmitting,
           }) => (
             <Form>
-                <Container>
-                    <LoaderWrapper loading={isSubmitting} center={true}>
-                        <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
-                    </LoaderWrapper>
-                </Container>
+                <FormContainer>
+                    <Text size={'xs'} weight={'semiBold'}>Nueva colección</Text>
+                    <FormInput name={'name'} label={'Nombre'}/>
+                    <FormInput name={'description'} label={'Descripción'}/>
+                    <FormRadioGroup name={'generation'} label={'Generación'} options={generations} render={numberToRoman}/>
+                    <SubmitButton />
+                </FormContainer>
             </Form>
         )}
     </Formik>

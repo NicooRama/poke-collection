@@ -1,0 +1,11 @@
+import {Router} from "express";
+import {parseQueryParams} from "@consus/node-core";
+import {pokemonController} from "./pokemon.controller";
+import {validateToken} from "../user/user.middleware";
+
+export const pokemonRouter = Router();
+
+pokemonRouter.use(validateToken);
+
+pokemonRouter.get('/evolution-chains/:generation', [parseQueryParams], pokemonController.groupByEvolutionChain);
+// pokemonRouter.get('/:id', [parseQueryParams, validatePokemonOwnership], pokemonController.find);

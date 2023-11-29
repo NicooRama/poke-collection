@@ -4,7 +4,7 @@ import {Provider} from "../../providers/provider.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {ProvidersButton} from "./ProvidersButton";
-import {Pokemon} from "../../groups/group.interface";
+import {PokemonFigure} from "../../groups/group.interface";
 
 const Container = styled.div`
   display: grid;
@@ -22,7 +22,7 @@ const Row = styled.div`
 
 
 interface Props {
-    pokemon: Pokemon;
+    pokemon: PokemonFigure;
     providers: Provider[];
 }
 

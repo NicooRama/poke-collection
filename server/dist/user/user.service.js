@@ -1,21 +1,12 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UserService = void 0;
 const group_model_1 = require("../group/group.model");
 const provider_service_1 = require("../provider/provider.service");
 const group_service_1 = require("../group/group.service");
-const isInitialized = (userId) => __awaiter(void 0, void 0, void 0, function* () {
-    return yield group_model_1.GroupModel.exists({ userId });
-});
+const isInitialized = async (userId) => {
+    return await group_model_1.GroupModel.exists({ userId });
+};
 const getPokemonId = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2, -1)[0]) : null;
 const buildChain = (pokes, generation, node, chain = [], index = 0) => {
     let nodes = !node.length ? [node] : node;
@@ -38,14 +29,14 @@ const buildChain = (pokes, generation, node, chain = [], index = 0) => {
     }
     return chain;
 };
-const initialize = (userId, generationNumber) => __awaiter(void 0, void 0, void 0, function* () {
-    if (yield isInitialized(userId)) {
+const initialize = async (userId, generationNumber) => {
+    if (await isInitialized(userId)) {
         return;
     }
-    const groups = generationNumber === 9 ? yield group_service_1.GroupService.all() : yield group_service_1.GroupService.findUntilGeneration(generationNumber);
-    yield group_model_1.GroupModel.insertMany(groups.map(((group, order) => (Object.assign(Object.assign({}, group), { _id: undefined, userId, order })))));
-    yield provider_service_1.ProviderService.addProvidersToUser(userId);
-});
+    const groups = generationNumber === 9 ? await group_service_1.GroupService.all() : await group_service_1.GroupService.findUntilGeneration(generationNumber);
+    await group_model_1.GroupModel.insertMany(groups.map(((group, order) => ({ ...group, _id: undefined, userId, order }))));
+    await provider_service_1.ProviderService.addProvidersToUser(userId);
+};
 exports.UserService = {
     initialize,
     isInitialized

@@ -7,7 +7,7 @@ const createPokemonCollectionApiErrorHandler = (logger) => {
     return (error, req, res, next) => {
         const apiError = new node_core_1.ApiError(http2_1.constants.HTTP_STATUS_INTERNAL_SERVER_ERROR, 'Internal error', 'Unexpected error');
         logger.error('Unexpected error', { req, error });
-        return res.status(apiError.status).json(Object.assign(Object.assign({}, apiError), { name: undefined }));
+        return res.status(apiError.status).json({ ...apiError, name: undefined });
     };
 };
 exports.createPokemonCollectionApiErrorHandler = createPokemonCollectionApiErrorHandler;

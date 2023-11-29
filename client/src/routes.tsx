@@ -9,6 +9,7 @@ import {contactRoutes} from "./contact/contact.routes";
 import {useIsInitialized} from "./generations/generation.hooks";
 import {providerRoutes} from "./providers/provider.routes";
 import { GuardedRoute } from '@consus/react-ui';
+import {collectionRoutes} from "./collections/collection.routes";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -17,7 +18,8 @@ export const Routes = () => {
     return (
         <main>
             <Switch>
-                <GuardedRoute exact path={['', '/', '/pokes']} isLoggedIn={isLoggedIn}
+                {collectionRoutes(isLoggedIn)}
+                <GuardedRoute exact path={['/pokes']} isLoggedIn={isLoggedIn}
                               validateInitialized={true}
                               initialized={{initialized, loading}}
                               component={HomePage}/>
@@ -30,7 +32,7 @@ export const Routes = () => {
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
-                <Redirect to='/' />
+                <Redirect to='/colecciones' />
             </Switch>
         </main>
     )

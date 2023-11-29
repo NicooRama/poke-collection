@@ -99,7 +99,7 @@ export const ProvidersPage = ({formView = false}: Props) => {
                   paginationProps={{
                       hideOnSinglePage: true,
                   }}
-                  render={((provider: any, active: boolean) => {
+                  render={((provider: any) => {
                       return (provider.type === 'form') ?
                           <StyledNewEntityCard description={'Crear un nuevo proveedor'}
                                                onClick={switchToFormMode}/> :

@@ -10,6 +10,15 @@
     "declaration": true,
     "allowJs": true
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["src/data.migration.ts","node_modules", ".vscode", ".idea", "src/**/*.test.ts"]
+  "include": [
+    "src/**/*.ts"
+  ],
+  "exclude": [
+    "src/data.migration.ts",
+    "node_modules",
+    ".vscode",
+    ".idea",
+    "src/**/*.test.ts",
+    "src/**/*.test.tsx",
+  ]
 }

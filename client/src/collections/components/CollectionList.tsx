@@ -29,7 +29,7 @@ export const CollectionList = ({
                                  hideOnSinglePage: true,
                                  pageSize: 7,
                              }}
-                             render={((collection: Collection, active: boolean) => (
+                             render={((collection: Collection) => (
                                  <EntityListCard key={collection.name}
                                                  active={collection._id === selectedCollection?._id}
                                                  confirmationRemoveMessage={'¿Estas seguro que querés eliminar la colleccion?'}

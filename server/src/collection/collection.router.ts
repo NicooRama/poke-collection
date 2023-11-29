@@ -4,8 +4,12 @@ import {CollectionModel} from "./collection.model";
 import {collectionValidationSchema} from "./collection.validation";
 import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
 import {collectionController} from "./collection.controller";
-import {pokemonFromCollectionValidationSchema} from "./pokemon/pokemonFromCollection.validation";
-import {PokemonFromCollectionModel} from "./pokemon/pokemonFromCollection.model";
+import {
+    pokemonFromCollectionValidationSchema,
+    // validatePokemonOwnership
+} from "./pokemon/pokemonFromCollection.validation";
+import {pokemonFromCollectionController} from "./pokemon/pokemonFromCollection.controller";
+import {addCollectionIdToQuery} from "./collection.middlewares";
 
 export const collectionRouter = Router();
 
@@ -18,8 +22,10 @@ collectionRouter.delete('/:id', [validateOwnership(CollectionModel)], collection
 
 collectionRouter.patch('/:id', [validateBody(collectionValidationSchema), validateOwnership(CollectionModel), addUserToBody], collectionController.update);
 
+collectionRouter.get('/:id/pokemons', [parseQueryParams, addUserIdToQuery, addCollectionIdToQuery], pokemonFromCollectionController.all);
+
 collectionRouter.patch('/:collectionId/pokemons/:id', [
     validateBody(pokemonFromCollectionValidationSchema),
-    validateOwnership(PokemonFromCollectionModel),
+    // validatePokemonOwnership,
     addUserToBody
 ], collectionController.updatePokemon);

@@ -5,8 +5,9 @@ export type Status = 'owned' | 'shipped' | 'pending';
 export const statusList = ['owned', 'shipped', 'pending'];
 export const typeList = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
 
-export interface Pokemon {
+export interface PokemonFigure {
     name: string;
+    id: number;
     image: string;
     position: Position;
     isBootLeg: boolean;
@@ -30,6 +31,6 @@ export interface Summary {
 
 export interface Group {
     _id?: string;
-    pokemons: Pokemon[];
+    pokemons: PokemonFigure[];
     providers: Provider[]
 }
