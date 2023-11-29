@@ -9,12 +9,13 @@ import {PokemonGroup} from "../collections/collection.interface";
 const key = 'collections';
 
 export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => void] => {
-    const {name} = useQueryParams();
+    const {name, status} = useQueryParams();
     const {id} = useParams<{id: string}>();
     const [collection, loadingCollection] = useCollection(id);
 
     const filters: any = deleteUndefinedProps({
         name: name || undefined,
+        status: status || undefined,
     });
 
     const params: any = deleteUndefinedProps({

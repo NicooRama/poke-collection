@@ -111,6 +111,7 @@ export const CollectionDetailsPage = () => {
                 <Text size={'md'} tag={'span'}>Colección de </Text>
                 <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
             </Text>
+            {/*<FiltersPanel />*/}
             <GridContainer columns={'auto 1fr'}
                            mobile={{columns: 1}}
             >
