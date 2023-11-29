@@ -87,7 +87,7 @@ export const updatePokemon = async (req: LoggedRequest, res: Response, next: Nex
     try {
         updatedGroup = await GroupModel.findOneAndUpdate({
                 'pokemons.name': pokemonName,
-                _id: Types.ObjectId(id),
+                _id: new Types.ObjectId(id),
             },
             {
                 $set: pokemonToUpdateQuery(pokemon)

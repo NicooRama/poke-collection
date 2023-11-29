@@ -4,7 +4,7 @@ import {ProviderService} from "../provider/provider.service";
 import {GroupService} from "../group/group.service";
 
 const isInitialized = async (userId: string): Promise<boolean> => {
-    return await GroupModel.exists({userId});
+    return !!(await GroupModel.exists({userId}));
 };
 
 const getPokemonId = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2,-1)[0]) : null;

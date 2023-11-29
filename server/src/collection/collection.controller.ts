@@ -18,7 +18,12 @@ const pokemonFromCollectionLogging = apiLogging(logger, 'PokemonFromCollection')
 
 collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     const {collectionId, id: pokemonId} = req.params;
-    const { region, variant, quantity, observations} = req.body as PokemonFromCollection;
+    const {
+        region,
+        variant,
+        quantity,
+        observations,
+        status} = req.body as PokemonFromCollection;
 
     pokemonFromCollectionLogging.create.start(req);
 
@@ -37,6 +42,7 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
             ...query,
             quantity,
             observations,
+            status
         }
     }
 

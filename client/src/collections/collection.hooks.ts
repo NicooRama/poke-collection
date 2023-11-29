@@ -41,12 +41,13 @@ export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) =>
     const queryClient = useQueryClient();
     const {id} = useParams<{id: string}>();
     const mutation = useMutation((values: PokemonFromCollection) => CollectionService.updatePokemon(id, values.id, values), {
-        onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection}>) => {
+        onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection, message: string}>) => {
             const pokemonSaved = res.data.data;
             queryClient.setQueriesData({ queryKey: [key, id, 'pokes'] }, (pokesFromCollection: Map<string, PokemonFromCollection> = new Map()) => {
                 pokesFromCollection.set(`${pokemonSaved.id}-${pokemonSaved.region}-${pokemonSaved.variant}`, pokemonSaved);
                 return pokesFromCollection;
             });
+            NotifierService.showSuccess(res.data.message);
             return pokemonSaved;
         },
         onError: async() => {

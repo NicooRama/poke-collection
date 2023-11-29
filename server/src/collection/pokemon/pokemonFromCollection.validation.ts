@@ -1,11 +1,5 @@
 import Joi from "joi";
 import {metadataSchema, timemstampSchema} from "@consus/node-core";
-import {UserRequest} from "@consus/node-core/src/user/user.interface";
-import {NextFunction, Response} from "express";
-import {Types} from "mongoose";
-import {ApiError} from "@consus/node-core";
-import {constants} from "http2";
-import {PokemonFromCollectionModel} from "./pokemonFromCollection.model";
 
 export const pokemonFromCollectionValidationSchema = Joi.object({
     id: Joi.number().required(),
@@ -15,6 +9,7 @@ export const pokemonFromCollectionValidationSchema = Joi.object({
     variant: Joi.string().required(),
     quantity: Joi.number().required(),
     observations: Joi.array().items(Joi.string().allow('')),
+    status: Joi.string(),
     ...metadataSchema,
     ...timemstampSchema,
 });

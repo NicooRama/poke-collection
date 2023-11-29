@@ -1,7 +1,7 @@
 import {Document, model, Schema} from 'mongoose';
 import {PokemonFromCollection} from "../collection.interface";
 
-export const CollectionSchema: Schema = new Schema(
+export const PokemonFromCollectionSchema: Schema = new Schema(
     {
         collectionId: String,
         userId: String,
@@ -9,10 +9,11 @@ export const CollectionSchema: Schema = new Schema(
         region: String,
         variant: String,
         quantity: Number,
-        observations: [String]
+        observations: [String],
+        status: String,
     }
 );
 
 
-export const PokemonFromCollectionModel = model<PokemonFromCollection & Document>('PokemonFromCollection', CollectionSchema, 'pokesCollected');
+export const PokemonFromCollectionModel = model<PokemonFromCollection & Document>('PokemonFromCollection', PokemonFromCollectionSchema, 'pokesCollected');
 

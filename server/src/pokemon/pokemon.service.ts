@@ -48,7 +48,7 @@ const groupByEvolutionBaseAggregation = (generation = 9, query) => {
 const countGroupByEvolutionChain = async (generation = 9, options = {
     query: {},
 }) => {
-    const aggregation = [
+    const aggregation: any = [
         ...groupByEvolutionBaseAggregation(9, options.query),
         {
             $project: {

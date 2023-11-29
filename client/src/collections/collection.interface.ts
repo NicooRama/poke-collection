@@ -1,4 +1,4 @@
-import {Position} from "../groups/group.interface";
+import {Position, Status} from "../groups/group.interface";
 
 export type PokemonVariant = 'normal' | 'shiny';
 export interface PokemonFromCollection {
@@ -10,6 +10,7 @@ export interface PokemonFromCollection {
     variant: PokemonVariant
     quantity: number;
     observations: string[];
+    status: Status;
 }
 
 export interface PokemonGroup {

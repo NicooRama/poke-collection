@@ -7,7 +7,7 @@ const START_DB_ACTION = 'START_DB';
 
 export const connectToMongo = async () => {
     logger.info('Starting database connection...', {action: START_DB_ACTION, result: Result.IN_PROGRESS});
-    await mongoose.connect(config.mongoUri, {useNewUrlParser: true, useFindAndModify: false, useUnifiedTopology: true}, (error) => {
+    await mongoose.connect(config.mongoUri, {}, (error) => {
         if (!error) {
             logger.info('Database connection started...', {action: START_DB_ACTION, result: Result.SUCCESS});
         }else {

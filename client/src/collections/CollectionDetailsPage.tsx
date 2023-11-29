@@ -7,11 +7,11 @@ import {useInfinitePokes} from "../core/pokemon.hooks";
 import {HomePageSkeletons} from "../home/components/HomePageSkeletons";
 import {Pokemons} from "../home/components/homePaye.layout";
 import {GroupSkeletons} from "../groups/components/GroupSkeletons";
-import {Pokemon, PokemonVariant} from "./collection.interface";
+import {Pokemon, PokemonFromCollection, PokemonVariant} from "./collection.interface";
 import {PokemonFromCollectionCard} from "./components/PokemonFromCollectionCard/PokemonFromCollectionCard";
 import {useInView} from "react-intersection-observer";
 import {useEffect, useState} from "react";
-import {PokemonFigure} from "../groups/group.interface";
+import {PokemonFigure, Status} from "../groups/group.interface";
 import {PokemonFigureModal} from "../home/components/PokemonFigureModal";
 import {PokemonFromCollectionModal} from "./components/PokemonFromCollectionModal/PokemonFromCollectionModal";
 import {PokemonFilterName} from "../groups/components/PokemonFilterName";
@@ -42,6 +42,11 @@ export const CollectionDetailsPage = () => {
         setIsFormView(!isFormView)
     }
 
+    const handleUpdatePokemon = async (pokemon: PokemonFromCollection) => {
+        await savePokeCollected(pokemon);
+        turnPokemonModalOff();
+    }
+
     const handlePokemonClick = (pokemon: Pokemon) => {
         setPokemon(pokemon);
         turnPokemonModalOn();
@@ -64,8 +69,8 @@ export const CollectionDetailsPage = () => {
 
     const variant: PokemonVariant = isNormalVariant ? 'normal' : 'shiny';
 
-    const findPokeCollected = () => {
-        if(!pokemon)  return {
+    const findPokeCollected = (foundPokemon = pokemon): PokemonFromCollection => {
+        if(!foundPokemon)  return {
             _id: '',
             userId: '',
             collectionId: '',
@@ -73,19 +78,21 @@ export const CollectionDetailsPage = () => {
             region: '',
             variant: variant,
             quantity: 0,
-            observations: []
+            observations: [],
+            status: '' as Status,
         }
-        const pokeCollected = pokesCollected.get(`${pokemon.id}-${pokemon.region}-${variant}`);
+        const pokeCollected = pokesCollected.get(`${foundPokemon.id}-${foundPokemon.region}-${variant}`);
         if(pokeCollected) return pokeCollected;
         return {
             _id: undefined as unknown as string,
             userId: undefined as unknown as string,
             collectionId: id,
-            id: pokemon.id,
-            region: pokemon.region,
+            id: foundPokemon.id,
+            region: foundPokemon.region,
             variant: variant,
             quantity: 0,
-            observations: []
+            observations: [],
+            status: '' as Status,
         }
     }
 
@@ -94,7 +101,7 @@ export const CollectionDetailsPage = () => {
                                     pokemonCollected={findPokeCollected()}
                                     isOpen={isPokemonModalOpen}
                                     onClose={turnPokemonModalOff}
-                                    onFormSubmit={savePokeCollected}
+                                    onFormSubmit={handleUpdatePokemon}
                                     isFormView={isFormView}
                                     onChangeFormView={handleChangeFormView}
                                     variant={variant}
@@ -116,6 +123,7 @@ export const CollectionDetailsPage = () => {
                         groups.map((group) => (
                             group.pokemons.map((pokemon: Pokemon) => (
                                 <PokemonFromCollectionCard pokemon={pokemon}
+                                                           pokemonCollected={findPokeCollected(pokemon)}
                                                            key={pokemon.id}
                                                            onClick={() => {
                                                                handlePokemonClick(pokemon);

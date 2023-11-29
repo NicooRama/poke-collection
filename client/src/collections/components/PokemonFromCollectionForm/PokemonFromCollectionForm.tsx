@@ -5,6 +5,7 @@ import * as Yup from 'yup';
 import {Collection, Pokemon, PokemonFromCollection, PokemonVariant} from "../../collection.interface";
 import styled from "styled-components";
 import {numberToRoman} from "../../collection.utils";
+import {statusToDisplay} from "../../../home/pokemon.utils";
 
 const validationSchema = () => Yup.object().shape({});
 
@@ -46,6 +47,12 @@ export const PokemonFromCollectionForm = ({
         {({}) => (
             <Form>
                 <FormContainer>
+                    <FormRadioGroup
+                        label={'Estado'}
+                        name={'status'}
+                        options={['pending', 'shipped', 'owned']}
+                        render={statusToDisplay}
+                    />
                     <FormInput label={'Cantidad'} name={'quantity'} type={'number'}/>
                     <StyledFormRadioGroup name={'quantity'} options={[1,2,3,4,5,6,7,8,9]}/>
                     <div>
