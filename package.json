@@ -8,7 +8,7 @@
     "fast-deploy:vercel": "npm run build:vercel && npm run deploy:vercel",
     "deploy:vercel": "git add . && git commit -m \"fast deploy\" && git push origin master",
     "start": "node server/dist/app.js",
-    "build": "cd ./server/dist && npm install",
+    "build": "cd ./server/dist && npm install --legacy-peer-deps",
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../"
   },
   "repository": {
