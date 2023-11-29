@@ -1,4 +1,4 @@
-export declare type PokemonVariant = 'normal' | 'shiny';
+export type PokemonVariant = 'normal' | 'shiny';
 export declare const regionTypes: string[];
 export interface Pokemon {
     id: number;

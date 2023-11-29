@@ -11,7 +11,7 @@ const node_core_1 = require("@consus/node-core");
 const START_DB_ACTION = 'START_DB';
 const connectToMongo = async () => {
     logger_1.logger.info('Starting database connection...', { action: START_DB_ACTION, result: node_core_1.Result.IN_PROGRESS });
-    await mongoose_1.default.connect(config_1.config.mongoUri, { useNewUrlParser: true, useFindAndModify: false, useUnifiedTopology: true }, (error) => {
+    await mongoose_1.default.connect(config_1.config.mongoUri, {}, (error) => {
         if (!error) {
             logger_1.logger.info('Database connection started...', { action: START_DB_ACTION, result: node_core_1.Result.SUCCESS });
         }

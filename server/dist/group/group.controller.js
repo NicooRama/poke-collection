@@ -81,7 +81,7 @@ const updatePokemon = async (req, res, next) => {
     try {
         updatedGroup = await group_model_1.GroupModel.findOneAndUpdate({
             'pokemons.name': pokemonName,
-            _id: mongoose_1.Types.ObjectId(id),
+            _id: new mongoose_1.Types.ObjectId(id),
         }, {
             $set: pokemonToUpdateQuery(pokemon)
         }, { new: true });

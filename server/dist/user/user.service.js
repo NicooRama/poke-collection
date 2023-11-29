@@ -5,7 +5,7 @@ const group_model_1 = require("../group/group.model");
 const provider_service_1 = require("../provider/provider.service");
 const group_service_1 = require("../group/group.service");
 const isInitialized = async (userId) => {
-    return await group_model_1.GroupModel.exists({ userId });
+    return !!(await group_model_1.GroupModel.exists({ userId }));
 };
 const getPokemonId = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2, -1)[0]) : null;
 const buildChain = (pokes, generation, node, chain = [], index = 0) => {

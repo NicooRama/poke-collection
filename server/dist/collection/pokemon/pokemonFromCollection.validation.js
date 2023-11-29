@@ -14,6 +14,7 @@ exports.pokemonFromCollectionValidationSchema = joi_1.default.object({
     variant: joi_1.default.string().required(),
     quantity: joi_1.default.number().required(),
     observations: joi_1.default.array().items(joi_1.default.string().allow('')),
+    status: joi_1.default.string(),
     ...node_core_1.metadataSchema,
     ...node_core_1.timemstampSchema,
 });
