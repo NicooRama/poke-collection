@@ -4,6 +4,7 @@ export const regionTypes = [
     'alola',
     'galar',
     'hisui',
+    'paldea',
 ];
 
 export interface Pokemon {

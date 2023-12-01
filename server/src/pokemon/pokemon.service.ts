@@ -1,5 +1,6 @@
 import {PokemonModel} from "./pokemon.model";
 import {Pokemon} from "./pokemon.interface";
+import {Status} from "../group/group.interface";
 
 const save = async (pokemon: any) => {
     return new PokemonModel(pokemon).save();
@@ -17,39 +18,114 @@ const all = async (generation = 9) => {
     return await PokemonModel.find({generation: {$lte: generation}}).lean().exec();
 }
 
-const groupByEvolutionBaseAggregation = (generation = 9, query) => {
-    return [
+//Buscar la version solo con pokes por las dudas y dejarla aca, mover esta a servicio de coleccion
+const groupByEvolutionBaseAggregation = (
+    userId: string,
+    collectionId: string,
+    generation = 9,
+    query
+) => {
+    const normalizedQuery = {...query};
+    delete normalizedQuery.status;
+    delete normalizedQuery.variant;
+
+    const aggregation: any =
+        [
+            {
+                $match: {
+                    generation: {$lte: generation},
+                }
+            },
+            {
+                $group: {
+                    _id: "$evolutionChainId",
+                    pokemons: {$push: "$$ROOT"}
+                }
+            },
+            {
+                $match: {
+                    pokemons: {
+                        $elemMatch: normalizedQuery
+                    }
+                }
+            },
+            {
+                $sort: {
+                    _id: 1
+                }
+            },
+        ]
+
+    if(!query.status) {
+        return aggregation;
+    }
+
+    aggregation.push(
         {
-            $match: {
-                generation: {$lte: generation},
+            $unwind: "$pokemons", // Deshacer el array para que podamos usar $lookup en cada Pokémon
+        },
+        {
+            $lookup: {
+                from: "pokesCollected",
+                let: { pokemonId: "$pokemons.id" },
+                pipeline: [
+                    {
+                        $match: {
+                            $expr: {
+                                $eq: ["$id", "$$pokemonId"],
+                            },
+                            variant: query.variant,
+                            userId: userId,
+                            collectionId: collectionId,
+                            // Puedes agregar más condiciones de filtro aquí según tus necesidades
+                        },
+                    },
+                ],
+                as: "pokemons.collected", // Crear un nuevo campo 'collected' dentro de cada Pokémon
+            },
+        },
+        {
+            $addFields: {
+                'collected': {
+                    $arrayElemAt: ['$pokemons.collected', 0]
+                }
+            }
+        },
+        {
+            $addFields: {
+                "pokemons.status": {
+                    $ifNull: ["$collected.status", 'pending']
+                },
             }
         },
         {
             $group: {
-                _id: "$evolutionChainId",
-                pokemons: {$push: "$$ROOT"}
-            }
-        },
-        {
-            $match: {
+                _id: "$_id",
                 pokemons: {
-                     $elemMatch: query
-                }
-            }
+                    $push: "$pokemons",
+                }, // Volver a agrupar los Pokémon en un array
+            },
         },
         {
             $sort: {
                 _id: 1
             }
         },
-    ]
+        {
+            $match: {
+                'pokemons.status': query.status
+            }
+        }
+    )
+
+    return aggregation;
 }
 
-const countGroupByEvolutionChain = async (generation = 9, options = {
+const countGroupByEvolutionChain = async (userId: string, collectionId: string, generation = 9, options = {
     query: {},
 }) => {
     const aggregation: any = [
-        ...groupByEvolutionBaseAggregation(9, options.query),
+        ...groupByEvolutionBaseAggregation(userId, collectionId, generation, options.query),
         {
             $project: {
                 _id: 1,
@@ -61,7 +137,11 @@ const countGroupByEvolutionChain = async (generation = 9, options = {
     return result.length;
 }
 
-const groupByEvolutionChain = async (generation = 9, options = {
+const groupByEvolutionChain = async (
+    userId: string,
+    collectionId: string,
+    generation = 9,
+    options = {
     query: {},
     sort: {},
     skip: 0,
@@ -69,7 +149,7 @@ const groupByEvolutionChain = async (generation = 9, options = {
 }): Promise<{ pokemons: Pokemon[] }[]> => {
     let {query, sort, skip, limit} = options;
 
-    const aggregations: any = groupByEvolutionBaseAggregation(generation, query);
+    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, query)
 
     skip = !isNaN(skip) ? skip : 0;
     aggregations.push({$skip: skip})

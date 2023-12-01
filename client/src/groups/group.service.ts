@@ -1,8 +1,8 @@
 import {apiAxiosInstance} from "../core/axios";
 import {Group, PokemonFigure} from "./group.interface";
 import {GroupMessages} from "./group.messages";
-import {deleteUndefinedOrNullProps} from "../lib/@consus/js-utils/ObjectUtils";
 import {NotifierService} from "../shared/notifier.service";
+import {deleteUndefinedProps} from "@consus/js-utils";
 
 export const groupsPerPage = 40;
 
@@ -26,7 +26,7 @@ export const calculatePosition = (group: any) => {
 
 export const GroupService = {
     update: (group: Group) => {
-        group.pokemons = group.pokemons.map(deleteUndefinedOrNullProps) as any[];
+        group.pokemons = group.pokemons.map(deleteUndefinedProps) as any[];
         return apiAxiosInstance.patch(`/groups/${group._id}`, group)
     },
     all: async (params: any = {}) => {
@@ -85,7 +85,7 @@ export const GroupService = {
     },
     updatePokemon: async (groupId: string, pokemon: PokemonFigure) => {
         try {
-            const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, deleteUndefinedOrNullProps(pokemon));
+            const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, deleteUndefinedProps(pokemon));
             return response.data
         } catch (e) {
             NotifierService.showError('No se pudo actualizar el pokemon')

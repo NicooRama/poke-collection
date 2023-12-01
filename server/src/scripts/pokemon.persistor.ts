@@ -6,6 +6,40 @@ const sleep = (seconds: number) => {
     return new Promise(resolve => setTimeout(resolve, seconds * 1000));
 }
 
+const persistPokemon = async (id: number) => {
+    // if(await PokemonService.exists(id)) {
+    //     console.log(`Pokemon ${[id]} already persisted`);
+    //     return;
+    // }
+
+    console.log(`Looking for pokemon [${id}]`)
+    let pokemonFamily;
+    try {
+        pokemonFamily = await getPokemonFamilyInfo(id);
+    } catch (e) {
+        console.log(`Error found looking for family pokemon ${[id]}`);
+        return;
+    }
+
+    for(let i=0; i<pokemonFamily.length; i++) {
+        const pokemon = pokemonFamily[i];
+        console.log(`Persisting pokemon [${pokemon.id}]`);
+        if(await PokemonService.exists(pokemon.id)) {
+            console.log(`Pokemon ${[pokemon.id]} already persisted`);
+            continue;
+        }
+        try {
+            await PokemonService.save(pokemon);
+        } catch (e) {
+            console.log(`Error found persisting pokemon ${[pokemon.id]}`);
+            continue;
+        }
+        console.log(`Pokemon ${[pokemon.id]} persisted successfully`);
+    }
+
+    return true
+}
+
 const main = async () => {
     await connectToMongo();
 
@@ -16,38 +50,17 @@ const main = async () => {
     for(let i=0; i<ids.length; i++) {
         const id = ids[i];
 
-        if(await PokemonService.exists(id)) {
-            console.log(`Pokemon ${[id]} already persisted`);
-            continue;
-        }
-
-        console.log(`Looking for pokemon [${id}]`)
-        let pokemonFamily;
-        try {
-            pokemonFamily = await getPokemonFamilyInfo(id);
-        } catch (e) {
-            console.log(`Error found looking for family pokemon ${[id]}`);
-            continue;
-        }
-
-        for(let i=0; i<pokemonFamily.length; i++) {
-            const pokemon = pokemonFamily[i];
-            console.log(`Persisting pokemon [${pokemon.id}]`);
-            if(await PokemonService.exists(pokemon.id)) {
-                console.log(`Pokemon ${[pokemon.id]} already persisted`);
-                continue;
-            }
-            try {
-                await PokemonService.save(pokemon);
-            } catch (e) {
-                console.log(`Error found persisting pokemon ${[pokemon.id]}`);
-                continue;
-            }
-            console.log(`Pokemon ${[pokemon.id]} persisted successfully`);
-        }
+        await persistPokemon(id);
 
         await sleep(0.5);
     }
 };
 
+const persistOnlyOnePokemon = async (id: number) => {
+    await connectToMongo();
+
+    await persistPokemon(id);
+}
+
+// main();
 main();

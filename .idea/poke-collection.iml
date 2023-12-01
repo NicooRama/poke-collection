@@ -8,7 +8,9 @@
       <excludeFolder url="file://$MODULE_DIR$/client/build" />
       <excludeFolder url="file://$MODULE_DIR$/client/node_modules" />
       <excludeFolder url="file://$MODULE_DIR$/server/dist" />
+      <excludeFolder url="file://$MODULE_DIR$/client/node_modules/@consus" />
     </content>
+    <content url="file://$MODULE_DIR$/client/node_modules/@consus" />
     <content url="file://$MODULE_DIR$/client/node_modules/@consus/js-utils" />
     <content url="file://$MODULE_DIR$/client/node_modules/@consus/react-forms" />
     <content url="file://$MODULE_DIR$/client/node_modules/@consus/react-ui" />

@@ -10,62 +10,7 @@ import {useFiltersSelected} from "../../groups/group.hooks";
 import {useQueryParams} from "../../core/router.hooks";
 import { useHistory } from 'react-router-dom';
 import {queryParamsObjectToString} from "../../utils/router.utils";
-
-const StyledTagList = styled(TagList)`
-  flex-shrink: 0;
-
-  &.status-tag-list {
-    button {
-      color: ${({theme}: any) => theme.colors.text};
-
-      &:hover, &.active {
-        color: white;
-      }
-    }
-  }
-
-  button.tag.owned-tag {
-    flex-grow: 1;
-    background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('owned') as ThemeColorIndex)};
-    border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('owned') as ThemeColorIndex)}`};
-
-    &:hover, &.active {
-      background-color: ${({theme}: any) => getIn(theme.colors, statusStrongColorMap.get('owned') as ThemeColorIndex)};
-    }
-
-    &:focus {
-      box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('owned') as ThemeColorIndex)};,
-    }
-  }
-
-  .shipped-tag {
-    flex-grow: 1;
-    background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('shipped') as ThemeColorIndex)};
-    border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('shipped') as ThemeColorIndex)}`};
-
-    &:hover, &.active {
-      background-color: ${({theme}: any) => getIn(theme.colors, statusStrongColorMap.get('shipped') as ThemeColorIndex)};
-    }
-
-    &:focus {
-      box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('shipped') as ThemeColorIndex)};,
-    }
-  }
-
-  .pending-tag {
-    flex-grow: 1;
-    background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('pending') as ThemeColorIndex)};
-    border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('pending') as ThemeColorIndex)}`};
-
-    &:hover, &.active {
-      background-color: ${({theme}: any) => getIn(theme.colors, statusStrongColorMap.get('pending') as ThemeColorIndex)};
-    }
-
-    &:focus {
-      box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('pending') as ThemeColorIndex)};,
-    }
-  }
-`
+import {StatusFilter} from "../../core/components/StatusFilter/StatusFilter";
 
 export const FiltersPanel = () => {
     const {
@@ -97,10 +42,6 @@ export const FiltersPanel = () => {
         }
     }
 
-    const changeStatusFilter = (value?: Status) => {
-       changeFilter(value, 'status');
-    }
-
     return (<SearchContainer>
         <PokemonFilterName />
         <VariantsContainer>
@@ -109,13 +50,6 @@ export const FiltersPanel = () => {
             <Checkbox onChange={changeCheckboxFilter('bootleg')} checked={bootleg}>Es bootleg</Checkbox>
             <Checkbox onChange={changeCheckboxFilter('box')} checked={box}>Con caja</Checkbox>
         </VariantsContainer>
-        <StyledTagList className={'status-tag-list'}
-                       items={statusList}
-                       selected={status}
-                       render={statusToDisplay}
-                       color={'gray.dark'}
-                       onChange={changeStatusFilter}
-                       conditionalClassName={(item: any) => `${item}-tag`}
-        />
+        <StatusFilter />
     </SearchContainer>)
 };

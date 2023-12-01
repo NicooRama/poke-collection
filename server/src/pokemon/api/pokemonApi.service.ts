@@ -71,23 +71,26 @@ export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
         if(hasOtherRegionVariants(specie)) {
             for(let j = 0; j < regionTypes.length; j++) {
                 const region = regionTypes[j];
-                const regionVariant = getRegionVariant(specie, region);
-                if(!regionVariant) continue;
-                const regionPokemon = await getPokemon(getIdFromUrl(regionVariant.pokemon.url));
-                const regionPokemonData: Pokemon = {
-                    id: regionPokemon.id,
-                    number: regionPokemon.id,
-                    name: regionPokemon.name,
-                    specieId: specieId,
-                    evolutionChainId: evolutionChainId,
-                    generation: getRegionGeneration(region),
-                    image: {
-                        normal: regionPokemon.sprites.other['official-artwork'].front_default,
-                        shiny: (regionPokemon.sprites.other['official-artwork'] as any).front_shiny,
-                    },
-                    region,
-                };
-                pokemonFamily.push(regionPokemonData);
+                const regionVariants = getRegionVariants(specie, region);
+                if(regionVariants.length === 0) continue;
+                for(let k=0; k<regionVariants.length; k++) {
+                    const regionVariant = regionVariants[k];
+                    const regionPokemon = await getPokemon(getIdFromUrl(regionVariant.pokemon.url));
+                    const regionPokemonData: Pokemon = {
+                        id: regionPokemon.id,
+                        number: regionPokemon.id,
+                        name: regionPokemon.name,
+                        specieId: specieId,
+                        evolutionChainId: evolutionChainId,
+                        generation: getRegionGeneration(region),
+                        image: {
+                            normal: regionPokemon.sprites.other['official-artwork'].front_default,
+                            shiny: (regionPokemon.sprites.other['official-artwork'] as any).front_shiny,
+                        },
+                        region,
+                    };
+                    pokemonFamily.push(regionPokemonData);
+                }
             }
         }
     }
@@ -98,15 +101,16 @@ export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
 const getRegionGeneration = (region: string) => {
     if(region === 'alola') return 7;
     if(region === 'galar' || region === 'hisui') return 8;
+    if(region === 'paldea') return 9;
     return 0;
 }
 
-const getRegionVariant = (specie: any, region: string): any => {
-    return specie.varieties.find((variety) => variety.pokemon.name.endsWith(region));
+const getRegionVariants = (specie: any, region: string): any[] => {
+    return specie.varieties.filter((variety) => variety.pokemon.name.includes(`-${region}`));
 }
 
 const hasOtherRegionVariants = (specie: any): boolean => {
-    return specie.varieties.some((variety) => regionTypes.some((region) => variety.pokemon.name.endsWith(region)));
+    return specie.varieties.some((variety) => regionTypes.some((region) => variety.pokemon.name.includes(`-${region}`)));
 }
 
 const getIdFromUrl = (url: string): number => {

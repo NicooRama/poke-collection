@@ -1,9 +1,8 @@
 import styled from 'styled-components';
 import {useParams} from "react-router-dom";
 import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from "./collection.hooks";
-import {Container, GridContainer, SkeletonLoader, Switch, Text, useToggle} from "@consus/react-ui";
-import {useInfiniteGroups} from "../groups/group.hooks";
-import {useInfinitePokes} from "../core/pokemon.hooks";
+import {Container, GridContainer, SkeletonLoader, Switch, Text, useQueryParams, useToggle} from "@consus/react-ui";
+import {useInfinitePokes} from "../pokes/pokemon.hooks";
 import {HomePageSkeletons} from "../home/components/HomePageSkeletons";
 import {Pokemons} from "../home/components/homePaye.layout";
 import {GroupSkeletons} from "../groups/components/GroupSkeletons";
@@ -11,11 +10,9 @@ import {Pokemon, PokemonFromCollection, PokemonVariant} from "./collection.inter
 import {PokemonFromCollectionCard} from "./components/PokemonFromCollectionCard/PokemonFromCollectionCard";
 import {useInView} from "react-intersection-observer";
 import {useEffect, useState} from "react";
-import {PokemonFigure, Status} from "../groups/group.interface";
-import {PokemonFigureModal} from "../home/components/PokemonFigureModal";
+import {Status} from "../groups/group.interface";
 import {PokemonFromCollectionModal} from "./components/PokemonFromCollectionModal/PokemonFromCollectionModal";
-import {PokemonFilterName} from "../groups/components/PokemonFilterName";
-import {FiltersPanel} from "../home/components/FiltersPanel";
+import {FiltersPanel} from "./components/FiltersPanel/FiltersPanel";
 
 const Content = styled.div`
   display: flex;
@@ -34,10 +31,8 @@ export const CollectionDetailsPage = () => {
     const [isFormView, setIsFormView] = useState(true);
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
     const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
-
-    const [isNormalVariant, setIsNormalVariant] = useState(true);
-
-
+    const {variant: variantParam} = useQueryParams<{ variant: PokemonVariant }>();
+    const variant = variantParam || 'normal';
     const handleChangeFormView = () => {
         setIsFormView(!isFormView)
     }
@@ -45,6 +40,14 @@ export const CollectionDetailsPage = () => {
     const handleUpdatePokemon = async (pokemon: PokemonFromCollection) => {
         await savePokeCollected(pokemon);
         turnPokemonModalOff();
+    }
+
+    const handlePokemonRightClick = async (pokemon: PokemonFromCollection) => {
+        const updatedPokemon = {
+            ...pokemon,
+            status: 'owned' as Status
+        }
+        await savePokeCollected(updatedPokemon);
     }
 
     const handlePokemonClick = (pokemon: Pokemon) => {
@@ -66,8 +69,6 @@ export const CollectionDetailsPage = () => {
     }, [inView]);
 
     if (!collection) return <div></div>;
-
-    const variant: PokemonVariant = isNormalVariant ? 'normal' : 'shiny';
 
     const findPokeCollected = (foundPokemon = pokemon): PokemonFromCollection => {
         if(!foundPokemon)  return {
@@ -111,13 +112,7 @@ export const CollectionDetailsPage = () => {
                 <Text size={'md'} tag={'span'}>Colección de </Text>
                 <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
             </Text>
-            {/*<FiltersPanel />*/}
-            <GridContainer columns={'auto 1fr'}
-                           mobile={{columns: 1}}
-            >
-                <Switch checked={isNormalVariant} onChange={setIsNormalVariant} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
-                <PokemonFilterName/>
-            </GridContainer>
+            <FiltersPanel />
             <SkeletonLoader loading={loading} skeleton={<HomePageSkeletons/>}>
                 <Pokemons>
                     {
@@ -129,6 +124,7 @@ export const CollectionDetailsPage = () => {
                                                            onClick={() => {
                                                                handlePokemonClick(pokemon);
                                                            }}
+                                                           onRightClick={handlePokemonRightClick}
                                                            imageVariant={variant}
                                 />
                             ))

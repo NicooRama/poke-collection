@@ -1,7 +1,7 @@
 import {AxiosResponse} from "axios";
 import {useMutation, useQuery, useQueryClient} from "react-query";
 import {useHistory} from "react-router-dom";
-import {getGenerations, initGeneration, isInitialized} from "../core/pokemon.service";
+import {getGenerations, initGeneration, isInitialized} from "../pokes/pokemon.service";
 
 const key = 'generations';
 const initializedKey = 'initialized';

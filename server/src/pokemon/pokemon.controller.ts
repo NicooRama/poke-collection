@@ -7,10 +7,11 @@ const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
 
 const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingChain.all.start(req);
-    const {generation} = req.params;
+    const {generation, collectionId} = req.params;
+    const userId = req.user._id;
     let pokemons;
     try {
-        pokemons = await PokemonService.groupByEvolutionChain(Number(generation), req.mongoParams)
+        pokemons = await PokemonService.groupByEvolutionChain(userId, collectionId, Number(generation), req.mongoParams)
     } catch (e) {
         loggingChain.all.error(req, e);
         return next(e);
@@ -18,7 +19,7 @@ const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserReq
 
     let count = 0;
     try {
-        count = await PokemonService.countGroupByEvolutionChain(Number(generation), req.mongoParams)
+        count = await PokemonService.countGroupByEvolutionChain(userId, collectionId, Number(generation), req.mongoParams)
     } catch (error) {
         loggingChain.all.countError(req,error);
         return next(error);

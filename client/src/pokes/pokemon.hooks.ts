@@ -9,13 +9,14 @@ import {PokemonGroup} from "../collections/collection.interface";
 const key = 'collections';
 
 export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => void] => {
-    const {name, status} = useQueryParams();
+    const {name, status, variant} = useQueryParams();
     const {id} = useParams<{id: string}>();
     const [collection, loadingCollection] = useCollection(id);
 
     const filters: any = deleteUndefinedProps({
         name: name || undefined,
         status: status || undefined,
+        variant: variant || 'normal'
     });
 
     const params: any = deleteUndefinedProps({
@@ -30,8 +31,8 @@ export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => voi
     } = useInfiniteQuery(
         {
             queryKey: [key, {params}],
-            queryFn: ({pageParam = 1}) => getGroupByEvolutionChain(collection?.generation, pageParam, params),
-            enabled: !!collection?.generation,
+            queryFn: ({pageParam = 1}) => getGroupByEvolutionChain(collection?._id, collection?.generation, pageParam, params),
+            enabled: !!collection,
             getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
             getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
         }

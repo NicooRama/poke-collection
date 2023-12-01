@@ -5,7 +5,7 @@ import {AxiosResponse} from "axios";
 import {GroupMessages} from "./group.messages";
 import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
 import {useQueryParams, useQueryParamValue} from "../core/router.hooks";
-import {stringToBoolean} from "../lib/@consus/js-utils/StrUtils";
+import {stringToBoolean} from "@consus/js-utils";
 import {NotifierService} from "../shared/notifier.service";
 
 const key = 'groups';
@@ -150,11 +150,6 @@ export const useUpdatePokemon = (): [(values: any) => Promise<AxiosResponse>, bo
     })
     return [mutation.mutateAsync, mutation.isLoading];
 };
-
-export const useGroups = (): [Group[], boolean] => {
-    const {data, isFetching} = useQuery([key], GroupService.all);
-    return [data || [], isFetching]
-}
 
 export const useSearchedName = () => {
     return (useQueryParamValue('name') as string)?.replace('contains:', '') || '';

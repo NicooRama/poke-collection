@@ -5,7 +5,7 @@ import {Text} from "@consus/react-ui";
 import styled from 'styled-components';
 
 const Container = styled.div`
-    position: relative
+  position: relative
 `
 
 const QuantityText = styled(Text).attrs({size: 'xs', weight: 'semiBold'})`
@@ -36,9 +36,16 @@ export interface PokemonFromCollectionCardProps {
 export const PokemonFromCollectionCard = ({
                                               pokemon,
                                               pokemonCollected,
+                                              onRightClick,
                                               ...props
                                           }: PokemonFromCollectionCardProps) => {
-    return (<Container>
+    const handleRightClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        onRightClick(pokemonCollected);
+    }
+
+    return (<Container onContextMenu={handleRightClick}>
         {pokemonCollected?.quantity > 0 && <QuantityText>{pokemonCollected?.quantity}</QuantityText>}
         <PokemonCard pokemon={{...pokemon, status: pokemonCollected?.status || 'pending'}} {...props}/>
     </Container>)

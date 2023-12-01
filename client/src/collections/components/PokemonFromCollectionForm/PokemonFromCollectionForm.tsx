@@ -4,7 +4,6 @@ import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {Collection, Pokemon, PokemonFromCollection, PokemonVariant} from "../../collection.interface";
 import styled from "styled-components";
-import {numberToRoman} from "../../collection.utils";
 import {statusToDisplay} from "../../../home/pokemon.utils";
 
 const validationSchema = () => Yup.object().shape({});

@@ -1,6 +1,7 @@
 import {EntityListCard, Text} from '@consus/react-ui';
 import styled from 'styled-components';
 import {Generation} from "../generation.interface";
+import {numberToRoman} from "@consus/js-utils";
 
 const StyledEntityListCard = styled(EntityListCard)`
   .entity-card-content {
@@ -20,40 +21,11 @@ interface Props {
     active: boolean;
 }
 
-function toRoman(num: number): string {
-    const romanNumerals: [number, string][] = [
-        [1000, 'M'],
-        [900, 'CM'],
-        [500, 'D'],
-        [400, 'CD'],
-        [100, 'C'],
-        [90, 'XC'],
-        [50, 'L'],
-        [40, 'XL'],
-        [10, 'X'],
-        [9, 'IX'],
-        [5, 'V'],
-        [4, 'IV'],
-        [1, 'I'],
-    ];
-
-    let result = '';
-
-    romanNumerals.forEach(([decimal, roman]) => {
-        while (num >= decimal) {
-            result += roman;
-            num -= decimal;
-        }
-    });
-
-    return result;
-}
-
 export const GenerationCard = ({generation, active}: Props) => {
     return (
         <StyledEntityListCard active={active}>
             <Content>
-                <Text size={'lg'} weight={'semiBold'}>{toRoman(generation.number)}</Text>
+                <Text size={'lg'} weight={'semiBold'}>{numberToRoman(generation.number)}</Text>
                 <Text size={'sm'}>Hasta el {generation.lastPokemon}</Text>
             </Content>
         </StyledEntityListCard>

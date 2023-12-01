@@ -4,7 +4,7 @@ import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {Collection} from "../../collection.interface";
 import styled from "styled-components";
-import {numberToRoman} from "../../collection.utils";
+import {numberToRoman} from "@consus/js-utils";
 
 
 const Container = styled.div`

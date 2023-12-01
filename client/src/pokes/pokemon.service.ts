@@ -1,4 +1,4 @@
-import {apiAxiosInstance} from "./axios";
+import {apiAxiosInstance} from "../core/axios";
 import {NotifierService} from "../shared/notifier.service";
 import {calculatePosition, groupsPerPage} from "../groups/group.service";
 import {PokemonMessages} from "./pokemon.messages";
@@ -17,12 +17,12 @@ export const initGeneration = async (generationNumber: number) => {
     return await apiAxiosInstance.post('/users/generations', {generation: generationNumber});
 }
 
-export const getGroupByEvolutionChain = async (generation: number, pageNumber: number, queryParams: any = {}) => {
+export const getGroupByEvolutionChain = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
     const limit = groupsPerPage;
     const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;
     const offset = (normalizedPageNumber - 1) * limit;
     try {
-        const response = await apiAxiosInstance.get(`/pokes/evolution-chains/${generation}`, {
+        const response = await apiAxiosInstance.get(`/pokes/evolution-chains/${generation}/${collectionId}`, {
             params: {
                 ...queryParams,
                 offset,
