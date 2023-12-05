@@ -56,7 +56,7 @@ const groupByEvolutionBaseAggregation = (
             },
         ]
 
-    if(!query.status) {
+    if (!query.status) {
         return aggregation;
     }
 
@@ -67,7 +67,7 @@ const groupByEvolutionBaseAggregation = (
         {
             $lookup: {
                 from: "pokesCollected",
-                let: { pokemonId: "$pokemons.id" },
+                let: {pokemonId: "$pokemons.id"},
                 pipeline: [
                     {
                         $match: {
@@ -142,11 +142,11 @@ const groupByEvolutionChain = async (
     collectionId: string,
     generation = 9,
     options = {
-    query: {},
-    sort: {},
-    skip: 0,
-    limit: 100,
-}): Promise<{ pokemons: Pokemon[] }[]> => {
+        query: {},
+        sort: {},
+        skip: 0,
+        limit: 100,
+    }): Promise<{ pokemons: Pokemon[] }[]> => {
     let {query, sort, skip, limit} = options;
 
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, query)
@@ -169,11 +169,42 @@ const groupByEvolutionChain = async (
     return await PokemonModel.aggregate(aggregations).exec();
 }
 
+const getEvolutionChainIds = async (
+    userId: string,
+    collectionId: string,
+    generation = 9,
+    options = {
+        query: {},
+    }): Promise<string[]> => {
+    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, options.query)
+    aggregations.push(
+        {$limit: 5000},
+        {
+            $unwind: "$pokemons", // Deshacer el array para que podamos usar $lookup en cada Pokémon
+        },
+        {
+            $addFields: {
+                'id': '$$ROOT.pokemons.id'
+            }
+        },
+        { "$group": { "_id": null, ids:{$push:"$$ROOT.pokemons.id"} } },
+        {
+            $project: {
+                _id: 0,
+                ids: 1,
+            }
+        }
+    )
+    const result = await PokemonModel.aggregate(aggregations).exec();
+    return result[0]?.ids;
+};
+
 export const PokemonService = {
     save,
     find,
     all,
     exists,
     groupByEvolutionChain,
-    countGroupByEvolutionChain
+    countGroupByEvolutionChain,
+    getEvolutionChainIds
 }

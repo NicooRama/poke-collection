@@ -17,6 +17,11 @@ export const initGeneration = async (generationNumber: number) => {
     return await apiAxiosInstance.post('/users/generations', {generation: generationNumber});
 }
 
+export const getGroupByEvolutionChainIds = async (collectionId: string, generation: number, params: any = {}) => {
+    const response = await apiAxiosInstance.get(`/pokes/evolution-chains/${generation}/${collectionId}/ids`, {params});
+    return response.data;
+};
+
 export const getGroupByEvolutionChain = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
     const limit = groupsPerPage;
     const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;

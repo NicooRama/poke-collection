@@ -4,6 +4,7 @@ import {NextFunction, Response} from 'express';
 import {PokemonService} from "./pokemon.service";
 
 const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
+const loggingChainIds = apiLogging(logger, 'Pokemon chain evolution ids');
 
 const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingChain.all.start(req);
@@ -31,7 +32,24 @@ const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserReq
     loggingChain.all.finish(req);
 }
 
+const getEvolutionChainIds = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingChainIds.all.start(req);
+    const {generation, collectionId} = req.params;
+    const userId = req.user._id;
+    let ids: string[];
+    try {
+        ids = await PokemonService.getEvolutionChainIds(userId, collectionId, Number(generation), req.mongoParams)
+    } catch (e) {
+        loggingChainIds.all.error(req, e);
+        return next(e);
+    }
+
+    res.json(ids);
+    loggingChainIds.all.finish(req);
+};
+
 
 export const pokemonController = {
-    groupByEvolutionChain
+    groupByEvolutionChain,
+    getEvolutionChainIds
 }

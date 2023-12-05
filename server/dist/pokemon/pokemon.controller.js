@@ -5,12 +5,14 @@ const node_core_1 = require("@consus/node-core");
 const logger_1 = require("../core/logger");
 const pokemon_service_1 = require("./pokemon.service");
 const loggingChain = (0, node_core_1.apiLogging)(logger_1.logger, 'Pokemon chain evolution');
+const loggingChainIds = (0, node_core_1.apiLogging)(logger_1.logger, 'Pokemon chain evolution ids');
 const groupByEvolutionChain = async (req, res, next) => {
     loggingChain.all.start(req);
-    const { generation } = req.params;
+    const { generation, collectionId } = req.params;
+    const userId = req.user._id;
     let pokemons;
     try {
-        pokemons = await pokemon_service_1.PokemonService.groupByEvolutionChain(Number(generation), req.mongoParams);
+        pokemons = await pokemon_service_1.PokemonService.groupByEvolutionChain(userId, collectionId, Number(generation), req.mongoParams);
     }
     catch (e) {
         loggingChain.all.error(req, e);
@@ -18,7 +20,7 @@ const groupByEvolutionChain = async (req, res, next) => {
     }
     let count = 0;
     try {
-        count = await pokemon_service_1.PokemonService.countGroupByEvolutionChain(Number(generation), req.mongoParams);
+        count = await pokemon_service_1.PokemonService.countGroupByEvolutionChain(userId, collectionId, Number(generation), req.mongoParams);
     }
     catch (error) {
         loggingChain.all.countError(req, error);
@@ -28,7 +30,23 @@ const groupByEvolutionChain = async (req, res, next) => {
     res.json(pokemons);
     loggingChain.all.finish(req);
 };
+const getEvolutionChainIds = async (req, res, next) => {
+    loggingChainIds.all.start(req);
+    const { generation, collectionId } = req.params;
+    const userId = req.user._id;
+    let ids;
+    try {
+        ids = await pokemon_service_1.PokemonService.getEvolutionChainIds(userId, collectionId, Number(generation), req.mongoParams);
+    }
+    catch (e) {
+        loggingChainIds.all.error(req, e);
+        return next(e);
+    }
+    res.json(ids);
+    loggingChainIds.all.finish(req);
+};
 exports.pokemonController = {
-    groupByEvolutionChain
+    groupByEvolutionChain,
+    getEvolutionChainIds
 };
 //# sourceMappingURL=pokemon.controller.js.map

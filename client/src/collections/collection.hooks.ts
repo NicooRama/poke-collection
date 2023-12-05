@@ -8,6 +8,9 @@ import {AxiosResponse} from "axios";
 import {useHistory,useParams} from "react-router-dom";
 import {NotifierService} from "../shared/notifier.service";
 import {CollectionMessages} from "./collection.messages";
+import {useState, useCallback} from 'react';
+import {getGroupByEvolutionChainIds} from "../pokes/pokemon.service";
+import {usePokeParams} from "../pokes/pokemon.hooks";
 
 const key = 'collections';
 
@@ -17,6 +20,18 @@ export const useCollection = (id: string): [Collection, boolean] => {
         return CollectionService.find(id)
     });
     return [data, isLoading]
+}
+
+export const useGetEvolutionChainIds = (id: string): () => Promise<number[]> => {
+    const {params} = usePokeParams();
+    const [collection] = useCollection(id);
+
+    const fetch = useCallback(async () => {
+        if(!collection) return [];
+        return await getGroupByEvolutionChainIds(id, collection?.generation, params);
+    }, [id, collection, params]);
+
+    return fetch;
 }
 
 export const usePokesCollected = (id: string): [Map<String, PokemonFromCollection>, boolean] => {

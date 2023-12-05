@@ -8,10 +8,9 @@ import {PokemonGroup} from "../collections/collection.interface";
 
 const key = 'collections';
 
-export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => void] => {
+
+export const usePokeParams = () => {
     const {name, status, variant} = useQueryParams();
-    const {id} = useParams<{id: string}>();
-    const [collection, loadingCollection] = useCollection(id);
 
     const filters: any = deleteUndefinedProps({
         name: name || undefined,
@@ -22,6 +21,15 @@ export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => voi
     const params: any = deleteUndefinedProps({
         filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
     })
+
+    return {params, filters}
+}
+
+export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => void] => {
+    const {id} = useParams<{id: string}>();
+    const {params} = usePokeParams();
+
+    const [collection, loadingCollection] = useCollection(id);
 
     const {
         data,

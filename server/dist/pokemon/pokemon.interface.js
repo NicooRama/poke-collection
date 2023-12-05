@@ -5,5 +5,6 @@ exports.regionTypes = [
     'alola',
     'galar',
     'hisui',
+    'paldea',
 ];
 //# sourceMappingURL=pokemon.interface.js.map

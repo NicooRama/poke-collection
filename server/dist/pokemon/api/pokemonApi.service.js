@@ -72,24 +72,27 @@ const getPokemonFamilyInfo = async (id) => {
         if (hasOtherRegionVariants(specie)) {
             for (let j = 0; j < pokemon_interface_1.regionTypes.length; j++) {
                 const region = pokemon_interface_1.regionTypes[j];
-                const regionVariant = getRegionVariant(specie, region);
-                if (!regionVariant)
+                const regionVariants = getRegionVariants(specie, region);
+                if (regionVariants.length === 0)
                     continue;
-                const regionPokemon = await (0, exports.getPokemon)(getIdFromUrl(regionVariant.pokemon.url));
-                const regionPokemonData = {
-                    id: regionPokemon.id,
-                    number: regionPokemon.id,
-                    name: regionPokemon.name,
-                    specieId: specieId,
-                    evolutionChainId: evolutionChainId,
-                    generation: getRegionGeneration(region),
-                    image: {
-                        normal: regionPokemon.sprites.other['official-artwork'].front_default,
-                        shiny: regionPokemon.sprites.other['official-artwork'].front_shiny,
-                    },
-                    region,
-                };
-                pokemonFamily.push(regionPokemonData);
+                for (let k = 0; k < regionVariants.length; k++) {
+                    const regionVariant = regionVariants[k];
+                    const regionPokemon = await (0, exports.getPokemon)(getIdFromUrl(regionVariant.pokemon.url));
+                    const regionPokemonData = {
+                        id: regionPokemon.id,
+                        number: regionPokemon.id,
+                        name: regionPokemon.name,
+                        specieId: specieId,
+                        evolutionChainId: evolutionChainId,
+                        generation: getRegionGeneration(region),
+                        image: {
+                            normal: regionPokemon.sprites.other['official-artwork'].front_default,
+                            shiny: regionPokemon.sprites.other['official-artwork'].front_shiny,
+                        },
+                        region,
+                    };
+                    pokemonFamily.push(regionPokemonData);
+                }
             }
         }
     }
@@ -101,13 +104,15 @@ const getRegionGeneration = (region) => {
         return 7;
     if (region === 'galar' || region === 'hisui')
         return 8;
+    if (region === 'paldea')
+        return 9;
     return 0;
 };
-const getRegionVariant = (specie, region) => {
-    return specie.varieties.find((variety) => variety.pokemon.name.endsWith(region));
+const getRegionVariants = (specie, region) => {
+    return specie.varieties.filter((variety) => variety.pokemon.name.includes(`-${region}`));
 };
 const hasOtherRegionVariants = (specie) => {
-    return specie.varieties.some((variety) => pokemon_interface_1.regionTypes.some((region) => variety.pokemon.name.endsWith(region)));
+    return specie.varieties.some((variety) => pokemon_interface_1.regionTypes.some((region) => variety.pokemon.name.includes(`-${region}`)));
 };
 const getIdFromUrl = (url) => {
     try {

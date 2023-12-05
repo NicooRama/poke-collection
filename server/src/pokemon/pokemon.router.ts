@@ -8,4 +8,5 @@ export const pokemonRouter = Router();
 pokemonRouter.use(validateToken);
 
 pokemonRouter.get('/evolution-chains/:generation/:collectionId', [parseQueryParams], pokemonController.groupByEvolutionChain);
+pokemonRouter.get('/evolution-chains/:generation/:collectionId/ids', [parseQueryParams], pokemonController.getEvolutionChainIds);
 // pokemonRouter.get('/:id', [parseQueryParams, validatePokemonOwnership], pokemonController.find);

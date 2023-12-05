@@ -1,7 +1,16 @@
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
 import {useParams} from "react-router-dom";
 import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from "./collection.hooks";
-import {Container, GridContainer, SkeletonLoader, Switch, Text, useQueryParams, useToggle} from "@consus/react-ui";
+import {
+    Button,
+    Container,
+    GridContainer,
+    SkeletonLoader,
+    Switch,
+    Text,
+    useQueryParams,
+    useToggle
+} from "@consus/react-ui";
 import {useInfinitePokes} from "../pokes/pokemon.hooks";
 import {HomePageSkeletons} from "../home/components/HomePageSkeletons";
 import {Pokemons} from "../home/components/homePaye.layout";
@@ -13,12 +22,21 @@ import {useEffect, useState} from "react";
 import {Status} from "../groups/group.interface";
 import {PokemonFromCollectionModal} from "./components/PokemonFromCollectionModal/PokemonFromCollectionModal";
 import {FiltersPanel} from "./components/FiltersPanel/FiltersPanel";
+import {CollectionUtilitiesModal} from "./components/CollectionUtilitiesModal/CollectionUtilitiesModal";
 
 const Content = styled.div`
   display: flex;
   gap: 16px;
   flex-direction: column;
   position: relative;
+`
+
+const StyledButton = styled(Button)<{hidden: boolean}>`
+  ${({hidden}: any) =>
+          hidden &&
+          css`
+            visibility: hidden;
+          `}    
 `
 
 export const CollectionDetailsPage = () => {
@@ -28,11 +46,15 @@ export const CollectionDetailsPage = () => {
     const [pokesCollected, loadingCollected] = usePokesCollected(id);
     const [collection] = useSelectedCollection(id);
     const [isPokemonModalOpen, {turnOn: turnPokemonModalOn, turnOff: turnPokemonModalOff}]: any = useToggle(false);
+    const [isUtilitiesModalOpen, {turnOn: turnUtilitiesModalOn, turnOff: turnUtilitiesModalOff}]: any = useToggle(false);
     const [isFormView, setIsFormView] = useState(true);
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
     const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
-    const {variant: variantParam} = useQueryParams<{ variant: PokemonVariant }>();
+    const {variant: variantParam, status} = useQueryParams<{ variant: PokemonVariant }>();
     const variant = variantParam || 'normal';
+
+    const showUtilitiesButton = !!status && !!variant;
+
     const handleChangeFormView = () => {
         setIsFormView(!isFormView)
     }
@@ -98,6 +120,9 @@ export const CollectionDetailsPage = () => {
     }
 
     return (<Container>
+        <CollectionUtilitiesModal isOpen={isUtilitiesModalOpen} onClose={turnUtilitiesModalOff}
+                                  collectionId={id}
+        />
         <PokemonFromCollectionModal pokemon={pokemon}
                                     pokemonCollected={findPokeCollected()}
                                     isOpen={isPokemonModalOpen}
@@ -108,10 +133,13 @@ export const CollectionDetailsPage = () => {
                                     variant={variant}
         />
         <Content>
-            <Text tag={'span'}>
-                <Text size={'md'} tag={'span'}>Colección de </Text>
-                <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
-            </Text>
+            <GridContainer columns={'1fr auto'} align={'center'} mobile={{columns: 1}}>
+                <Text tag={'span'}>
+                    <Text size={'md'} tag={'span'}>Colección de </Text>
+                    <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
+                </Text>
+                <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir utilidades</StyledButton>
+            </GridContainer>
             <FiltersPanel />
             <SkeletonLoader loading={loading} skeleton={<HomePageSkeletons/>}>
                 <Pokemons>
