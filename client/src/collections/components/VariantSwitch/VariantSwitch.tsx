@@ -28,8 +28,10 @@ export const VariantSwitch = () => {
         changeFilter()(normal ? variantsList[0] : variantsList[1]);
     }
 
+    const checked = variant?.value === 'normal' || variant?.value === undefined;
+
     return (
-        <Switch checked={variant?.value === 'normal'} onChange={handleChangeStatus} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
+        <Switch checked={checked} onChange={handleChangeStatus} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
     )
 };
 ;

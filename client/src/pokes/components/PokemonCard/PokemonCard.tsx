@@ -89,7 +89,7 @@ export const PokemonCard = ({children, pokemon, imageVariant = 'normal', ...prop
         {children}
         <PokemonImage src={getPokemonImage(pokemon, imageVariant)} alt={pokemon.name}/>
         {
-            pokemon.id && <PokemonId>{pokemon.id}</PokemonId>
+            !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }
     </Container>)
 };

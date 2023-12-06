@@ -8,7 +8,7 @@ import {AxiosResponse} from "axios";
 import {useHistory,useParams} from "react-router-dom";
 import {NotifierService} from "../shared/notifier.service";
 import {CollectionMessages} from "./collection.messages";
-import {useState, useCallback} from 'react';
+import {useCallback} from 'react';
 import {getGroupByEvolutionChainIds} from "../pokes/pokemon.service";
 import {usePokeParams} from "../pokes/pokemon.hooks";
 
@@ -37,7 +37,7 @@ export const useGetEvolutionChainIds = (id: string): () => Promise<number[]> => 
 export const usePokesCollected = (id: string): [Map<String, PokemonFromCollection>, boolean] => {
     const {data, isLoading} = useQuery(
         {
-            queryKey: [key, id, 'pokes'],
+            queryKey: [key, 'collection', id, 'pokes'],
             queryFn: async () => {
                 const data = await CollectionService.pokemons(id);
                 const map: Map<string, PokemonFromCollection> = new Map([]);
@@ -58,7 +58,7 @@ export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) =>
     const mutation = useMutation((values: PokemonFromCollection) => CollectionService.updatePokemon(id, values.id, values), {
         onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection, message: string}>) => {
             const pokemonSaved = res.data.data;
-            queryClient.setQueriesData({ queryKey: [key, id, 'pokes'] }, (pokesFromCollection: Map<string, PokemonFromCollection> = new Map()) => {
+            queryClient.setQueriesData({ queryKey: [key, 'collection', id, 'pokes'] }, (pokesFromCollection: Map<string, PokemonFromCollection> = new Map()) => {
                 pokesFromCollection.set(`${pokemonSaved.id}-${pokemonSaved.region}-${pokemonSaved.variant}`, pokemonSaved);
                 return pokesFromCollection;
             });

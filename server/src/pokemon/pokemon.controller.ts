@@ -3,8 +3,35 @@ import {logger} from "../core/logger";
 import {NextFunction, Response} from 'express';
 import {PokemonService} from "./pokemon.service";
 
+const loggingPoke = apiLogging(logger, 'Pokemon');
 const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
 const loggingChainIds = apiLogging(logger, 'Pokemon chain evolution ids');
+
+const allByPokedex = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingPoke.all.start(req);
+    const {generation, collectionId} = req.params;
+    const userId = req.user._id;
+    let pokemons;
+    try {
+        pokemons = await PokemonService.allByPokedex(userId, collectionId, Number(generation), req.mongoParams)
+    } catch (e) {
+        loggingPoke.all.error(req, e);
+        return next(e);
+    }
+
+    let count = 0;
+    try {
+        count = await PokemonService.countAllByPokedex(userId, collectionId, Number(generation), req.mongoParams)
+    } catch (error) {
+        loggingPoke.all.countError(req,error);
+        return next(error);
+    }
+
+    res.setHeader('X-Total-Count', count);
+
+    res.json(pokemons);
+    loggingPoke.all.finish(req);
+};
 
 const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingChain.all.start(req);
@@ -51,5 +78,6 @@ const getEvolutionChainIds = async (req: LoggedRequest & MongoRequest & UserRequ
 
 export const pokemonController = {
     groupByEvolutionChain,
-    getEvolutionChainIds
+    getEvolutionChainIds,
+    allByPokedex
 }

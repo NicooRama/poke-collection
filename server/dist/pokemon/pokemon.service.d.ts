@@ -31,6 +31,17 @@ export declare const PokemonService: {
     exists: (id: string | number) => Promise<{
         _id: any;
     }>;
+    allByPokedex: (userId: string, collectionId: string, generation?: number, options?: {
+        query: {};
+        sort: {};
+        skip: number;
+        limit: number;
+    }) => Promise<{
+        pokemons: Pokemon[];
+    }[]>;
+    countAllByPokedex: (userId: string, collectionId: string, generation?: number, options?: {
+        query: {};
+    }) => Promise<number>;
     groupByEvolutionChain: (userId: string, collectionId: string, generation?: number, options?: {
         query: {};
         sort: {};

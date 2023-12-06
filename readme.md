@@ -1,0 +1,1 @@
+- Agregar buscar por numero de pokedex

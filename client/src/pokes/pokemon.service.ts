@@ -22,6 +22,39 @@ export const getGroupByEvolutionChainIds = async (collectionId: string, generati
     return response.data;
 };
 
+export const getByPokedex = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
+    const limit = groupsPerPage;
+    const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;
+    const offset = (normalizedPageNumber - 1) * limit;
+    try {
+        const response = await apiAxiosInstance.get(`/pokes/${generation}/${collectionId}`, {
+            params: {
+                ...queryParams,
+                offset,
+                limit
+            }
+        });
+        const totalCount = Number(response.headers['x-total-count']);
+        const totalPages = Math.ceil(totalCount / limit);
+        const hasNextPage = (normalizedPageNumber * limit) < totalCount;
+
+        const groups = response.data;
+        groups.forEach(calculatePosition);
+
+        return {
+            items: groups,
+            pageNumber: normalizedPageNumber - 1,
+            totalPages,
+            prevPage: normalizedPageNumber !== 1 ? normalizedPageNumber - 1 : undefined,
+            nextPage: hasNextPage ? normalizedPageNumber + 1 : undefined,
+        }
+    } catch (e) {
+        console.log(e);
+        NotifierService.showError(PokemonMessages.LOAD_LIST_ERROR);
+        throw e;
+    }
+}
+
 export const getGroupByEvolutionChain = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
     const limit = groupsPerPage;
     const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;

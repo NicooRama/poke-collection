@@ -35,8 +35,6 @@ export const PokemonFromCollectionForm = ({
         setSubmitting(false);
     }
 
-    console.log(pokemon)
-
     return <Formik
         initialValues={pokemon}
         validationSchema={validationSchema()}
