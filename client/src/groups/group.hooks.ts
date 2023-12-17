@@ -155,6 +155,10 @@ export const useSearchedName = () => {
     return (useQueryParamValue('name') as string)?.replace('contains:', '') || '';
 }
 
+export const useSearchedObservation = () => {
+    return (useQueryParamValue('observations') as string)?.replace('contains:', '') || '';
+}
+
 export const useFiltersSelected = () => (
     {
         status: useQueryParamValue('status'),

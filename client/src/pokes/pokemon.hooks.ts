@@ -10,12 +10,13 @@ const key = 'collections';
 
 
 export const usePokeParams = () => {
-    const {name, status, variant} = useQueryParams();
+    const {name, status, variant, observations} = useQueryParams();
 
     const filters: any = deleteUndefinedProps({
         name: name || undefined,
         status: status || undefined,
-        variant: variant || 'normal'
+        variant: variant || 'normal',
+        observations: observations || undefined,
     });
 
     const params: any = deleteUndefinedProps({

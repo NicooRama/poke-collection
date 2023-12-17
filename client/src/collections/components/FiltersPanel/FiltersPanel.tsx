@@ -4,8 +4,9 @@ import {StatusFilter} from "../../../core/components/StatusFilter/StatusFilter";
 import {VariantSwitch} from "../VariantSwitch/VariantSwitch";
 import {mobileMediaQuery} from "@consus/react-ui";
 import styled from "styled-components";
+import {ObservationFilter} from "../ObservationFilter/ObservationFilter";
 
-export const Container = styled.div`
+export const Content = styled.div`
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 12px;
@@ -16,10 +17,19 @@ export const Container = styled.div`
   }
 `
 
+export const Container = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+`
+
 export const FiltersPanel = () => {
     return (<Container>
-        <VariantSwitch/>
-        <PokemonFilterName />
-        <StatusFilter />
+        <Content>
+            <VariantSwitch/>
+            <PokemonFilterName/>
+            <StatusFilter/>
+        </Content>
+        <ObservationFilter />
     </Container>)
 };

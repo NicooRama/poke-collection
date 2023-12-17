@@ -17,6 +17,8 @@ const all = async (generation = 9) => {
     return await PokemonModel.find({generation: {$lte: generation}}).lean().exec();
 }
 
+// Reutilizar statements, antes hacer tests unitarios
+
 const allWithStatusBaseAggregation = (
     userId: string,
     collectionId: string,
@@ -110,6 +112,7 @@ const groupByEvolutionBaseAggregation = (
     const normalizedQuery = {...query};
     delete normalizedQuery.status;
     delete normalizedQuery.variant;
+    delete normalizedQuery.observations;
 
     const aggregation: any =
         [
@@ -136,69 +139,68 @@ const groupByEvolutionBaseAggregation = (
                     _id: 1
                 }
             },
-        ]
-
-    if (!query.status) {
-        return aggregation;
-    }
-
-    aggregation.push(
-        {
-            $unwind: "$pokemons", // Deshacer el array para que podamos usar $lookup en cada Pokémon
-        },
-        {
-            $lookup: {
-                from: "pokesCollected",
-                let: {pokemonId: "$pokemons.id"},
-                pipeline: [
-                    {
-                        $match: {
-                            $expr: {
-                                $eq: ["$id", "$$pokemonId"],
+            {
+                $unwind: "$pokemons", // Deshacer el array para que podamos usar $lookup en cada Pokémon
+            },
+            {
+                $lookup: {
+                    from: "pokesCollected",
+                    let: {pokemonId: "$pokemons.id"},
+                    pipeline: [
+                        {
+                            $match: {
+                                $expr: {
+                                    $eq: ["$id", "$$pokemonId"],
+                                },
+                                observations: query.observations,
+                                variant: query.variant,
+                                userId: userId,
+                                collectionId: collectionId,
+                                // Puedes agregar más condiciones de filtro aquí según tus necesidades
                             },
-                            variant: query.variant,
-                            userId: userId,
-                            collectionId: collectionId,
-                            // Puedes agregar más condiciones de filtro aquí según tus necesidades
                         },
-                    },
-                ],
-                as: "pokemons.collected", // Crear un nuevo campo 'collected' dentro de cada Pokémon
-            },
-        },
-        {
-            $addFields: {
-                'collected': {
-                    $arrayElemAt: ['$pokemons.collected', 0]
-                }
-            }
-        },
-        {
-            $addFields: {
-                "pokemons.status": {
-                    $ifNull: ["$collected.status", 'pending']
+                    ],
+                    as: "pokemons.collected", // Crear un nuevo campo 'collected' dentro de cada Pokémon
                 },
-            }
-        },
-        {
-            $group: {
-                _id: "$_id",
-                pokemons: {
-                    $push: "$pokemons",
-                }, // Volver a agrupar los Pokémon en un array
             },
-        },
-        {
-            $sort: {
-                _id: 1
-            }
-        },
-        {
-            $match: {
-                'pokemons.status': query.status
-            }
-        }
-    )
+            {
+                $addFields: {
+                    'collected': {
+                        $arrayElemAt: ['$pokemons.collected', 0]
+                    }
+                }
+            },
+            query.status ? {
+                $addFields: {
+                    "pokemons.status": {
+                        $ifNull: ["$collected.status", 'pending']
+                    },
+                }
+            } : undefined,
+            {
+                $group: {
+                    _id: "$_id",
+                    pokemons: {
+                        $push: "$pokemons",
+                    }, // Volver a agrupar los Pokémon en un array
+                },
+            },
+            query.observations ? {
+                $match: {
+                    'pokemons.collected.observations': query.observations
+                }
+            }: undefined,
+            {
+                $sort: {
+                    _id: 1
+                }
+            },
+            query.status ? {
+                $match: {
+                    'pokemons.status': query.status
+                }
+            } : undefined
+        ].filter(s => !!s)
 
     return aggregation;
 }
