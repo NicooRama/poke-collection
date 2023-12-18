@@ -152,7 +152,6 @@ const groupByEvolutionBaseAggregation = (
                                 $expr: {
                                     $eq: ["$id", "$$pokemonId"],
                                 },
-                                observations: query.observations,
                                 variant: query.variant,
                                 userId: userId,
                                 collectionId: collectionId,
