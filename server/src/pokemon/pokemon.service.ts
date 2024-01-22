@@ -63,10 +63,10 @@ const addDefaultStatusAggregation = (status?: string, prefix = '') => {
     }
 }
 
-const addSortBySpecieIdAggregation = () => {
+const addSortBySpecieIdAggregation = (prefix = '') => {
     return {
         $sort: {
-            specieId: 1
+            [`${prefix}specieId`]: 1
         }
     }
 }
@@ -296,6 +296,7 @@ const allByPokedex = async (
 
     aggregations.push(
         groupBySpecieIdAggregation(),
+        sortBy_IdAggregation(),
         onlyProjectPokemonsAggregation(),
     )
 
