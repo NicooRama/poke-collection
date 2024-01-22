@@ -56,10 +56,10 @@ const addDefaultStatusAggregation = (status, prefix = '') => {
         },
     };
 };
-const addSortBySpecieIdAggregation = () => {
+const addSortBySpecieIdAggregation = (prefix = '') => {
     return {
         $sort: {
-            specieId: 1
+            [`${prefix}specieId`]: 1
         }
     };
 };
@@ -242,7 +242,7 @@ const allByPokedex = async (userId, collectionId, generation = 9, options = {
     if (!isNaN(limit)) {
         aggregations.push({ $limit: limit });
     }
-    aggregations.push(groupBySpecieIdAggregation(), onlyProjectPokemonsAggregation());
+    aggregations.push(groupBySpecieIdAggregation(), sortBy_IdAggregation(), onlyProjectPokemonsAggregation());
     return await pokemon_model_1.PokemonModel.aggregate(aggregations).exec();
 };
 const groupByEvolutionChain = async (userId, collectionId, generation = 9, options = {
