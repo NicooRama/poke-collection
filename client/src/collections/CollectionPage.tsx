@@ -1,7 +1,7 @@
 import {useCollections, useRemoveCollection, useSelectedCollection} from "./collection.hooks";
 import {Collection} from "./collection.interface";
 import {Card, Container, NewEntityCard, Text} from '@consus/react-ui';
-import {useParams} from "react-router-dom";
+import {Link, useParams} from "react-router-dom";
 import {history} from "../shared/history";
 import styled from "styled-components";
 
@@ -22,12 +22,26 @@ const CollectionCardsContainer = styled.div`
   }
 `
 
-const StyledCard = styled(Card)`
-  transition-duration: 0.3s;
-  &:hover {
-    cursor: pointer;
-    background-color: ${({theme}: any) => theme.colors.primary.light};
-  }
+const StyledLink = styled(Link)`
+    height: 100%;
+    width: 100%;
+    text-decoration: none;
+
+    & > div {
+        width: fill-available;
+        height: fill-available;
+        transition-duration: 0.3s;
+        
+        display: flex;
+        flex-direction: column;
+        place-items: center;
+        justify-content: center;
+        
+        &:hover {
+            cursor: pointer;
+            background-color: ${({theme}: any) => theme.colors.primary.light};
+        }
+    }
 `
 
 export const CollectionPage = () => {
@@ -35,10 +49,6 @@ export const CollectionPage = () => {
     const [collections, loading] = useCollections();
     const [selectedCollection, loadingCollection] = useSelectedCollection(params.id);
     const [removeCollection] = useRemoveCollection();
-
-    const selectCollection = (collection: Collection) => {
-        history.push(`/colecciones/${collection._id}`)
-    };
 
     const handleRemoveCollection = async (collection: Collection) => {
         await removeCollection(collection._id as string);
@@ -48,11 +58,15 @@ export const CollectionPage = () => {
     return (<Container>
         <CollectionCardsContainer>
             {
-                collections.map((collection) => (<StyledCard key={collection.name} onClick={() => selectCollection(collection)}>
-                    <Text size={'sm'} weight={'semiBold'}>{collection.name}</Text>
-                    <Text size={'xs'}>{collection.description}</Text>
-                    <Text size={'xs'}>{collection.generation}° Generación</Text>
-                </StyledCard>))
+                collections.map((collection) => (
+                    <StyledLink to={`/colecciones/${collection._id}`}>
+                        <Card key={collection.name}>
+                            <Text size={'sm'} weight={'semiBold'}>{collection.name}</Text>
+                            <Text size={'xs'}>{collection.description}</Text>
+                            <Text size={'xs'}>{collection.generation}° Generación</Text>
+                        </Card>
+                    </StyledLink>
+                    ))
             }
             <NewEntityCard description={'Nueva colección'} onClick={() => history.push('/colecciones/nueva')} />
         </CollectionCardsContainer>
