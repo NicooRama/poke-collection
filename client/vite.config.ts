@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import {VitePWA, VitePWAOptions} from "vite-plugin-pwa";
 import react from '@vitejs/plugin-react'
+import {basename} from "./basename";
 
 const manifestForPlugin: Partial<VitePWAOptions> = {
   registerType: "prompt",
@@ -58,13 +59,14 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  base: `${basename}/`,
   plugins: [react(), VitePWA(manifestForPlugin)],
   build: {
     outDir: './build'
   },
   server: {
     proxy: {
-      '/api': {
+      [`${basename}/api`]: {
         target: "http://localhost:4000",
         changeOrigin: true,
         secure: false,

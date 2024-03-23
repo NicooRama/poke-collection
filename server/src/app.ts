@@ -21,25 +21,28 @@ import {pokemonRouter} from "./pokemon/pokemon.router";
 const app = express();
 connectToMongo();
 
+const baseUrl = '/poke-collection';
+const apiBaseUrl = `${baseUrl}/api`;
+
 app.use(logId);
 app.use(cors({credentials: true, origin: true, exposedHeaders: 'X-Total-Count'}));
 app.use(compression());
 app.use(bodyParser.urlencoded({extended: false}));
 app.use(bodyParser.json({limit: '50mb'}));
 
-app.use('/api/users', userRouter);
-app.use('/api/pokes', pokemonRouter);
-app.use('/api/collections', collectionRouter);
-app.use('/api/providers', providerRouter);
-app.use('/api/groups', groupRouter);
-app.use('/api/generations', generationRouter);
-app.use('/api/contact', contactRouter);
-app.get("/api/health", (_, res) => {
+app.use(`${apiBaseUrl}/users`, userRouter);
+app.use(`${apiBaseUrl}/pokes`, pokemonRouter);
+app.use(`${apiBaseUrl}/collections`, collectionRouter);
+app.use(`${apiBaseUrl}/providers`, providerRouter);
+app.use(`${apiBaseUrl}/groups`, groupRouter);
+app.use(`${apiBaseUrl}/generations`, generationRouter);
+app.use(`${apiBaseUrl}/contact`, contactRouter);
+app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({status: "UP"})
 });
 
 app.use(express.static(path.join(__dirname, '../../client/build')));
-app.use(`/`, express.static(path.join(__dirname, '../../client/build')));
+app.use([`/`,baseUrl], express.static(path.join(__dirname, '../../client/build')));
 
 app.get(`**`, (req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
