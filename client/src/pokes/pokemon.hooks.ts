@@ -26,9 +26,13 @@ export const usePokeParams = () => {
     return {params, filters}
 }
 
-export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => void] => {
+export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
     const {id} = useParams<{id: string}>();
     const {params} = usePokeParams();
+
+    if(!fetch) {
+        return [[], false, false, () => {}];
+    }
 
     const [collection, loadingCollection] = useCollection(id);
 
@@ -61,9 +65,13 @@ export const useInfinitePokes = (): [PokemonGroup[], boolean, boolean, () => voi
     ]
 }
 
-export const useInfinitePokeChains = (): [PokemonGroup[], boolean, boolean, () => void] => {
+export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
     const {id} = useParams<{id: string}>();
     const {params} = usePokeParams();
+
+    if(!fetch) {
+        return [[], false, false, () => {}];
+    }
 
     const [collection, loadingCollection] = useCollection(id);
 

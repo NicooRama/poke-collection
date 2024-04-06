@@ -7,6 +7,7 @@ export const pokemonFromCollectionValidationSchema = Joi.object({
     userId: Joi.string(),
     region: Joi.string().required(),
     variant: Joi.string().required(),
+    variants: Joi.any(),
     quantity: Joi.number().required(),
     observations: Joi.array().items(Joi.string().allow('')),
     status: Joi.string(),

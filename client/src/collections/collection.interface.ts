@@ -7,7 +7,8 @@ export interface PokemonFromCollection {
     collectionId: string;
     id: number;
     region: string;
-    variant: PokemonVariant
+    variant: PokemonVariant;
+    variants: any;
     quantity: number;
     observations: string[];
     status: Status;
@@ -33,10 +34,18 @@ export interface Pokemon {
     //TODO: momentaneo
     status: string;
 }
+
+export interface CollectionVariant {
+    type: string;
+    name: string;
+    description: string;
+}
+
 export interface Collection {
     _id: string;
     name: string;
     userId: string;
     description: string;
     generation: number;
+    variants: CollectionVariant[];
 }

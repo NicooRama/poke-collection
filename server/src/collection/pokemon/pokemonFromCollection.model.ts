@@ -11,6 +11,7 @@ export const PokemonFromCollectionSchema: Schema = new Schema(
         quantity: Number,
         observations: [String],
         status: String,
+        variants: Schema.Types.Mixed,
     }
 );
 

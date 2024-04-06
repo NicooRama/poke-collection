@@ -46,23 +46,25 @@ const collection_router_1 = require("./collection/collection.router");
 const pokemon_router_1 = require("./pokemon/pokemon.router");
 const app = (0, express_1.default)();
 (0, mongo_1.connectToMongo)();
+const baseUrl = '/poke-collection';
+const apiBaseUrl = `${baseUrl}/api`;
 app.use(node_core_1.logId);
 app.use((0, cors_1.default)({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
 app.use((0, compression_1.default)());
 app.use(body_parser_1.default.urlencoded({ extended: false }));
 app.use(body_parser_1.default.json({ limit: '50mb' }));
-app.use('/api/users', user_router_1.userRouter);
-app.use('/api/pokes', pokemon_router_1.pokemonRouter);
-app.use('/api/collections', collection_router_1.collectionRouter);
-app.use('/api/providers', provider_router_1.providerRouter);
-app.use('/api/groups', group_router_1.groupRouter);
-app.use('/api/generations', generation_router_1.generationRouter);
-app.use('/api/contact', contact_router_1.contactRouter);
-app.get("/api/health", (_, res) => {
+app.use(`${apiBaseUrl}/users`, user_router_1.userRouter);
+app.use(`${apiBaseUrl}/pokes`, pokemon_router_1.pokemonRouter);
+app.use(`${apiBaseUrl}/collections`, collection_router_1.collectionRouter);
+app.use(`${apiBaseUrl}/providers`, provider_router_1.providerRouter);
+app.use(`${apiBaseUrl}/groups`, group_router_1.groupRouter);
+app.use(`${apiBaseUrl}/generations`, generation_router_1.generationRouter);
+app.use(`${apiBaseUrl}/contact`, contact_router_1.contactRouter);
+app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({ status: "UP" });
 });
 app.use(express_1.default.static(path.join(__dirname, '../../client/build')));
-app.use(`/`, express_1.default.static(path.join(__dirname, '../../client/build')));
+app.use([`/`, baseUrl], express_1.default.static(path.join(__dirname, '../../client/build')));
 app.get(`**`, (req, res) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
 });

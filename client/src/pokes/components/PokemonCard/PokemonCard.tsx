@@ -81,13 +81,14 @@ export interface PokemonCardProps {
     [props: string]: any;
 }
 
-export const PokemonCard = ({children, pokemon, imageVariant = 'normal', ...props}:PokemonCardProps) => {
+export const PokemonCard = ({children, pokemon, variants, imageVariant = 'normal', ...props}:PokemonCardProps) => {
     return (<Container data-testid={'pokemon-card'}
                        position={pokemon.position}
                        color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
                        {...props}>
         {children}
-        <PokemonImage src={getPokemonImage(pokemon, imageVariant)} alt={pokemon.name}/>
+        <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
+                      alt={pokemon.name}/>
         {
             !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }

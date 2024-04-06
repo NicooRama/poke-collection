@@ -12,7 +12,7 @@ import {
     useToggle
 } from "@consus/react-ui";
 import {useInfinitePokeChains, useInfinitePokes} from "../pokes/pokemon.hooks";
-import {Pokemon, PokemonFromCollection, PokemonVariant} from "./collection.interface";
+import {CollectionVariant, Pokemon, PokemonFromCollection, PokemonVariant} from "./collection.interface";
 import {useInView} from "react-intersection-observer";
 import {useEffect, useState} from "react";
 import {Status} from "../groups/group.interface";
@@ -21,32 +21,52 @@ import {FiltersPanel} from "./components/FiltersPanel/FiltersPanel";
 import {CollectionUtilitiesModal} from "./components/CollectionUtilitiesModal/CollectionUtilitiesModal";
 import {PokemonCardsSection} from "../pokes/components/PokemonCardsSection/PokemonCardsSection";
 import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
+import {useStickyActive} from "../shared/hooks/useStickyActive";
 
 const Content = styled.div`
-  display: flex;
-  gap: 16px;
-  flex-direction: column;
-  position: relative;
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+    position: relative;
 `
 
 const StyledOrderTypeButton = styled(OrderTypeButton)`
     margin-left: auto;
-  width: auto;
-  ${mobileMediaQuery} {
     width: auto;
-  }
+
+    ${mobileMediaQuery} {
+        width: auto;
+    }
+`
+
+const StyledFiltersPanel = styled(FiltersPanel)<{ isSticky: boolean }>`
+    position: sticky;
+    top: 60px;
+    z-index: 2;
+    margin: -${({theme}: any) => theme.spacing.md}px;
+    padding: ${({theme}: any) => theme.spacing.md}px;
+    margin: -${({theme}: any) => theme.spacing.md}px;
+    padding: ${({theme}: any) => theme.spacing.md}px;
+
+    ${mobileMediaQuery} {
+        ${({isSticky}: any) =>
+                isSticky &&
+                css`
+                    box-shadow: 0px 4px 9px -3px rgba(0, 0, 0, 0.25);
+                `}
+    }
 `
 
 const StyledButton = styled(Button)<{ hidden: boolean }>`
-  ${({hidden, theme}: any) =>
-          hidden &&
-          css`
-            visibility: hidden;
+    ${({hidden, theme}: any) =>
+            hidden &&
+            css`
+                visibility: hidden;
 
-            ${mobileMediaQuery({theme})} {
-               display: none;
-            }
-          `}
+                ${mobileMediaQuery({theme})} {
+                    display: none;
+                }
+            `}
 `
 
 export const CollectionDetailsPage = () => {
@@ -66,9 +86,11 @@ export const CollectionDetailsPage = () => {
     const {variant: variantParam, status} = useQueryParams<{ variant: PokemonVariant }>();
     const variant = variantParam || 'normal';
 
-    const [isGroupView,setIsGroupView] = useState(true);
+    const [isGroupView, setIsGroupView] = useState(true);
 
     const showUtilitiesButton = !!status && !!variant;
+
+    const stickyActive = useStickyActive(60);
 
     const handleChangeFormView = () => {
         setIsFormView(!isFormView)
@@ -87,6 +109,17 @@ export const CollectionDetailsPage = () => {
         await savePokeCollected(updatedPokemon);
     }
 
+    const handleVariantChange = async (pokemon: PokemonFromCollection, status: Status, variant: CollectionVariant) => {
+        const variants = pokemon.variants || {};
+        variants[variant.type] = status;
+        const updatedPokemon = {
+            ...pokemon,
+            status: pokemon.status || 'pending',
+            variants,
+        }
+        await savePokeCollected(updatedPokemon);
+    }
+
     const handlePokemonClick = (pokemon: Pokemon) => {
         setPokemon(pokemon);
         turnPokemonModalOn();
@@ -97,22 +130,25 @@ export const CollectionDetailsPage = () => {
         loadingEvolutionChains,
         fetchingEvolutionChains,
         fetchNextEvolutionChainPage
-    ] = useInfinitePokeChains();
+    ] = useInfinitePokeChains(isGroupView);
 
     const [
         pokedexGroups,
         loadingPokedex,
         fetchingPokedex,
         fetchNextPokedexPage
-    ] = useInfinitePokes();
+    ] = useInfinitePokes(!isGroupView);
 
 
     useEffect(() => {
         if (inView) {
-            fetchNextEvolutionChainPage();
-            fetchNextPokedexPage();
+            if (isGroupView) {
+                fetchNextEvolutionChainPage();
+            } else {
+                fetchNextPokedexPage();
+            }
         }
-    }, [inView]);
+    }, [inView, isGroupView]);
 
     if (!collection) return <div></div>;
 
@@ -128,6 +164,7 @@ export const CollectionDetailsPage = () => {
             id: 0,
             region: '',
             variant: variant,
+            variants: {},
             quantity: 0,
             observations: [],
             status: '' as Status,
@@ -141,6 +178,7 @@ export const CollectionDetailsPage = () => {
             id: foundPokemon.id,
             region: foundPokemon.region,
             variant: variant,
+            variants: {},
             quantity: 0,
             observations: [],
             status: '' as Status,
@@ -171,10 +209,11 @@ export const CollectionDetailsPage = () => {
                 <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
                     utilidades</StyledButton>
             </GridContainer>
-            <FiltersPanel/>
+            <StyledFiltersPanel isSticky={stickyActive}/>
             <FlexContainer align={'center'}>
-                <Text size={'sm'} weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
-                <StyledOrderTypeButton onChange={handleChangeGroupsView} />
+                <Text size={'sm'}
+                      weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
+                <StyledOrderTypeButton onChange={handleChangeGroupsView}/>
             </FlexContainer>
 
             {
@@ -183,14 +222,18 @@ export const CollectionDetailsPage = () => {
                                                    onPokemonClick={handlePokemonClick}
                                                    onPokemonRightClick={handlePokemonRightClick}
                                                    variant={variant}
+                                                   variants={collection.variants}
                                                    fetching={fetchingEvolutionChains}
+                                                   onVariantChange={handleVariantChange}
                                                    loading={loadingEvolutionChains}/> :
                     <PokemonCardsSection groups={pokedexGroups}
                                          findPokeCollected={findPokeCollected}
                                          onPokemonClick={handlePokemonClick}
                                          onPokemonRightClick={handlePokemonRightClick}
                                          variant={variant}
+                                         variants={collection.variants}
                                          fetching={fetchingPokedex}
+                                         onVariantChange={handleVariantChange}
                                          loading={loadingPokedex}/>
             }
             <div ref={loadMoreRef}/>

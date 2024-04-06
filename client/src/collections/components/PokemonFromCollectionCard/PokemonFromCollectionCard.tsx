@@ -1,33 +1,49 @@
 import React from 'react';
-import {Pokemon, PokemonFromCollection} from "../../collection.interface";
+import {CollectionVariant, Pokemon, PokemonFromCollection} from "../../collection.interface";
 import {PokemonCard} from "../../../pokes/components/PokemonCard/PokemonCard";
 import {Text} from "@consus/react-ui";
 import styled from 'styled-components';
+import {VariantIcon} from "../VariantIcon/VariantIcon";
+import {Status} from "../../../groups/group.interface";
 
 const Container = styled.div`
-  position: relative
+    position: relative
 `
 
 const QuantityText = styled(Text).attrs({size: 'xs', weight: 'semiBold'})`
-  display: flex;
-  place-content: center;
-  place-items: center;
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  margin: 4px;
-  background-color: white;
-  border: 2px solid ${({theme}: any) => theme.colors.gray.black};
-  border-radius: 20px;
-  color: ${({theme}: any) => theme.colors.white};
-  z-index: 1;
+    display: flex;
+    place-content: center;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin: 4px;
+    background-color: white;
+    border: 2px solid ${({theme}: any) => theme.colors.gray.black};
+    border-radius: 20px;
+    color: ${({theme}: any) => theme.colors.white};
+    z-index: 1;
+`
+
+const VariantsContainer = styled.div`
+    position: absolute;
+    display: flex;
+    justify-content: space-between;
+    bottom: 4px;
+    width: 90%;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
 `
 
 export interface PokemonFromCollectionCardProps {
     pokemon: Pokemon;
-    pokemonCollected: PokemonFromCollection
+    pokemonCollected: PokemonFromCollection;
+    onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
+    variants?: CollectionVariant[];
     "data-testid"?: string;
 
     [props: string]: any;
@@ -36,7 +52,9 @@ export interface PokemonFromCollectionCardProps {
 export const PokemonFromCollectionCard = ({
                                               pokemon,
                                               pokemonCollected,
+                                              onVariantChange,
                                               onRightClick,
+                                              variants = [],
                                               ...props
                                           }: PokemonFromCollectionCardProps) => {
     const handleRightClick = (e) => {
@@ -45,8 +63,24 @@ export const PokemonFromCollectionCard = ({
         onRightClick(pokemonCollected);
     }
 
+    const handleVariantClick = (status: Status, variant: CollectionVariant) => {
+        onVariantChange(pokemonCollected, status, variant);
+    }
+
     return (<Container onContextMenu={handleRightClick}>
         {pokemonCollected?.quantity > 0 && <QuantityText>{pokemonCollected?.quantity}</QuantityText>}
-        <PokemonCard pokemon={{...pokemon, status: pokemonCollected?.status || 'pending'}} {...props}/>
+        <PokemonCard pokemon={{...pokemon, status: pokemonCollected?.status || 'pending'}}
+                     {...props}/>
+        <VariantsContainer>
+            {
+                variants.map((variant) => {
+                    return <VariantIcon variant={variant}
+                                        key={variant.type}
+                                        status={pokemonCollected.variants ?  pokemonCollected.variants[variant.type]: 'pending'}
+                                        onClick={handleVariantClick}
+                    />
+                })
+            }
+        </VariantsContainer>
     </Container>)
 };

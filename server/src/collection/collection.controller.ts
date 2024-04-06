@@ -21,6 +21,7 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
     const {
         region,
         variant,
+        variants = {},
         quantity,
         observations,
         status} = req.body as PokemonFromCollection;
@@ -40,6 +41,7 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
     const update = {
         $set: {
             ...query,
+            variants,
             quantity,
             observations,
             status
