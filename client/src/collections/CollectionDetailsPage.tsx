@@ -209,7 +209,7 @@ export const CollectionDetailsPage = () => {
                 <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
                     utilidades</StyledButton>
             </GridContainer>
-            <StyledFiltersPanel isSticky={stickyActive}/>
+            <StyledFiltersPanel collection={collection} isSticky={stickyActive}/>
             <FlexContainer align={'center'}>
                 <Text size={'sm'}
                       weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>

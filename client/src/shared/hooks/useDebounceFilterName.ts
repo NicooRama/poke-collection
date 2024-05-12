@@ -21,7 +21,7 @@ export const useDebounceFilterName = (
         } else {
             delete updatedQueryParams[key];
         }
-        history.push({
+        history.replace({
             search: queryParamsObjectToString(updatedQueryParams)
         });
     }, [debounceName]);

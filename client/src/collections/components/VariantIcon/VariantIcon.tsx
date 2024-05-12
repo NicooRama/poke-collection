@@ -2,14 +2,10 @@ import React from 'react';
 import styled from 'styled-components';
 import {CollectionVariant} from "../../collection.interface";
 import {Status} from "../../../groups/group.interface";
-import shadow from '../../assets/shadow.png';
-import purified from '../../assets/purified.png';
-import raid from '../../assets/raid.png';
-import lucky from '../../assets/lucky.png';
-import home from '../../assets/home.svg';
 import {statusColorMap} from "../../../home/pokemon.utils";
 import {ThemeColorIndex} from "@consus/react-ui";
 import { getIn } from 'formik';
+import {variantIconMap} from "../../collection.utils";
 
 const Container = styled.div<{color: string}>`
     display: flex;
@@ -41,14 +37,6 @@ export interface VariantIconProps {
     "data-testid"?: string;
 }
 
-const iconMap = {
-    shadow,
-    purified,
-    raid,
-    lucky,
-    home,
-}
-
 export const VariantIcon = ({variant, onClick, status = 'pending', ...props}: VariantIconProps) => {
     const handleStatusChange = () => {
         let updatedStatus: Status = 'pending';
@@ -63,6 +51,6 @@ export const VariantIcon = ({variant, onClick, status = 'pending', ...props}: Va
                        color={statusColorMap.get(status) as ThemeColorIndex}
                        onClick={handleStatusChange}
                        {...props}>
-        <Icon src={iconMap[variant.type]} alt={variant.name} title={variant.name} />
+        <Icon src={variantIconMap[variant.type]} alt={variant.name} title={variant.name} />
     </Container>)
 };

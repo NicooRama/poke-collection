@@ -2,9 +2,10 @@ import React from 'react';
 import {PokemonFilterName} from "../../../groups/components/PokemonFilterName";
 import {StatusFilter} from "../../../core/components/StatusFilter/StatusFilter";
 import {VariantSwitch} from "../VariantSwitch/VariantSwitch";
-import {mobileMediaQuery} from "@consus/react-ui";
+import {cssHorizontalScroll, mobileMediaQuery} from "@consus/react-ui";
 import styled from "styled-components";
 import {ObservationFilter} from "../ObservationFilter/ObservationFilter";
+import {VariantFilter} from "../VariantFilter/VariantFilter";
 
 export const Content = styled.div`
     display: grid;
@@ -15,6 +16,13 @@ export const Content = styled.div`
         grid-template-columns: 1fr;
         justify-content: stretch;
     }
+`
+
+export const Icon = styled.img`
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-self: center;
 `
 
 export const FiltersHeader = styled.div`
@@ -30,7 +38,13 @@ export const Container = styled.div`
     background-color: ${({theme}) => theme.colors.body}
 `
 
-export const FiltersPanel = ({className = ''}) => {
+export const VariantFilters = styled.div`
+    display: flex;
+    gap: ${({theme}: any) => theme.spacing.xs}px;
+    ${cssHorizontalScroll};
+`
+
+export const FiltersPanel = ({collection, className = ''}) => {
     return (<Container className={className}>
         <Content>
             <FiltersHeader>
@@ -40,5 +54,12 @@ export const FiltersPanel = ({className = ''}) => {
             <StatusFilter/>
         </Content>
         <ObservationFilter/>
+        <VariantFilters>
+            {
+                collection.variants.map((variant) => {
+                    return <VariantFilter variant={variant} key={variant.type} />
+                })
+            }
+        </VariantFilters>
     </Container>)
 };
