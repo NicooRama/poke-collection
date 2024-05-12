@@ -37,11 +37,11 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
         "purpose": "maskable"
       }
     ],
-    theme_color: "#171717",
+    theme_color: "transparent",
     background_color: "#e8ebf2",
     display: "standalone",
-    scope: "/",
-    start_url: "/",
+    scope: `/${basename}`,
+    start_url: `/${basename}`,
     orientation: "portrait",
   },
 };

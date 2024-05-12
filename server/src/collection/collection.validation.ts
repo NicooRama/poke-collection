@@ -6,11 +6,12 @@ export const collectionValidationSchema = Joi.object({
     name: Joi.string().required(),
     description: Joi.string().allow(''),
     generation: Joi.number().required(),
+    pokemons: Joi.array(),
     variants: Joi.array().items(Joi.object({
         type: Joi.string().required(),
         name: Joi.string().required(),
         description: Joi.string().allow('')
-    })).required(),
+    })),
     ...metadataSchema,
     ...timemstampSchema,
 });

@@ -22,7 +22,7 @@ export const useDebounceFilterObservation = (
         } else {
             delete updatedQueryParams[key];
         }
-        history.push({
+        history.replace({
             search: queryParamsObjectToString(updatedQueryParams)
         });
     }, [debounceValue]);
