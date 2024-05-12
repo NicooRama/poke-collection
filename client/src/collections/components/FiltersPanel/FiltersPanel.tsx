@@ -2,7 +2,7 @@ import React from 'react';
 import {PokemonFilterName} from "../../../groups/components/PokemonFilterName";
 import {StatusFilter} from "../../../core/components/StatusFilter/StatusFilter";
 import {VariantSwitch} from "../VariantSwitch/VariantSwitch";
-import {mobileMediaQuery} from "@consus/react-ui";
+import {cssHorizontalScroll, mobileMediaQuery} from "@consus/react-ui";
 import styled from "styled-components";
 import {ObservationFilter} from "../ObservationFilter/ObservationFilter";
 import {VariantFilter} from "../VariantFilter/VariantFilter";
@@ -41,7 +41,7 @@ export const Container = styled.div`
 export const VariantFilters = styled.div`
     display: flex;
     gap: ${({theme}: any) => theme.spacing.xs}px;
-    flex-wrap: wrap;
+    ${cssHorizontalScroll};
 `
 
 export const FiltersPanel = ({collection, className = ''}) => {

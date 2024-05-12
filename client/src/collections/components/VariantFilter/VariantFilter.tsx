@@ -7,7 +7,7 @@ import {variantIconMap} from "../../collection.utils";
 import {StatusTagList} from "../../../core/components/StatusFilter/StatusTagList";
 import {Icon} from "../FiltersPanel/FiltersPanel";
 import {statusList} from "../../../groups/group.interface";
-import {useSingleValueFilter} from "@consus/react-ui";
+import {mobileMediaQuery, useSingleValueFilter} from "@consus/react-ui";
 
 const Container = styled.div`
     display: flex;
@@ -17,6 +17,14 @@ const Container = styled.div`
     border-radius: ${({theme}: any) => theme.borderRadius}px;
     padding: ${({theme}: any) => theme.spacing.xs}px;
     flex-grow: 1;
+
+    .status-tag-list {
+        flex-wrap: nowrap;
+    }
+
+    ${mobileMediaQuery} {
+        flex-grow: 0;
+    }
 `
 
 export interface VariantFilterProps {
