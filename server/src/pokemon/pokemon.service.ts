@@ -234,16 +234,16 @@ const allWithStatusBaseAggregation = (
 
     const aggregation: any =
         [
-            // matchGenerationAggregation(generation, normalizedQuery),
-            // addSortBySpecieIdAggregation(),
-            pokeCollectedLookupAggregation(pokeCollectedQuery.variant, userId, collectionId),
-            // getFirstPokeCollectedElementAggregation(),
-            // addDefaultStatusAggregation(query.status),
-            // matchObservationsAggregation(query.observations),
-            // matchVariantsAggregation(pokeCollectedQuery),
-            // addSortBySpecieIdAggregation(),
-            // matchStatusAggregation(query.status),
-            // removeCollectedProjectionAggregation(),
+            matchGenerationAggregation(generation, normalizedQuery),
+            addSortBySpecieIdAggregation(),
+            pokeCollectedLookupAggregation(query.variant, userId, collectionId),
+            getFirstPokeCollectedElementAggregation(),
+            addDefaultStatusAggregation(query.status),
+            matchObservationsAggregation(query.observations),
+            matchVariantsAggregation(pokeCollectedQuery),
+            addSortBySpecieIdAggregation(),
+            matchStatusAggregation(query.status),
+            removeCollectedProjectionAggregation(),
         ].filter(s => !!s)
 
     return aggregation;
