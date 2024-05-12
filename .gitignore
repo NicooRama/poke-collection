@@ -18,6 +18,8 @@
 */.env.production.local
 **/.env
 **/.env.production
+**/build
+**/dist
 
 */npm-debug.log*
 */yarn-debug.log*
