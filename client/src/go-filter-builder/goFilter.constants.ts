@@ -1,0 +1,182 @@
+export interface FilterRange {
+    start: number;
+    end: number;
+    step?: number;
+    dots?: boolean;
+    marks?: number[];
+    defaultValue: [number, number];
+}
+
+export interface FilterShortcut {
+    key: string,
+    label: string,
+    value: string
+}
+
+export interface Filter {
+    name: string;
+    key: string;
+    range?: FilterRange
+    options?: {
+        value: string,
+        label: any
+    }[] | Filter[];
+    shortcuts?: FilterShortcut[]
+}
+
+export type SelectedFilter = Filter & {
+    selected: string | FilterRange
+}
+
+export type CustomFilter = SelectedFilter[];
+
+export const typeFilter: Filter = {
+    name: 'Tipo',
+    key: 'type',
+    options: [
+        {value: 'normal', label: 'Normal'},
+        {value: 'fighting', label: 'Lucha'},
+        {value: 'flying', label: 'Volador'},
+        {value: 'poison', label: 'Veneno'},
+        {value: 'ground', label: 'Tierra'},
+        {value: 'rock', label: 'Roca'},
+        {value: 'bug', label: 'Bicho'},
+        {value: 'ghost', label: 'Fantasma'},
+        {value: 'steel', label: 'Acero'},
+        {value: 'fire', label: 'Fuego'},
+        {value: 'water', label: 'Agua'},
+        {value: 'grass', label: 'Planta'},
+        {value: 'electric', label: 'Electrico'},
+        {value: 'psychic', label: 'Psiquico'},
+        {value: 'ice', label: 'Hielo'},
+        {value: 'dragon', label: 'Dragon'},
+        {value: 'dark', label: 'Oscuro'},
+        {value: 'fairy', label: 'Hada'},
+    ]
+}
+
+export const shadowFilter: Filter = {
+    name: 'Oscuro',
+    key: 'shadow',
+}
+
+export const luckyFilter: Filter = {
+    name: 'Suerte',
+    key: 'lucky',
+}
+
+export const purifiedFilter: Filter = {
+    name: 'Purificado',
+    key: 'purified',
+}
+
+export const ratingFilter: Filter = {
+    name: 'Rating',
+    key: 'rating',
+    options: [
+        {value: '0*', label: '0*'},
+        {value: '1*', label: '1*'},
+        {value: '2*', label: '2*'},
+        {value: '3*', label: '3*'},
+        {value: '4*', label: '4*'},
+    ]
+}
+
+export const cpFilter: Filter = {
+    name: 'CP',
+    key: 'cp',
+    range: {
+        start: 0,
+        defaultValue: [0, 0],
+        marks: [500, 1500, 2500],
+        end: 8000,
+    },
+    shortcuts: [
+        {key: 'small', label: 'Small', value: '0-500'},
+        {key: 'great', label: 'Great', value: '0-1500'},
+        {key: 'ultra', label: 'Ultra', value: '0-2500'},
+        {key: 'master', label: 'Master', value: '0-8000'},
+    ]
+}
+
+export const ageFilter: Filter = {
+    name: 'Edad',
+    key: 'age',
+    range: {
+        defaultValue: [0, 0],
+        start: 0,
+        marks: [0, 30, 90, 180, 365],
+        end: 365,
+    },
+    shortcuts: [
+        {key: 'today', label: 'Hoy', value: '0'},
+        {key: 'catch', label: 'Para catch cup', value: '0-90'},
+    ]
+}
+
+export const yearFilter: Filter = {
+    name: 'Año',
+    key: 'year',
+    range: {
+        defaultValue: [2016,2016],
+        start: 2016,
+        marks: [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+        end: new Date().getFullYear(),
+    }
+}
+
+export const statsFilter: Filter = {
+    name: 'Estadisticas',
+    key: 'stats',
+    options: [
+        {
+            key: 'attack', name: 'ATK', range: {
+                start: 0,
+                end: 4,
+                step: 1,
+                dots: true,
+                defaultValue: [0, 0],
+            }
+        },
+        {
+            key: 'def', name: 'DEF', range: {
+                start: 0,
+                end: 4,
+                step: 1,
+                dots: true,
+                defaultValue: [0, 0],
+            }
+        },
+        {
+            key: 'hp', name: 'HP', range: {
+                start: 0,
+                end: 4,
+                step: 1,
+                dots: true,
+                defaultValue: [0, 0],
+            }
+        },
+    ]
+}
+
+// https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/1486-searching-filtering-your-pokemon-inventory/
+
+export const filters = [
+    typeFilter,
+    ratingFilter,
+    cpFilter,
+    ageFilter,
+    yearFilter,
+    shadowFilter,
+    luckyFilter,
+    statsFilter,
+    //distance
+    //megaLevel
+    //buddylevel
+    //defender
+    //new evolution
+    //legendary
+    //mythical
+    //shiny
+    //event
+]

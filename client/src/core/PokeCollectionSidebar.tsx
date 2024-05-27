@@ -2,7 +2,7 @@ import React from 'react';
 import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
-import {faIdBadge, faShoppingCart} from '@fortawesome/free-solid-svg-icons';
+import {faFilter, faIdBadge, faShoppingCart} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
 
@@ -45,6 +45,17 @@ export const PokeCollectionSidebar = () => {
                     icon: fontAwesomeToIcon(faShoppingCart),
                 },
             ] : []
+        },
+        {
+            title: 'Pokemon GO',
+            buttons: [
+                {
+                    id: 'go-filters',
+                    to: '/filtros-go',
+                    label: 'Filtros',
+                    icon: fontAwesomeToIcon(faFilter),
+                },
+            ]
         },
         {
             title: 'Contacto',

@@ -20,5 +20,8 @@
   },
   "author": "",
   "license": "ISC",
-  "homepage": "https://bitbucket.org/NicooRama/alimentary-front#readme"
+  "homepage": "https://bitbucket.org/NicooRama/alimentary-front#readme",
+  "dependencies": {
+    "rc-slider": "^10.6.2"
+  }
 }

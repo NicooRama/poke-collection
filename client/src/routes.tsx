@@ -1,5 +1,5 @@
 import React from 'react';
-import {Redirect, Switch} from "react-router-dom";
+import {Redirect, Route, Switch} from "react-router-dom";
 import {HomePage} from "./home/HomePage";
 import {ProvidersPage} from "./providers/ProvidersPage";
 import {useLoggedIn} from "./authentication/authentication.hooks";
@@ -10,6 +10,7 @@ import {useIsInitialized} from "./generations/generation.hooks";
 import {providerRoutes} from "./providers/provider.routes";
 import { GuardedRoute } from '@consus/react-ui';
 import {collectionRoutes} from "./collections/collection.routes";
+import {GoFilterBuilderPage} from "./go-filter-builder/GoFilterBuilderPage/GoFilterBuilderPage";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -28,6 +29,7 @@ export const Routes = () => {
                               validateInitialized={true}
                               initialized={{initialized, loading}}
                               component={ProvidersPage}/>
+                <Route exact path={['/filtros-go']} component={GoFilterBuilderPage}/>
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
