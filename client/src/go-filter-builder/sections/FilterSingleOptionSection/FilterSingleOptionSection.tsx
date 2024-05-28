@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import {FilterContainer, FilterImage, FilterVariantContainer, ImageFilterCard} from "../../components/filter.layout";
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
 import {Filter} from "../../goFilter.constants";
@@ -17,11 +17,26 @@ const StyledCheckOptionsSlider = styled(CheckOptionsSlider)`
     }
 `
 
+const StyledImageFilterCard = styled(ImageFilterCard)<{isBlankImage: boolean}>`
+    ${({isBlankImage}: any) =>
+            isBlankImage &&
+            css`
+                img {
+                    filter: brightness(0.5);
+                }
+            `}
+    
+    ${mobileMediaQuery} {
+        width: 100%;
+    }
+`
+
 export interface FilterSingleOptionSectionProps {
     title: string;
     filter: Filter;
     onChange: (selected: { options: [], value: string, connector: string }) => void;
     image: string;
+    isBlankImage?: boolean;
     "data-testid"?: string;
 }
 
@@ -30,6 +45,7 @@ export const FilterSingleOptionSection = ({
                                               filter,
                                               onChange,
                                               image,
+                                              isBlankImage,
                                               ...props
                                           }: FilterSingleOptionSectionProps) => {
     const [selected, setSelected] = useState<any>({options: [], value: '', connector: ','});
@@ -51,12 +67,13 @@ export const FilterSingleOptionSection = ({
             <StyledCheckOptionsSlider
                 options={[filter]}
                 onChange={onOptionClick}
-                render={({active, onClick}) => <ImageFilterCard
+                render={({active, onClick}) => <StyledImageFilterCard
                     onClick={onClick}
                     active={active}
+                    isBlankImage={isBlankImage}
                 >
                     <FilterImage src={image} alt={filter.name}/>
-                </ImageFilterCard>}/>
+                </StyledImageFilterCard>}/>
         </FilterContainer>
     </FilterVariantContainer>)
 };

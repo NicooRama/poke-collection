@@ -60,6 +60,11 @@ export const shadowFilter: Filter = {
     key: 'shadow',
 }
 
+export const shinyFilter: Filter = {
+    name: 'Shiny',
+    key: 'shiny',
+}
+
 export const luckyFilter: Filter = {
     name: 'Suerte',
     key: 'lucky',
@@ -68,6 +73,21 @@ export const luckyFilter: Filter = {
 export const purifiedFilter: Filter = {
     name: 'Purificado',
     key: 'purified',
+}
+
+export const legendaryFilter: Filter = {
+    name: 'Legendario',
+    key: 'legendary',
+}
+
+export const mythicalFilter: Filter = {
+    name: 'Mítico',
+    key: 'mythical',
+}
+
+export const evolveNewFilter: Filter = {
+    name: 'Evolución no registrada',
+    key: 'evolvenew',
 }
 
 export const ratingFilter: Filter = {
@@ -96,6 +116,19 @@ export const cpFilter: Filter = {
         {key: 'great', label: 'Great', value: '0-1500'},
         {key: 'ultra', label: 'Ultra', value: '0-2500'},
         {key: 'master', label: 'Master', value: '0-8000'},
+    ]
+}
+
+export const megaLevelFilter: Filter = {
+    name: 'Mega evolución',
+    key: 'mega',
+    range: {
+        start: 1,
+        defaultValue: [1, 1],
+        marks: [1, 2, 3],
+        end: 3,
+    },
+    shortcuts: [
     ]
 }
 
@@ -171,12 +204,13 @@ export const filters = [
     luckyFilter,
     statsFilter,
     //distance
-    //megaLevel
+    megaLevelFilter,
     //buddylevel
     //defender
-    //new evolution
-    //legendary
-    //mythical
-    //shiny
+    legendaryFilter,
+    mythicalFilter,
+    shinyFilter,
+    purifiedFilter,
+    evolveNewFilter,
     //event
 ]

@@ -3,7 +3,16 @@ import React, {useState} from 'react';
 
 import styled, {css} from 'styled-components';
 import {Container, Input, mobileMediaQuery, Text} from "@consus/react-ui";
-import {ageFilter, cpFilter, Filter, ratingFilter, shadowFilter, typeFilter, yearFilter} from "../goFilter.constants";
+import {
+    ageFilter,
+    cpFilter, evolveNewFilter,
+    Filter, legendaryFilter, mythicalFilter, purifiedFilter,
+    ratingFilter,
+    shadowFilter,
+    shinyFilter,
+    typeFilter,
+    yearFilter
+} from "../goFilter.constants";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
 import {isLastElement, StrUtils} from "@consus/js-utils";
 import {FilterOptionsSection} from "../sections/FilterOptionsSection/FilterOptionsSection";
@@ -73,7 +82,12 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
     const [yearSelected, setYearSelected] = useState<any>({options: [], value: '', connector: ','});
     const [ageSelected, setAgeSelected] = useState<any>({options: [], value: '', connector: ','});
     const [shadowSelected, setShadowSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [connectors, setConnectors] = useState(['&', '&', '&', '&', '&', '&', '&', '&', '&']);
+    const [shinySelected, setShinySelected] = useState<any>({options: [], value: '', connector: ','});
+    const [purifiedSelected, setPurifiedSelected] = useState<any>({options: [], value: '', connector: ','});
+    const [legendarySelected, setLegendarySelected] = useState<any>({options: [], value: '', connector: ','});
+    const [mythicalSelected, setMythicalSelected] = useState<any>({options: [], value: '', connector: ','});
+    const [evolveNewSelected, setEvolveNewFilter] = useState<any>({options: [], value: '', connector: ','});
+    const [connectors, setConnectors] = useState(['&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&']);
     const stickyActive = useStickyActive(previewHeight);
 
     const updateConnector = (index: number) => (connector: string) => {
@@ -93,7 +107,12 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
             buildSliderStatement(cpSelected),
             buildSliderStatement(yearSelected),
             buildSliderStatement(ageSelected),
-            buildSingleOptionStatement(shadowSelected)
+            buildSingleOptionStatement(shadowSelected),
+            buildSingleOptionStatement(shinySelected),
+            buildSingleOptionStatement(purifiedSelected),
+            buildSingleOptionStatement(legendarySelected),
+            buildSingleOptionStatement(mythicalSelected),
+            buildSingleOptionStatement(evolveNewSelected),
         ]
         search = statements.map((s, i) => {
             if (!s || s === '&' || s === ',') return '';
@@ -154,7 +173,35 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
                                    filter={shadowFilter}
                                    onChange={setShadowSelected}
                                    image={'/assets/go/variants/shadow.png'}
-        />
+        />,
+        <FilterSingleOptionSection title={'Shiny'}
+                                   filter={shinyFilter}
+                                   onChange={setShinySelected}
+                                   image={'/assets/go/variants/shiny.png'}
+        />,
+        <FilterSingleOptionSection title={'Purificado'}
+                                   filter={purifiedFilter}
+                                   onChange={setPurifiedSelected}
+                                   image={'/assets/go/variants/purified.png'}
+        />,
+        <FilterSingleOptionSection title={'Legendario'}
+                                   filter={legendaryFilter}
+                                   onChange={setLegendarySelected}
+                                   image={'/assets/go/rare/legendary.png'}
+                                   isBlankImage={true}
+        />,
+        <FilterSingleOptionSection title={'Mítico'}
+                                   filter={mythicalFilter}
+                                   onChange={setMythicalSelected}
+                                   image={'/assets/go/rare/mythical.png'}
+                                   isBlankImage={true}
+        />,
+        <FilterSingleOptionSection title={evolveNewFilter.name}
+                                   filter={evolveNewFilter}
+                                   onChange={setEvolveNewFilter}
+                                   image={'/assets/go/others/evolveNew.png'}
+                                   isBlankImage={true}
+        />,
     ]
 
 
