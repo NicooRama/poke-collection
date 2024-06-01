@@ -2,14 +2,14 @@ import React, {useState} from 'react';
 
 
 import styled, {css} from 'styled-components';
-import {Container, Input, mobileMediaQuery, Text} from "@consus/react-ui";
+import {Container, IconButton, Input, Text} from "@consus/react-ui";
 import {
-    ageFilter,
-    cpFilter, evolveNewFilter,
-    Filter, legendaryFilter, mythicalFilter, purifiedFilter,
+    ageFilter, buddyLevelFilter,
+    cpFilter, eventFilter, evolveNewFilter,
+    legendaryFilter, megaLevelFilter, mythicalFilter, purifiedFilter,
     ratingFilter,
     shadowFilter,
-    shinyFilter,
+    shinyFilter, statsFilter,
     typeFilter,
     yearFilter
 } from "../goFilter.constants";
@@ -25,6 +25,14 @@ import {FilterCpShortcutCard} from "../components/FilterCpShortcutCard/FilterCpS
 import {useStickyActive} from "../../shared/hooks/useStickyActive";
 import {FilterAgeShortcutCard} from "../components/FilterAgeShortcutCard/FilterAgeShortcutCard";
 import {FilterSingleOptionSection} from "../sections/FilterSingleOptionSection/FilterSingleOptionSection";
+import {
+    buildOptionsStatement,
+    buildSingleOptionStatement,
+    buildSliderStatement,
+    buildStatsStatement
+} from "../goFilter.builders";
+import {faCopy} from '@fortawesome/free-regular-svg-icons';
+import {toast} from 'react-toastify';
 
 const Content = styled.div`
     display: flex;
@@ -34,6 +42,19 @@ const Content = styled.div`
 
 const previewHeight = 60;
 
+const PreviewContainer = styled.div<{ isSticky: boolean }>`
+    position: sticky;
+    top: ${previewHeight}px;
+    z-index: 2;
+    background-color: ${({theme}) => theme.colors.body};
+
+    ${({isSticky}: any) =>
+            isSticky &&
+            css`
+                box-shadow: 0px 4px 9px -3px rgba(0, 0, 0, 0.25);
+            `}
+`
+
 const Preview = styled.div<{ isSticky: boolean }>`
     border: 1px solid ${({theme}: any) => theme.colors.gray.dark};
     padding: ${({theme}: any) => theme.spacing.sm}px;
@@ -42,19 +63,18 @@ const Preview = styled.div<{ isSticky: boolean }>`
     flex-direction: column;
     gap: ${({theme}: any) => theme.spacing.xs}px;
 
-    //hacer un container para el sticky
-    position: sticky;
-    top: ${previewHeight}px;
-    z-index: 2;
-    background-color: ${({theme}) => theme.colors.body};
+    ${({isSticky}: any) =>
+            isSticky &&
+            css`
+                border-width: 0;
+            `}
+}
+`
 
-    ${mobileMediaQuery} {
-        ${({isSticky}: any) =>
-                isSticky &&
-                css`
-                    box-shadow: 0px 4px 9px -3px rgba(0, 0, 0, 0.25);
-                `}
-    }
+const InputContainer = styled.div`
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: ${({theme}: any) => theme.spacing.sm}px;
 `
 
 const FiltersContainer = styled.div`
@@ -67,26 +87,165 @@ export interface GoFilterBuilderPageProps {
     "data-testid"?: string;
 }
 
+const filtersConfig = {
+    types: {
+        filter: typeFilter,
+        component: FilterOptionsSection,
+        componentProps: {
+            render: FilterTypeCard,
+        },
+        buildValue: buildOptionsStatement,
+    },
+    ratings: {
+        filter: ratingFilter,
+        component: FilterOptionsSection,
+        componentProps: {
+            render: FilterRatingCard,
+            showConnectorButton: true,
+        },
+        buildValue: buildOptionsStatement,
+    },
+    stats: {
+        filter: statsFilter,
+        component: FilterStatsOptionsSection,
+        buildValue: buildStatsStatement,
+    },
+    cp: {
+        filter: cpFilter,
+        component: FilterSliderOptionsSection,
+        componentProps: {
+            render: FilterSliderCard,
+            renderShortcut: FilterCpShortcutCard,
+        },
+        buildValue: buildSliderStatement,
+    },
+    year: {
+        filter: yearFilter,
+        component: FilterSliderOptionsSection,
+        componentProps: {
+            shortcuts: yearFilter.shortcuts,
+            render: FilterSliderCard,
+        },
+        buildValue: buildSliderStatement,
+    },
+    age: {
+        filter: ageFilter,
+        component: FilterSliderOptionsSection,
+        componentProps: {
+            shortcuts: ageFilter.shortcuts,
+            render: FilterSliderCard,
+            renderShortcut: FilterAgeShortcutCard,
+        },
+        buildValue: buildSliderStatement,
+    },
+    shadow: {
+        filter: shadowFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/variants/shadow.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    shiny: {
+        filter: shinyFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/variants/shiny.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    purified: {
+        filter: purifiedFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/variants/purified.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    legendary: {
+        filter: legendaryFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/rare/legendary.png',
+            isBlankImage: true,
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    mythical: {
+        filter: mythicalFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/rare/mythical.png',
+            isBlankImage: true,
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    evolveNew: {
+        filter: evolveNewFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/others/evolveNew.png',
+            isBlankImage: true,
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    megaLevel: {
+        filter: megaLevelFilter,
+        component: FilterSliderOptionsSection,
+        componentProps: {
+            shortcuts: megaLevelFilter.shortcuts,
+            render: FilterSliderCard,
+        },
+        buildValue: buildSliderStatement,
+    },
+    buddyLevel: {
+        filter: buddyLevelFilter,
+        component: FilterSliderOptionsSection,
+        componentProps: {
+            shortcuts: buddyLevelFilter.shortcuts,
+            render: FilterSliderCard,
+        },
+        buildValue: buildSliderStatement,
+    },
+    event: {
+        filter: eventFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/assets/go/others/event.png',
+            isBlankImage: true,
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+}
+
 export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
-    const [typesSelected, setTypesSelected] = useState<any>({options: [], connector: ','});
-    const [ratingsSelected, setRatingsSelected] = useState<any>({options: [], connector: ','});
-    //TODO: agregar connector de exclusion
-    const [statsSelected, setStatsSelected] = useState<any>({
-        options: [], connector: '&', values: {
-            attack: 0,
-            def: 0,
-            hp: 0,
-        }
+    const [filtersSelected, setFiltersSelected] = useState({
+        types: {options: [], connector: ','},
+        ratings: {options: [], connector: ','},
+        stats: {options: [], connector: '&', values: {attack: 0, defense: 0, hp: 0}},
+        cp: {options: [], value: '', connector: ',', negated: false},
+        year: {options: [], value: '', connector: ',', negated: false},
+        age: {options: [], value: '', connector: ',', negated: false},
+        shadow: {options: [], value: '', connector: ',', negated: false},
+        shiny: {options: [], value: '', connector: ',', negated: false},
+        purified: {options: [], value: '', connector: ',', negated: false},
+        legendary: {options: [], value: '', connector: ',', negated: false},
+        mythical: {options: [], value: '', connector: ',', negated: false},
+        evolveNew: {options: [], value: '', connector: ',', negated: false},
+        megaLevel: {options: [], value: '', connector: ',', negated: false},
+        buddyLevel: {options: [], value: '', connector: ',', negated: false},
+        event: {options: [], value: '', connector: ',', negated: false},
     });
-    const [cpSelected, setCpSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [yearSelected, setYearSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [ageSelected, setAgeSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [shadowSelected, setShadowSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [shinySelected, setShinySelected] = useState<any>({options: [], value: '', connector: ','});
-    const [purifiedSelected, setPurifiedSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [legendarySelected, setLegendarySelected] = useState<any>({options: [], value: '', connector: ','});
-    const [mythicalSelected, setMythicalSelected] = useState<any>({options: [], value: '', connector: ','});
-    const [evolveNewSelected, setEvolveNewFilter] = useState<any>({options: [], value: '', connector: ','});
+
+    const handleFilterChange = (key: string) => (selected) => {
+        return setFiltersSelected((filtersSelected) => {
+            return {
+                ...filtersSelected,
+                [key]: selected
+            }
+        })
+    }
+
     const [connectors, setConnectors] = useState(['&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&']);
     const stickyActive = useStickyActive(previewHeight);
 
@@ -98,22 +257,11 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
         })
     }
 
-    const filter = () => {
+    const filterConfigKeys = Object.keys(filtersConfig);
+
+    const buildFilter = () => {
         let search = '';
-        const statements = [
-            buildOptionsStatement(typesSelected),
-            buildOptionsStatement(ratingsSelected),
-            buildStatsStatement(statsSelected),
-            buildSliderStatement(cpSelected),
-            buildSliderStatement(yearSelected),
-            buildSliderStatement(ageSelected),
-            buildSingleOptionStatement(shadowSelected),
-            buildSingleOptionStatement(shinySelected),
-            buildSingleOptionStatement(purifiedSelected),
-            buildSingleOptionStatement(legendarySelected),
-            buildSingleOptionStatement(mythicalSelected),
-            buildSingleOptionStatement(evolveNewSelected),
-        ]
+        const statements = filterConfigKeys.map(key => filtersConfig[key].buildValue(filtersSelected[key]));
         search = statements.map((s, i) => {
             if (!s || s === '&' || s === ',') return '';
             return `${s}${connectors[i]}`
@@ -122,106 +270,57 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
         return search;
     }
 
-    const buildSingleOptionStatement = (selected) => {
-        return selected.options.length > 0 ? selected.options[0].key : '';
+    const filter = buildFilter();
+
+    const copyFilter = async () => {
+        if (!navigator.clipboard) {
+            toast.error('No se puede copiar el filtro al portapapeles');
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(filter);
+            toast.success('Filtro copiado al portapapeles');
+        } catch (e) {
+            toast.error('No se puede copiar el filtro al portapapeles');
+        }
     }
 
-    const buildStatsStatement = (selected) => {
-        return selected.options.map((o: Filter) => `${selected.values[o.key]}${o.key}`).join(selected.connector)
-    }
-
-    const buildOptionsStatement = (selected) => {
-        return selected.options.join(selected.connector)
-    }
-
-    const buildSliderStatement = (sliderSelected) => {
-        return sliderSelected.options.length > 0 ? sliderSelected.value : '';
-    }
-
-    const filterComponents = [
-        <FilterOptionsSection title={'Tipo'}
-                              filter={typeFilter}
-                              render={FilterTypeCard}
-                              onChange={setTypesSelected}/>,
-        <FilterOptionsSection title={'Valoración'}
-                              filter={ratingFilter}
-                              render={FilterRatingCard}
-                              showConnectorButton={false}
-                              onChange={setRatingsSelected}/>,
-        <FilterStatsOptionsSection onChange={setStatsSelected}/>,
-        <FilterSliderOptionsSection title={'CP'}
-                                    shortcuts={cpFilter.shortcuts}
-                                    filter={cpFilter}
-                                    onChange={setCpSelected}
-                                    render={FilterSliderCard}
-                                    renderShortcut={FilterCpShortcutCard}
-        />,
-        <FilterSliderOptionsSection title={'Año'}
-                                    shortcuts={yearFilter.shortcuts}
-                                    filter={yearFilter}
-                                    onChange={setYearSelected}
-                                    render={FilterSliderCard}
-        />,
-        <FilterSliderOptionsSection title={'Edad'}
-                                    shortcuts={ageFilter.shortcuts}
-                                    filter={ageFilter}
-                                    onChange={setAgeSelected}
-                                    render={FilterSliderCard}
-                                    renderShortcut={FilterAgeShortcutCard}
-        />,
-        <FilterSingleOptionSection title={'Oscuro'}
-                                   filter={shadowFilter}
-                                   onChange={setShadowSelected}
-                                   image={'/assets/go/variants/shadow.png'}
-        />,
-        <FilterSingleOptionSection title={'Shiny'}
-                                   filter={shinyFilter}
-                                   onChange={setShinySelected}
-                                   image={'/assets/go/variants/shiny.png'}
-        />,
-        <FilterSingleOptionSection title={'Purificado'}
-                                   filter={purifiedFilter}
-                                   onChange={setPurifiedSelected}
-                                   image={'/assets/go/variants/purified.png'}
-        />,
-        <FilterSingleOptionSection title={'Legendario'}
-                                   filter={legendaryFilter}
-                                   onChange={setLegendarySelected}
-                                   image={'/assets/go/rare/legendary.png'}
-                                   isBlankImage={true}
-        />,
-        <FilterSingleOptionSection title={'Mítico'}
-                                   filter={mythicalFilter}
-                                   onChange={setMythicalSelected}
-                                   image={'/assets/go/rare/mythical.png'}
-                                   isBlankImage={true}
-        />,
-        <FilterSingleOptionSection title={evolveNewFilter.name}
-                                   filter={evolveNewFilter}
-                                   onChange={setEvolveNewFilter}
-                                   image={'/assets/go/others/evolveNew.png'}
-                                   isBlankImage={true}
-        />,
-    ]
-
-
-    return (<Container data-testid={"go-filter-builder-page"}
+    return (
+        <>
+            <PreviewContainer isSticky={stickyActive}>
+                <Container>
+                    <Preview isSticky={stickyActive}>
+                        <Text size={'sm'} weight={'semiBold'}>Filtro construido</Text>
+                        <InputContainer>
+                            <Input value={filter}/>
+                            <IconButton icon={faCopy} onClick={copyFilter}/>
+                        </InputContainer>
+                    </Preview>
+                </Container>
+            </PreviewContainer>
+            <Container data-testid={"go-filter-builder-page"}
                        {...props}>
-        <Content>
-            <Preview isSticky={stickyActive}>
-                <Text size={'sm'} weight={'semiBold'}>Filtro construido</Text>
-                <Input value={filter()}/>
-            </Preview>
-            <FiltersContainer>
-                {
-                    filterComponents.map((component, index) => (
-                        <>
-                            {component}
-                            {!isLastElement(filterComponents, index) && <FilterConnectorButton connector={connectors[index]} onChange={updateConnector(index)}/>}
-                        </>
-                    ))
-                }
-            </FiltersContainer>
-        </Content>
-    </Container>)
+                <Content>
+                    <FiltersContainer>
+                        {
+                            filterConfigKeys.map((key, index) => {
+                                const {filter, component: Component, componentProps = {}} = filtersConfig[key];
+                                return <>
+                                    <Component key={filter.name}
+                                               title={filter.name}
+                                               filter={filter}
+                                               onChange={handleFilterChange(key)}
+                                               {...componentProps}/>
+                                    {!isLastElement(filterConfigKeys, index) &&
+                                        <FilterConnectorButton connector={connectors[index]}
+                                                               onChange={updateConnector(index)}/>}
+                                </>
+                            })
+                        }
+                    </FiltersContainer>
+                </Content>
+            </Container>
+        </>
+    )
 };

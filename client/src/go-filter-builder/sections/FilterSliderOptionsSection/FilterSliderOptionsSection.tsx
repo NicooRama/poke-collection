@@ -22,8 +22,11 @@ const ShortcutsContainer = styled.div`
     gap: ${({theme}: any) => theme.spacing.sm}px;
     ${({theme}) => swiperScrollBar(theme)}
 
+    padding: ${({theme}: any) => theme.spacing.xs}px;
+    margin: -${({theme}: any) => theme.spacing.xs}px;
+    
     ${mobileMediaQuery} {
-        overflow: auto;
+        overflow: visible;
         flex-wrap: nowrap;
         padding: ${({theme}: any) => theme.spacing.xs}px;
     }
@@ -58,7 +61,7 @@ export const FilterSliderOptionsSection = ({
                                                shortcuts = [],
                                                ...props
                                            }: FilterSliderOptionsSectionProps) => {
-    const [selected, setSelected] = useState<any>({options: [], value: '', connector: ','});
+    const [selected, setSelected] = useState<any>({options: [], value: '', connector: ',', negated: false});
     //TODO: por ahora solo se puede un valor
     const [selectedShortcuts, setSelectedShortcuts] = useState<FilterShortcut[]>([]);
 
@@ -82,9 +85,8 @@ export const FilterSliderOptionsSection = ({
         setSelectedShortcuts([]);
     }
 
-    console.log(selectedShortcuts);
-
     const onShortcutClick = (shortcut) => {
+        console.log(selectedShortcuts, shortcut)
         if (!selectedShortcuts.some(s => s.key === shortcut.key)) {
             setSelectedShortcuts([shortcut]);
             setSelected({
@@ -94,7 +96,24 @@ export const FilterSliderOptionsSection = ({
             });
         } else {
             setSelectedShortcuts([]);
+            setSelected({
+                ...selected,
+                options: [],
+                value: ``,
+            });
         }
+    }
+
+    const onNegateClick = () => (e) => {
+        e.stopPropagation();
+        setSelected({
+            ...selected,
+            negated: !selected.negated,
+        });
+    }
+
+    const isNegateActive = () => {
+        return selected.options.length > 0 && selected.negated;
     }
 
     return (<FilterVariantContainer {...props}>
@@ -118,7 +137,9 @@ export const FilterSliderOptionsSection = ({
                     option,
                     active,
                     onClick,
-                    onChange: handleSliderChange
+                    onChange: handleSliderChange,
+                    negateActive: isNegateActive(),
+                    onNegateClick: onNegateClick(),
                 })}/>
         </FilterContainer>
     </FilterVariantContainer>)

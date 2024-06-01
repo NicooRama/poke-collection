@@ -55,6 +55,8 @@ export const FilterCard = styled(Card)<{ active?: boolean }>`
 export const ImageFilterCard = styled(FilterCard)`
     flex-direction: column;
     width: 54px;
+    user-select: none;
+    position: relative;
 `
 
 export const StyledCheckOptionsSlider = styled(CheckOptionsSlider)`
@@ -64,10 +66,12 @@ export const StyledCheckOptionsSlider = styled(CheckOptionsSlider)`
     ${mobileMediaQuery} {
         overflow: auto;
         padding: ${({theme}: any) => theme.spacing.xs}px;
+        margin: -${({theme}: any) => theme.spacing.xs}px;
         flex-wrap: nowrap;
     }
 `
 
 export const SliderContainer = styled.div<{size?: 'medium' | 'large'}>`
+    position: relative;
     width: ${({size}) => size === 'large' ? '95%' : '80%'};
 `

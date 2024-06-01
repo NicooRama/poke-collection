@@ -13,31 +13,47 @@ import {Filter, statsFilter} from "../../goFilter.constants";
 import {FilterSlider} from "../../components/FilterSlider/FilterSlider";
 import {Text} from "@consus/react-ui";
 import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
+import {NegateCard} from "../../components/NegateCard/NegateCard";
 
 const StatFilterCard = styled(FilterCard)`
     display: flex;
     flex-direction: column;
     width: 120px;
+    min-width: 150px;
 `
 
 const StatsFilterConnectorButton = styled(FilterConnectorButton)`
     height: 58px !important;
 `
 
+export interface FilterStatValue {value: number, negated: boolean}
+
 export interface FilterStatsOptionsSectionProps {
     "data-testid"?: string;
-    onChange: (selected: { options: Filter[], values: {attack: number, def: number, hp: number}, connector: string }) => void;
+    filter: Filter,
+    title: string,
+    onChange: (selected: { options: Filter[], values: {attack: FilterStatValue, defense: FilterStatValue, hp: FilterStatValue}, connector: string }) => void;
 
 }
 
 export const FilterStatsOptionsSection = ({
+                                              title,
                                              onChange
                                          }: FilterStatsOptionsSectionProps) => {
     const [statsSelected, setStatsSelected] = useState({
         options: [], connector: '&', values: {
-            attack: 0,
-            def: 0,
-            hp: 0,
+            attack: {
+                value: 0,
+                negated: false,
+            },
+            defense: {
+                value: 0,
+                negated: false,
+            },
+            hp: {
+                value: 0,
+                negated: false,
+            },
         }
     });
 
@@ -51,10 +67,27 @@ export const FilterStatsOptionsSection = ({
                 ...statsSelected,
                 values: {
                     ...statsSelected.values,
-                    [statKey]: value
+                    [statKey]: {
+                        ...[statKey],
+                        value: value
+                    }
                 }
             }))
         }
+    }
+
+    const onNegateClick = (option) => (e) => {
+        e.stopPropagation();
+        setStatsSelected(statsSelected => ({
+            ...statsSelected,
+            values: {
+                ...statsSelected.values,
+                [option.key]: {
+                    ...statsSelected.values[option.key],
+                    negated: !statsSelected.values[option.key].negated,
+                }
+            }
+        }))
     }
 
     const onStatFilterClick = (selectedOptions) => {
@@ -64,8 +97,12 @@ export const FilterStatsOptionsSection = ({
         });
     }
 
+    const negateActive = (option) => {
+        return statsSelected.options.some((selectedOption: any) => selectedOption.key === option.key) && statsSelected.values[option.key].negated
+    }
+
     return (<FilterVariantContainer>
-        <FilterSectionTitle title={'Estadistica'} options={statsSelected.options}/>
+        <FilterSectionTitle title={title} options={statsSelected.options}/>
         <FilterContainer>
             <StyledCheckOptionsSlider
                 options={statsFilter.options}
@@ -76,6 +113,7 @@ export const FilterStatsOptionsSection = ({
                             onClick={onClick}
                             active={active}
                         >
+                            <NegateCard active={negateActive(option)} onClick={onNegateClick(option)} size={'xs'} onCorner={true} />
                             <Text size={'sm'}>{option.name}</Text>
                             <SliderContainer onClick={e => e.stopPropagation()}>
                                 <FilterSlider onChange={handleSliderChange(option.key)}

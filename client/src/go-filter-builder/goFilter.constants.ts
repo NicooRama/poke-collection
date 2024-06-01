@@ -16,13 +16,17 @@ export interface FilterShortcut {
 export interface Filter {
     name: string;
     key: string;
+    value?: string;
     range?: FilterRange
-    options?: {
-        value: string,
-        label: any
-    }[] | Filter[];
+    options?: FilterOption[];
     shortcuts?: FilterShortcut[]
 }
+
+export type FilterOption = {
+    value: string,
+    label: any,
+    negated?: boolean;
+} | Filter;
 
 export type SelectedFilter = Filter & {
     selected: string | FilterRange
@@ -34,24 +38,24 @@ export const typeFilter: Filter = {
     name: 'Tipo',
     key: 'type',
     options: [
-        {value: 'normal', label: 'Normal'},
-        {value: 'fighting', label: 'Lucha'},
-        {value: 'flying', label: 'Volador'},
-        {value: 'poison', label: 'Veneno'},
-        {value: 'ground', label: 'Tierra'},
-        {value: 'rock', label: 'Roca'},
-        {value: 'bug', label: 'Bicho'},
-        {value: 'ghost', label: 'Fantasma'},
-        {value: 'steel', label: 'Acero'},
-        {value: 'fire', label: 'Fuego'},
-        {value: 'water', label: 'Agua'},
-        {value: 'grass', label: 'Planta'},
-        {value: 'electric', label: 'Electrico'},
-        {value: 'psychic', label: 'Psiquico'},
-        {value: 'ice', label: 'Hielo'},
-        {value: 'dragon', label: 'Dragon'},
-        {value: 'dark', label: 'Oscuro'},
-        {value: 'fairy', label: 'Hada'},
+        {value: 'normal', label: 'Normal', negated: false},
+        {value: 'fighting', label: 'Lucha',negated: false},
+        {value: 'flying', label: 'Volador', negated: false},
+        {value: 'poison', label: 'Veneno', negated: false},
+        {value: 'ground', label: 'Tierra', negated: false},
+        {value: 'rock', label: 'Roca', negated: false},
+        {value: 'bug', label: 'Bicho', negated: false},
+        {value: 'ghost', label: 'Fantasma', negated: false},
+        {value: 'steel', label: 'Acero', negated: false},
+        {value: 'fire', label: 'Fuego', negated: false},
+        {value: 'water', label: 'Agua', negated: false},
+        {value: 'grass', label: 'Planta', negated: false},
+        {value: 'electric', label: 'Electrico', negated: false},
+        {value: 'psychic', label: 'Psiquico', negated: false},
+        {value: 'ice', label: 'Hielo', negated: false},
+        {value: 'dragon', label: 'Dragon', negated: false},
+        {value: 'dark', label: 'Oscuro', negated: false},
+        {value: 'fairy', label: 'Hada', negated: false},
     ]
 }
 
@@ -85,13 +89,18 @@ export const mythicalFilter: Filter = {
     key: 'mythical',
 }
 
+export const eventFilter: Filter = {
+    name: 'De evento',
+    key: 'event',
+}
+
 export const evolveNewFilter: Filter = {
     name: 'Evolución no registrada',
     key: 'evolvenew',
 }
 
 export const ratingFilter: Filter = {
-    name: 'Rating',
+    name: 'Valoración',
     key: 'rating',
     options: [
         {value: '0*', label: '0*'},
@@ -127,6 +136,19 @@ export const megaLevelFilter: Filter = {
         defaultValue: [1, 1],
         marks: [1, 2, 3],
         end: 3,
+    },
+    shortcuts: [
+    ]
+}
+
+export const buddyLevelFilter: Filter = {
+    name: 'Nivel de compañero',
+    key: 'buddy',
+    range: {
+        start: 1,
+        defaultValue: [1, 1],
+        marks: [1, 2, 3, 4, 5],
+        end: 5,
     },
     shortcuts: [
     ]
@@ -172,7 +194,7 @@ export const statsFilter: Filter = {
             }
         },
         {
-            key: 'def', name: 'DEF', range: {
+            key: 'defense', name: 'DEF', range: {
                 start: 0,
                 end: 4,
                 step: 1,
@@ -194,23 +216,6 @@ export const statsFilter: Filter = {
 
 // https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/1486-searching-filtering-your-pokemon-inventory/
 
-export const filters = [
-    typeFilter,
-    ratingFilter,
-    cpFilter,
-    ageFilter,
-    yearFilter,
-    shadowFilter,
-    luckyFilter,
-    statsFilter,
-    //distance
-    megaLevelFilter,
-    //buddylevel
-    //defender
-    legendaryFilter,
-    mythicalFilter,
-    shinyFilter,
-    purifiedFilter,
-    evolveNewFilter,
-    //event
-]
+//TODO
+//distance
+//defender
