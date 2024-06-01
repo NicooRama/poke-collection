@@ -189,7 +189,8 @@ export const statsFilter: Filter = {
                 start: 0,
                 end: 4,
                 step: 1,
-                dots: true,
+                dots: false,
+                marks: [0, 1, 2, 3, 4],
                 defaultValue: [0, 0],
             }
         },
@@ -198,7 +199,8 @@ export const statsFilter: Filter = {
                 start: 0,
                 end: 4,
                 step: 1,
-                dots: true,
+                dots: false,
+                marks: [0, 1, 2, 3, 4],
                 defaultValue: [0, 0],
             }
         },
@@ -207,7 +209,8 @@ export const statsFilter: Filter = {
                 start: 0,
                 end: 4,
                 step: 1,
-                dots: true,
+                dots: false,
+                marks: [0, 1, 2, 3, 4],
                 defaultValue: [0, 0],
             }
         },

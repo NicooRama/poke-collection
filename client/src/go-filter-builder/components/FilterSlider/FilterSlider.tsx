@@ -14,6 +14,9 @@ const StyledSlider = styled(Slider)<{ hideMarkLabels: boolean }>`
             border-color: ${({theme}: any) => theme.colors.primary.darkest};
             box-shadow: 0 0 5px ${({theme}: any) => theme.colors.primary.darkest};
         }
+        &:focus-visible {
+            box-shadow: 0 0 5px ${({theme}: any) => theme.colors.primary.darkest};
+        }
     }
 
     .rc-slider-dot-active {
@@ -22,6 +25,12 @@ const StyledSlider = styled(Slider)<{ hideMarkLabels: boolean }>`
 
     .rc-slider-track {
         background-color: ${({theme}: any) => theme.colors.primary.lighten};
+    }
+    
+    //este selector es correcto, la libreria lo implementa asi
+    .rc-slider-handle-dragging.rc-slider-handle-dragging.rc-slider-handle-dragging {
+        border-color: ${({theme}: any) => theme.colors.primary.darkest};
+        box-shadow: 0 0 5px ${({theme}: any) => theme.colors.primary.darkest};
     }
 
     ${({hideMarkLabels}: any) =>

@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 
 
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
 import {
     FilterCard,
@@ -20,6 +20,14 @@ const StatFilterCard = styled(FilterCard)`
     flex-direction: column;
     width: 120px;
     min-width: 150px;
+
+    cursor: default;
+
+    ${({marks = []}: any) =>
+            marks.length > 0 &&
+            css`
+                padding-bottom: ${({theme}: any) => theme.spacing.lg}px;
+            `}
 `
 
 const StatsFilterConnectorButton = styled(FilterConnectorButton)`
@@ -112,6 +120,7 @@ export const FilterStatsOptionsSection = ({
                         <StatFilterCard
                             onClick={onClick}
                             active={active}
+                            marks={option.range.marks}
                         >
                             <NegateCard active={negateActive(option)} onClick={onNegateClick(option)} size={'xs'} onCorner={true} />
                             <Text size={'sm'}>{option.name}</Text>
@@ -122,6 +131,10 @@ export const FilterStatsOptionsSection = ({
                                               max={option.range.end}
                                               step={option.range.step}
                                               dots={option.range.dots}
+                                              marks={option.range.marks?.reduce((acc, mark) => {
+                                                  acc[mark] = mark;
+                                                  return acc;
+                                              }, {})}
                                 />
                             </SliderContainer>
                         </StatFilterCard>
