@@ -12,6 +12,7 @@ exports.pokemonFromCollectionValidationSchema = joi_1.default.object({
     userId: joi_1.default.string(),
     region: joi_1.default.string().required(),
     variant: joi_1.default.string().required(),
+    variants: joi_1.default.any(),
     quantity: joi_1.default.number().required(),
     observations: joi_1.default.array().items(joi_1.default.string().allow('')),
     status: joi_1.default.string(),

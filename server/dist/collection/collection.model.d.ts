@@ -24,5 +24,6 @@
 /// <reference types="mongoose/types/inferschematype" />
 import { Document, Schema } from 'mongoose';
 import { Collection } from "./collection.interface";
+export declare const VariantSchema: Schema;
 export declare const CollectionSchema: Schema;
 export declare const CollectionModel: import("mongoose").Model<Collection & Document<any, any, any>, {}, {}, {}, any>;

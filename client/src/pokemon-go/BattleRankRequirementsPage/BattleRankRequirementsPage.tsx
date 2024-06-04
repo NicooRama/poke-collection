@@ -88,7 +88,7 @@ const requirements = [
     {
         rank: 10,
         requirement: 'Ganar un combate',
-        image: '/assets/go/pvp/ranks/combat_rank_2.png',
+        image: '/assets/go/pvp/ranks/combat_rank_1.png',
     },
     {
         rank: 11,

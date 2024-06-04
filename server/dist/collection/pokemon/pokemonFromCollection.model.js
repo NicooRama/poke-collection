@@ -11,6 +11,7 @@ exports.PokemonFromCollectionSchema = new mongoose_1.Schema({
     quantity: Number,
     observations: [String],
     status: String,
+    variants: mongoose_1.Schema.Types.Mixed,
 });
 exports.PokemonFromCollectionModel = (0, mongoose_1.model)('PokemonFromCollection', exports.PokemonFromCollectionSchema, 'pokesCollected');
 //# sourceMappingURL=pokemonFromCollection.model.js.map

@@ -11,6 +11,12 @@ exports.collectionValidationSchema = joi_1.default.object({
     name: joi_1.default.string().required(),
     description: joi_1.default.string().allow(''),
     generation: joi_1.default.number().required(),
+    pokemons: joi_1.default.array(),
+    variants: joi_1.default.array().items(joi_1.default.object({
+        type: joi_1.default.string().required(),
+        name: joi_1.default.string().required(),
+        description: joi_1.default.string().allow('')
+    })),
     ...node_core_1.metadataSchema,
     ...node_core_1.timemstampSchema,
 });

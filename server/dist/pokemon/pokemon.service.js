@@ -26,9 +26,9 @@ const pokeCollectedLookupAggregation = (variant, userId, collectionId, prefix = 
                         $expr: {
                             $eq: ["$id", "$$pokemonId"],
                         },
-                        variant: variant,
                         userId: userId,
                         collectionId: collectionId,
+                        variant: variant,
                     },
                 },
             ],
@@ -79,6 +79,32 @@ const matchStatusAggregation = (status, prefix = '') => {
         }
     };
 };
+const matchVariantsAggregation = (query, prefix = '') => {
+    if (!query)
+        return undefined;
+    const variantQueryKeys = Object.keys(query).filter(k => k.startsWith('variants'));
+    if (variantQueryKeys.length === 0)
+        return undefined;
+    const variants = variantQueryKeys.map(key => {
+        const status = query[key];
+        if (status === 'pending') {
+            return {
+                '$or': [
+                    { [`${prefix}collected.${key}`]: status },
+                    { [`${prefix}collected.${key}`]: { $exists: false } }
+                ]
+            };
+        }
+        return {
+            [`${prefix}collected.${key}`]: query[key]
+        };
+    });
+    return {
+        $match: {
+            $or: variants
+        }
+    };
+};
 const matchObservationsAggregation = (observations, prefix = '') => {
     if (!observations)
         return undefined;
@@ -96,20 +122,20 @@ const matchGenerationAggregation = (generation, query = {}) => {
         }
     };
 };
-const groupByEvolutionChainIdAggregation = () => {
-    return {
-        $group: {
-            _id: "$evolutionChainId",
-            pokemons: { $push: "$$ROOT" }
-        }
-    };
-};
 const matchPokemonsByQueryAggregation = (query) => {
     return {
         $match: {
             pokemons: {
                 $elemMatch: query
             }
+        }
+    };
+};
+const groupByEvolutionChainIdAggregation = () => {
+    return {
+        $group: {
+            _id: "$evolutionChainId",
+            pokemons: { $push: "$$ROOT" }
         }
     };
 };
@@ -170,10 +196,8 @@ const onlyProjectIdsAggregation = () => {
     };
 };
 const allWithStatusBaseAggregation = (userId, collectionId, generation = 9, query) => {
-    const normalizedQuery = { ...query };
-    delete normalizedQuery.status;
-    delete normalizedQuery.variant;
-    delete normalizedQuery.observations;
+    const normalizedQuery = getNormalizedQuery(query);
+    const pokeCollectedQuery = getPokeCollectedQuery(query);
     const aggregation = [
         matchGenerationAggregation(generation, normalizedQuery),
         addSortBySpecieIdAggregation(),
@@ -181,18 +205,38 @@ const allWithStatusBaseAggregation = (userId, collectionId, generation = 9, quer
         getFirstPokeCollectedElementAggregation(),
         addDefaultStatusAggregation(query.status),
         matchObservationsAggregation(query.observations),
+        matchVariantsAggregation(pokeCollectedQuery),
         addSortBySpecieIdAggregation(),
         matchStatusAggregation(query.status),
         removeCollectedProjectionAggregation(),
     ].filter(s => !!s);
     return aggregation;
 };
+const getNormalizedQuery = (query) => {
+    const normalizedQuery = { ...query };
+    const keysToDelete = ['status', 'variant', 'observations', 'variants'];
+    Object.keys(query).forEach(key => {
+        keysToDelete.forEach(keyToDelete => {
+            if (key === keyToDelete || key.startsWith(keyToDelete)) {
+                delete normalizedQuery[key];
+            }
+        });
+    });
+    return normalizedQuery;
+};
+const getPokeCollectedQuery = (query) => {
+    const pokeCollectedQuery = {};
+    Object.keys(query).forEach(key => {
+        if (key.startsWith('variants')) {
+            pokeCollectedQuery[key] = query[key];
+        }
+    });
+    return pokeCollectedQuery;
+};
 //Buscar la version solo con pokes por las dudas y dejarla aca, mover esta a servicio de coleccion
 const groupByEvolutionBaseAggregation = (userId, collectionId, generation = 9, query) => {
-    const normalizedQuery = { ...query };
-    delete normalizedQuery.status;
-    delete normalizedQuery.variant;
-    delete normalizedQuery.observations;
+    const normalizedQuery = getNormalizedQuery(query);
+    const pokeCollectedQuery = getPokeCollectedQuery(query);
     const aggregation = [
         matchGenerationAggregation(generation),
         groupByEvolutionChainIdAggregation(),
@@ -204,6 +248,7 @@ const groupByEvolutionBaseAggregation = (userId, collectionId, generation = 9, q
         addDefaultStatusAggregation(query.status, 'pokemons.'),
         groupBy_idAggregation(),
         matchObservationsAggregation(query.observations, 'pokemons.'),
+        matchVariantsAggregation(pokeCollectedQuery, 'pokemons.'),
         sortBy_IdAggregation(),
         matchStatusAggregation(query.status, 'pokemons.'),
     ].filter(s => !!s);
@@ -242,7 +287,7 @@ const allByPokedex = async (userId, collectionId, generation = 9, options = {
     if (!isNaN(limit)) {
         aggregations.push({ $limit: limit });
     }
-    aggregations.push(groupBySpecieIdAggregation(), sortBy_IdAggregation(), onlyProjectPokemonsAggregation());
+    aggregations.push(groupBySpecieIdAggregation(), sortBy_IdAggregation());
     return await pokemon_model_1.PokemonModel.aggregate(aggregations).exec();
 };
 const groupByEvolutionChain = async (userId, collectionId, generation = 9, options = {

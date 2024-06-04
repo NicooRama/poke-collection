@@ -16,7 +16,7 @@ exports.collectionController = (0, node_core_1.ApiController)(collection_model_1
 const pokemonFromCollectionLogging = (0, node_core_1.apiLogging)(logger_1.logger, 'PokemonFromCollection');
 exports.collectionController.updatePokemon = async (req, res, next) => {
     const { collectionId, id: pokemonId } = req.params;
-    const { region, variant, quantity, observations, status } = req.body;
+    const { region, variant, variants = {}, quantity, observations, status } = req.body;
     pokemonFromCollectionLogging.create.start(req);
     const userId = req.user._id;
     const query = {
@@ -29,6 +29,7 @@ exports.collectionController.updatePokemon = async (req, res, next) => {
     const update = {
         $set: {
             ...query,
+            variants,
             quantity,
             observations,
             status

@@ -6,13 +6,20 @@ export interface PokemonFromCollection {
     id: number;
     region: string;
     variant: PokemonVariant;
+    variants: any;
     quantity: number;
     observations: string[];
     status: Status;
+}
+export interface CollectionVariant {
+    type: string;
+    name: string;
+    description: string;
 }
 export interface Collection {
     name: string;
     userId: string;
     description: string;
     generation: number;
+    variants: CollectionVariant[];
 }

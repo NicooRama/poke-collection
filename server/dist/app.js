@@ -64,7 +64,7 @@ app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({ status: "UP" });
 });
 app.use(express_1.default.static(path.join(__dirname, '../../client/build')));
-app.use([`/`, baseUrl], express_1.default.static(path.join(__dirname, '../../client/build')));
+app.use(baseUrl, express_1.default.static(path.join(__dirname, '../../client/build')));
 app.get(`**`, (req, res) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
 });
