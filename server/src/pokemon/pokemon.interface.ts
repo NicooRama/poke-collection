@@ -1,5 +1,13 @@
 export type PokemonVariant = 'normal' | 'shiny';
 
+export enum RegionType {
+    alola = 'alola',
+    galar = 'galar',
+    hisui = 'hisui',
+    paldea = 'paldea',
+    original = 'original'
+}
+
 export const regionTypes = [
     'alola',
     'galar',

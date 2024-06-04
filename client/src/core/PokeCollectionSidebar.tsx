@@ -2,7 +2,7 @@ import React from 'react';
 import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
-import {faFilter, faIdBadge, faShoppingCart} from '@fortawesome/free-solid-svg-icons';
+import {faFilter, faIdBadge, faLink, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
 
@@ -51,23 +51,36 @@ export const PokeCollectionSidebar = () => {
             buttons: [
                 {
                     id: 'go-filters',
-                    to: '/filtros-go',
+                    to: '/go/filtros',
                     label: 'Filtros',
                     icon: fontAwesomeToIcon(faFilter),
                 },
-            ]
-        },
-        {
-            title: 'Contacto',
-            buttons: [
                 {
-                    id: 'contact',
-                    to: '/contacto',
-                    icon: fontAwesomeToIcon(faIdBadge),
-                    label: 'Contacto',
+                    id: 'go-recommended',
+                    to: '/go/recomendados',
+                    label: 'Sitios recomendados',
+                    icon: fontAwesomeToIcon(faLink),
+                },
+                {
+                    id: 'go-rango',
+                    to: '/go/pvp/rangos/requisitos',
+                    label: 'Requisitos por rango',
+                    icon: fontAwesomeToIcon(faStar),
                 },
             ]
-        }
+        },
+        //TODO: fixear y modularizar, no funciona bien
+        // {
+        //     title: 'Contacto',
+        //     buttons: [
+        //         {
+        //             id: 'contact',
+        //             to: '/contacto',
+        //             icon: fontAwesomeToIcon(faIdBadge),
+        //             label: 'Contacto',
+        //         },
+        //     ]
+        // }
     ]
 
     const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);

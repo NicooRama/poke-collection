@@ -4,13 +4,15 @@ import {HomePage} from "./home/HomePage";
 import {ProvidersPage} from "./providers/ProvidersPage";
 import {useLoggedIn} from "./authentication/authentication.hooks";
 import {authenticationRoutes} from "./authentication/authentication.routes";
-import { generationRoutes } from './generations/generation.routes';
+import {generationRoutes} from './generations/generation.routes';
 import {contactRoutes} from "./contact/contact.routes";
 import {useIsInitialized} from "./generations/generation.hooks";
 import {providerRoutes} from "./providers/provider.routes";
-import { GuardedRoute } from '@consus/react-ui';
+import {GuardedRoute} from '@consus/react-ui';
 import {collectionRoutes} from "./collections/collection.routes";
 import {GoFilterBuilderPage} from "./go-filter-builder/GoFilterBuilderPage/GoFilterBuilderPage";
+import {RecommendedSitesPage} from "./pokemon-go/recommended-sites/RecommendedSitesPage";
+import {BattleRankRequirementsPage} from "./pokemon-go/BattleRankRequirementsPage/BattleRankRequirementsPage";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -29,7 +31,9 @@ export const Routes = () => {
                               validateInitialized={true}
                               initialized={{initialized, loading}}
                               component={ProvidersPage}/>
-                <Route exact path={['/filtros-go']} component={GoFilterBuilderPage}/>
+                <Route exact path={['/go/recomendados']} component={RecommendedSitesPage}/>
+                <Route exact path={['/go/filtros']} component={GoFilterBuilderPage}/>
+                <Route exact path={['/go/pvp/rangos/requisitos']} component={BattleRankRequirementsPage}/>
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
