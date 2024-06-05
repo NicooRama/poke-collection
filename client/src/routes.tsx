@@ -32,13 +32,13 @@ export const Routes = () => {
                               initialized={{initialized, loading}}
                               component={ProvidersPage}/>
                 <Route exact path={['/go/recomendados']} component={RecommendedSitesPage}/>
-                <Route exact path={['/go/filtros']} component={GoFilterBuilderPage}/>
+                <Route exact path={['/poke-collection','','/','/go/filtros']} component={GoFilterBuilderPage}/>
                 <Route exact path={['/go/pvp/rangos/requisitos']} component={BattleRankRequirementsPage}/>
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
-                <Redirect to='/colecciones' />
+                <Redirect to='/go/filtros' />
             </Switch>
         </main>
     )
