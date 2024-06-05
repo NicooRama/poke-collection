@@ -48,7 +48,7 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  base: `.${basename}/`,
+  base: `${basename}/`,
   plugins: [react(), VitePWA(manifestForPlugin)],
   build: {
     outDir: './build'
