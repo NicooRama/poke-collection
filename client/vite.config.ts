@@ -40,8 +40,8 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
     theme_color: "transparent",
     background_color: "#e8ebf2",
     display: "standalone",
-    scope: `/${basename}`,
-    start_url: `/${basename}`,
+    scope: basename,
+    start_url: basename,
     orientation: "portrait",
   },
 };
