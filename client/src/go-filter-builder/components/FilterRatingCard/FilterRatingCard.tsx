@@ -20,7 +20,7 @@ export const FilterRatingCard = ({
                 active && <NegateCard active={negateActive} onClick={onNegateClick} size={'xs'} onCorner={true}/>
             }
             <FilterImage
-                src={`/assets/go/rating/${StrUtils.removeLastChar(option.value)}.png`}
+                src={`/poke-collection/assets/go/rating/${StrUtils.removeLastChar(option.value)}.png`}
                 alt={option.label}/>
             <Text size={'xxs'}>{option.label}</Text>
         </ImageFilterCard>

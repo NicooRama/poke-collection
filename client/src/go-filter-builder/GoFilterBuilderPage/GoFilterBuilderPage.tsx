@@ -142,7 +142,7 @@ const filtersConfig = {
         filter: shadowFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/variants/shadow.png',
+            image: '/poke-collection/assets/go/variants/shadow.png',
         },
         buildValue: buildSingleOptionStatement,
     },
@@ -150,7 +150,7 @@ const filtersConfig = {
         filter: shinyFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/variants/shiny.png',
+            image: '/poke-collection/assets/go/variants/shiny.png',
         },
         buildValue: buildSingleOptionStatement,
     },
@@ -158,7 +158,7 @@ const filtersConfig = {
         filter: purifiedFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/variants/purified.png',
+            image: '/poke-collection/assets/go/variants/purified.png',
         },
         buildValue: buildSingleOptionStatement,
     },
@@ -166,7 +166,7 @@ const filtersConfig = {
         filter: legendaryFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/rare/legendary.png',
+            image: '/poke-collection/assets/go/rare/legendary.png',
             isBlankImage: true,
         },
         buildValue: buildSingleOptionStatement,
@@ -175,7 +175,7 @@ const filtersConfig = {
         filter: mythicalFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/rare/mythical.png',
+            image: '/poke-collection/assets/go/rare/mythical.png',
             isBlankImage: true,
         },
         buildValue: buildSingleOptionStatement,
@@ -184,7 +184,7 @@ const filtersConfig = {
         filter: evolveNewFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/others/evolveNew.png',
+            image: '/poke-collection/assets/go/others/evolveNew.png',
             isBlankImage: true,
         },
         buildValue: buildSingleOptionStatement,
@@ -211,7 +211,7 @@ const filtersConfig = {
         filter: eventFilter,
         component: FilterSingleOptionSection,
         componentProps: {
-            image: '/assets/go/others/event.png',
+            image: '/poke-collection/assets/go/others/event.png',
             isBlankImage: true,
         },
         buildValue: buildSingleOptionStatement,

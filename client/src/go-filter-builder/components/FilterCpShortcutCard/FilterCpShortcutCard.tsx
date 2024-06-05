@@ -18,7 +18,7 @@ export const FilterCpShortcutCard = ({shortcut, active, onClick, ...props}:Filte
         active={active}
         onClick={() => onClick(shortcut)}
         {...props}>
-        <FilterImage src={`/assets/go/pvp/${shortcut.key}.png`} alt={shortcut.label}/>
+        <FilterImage src={`/poke-collection/assets/go/pvp/${shortcut.key}.png`} alt={shortcut.label}/>
         <Text size={'xxs'}>{shortcut.label}</Text>
         <Text size={'xxs'}>{shortcut.value}</Text>
     </ImageFilterCard>)

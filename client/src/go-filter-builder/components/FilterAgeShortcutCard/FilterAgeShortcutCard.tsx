@@ -22,7 +22,7 @@ export const FilterAgeShortcutCard = ({shortcut, active, onClick, ...props}:Filt
         active={active}
         onClick={() => onClick(shortcut)}
         {...props}>
-        <FilterImage src={`/assets/go/age/${shortcut.key}.png`} alt={shortcut.label}/>
+        <FilterImage src={`/poke-collection/assets/go/age/${shortcut.key}.png`} alt={shortcut.label}/>
         <Text size={'xxs'}>{shortcut.label}</Text>
         <Text size={'xxs'}>{shortcut.value}</Text>
     </StyledImageFilterCard>)
