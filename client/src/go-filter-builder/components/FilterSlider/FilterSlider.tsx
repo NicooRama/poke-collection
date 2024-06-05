@@ -52,6 +52,7 @@ export const FilterSlider = ({onChange, ...props}) => {
     return (
         <StyledSlider range
                       allowCross={false}
+                      //@ts-ignore
                       onChange={handleChange}
                       {...props}
         />
