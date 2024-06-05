@@ -10,7 +10,7 @@ import {
     ratingFilter,
     shadowFilter,
     shinyFilter, statsFilter,
-    typeFilter,
+    typeFilter, ultraBeastFilter,
     yearFilter
 } from "../goFilter.constants";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
@@ -116,6 +116,7 @@ const filtersConfig = {
         componentProps: {
             render: FilterSliderCard,
             renderShortcut: FilterCpShortcutCard,
+            shortcuts: cpFilter.shortcuts
         },
         buildValue: buildSliderStatement,
     },
@@ -180,6 +181,23 @@ const filtersConfig = {
         },
         buildValue: buildSingleOptionStatement,
     },
+    ultraBeast: {
+        filter: ultraBeastFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/poke-collection/assets/go/rare/ultraBeast.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    event: {
+        filter: eventFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/poke-collection/assets/go/others/event.png',
+            isBlankImage: true,
+        },
+        buildValue: buildSingleOptionStatement,
+    },
     evolveNew: {
         filter: evolveNewFilter,
         component: FilterSingleOptionSection,
@@ -207,15 +225,6 @@ const filtersConfig = {
         },
         buildValue: buildSliderStatement,
     },
-    event: {
-        filter: eventFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/others/event.png',
-            isBlankImage: true,
-        },
-        buildValue: buildSingleOptionStatement,
-    },
 }
 
 export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
@@ -231,6 +240,7 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
         purified: {options: [], value: '', connector: ',', negated: false},
         legendary: {options: [], value: '', connector: ',', negated: false},
         mythical: {options: [], value: '', connector: ',', negated: false},
+        ultraBeast: {options: [], value: '', connector: ',', negated: false},
         evolveNew: {options: [], value: '', connector: ',', negated: false},
         megaLevel: {options: [], value: '', connector: ',', negated: false},
         buddyLevel: {options: [], value: '', connector: ',', negated: false},

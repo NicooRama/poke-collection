@@ -89,6 +89,11 @@ export const mythicalFilter: Filter = {
     key: 'mythical',
 }
 
+export const ultraBeastFilter: Filter = {
+    name: 'Ultra ente',
+    key: 'ultra beasts',
+}
+
 export const eventFilter: Filter = {
     name: 'De evento',
     key: 'event',

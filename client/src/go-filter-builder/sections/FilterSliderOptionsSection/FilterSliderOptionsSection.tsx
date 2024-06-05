@@ -5,6 +5,7 @@ import {Filter, FilterShortcut} from "../../goFilter.constants";
 import {FilterSliderCard} from "../../components/FilterSliderCard/FilterSliderCard";
 import styled from 'styled-components';
 import {Text, CheckOptionsSlider, cssHorizontalScroll, mobileMediaQuery, swiperScrollBar} from "@consus/react-ui";
+import {FilterSliderUtils} from "../../components/FilterSlider/filterSlider.utils";
 
 const StyledCheckOptionsSlider = styled(CheckOptionsSlider)`
     flex-wrap: wrap;
@@ -51,6 +52,10 @@ export interface FilterSliderOptionsSectionProps {
     "data-testid"?: string;
 }
 
+const defaultValue = (filter: Filter) => {
+    return `${filter.key}${FilterSliderUtils.rangeToValue(filter.range?.defaultValue as [number, number])}`
+}
+
 export const FilterSliderOptionsSection = ({
                                                title,
                                                filter,
@@ -61,7 +66,7 @@ export const FilterSliderOptionsSection = ({
                                                shortcuts = [],
                                                ...props
                                            }: FilterSliderOptionsSectionProps) => {
-    const [selected, setSelected] = useState<any>({options: [], value: '', connector: ',', negated: false});
+    const [selected, setSelected] = useState<any>({options: [], value: defaultValue(filter), connector: ',', negated: false});
     //TODO: por ahora solo se puede un valor
     const [selectedShortcuts, setSelectedShortcuts] = useState<FilterShortcut[]>([]);
 
@@ -86,7 +91,6 @@ export const FilterSliderOptionsSection = ({
     }
 
     const onShortcutClick = (shortcut) => {
-        console.log(selectedShortcuts, shortcut)
         if (!selectedShortcuts.some(s => s.key === shortcut.key)) {
             setSelectedShortcuts([shortcut]);
             setSelected({

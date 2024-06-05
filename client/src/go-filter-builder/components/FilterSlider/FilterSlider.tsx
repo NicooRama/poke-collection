@@ -1,6 +1,7 @@
 import Slider from "rc-slider";
 import 'rc-slider/assets/index.css';
 import styled, {css} from "styled-components";
+import {FilterSliderUtils} from "./filterSlider.utils";
 
 const StyledSlider = styled(Slider)<{ hideMarkLabels: boolean }>`
     .rc-slider-handle {
@@ -43,10 +44,7 @@ const StyledSlider = styled(Slider)<{ hideMarkLabels: boolean }>`
 `
 export const FilterSlider = ({onChange, ...props}) => {
     const handleChange = ([start,end]) => {
-        if(start === end) {
-            return onChange(start);
-        }
-        return onChange(`${start}-${end}`);
+        onChange(FilterSliderUtils.rangeToValue([start, end]));
     }
 
     return (
