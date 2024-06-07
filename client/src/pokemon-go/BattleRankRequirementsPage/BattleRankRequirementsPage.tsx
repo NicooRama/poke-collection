@@ -118,22 +118,22 @@ const requirements = [
     {
         rank: 16,
         requirement: 'Ganar 10 combates',
-        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_2.png',
+        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_3.png',
     },
     {
         rank: 17,
-        requirement: 'Jugar 15 combates',
-        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_2.png',
+        requirement: 'Ganar 15 combates',
+        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_3.png',
     },
     {
         rank: 18,
         requirement: 'Ganar 20 combates',
-        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_2.png',
+        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_3.png',
     },
     {
         rank: 19,
         requirement: 'Jugar 5 combates',
-        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_2.png',
+        image: '/poke-collection/assets/go/pvp/ranks/combat_rank_3.png',
     },
     {
         rank: 20,
