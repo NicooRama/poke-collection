@@ -26,7 +26,7 @@ export const FilterContainer = styled.div`
 `
 
 export const FilterImage = styled.img`
-    width: 40px;
+    width: 50px;
     height: auto;
 `
 

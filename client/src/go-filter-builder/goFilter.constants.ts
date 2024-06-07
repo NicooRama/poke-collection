@@ -94,6 +94,17 @@ export const ultraBeastFilter: Filter = {
     key: 'ultra beasts',
 }
 
+
+export const xxsFilter: Filter = {
+    name: 'XXS',
+    key: 'xxs',
+}
+
+export const xxlFilter: Filter = {
+    name: 'XXL',
+    key: 'xxl',
+}
+
 export const eventFilter: Filter = {
     name: 'De evento',
     key: 'event',

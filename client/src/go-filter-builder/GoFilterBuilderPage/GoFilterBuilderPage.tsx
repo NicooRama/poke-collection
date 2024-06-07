@@ -10,7 +10,7 @@ import {
     ratingFilter,
     shadowFilter,
     shinyFilter, statsFilter,
-    typeFilter, ultraBeastFilter,
+    typeFilter, ultraBeastFilter, xxlFilter, xxsFilter,
     yearFilter
 } from "../goFilter.constants";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
@@ -189,6 +189,22 @@ const filtersConfig = {
         },
         buildValue: buildSingleOptionStatement,
     },
+    xxs: {
+        filter: xxsFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/poke-collection/assets/go/size/xxs.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
+    xxl: {
+        filter: xxlFilter,
+        component: FilterSingleOptionSection,
+        componentProps: {
+            image: '/poke-collection/assets/go/size/xxl.png',
+        },
+        buildValue: buildSingleOptionStatement,
+    },
     event: {
         filter: eventFilter,
         component: FilterSingleOptionSection,
@@ -241,6 +257,8 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
         legendary: {options: [], value: '', connector: ',', negated: false},
         mythical: {options: [], value: '', connector: ',', negated: false},
         ultraBeast: {options: [], value: '', connector: ',', negated: false},
+        xxs: {options: [], value: '', connector: ',', negated: false},
+        xxl: {options: [], value: '', connector: ',', negated: false},
         evolveNew: {options: [], value: '', connector: ',', negated: false},
         megaLevel: {options: [], value: '', connector: ',', negated: false},
         buddyLevel: {options: [], value: '', connector: ',', negated: false},
