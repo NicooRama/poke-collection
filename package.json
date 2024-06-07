@@ -11,7 +11,7 @@
     "build": "cd ./server/dist && npm install --legacy-peer-deps",
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
     "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
-    "deploy:local": "npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart poke-collection",
+    "deploy:local": "git pull origin master --no-ff && npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart poke-collection",
     "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../"
   },
   "repository": {
