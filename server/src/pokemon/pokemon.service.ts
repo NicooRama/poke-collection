@@ -55,7 +55,7 @@ const getFirstPokeCollectedElementAggregation = (prefix = '') => {
 }
 
 const addDefaultStatusAggregation = (status?: string, prefix = '') => {
-    if (!status) return undefined;
+    // if (!status) return undefined;
 
     return {
         $addFields: {
@@ -64,6 +64,32 @@ const addDefaultStatusAggregation = (status?: string, prefix = '') => {
             },
         },
     }
+}
+
+const addDefaultVariantsStatusAggregation = (pokeCollectedQuery: any, prefix = '') => {
+    // if (!status) return undefined;
+
+    console.log(pokeCollectedQuery)
+
+    return [
+        {
+            $addFields: {
+                [`${prefix}collected.variants`]: {
+                    $mergeObjects: [
+                        { home: "pending" }, // Nuevo campo con valor por defecto
+                        {
+                            $arrayElemAt: [`$${prefix}collected.variants`, 0],
+                        }
+                    ]
+                }
+            }
+        }
+        // {
+        //     $addFields: {
+        //         [`${prefix}collected.variants.ssss`]: 'foo',
+        //     },
+        // }
+        ]
 }
 
 const addSortBySpecieIdAggregation = (prefix = '') => {
@@ -96,18 +122,19 @@ const matchVariantsAggregation = (query: any, prefix = '') => {
     if (!query) return undefined;
 
     const variantQueryKeys = Object.keys(query).filter(k => k.startsWith('variants'));
-    if(variantQueryKeys.length === 0) return undefined;
+    if (variantQueryKeys.length === 0) return undefined;
 
 
     const variants = variantQueryKeys.map(key => {
         const status = query[key];
-        if(status === 'pending') {
-            return {
-                '$or': [ //TODO: esta solucion quizas se puede implementar al status general para no tener que hacer "addDefaultStatusAggregation"
+        if (status === 'pending') {
+            const clause = {
+                '$or': [
                     {[`${prefix}collected.${key}`]: status},
-                    {[`${prefix}collected.${key}`]: {$exists: false}}
+                    {[`${prefix}collected.${key}`]: {$exists: false}},
                 ]
             }
+            return clause;
         }
         return {
             [`${prefix}collected.${key}`]: query[key]
@@ -116,7 +143,17 @@ const matchVariantsAggregation = (query: any, prefix = '') => {
 
     return {
         $match: {
+            // [`${prefix}collected.variants.home`] : 'pending',
             $or: variants
+        }
+    }
+}
+
+const matchGenerationAggregation = (generation?: number, query = {}) => {
+    return {
+        $match: {
+            generation: {$lte: generation},
+            ...query
         }
     }
 }
@@ -127,15 +164,6 @@ const matchObservationsAggregation = (observations?: string, prefix = '') => {
     return {
         $match: {
             [`${prefix}collected.observations`]: observations
-        }
-    }
-}
-
-const matchGenerationAggregation = (generation?: number, query = {}) => {
-    return {
-        $match: {
-            generation: {$lte: generation},
-            ...query
         }
     }
 }
@@ -294,10 +322,11 @@ const groupByEvolutionBaseAggregation = (
             pokeCollectedLookupAggregation(query.variant, userId, collectionId, 'pokemons.'),
             getFirstPokeCollectedElementAggregation('pokemons.'),
             addDefaultStatusAggregation(query.status, 'pokemons.'),
+            // ...addDefaultVariantsStatusAggregation(pokeCollectedQuery, 'pokemons.'),
             groupBy_idAggregation(),
             matchObservationsAggregation(query.observations, 'pokemons.'),
-            matchVariantsAggregation(pokeCollectedQuery, 'pokemons.'),
             sortBy_IdAggregation(),
+            matchVariantsAggregation(pokeCollectedQuery, 'pokemons.'),
             matchStatusAggregation(query.status, 'pokemons.'),
         ].filter(s => !!s)
 
