@@ -2,7 +2,7 @@ import React from 'react';
 
 import styled from 'styled-components';
 import {FilterImage, ImageFilterCard} from "../filter.layout";
-import {FilterShortcut} from "../../goFilter.constants";
+import {FilterShortcut} from "../../goFilter.interface";
 import {Text} from "@consus/react-ui";
 
 const StyledImageFilterCard = styled(ImageFilterCard)`

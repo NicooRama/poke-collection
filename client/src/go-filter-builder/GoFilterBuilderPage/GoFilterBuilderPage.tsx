@@ -1,38 +1,14 @@
-import React, {useState} from 'react';
+import React, {useMemo, useState} from 'react';
 
 
 import styled, {css} from 'styled-components';
 import {Container, IconButton, Input, Text} from "@consus/react-ui";
-import {
-    ageFilter, buddyLevelFilter,
-    cpFilter, eventFilter, evolveNewFilter,
-    legendaryFilter, megaLevelFilter, mythicalFilter, purifiedFilter,
-    ratingFilter,
-    shadowFilter,
-    shinyFilter, statsFilter,
-    typeFilter, ultraBeastFilter, xxlFilter, xxsFilter,
-    yearFilter
-} from "../goFilter.constants";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
 import {isLastElement, StrUtils} from "@consus/js-utils";
-import {FilterOptionsSection} from "../sections/FilterOptionsSection/FilterOptionsSection";
-import {FilterTypeCard} from "../components/FilterTypeCard/FilterTypeCard";
-import {FilterRatingCard} from "../components/FilterRatingCard/FilterRatingCard";
-import {FilterStatsOptionsSection} from "../sections/FilterStatsOptionsSection/FilterStatsOptionsSection";
-import {FilterSliderOptionsSection} from "../sections/FilterSliderOptionsSection/FilterSliderOptionsSection";
-import {FilterSliderCard} from "../components/FilterSliderCard/FilterSliderCard";
-import {FilterCpShortcutCard} from "../components/FilterCpShortcutCard/FilterCpShortcutCard";
 import {useStickyActive} from "../../shared/hooks/useStickyActive";
-import {FilterAgeShortcutCard} from "../components/FilterAgeShortcutCard/FilterAgeShortcutCard";
-import {FilterSingleOptionSection} from "../sections/FilterSingleOptionSection/FilterSingleOptionSection";
-import {
-    buildOptionsStatement,
-    buildSingleOptionStatement,
-    buildSliderStatement,
-    buildStatsStatement
-} from "../goFilter.builders";
 import {faCopy} from '@fortawesome/free-regular-svg-icons';
 import {toast} from 'react-toastify';
+import {useFilterConfigs} from "../hooks/useFilterConfigs";
 
 const Content = styled.div`
     display: flex;
@@ -87,166 +63,14 @@ export interface GoFilterBuilderPageProps {
     "data-testid"?: string;
 }
 
-const filtersConfig = {
-    types: {
-        filter: typeFilter,
-        component: FilterOptionsSection,
-        componentProps: {
-            render: FilterTypeCard,
-        },
-        buildValue: buildOptionsStatement,
-    },
-    ratings: {
-        filter: ratingFilter,
-        component: FilterOptionsSection,
-        componentProps: {
-            render: FilterRatingCard,
-            showConnectorButton: true,
-        },
-        buildValue: buildOptionsStatement,
-    },
-    stats: {
-        filter: statsFilter,
-        component: FilterStatsOptionsSection,
-        buildValue: buildStatsStatement,
-    },
-    cp: {
-        filter: cpFilter,
-        component: FilterSliderOptionsSection,
-        componentProps: {
-            render: FilterSliderCard,
-            renderShortcut: FilterCpShortcutCard,
-            shortcuts: cpFilter.shortcuts
-        },
-        buildValue: buildSliderStatement,
-    },
-    year: {
-        filter: yearFilter,
-        component: FilterSliderOptionsSection,
-        componentProps: {
-            shortcuts: yearFilter.shortcuts,
-            render: FilterSliderCard,
-        },
-        buildValue: buildSliderStatement,
-    },
-    age: {
-        filter: ageFilter,
-        component: FilterSliderOptionsSection,
-        componentProps: {
-            shortcuts: ageFilter.shortcuts,
-            render: FilterSliderCard,
-            renderShortcut: FilterAgeShortcutCard,
-        },
-        buildValue: buildSliderStatement,
-    },
-    shadow: {
-        filter: shadowFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/variants/shadow.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    shiny: {
-        filter: shinyFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/variants/shiny.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    purified: {
-        filter: purifiedFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/variants/purified.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    legendary: {
-        filter: legendaryFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/rare/legendary.png',
-            isBlankImage: true,
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    mythical: {
-        filter: mythicalFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/rare/mythical.png',
-            isBlankImage: true,
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    ultraBeast: {
-        filter: ultraBeastFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/rare/ultraBeast.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    xxs: {
-        filter: xxsFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/size/xxs.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    xxl: {
-        filter: xxlFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/size/xxl.png',
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    event: {
-        filter: eventFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/others/event.png',
-            isBlankImage: true,
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    evolveNew: {
-        filter: evolveNewFilter,
-        component: FilterSingleOptionSection,
-        componentProps: {
-            image: '/poke-collection/assets/go/others/evolveNew.png',
-            isBlankImage: true,
-        },
-        buildValue: buildSingleOptionStatement,
-    },
-    megaLevel: {
-        filter: megaLevelFilter,
-        component: FilterSliderOptionsSection,
-        componentProps: {
-            shortcuts: megaLevelFilter.shortcuts,
-            render: FilterSliderCard,
-        },
-        buildValue: buildSliderStatement,
-    },
-    buddyLevel: {
-        filter: buddyLevelFilter,
-        component: FilterSliderOptionsSection,
-        componentProps: {
-            shortcuts: buddyLevelFilter.shortcuts,
-            render: FilterSliderCard,
-        },
-        buildValue: buildSliderStatement,
-    },
-}
-
 export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
+    const configs = useFilterConfigs();
+    const filtersConfig = useMemo(() => configs, Object.values(configs).map((c) => c.filter.id));
+
+    //TODO: mejorar esto
     const [filtersSelected, setFiltersSelected] = useState({
-        types: {options: [], connector: ','},
-        ratings: {options: [], connector: ','},
+        type: {options: [], connector: ','},
+        rating: {options: [], connector: ','},
         stats: {options: [], connector: '&', values: {attack: 0, defense: 0, hp: 0}},
         cp: {options: [], value: '', connector: ',', negated: false},
         year: {options: [], value: '', connector: ',', negated: false},

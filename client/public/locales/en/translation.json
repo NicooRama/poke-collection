@@ -1,0 +1,220 @@
+{
+  "go": {
+    "filter": {
+      "type": {
+        "name": "Type",
+        "key": "type",
+        "options": {
+          "normal": {
+            "label": "Normal",
+            "value": "normal"
+          },
+          "fire": {
+            "label": "Fire",
+            "value": "fire"
+          },
+          "water": {
+            "label": "Water",
+            "value": "water"
+          },
+          "electric": {
+            "label": "Electric",
+            "value": "electric"
+          },
+          "grass": {
+            "label": "Grass",
+            "value": "grass"
+          },
+          "ice": {
+            "label": "Ice",
+            "value": "ice"
+          },
+          "fighting": {
+            "label": "Fighting",
+            "value": "fighting"
+          },
+          "poison": {
+            "label": "Poison",
+            "value": "poison"
+          },
+          "ground": {
+            "label": "Ground",
+            "value": "ground"
+          },
+          "flying": {
+            "label": "Flying",
+            "value": "flying"
+          },
+          "psychic": {
+            "label": "Psychic",
+            "value": "psychic"
+          },
+          "bug": {
+            "label": "Bug",
+            "value": "bug"
+          },
+          "rock": {
+            "label": "Rock",
+            "value": "rock"
+          },
+          "ghost": {
+            "label": "Ghost",
+            "value": "ghost"
+          },
+          "dragon": {
+            "label": "Dragon",
+            "value": "dragon"
+          },
+          "dark": {
+            "label": "Dark",
+            "value": "dark"
+          },
+          "steel": {
+            "label": "Steel",
+            "value": "steel"
+          },
+          "fairy": {
+            "label": "Fairy",
+            "value": "fairy"
+          }
+        }
+      },
+      "shadow": {
+        "name": "Shadow",
+        "key": "shadow"
+      },
+      "shiny": {
+        "name": "Shiny",
+        "key": "shiny"
+      },
+      "lucky": {
+        "name": "Lucky",
+        "key": "lucky"
+      },
+      "purified": {
+        "name": "Purified",
+        "key": "purified"
+      },
+      "legendary": {
+        "name": "Legendary",
+        "key": "legendary"
+      },
+      "mythical": {
+        "name": "Mythical",
+        "key": "mythical"
+      },
+      "ultraBeast": {
+        "name": "Ultra Beast",
+        "key": "ultra beasts"
+      },
+      "xxs": {
+        "name": "XXS",
+        "key": "xxs"
+      },
+      "xxl": {
+        "name": "XXL",
+        "key": "xxl"
+      },
+      "event": {
+        "name": "Event",
+        "key": "event"
+      },
+      "evolveNew": {
+        "name": "Evolution not registered",
+        "key": "evolveNew"
+      },
+      "rating": {
+        "name": "Rating",
+        "key": "rating",
+        "options": {
+          "0": {
+            "label": "0*",
+            "value": "0*"
+          },
+          "1": {
+            "label": "1*",
+            "value": "1*"
+          },
+          "2": {
+            "label": "2*",
+            "value": "2*"
+          },
+          "3": {
+            "label": "3*",
+            "value": "3*"
+          },
+          "4": {
+            "label": "4*",
+            "value": "4*"
+          }
+        }
+      },
+      "cp": {
+        "name": "CP",
+        "key": "cp",
+        "shortcuts": {
+          "small": {
+            "label": "Small",
+            "key": "small"
+          },
+          "great": {
+            "label": "Great",
+            "key": "great"
+          },
+          "ultra": {
+            "label": "Ultra",
+            "key": "ultra"
+          },
+          "master": {
+            "label": "Master",
+            "key": "master"
+          }
+        }
+      },
+      "mega": {
+        "name": "Mega evolutión",
+        "key": "mega"
+      },
+      "buddy": {
+        "name": "Buddy level",
+        "key": "buddy"
+      },
+      "age": {
+        "name": "Age",
+        "key": "age",
+        "shortcuts": {
+          "today": {
+            "label": "Today",
+            "key": "today"
+          },
+          "catch": {
+            "label": "For Catch cup",
+            "key": "catch"
+          }
+        }
+      },
+      "year": {
+        "name": "Year",
+        "key": "year"
+      },
+      "stats": {
+        "name": "Stats",
+        "key": "stats",
+        "options": {
+          "atk": {
+            "name": "ATK",
+            "key": "attack"
+          },
+          "def": {
+            "name": "DEF",
+            "key": "defense"
+          },
+          "hp": {
+            "name": "HP",
+            "key": "hp"
+          }
+        }
+      }
+    }
+  }
+}

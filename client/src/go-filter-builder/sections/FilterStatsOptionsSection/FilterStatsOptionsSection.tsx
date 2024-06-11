@@ -9,7 +9,7 @@ import {
     FilterVariantContainer, SliderContainer,
     StyledCheckOptionsSlider
 } from "../../components/filter.layout";
-import {Filter, statsFilter} from "../../goFilter.constants";
+import {Filter} from "../../goFilter.interface";
 import {FilterSlider} from "../../components/FilterSlider/FilterSlider";
 import {Text} from "@consus/react-ui";
 import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
@@ -40,21 +40,22 @@ export interface FilterStatsOptionsSectionProps {
     "data-testid"?: string;
     filter: Filter,
     title: string,
-    onChange: (selected: { options: Filter[], values: {attack: FilterStatValue, defense: FilterStatValue, hp: FilterStatValue}, connector: string }) => void;
+    onChange: (selected: { options: Filter[], values: {atk: FilterStatValue, def: FilterStatValue, hp: FilterStatValue}, connector: string }) => void;
 
 }
 
 export const FilterStatsOptionsSection = ({
+    filter,
                                               title,
                                              onChange
                                          }: FilterStatsOptionsSectionProps) => {
     const [statsSelected, setStatsSelected] = useState({
         options: [], connector: '&', values: {
-            attack: {
+            atk: {
                 value: 0,
                 negated: false,
             },
-            defense: {
+            def: {
                 value: 0,
                 negated: false,
             },
@@ -69,14 +70,14 @@ export const FilterStatsOptionsSection = ({
         onChange(statsSelected);
     }, [statsSelected]);
 
-    const handleSliderChange = (statKey: string) => {
+    const handleSliderChange = (id: string) => {
         return (value: string) => {
             setStatsSelected(statsSelected => ({
                 ...statsSelected,
                 values: {
                     ...statsSelected.values,
-                    [statKey]: {
-                        ...[statKey],
+                    [id]: {
+                        ...statsSelected.values[id],
                         value: value
                     }
                 }
@@ -90,9 +91,9 @@ export const FilterStatsOptionsSection = ({
             ...statsSelected,
             values: {
                 ...statsSelected.values,
-                [option.key]: {
-                    ...statsSelected.values[option.key],
-                    negated: !statsSelected.values[option.key].negated,
+                [option.id]: {
+                    ...statsSelected.values[option.id],
+                    negated: !statsSelected.values[option.id].negated,
                 }
             }
         }))
@@ -106,14 +107,15 @@ export const FilterStatsOptionsSection = ({
     }
 
     const negateActive = (option) => {
-        return statsSelected.options.some((selectedOption: any) => selectedOption.key === option.key) && statsSelected.values[option.key].negated
+        return statsSelected.options.some((selectedOption: any) => selectedOption.id === option.id) && statsSelected.values[option.id].negated
     }
+
 
     return (<FilterVariantContainer>
         <FilterSectionTitle title={title} options={statsSelected.options}/>
         <FilterContainer>
             <StyledCheckOptionsSlider
-                options={statsFilter.options}
+                options={filter.options}
                 onChange={onStatFilterClick}
                 render={({option, active, onClick}) => {
                     return (
@@ -125,7 +127,7 @@ export const FilterStatsOptionsSection = ({
                             <NegateCard active={negateActive(option)} onClick={onNegateClick(option)} size={'xs'} onCorner={true} />
                             <Text size={'sm'}>{option.name}</Text>
                             <SliderContainer onClick={e => e.stopPropagation()}>
-                                <FilterSlider onChange={handleSliderChange(option.key)}
+                                <FilterSlider onChange={handleSliderChange(option.id)}
                                               defaultValue={option.range.defaultValue}
                                               min={option.range.start}
                                               max={option.range.end}

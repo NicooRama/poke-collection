@@ -9,7 +9,7 @@ import {
     ImageFilterCard
 } from "../../components/filter.layout";
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-import {Filter} from "../../goFilter.constants";
+import {Filter} from "../../goFilter.interface";
 import {Card, CheckOptionsSlider, fontAwesomeToIcon, Icon, mobileMediaQuery} from "@consus/react-ui";
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import {NegateCard} from "../../components/NegateCard/NegateCard";

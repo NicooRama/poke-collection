@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {FilterContainer, FilterImage, FilterVariantContainer, ImageFilterCard} from "../../components/filter.layout";
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-import {Filter, FilterShortcut} from "../../goFilter.constants";
+import {Filter, FilterShortcut} from "../../goFilter.interface";
 import {FilterSliderCard} from "../../components/FilterSliderCard/FilterSliderCard";
 import styled from 'styled-components';
 import {Text, CheckOptionsSlider, cssHorizontalScroll, mobileMediaQuery, swiperScrollBar} from "@consus/react-ui";

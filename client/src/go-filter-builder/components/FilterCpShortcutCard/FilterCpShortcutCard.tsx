@@ -3,7 +3,7 @@ import React from 'react';
 
 import {FilterImage, ImageFilterCard} from "../filter.layout";
 import {Text} from "@consus/react-ui";
-import {FilterShortcut} from "../../goFilter.constants";
+import {FilterShortcut} from "../../goFilter.interface";
 
 export interface FilterCpShortcutCardProps {
     active: boolean;
@@ -18,7 +18,7 @@ export const FilterCpShortcutCard = ({shortcut, active, onClick, ...props}:Filte
         active={active}
         onClick={() => onClick(shortcut)}
         {...props}>
-        <FilterImage src={`/poke-collection/assets/go/pvp/${shortcut.key}.png`} alt={shortcut.label}/>
+        <FilterImage src={`/poke-collection/assets/go/pvp/${shortcut.id}.png`} alt={shortcut.label}/>
         <Text size={'xxs'}>{shortcut.label}</Text>
         <Text size={'xxs'}>{shortcut.value}</Text>
     </ImageFilterCard>)

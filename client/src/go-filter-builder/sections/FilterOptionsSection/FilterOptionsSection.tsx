@@ -2,7 +2,7 @@ import React, {useState} from 'react';
 
 
 import styled from 'styled-components';
-import {Filter, FilterOption} from "../../goFilter.constants";
+import {Filter, FilterOption} from "../../goFilter.interface";
 import {FilterContainer, FilterVariantContainer, StyledCheckOptionsSlider} from "../../components/filter.layout";
 import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
@@ -35,6 +35,7 @@ export const FilterOptionsSection = ({
     //quedo muy engorroso
     const handleSelectOptions = (selectedOptions) => {
         const actualValues: string[] = selected.options;
+        console.log(selectedOptions)
         const updatedValues = selectedOptions.map(option => option.value)
             .map(updatedValue => {
                 const isNegated = actualValues.some(value => value === `!${updatedValue}`);
@@ -90,6 +91,7 @@ export const FilterOptionsSection = ({
         <FilterContainer>
             <StyledCheckOptionsSlider
                 options={filter.options}
+                comparator={(option) => (selected) => option.id === selected.id}
                 onChange={handleSelectOptions}
                 render={({option, active, onClick}) => render({
                     option,

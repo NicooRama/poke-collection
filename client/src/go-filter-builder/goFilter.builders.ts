@@ -1,4 +1,4 @@
-import {Filter} from "./goFilter.constants";
+import {Filter} from "./goFilter.interface";
 
 export const buildSingleOptionStatement = (selected) => {
     const negatedString = selected.negated ? '!' : '';
@@ -6,7 +6,7 @@ export const buildSingleOptionStatement = (selected) => {
 }
 
 export const buildStatsStatement = (selected) => {
-    return selected.options.map((o: Filter) => `${selected.values[o.key].negated ? '!': ''}${selected.values[o.key].value}${o.key}`).join(selected.connector)
+    return selected.options.map((o: Filter) => `${selected.values[o.id].negated ? '!': ''}${selected.values[o.id].value}${o.key}`).join(selected.connector)
 }
 
 export const buildOptionsStatement = (selected) => {
