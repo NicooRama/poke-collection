@@ -277,6 +277,12 @@ const createBuddyFilter = (t: TFunction): Filter => {
 export interface UseFilterConfigsReturn {
     [key: string]: {
         filter: Filter,
+        initialState: {
+            options: any[],
+            connector: string,
+            value?: any;
+            negated?: boolean;
+        }
         component: React.ComponentType<any>,
         componentProps: any,
         buildValue: (value: any) => string,
@@ -288,6 +294,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const type = {
         filter: createTypeFilter(t),
+        initialState: {options: [], connector: ','},
         component: FilterOptionsSection,
         componentProps: {
             render: FilterTypeCard,
@@ -297,6 +304,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const rating = {
         filter: createRatingFilter(t),
+        initialState: {options: [], connector: ','},
         component: FilterOptionsSection,
         componentProps: {
             render: FilterRatingCard,
@@ -307,6 +315,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const stats = {
         filter: createStatsFilter(t),
+        initialState: {options: [], connector: '&', values: {attack: 0, defense: 0, hp: 0}},
         component: FilterStatsOptionsSection,
         componentProps: {},
         buildValue: buildStatsStatement,
@@ -316,6 +325,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const cp = {
         filter: cpFilter,
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             render: FilterSliderCard,
@@ -329,6 +339,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const year = {
         filter: yearFilter,
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             shortcuts: yearFilter.shortcuts,
@@ -341,6 +352,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const age = {
         filter: ageFilter,
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             shortcuts: ageFilter.shortcuts,
@@ -352,6 +364,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const shadow = {
         filter: createShadowFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/variants/shadow.png',
@@ -361,6 +374,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const shiny = {
         filter: createShinyFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/variants/shiny.png',
@@ -370,6 +384,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const purified = {
         filter: createPurifiedFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/variants/purified.png',
@@ -379,6 +394,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const legendary = {
         filter: createLegendaryFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/rare/legendary.png',
@@ -389,6 +405,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const mythical = {
         filter: createMythicalFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/rare/mythical.png',
@@ -399,6 +416,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const ultraBeast = {
         filter: createUltraBeastFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/rare/ultraBeast.png',
@@ -408,6 +426,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const xxs = {
         filter: createXxsFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/size/xxs.png',
@@ -417,6 +436,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const xxl = {
         filter: createXxlFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/size/xxl.png',
@@ -426,6 +446,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const event = {
         filter: createEventFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/others/event.png',
@@ -436,6 +457,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const evolveNew = {
         filter: createEvolveNewFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
         componentProps: {
             image: '/poke-collection/assets/go/others/evolveNew.png',
@@ -445,6 +467,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
     }
     const megaLevel = {
         filter: createMegaFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             render: FilterSliderCard,
@@ -454,6 +477,7 @@ export const useFilterConfigs = (): UseFilterConfigsReturn => {
 
     const buddyLevel = {
         filter: createBuddyFilter(t),
+        initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             render: FilterSliderCard,

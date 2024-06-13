@@ -9,6 +9,7 @@ import {useStickyActive} from "../../shared/hooks/useStickyActive";
 import {faCopy} from '@fortawesome/free-regular-svg-icons';
 import {toast} from 'react-toastify';
 import {useFilterConfigs} from "../hooks/useFilterConfigs";
+import { useTranslation } from 'react-i18next';
 
 const Content = styled.div`
     display: flex;
@@ -64,30 +65,18 @@ export interface GoFilterBuilderPageProps {
 }
 
 export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
+    const {t} = useTranslation();
     const configs = useFilterConfigs();
     const filtersConfig = useMemo(() => configs, Object.values(configs).map((c) => c.filter.id));
 
-    //TODO: mejorar esto
-    const [filtersSelected, setFiltersSelected] = useState({
-        type: {options: [], connector: ','},
-        rating: {options: [], connector: ','},
-        stats: {options: [], connector: '&', values: {attack: 0, defense: 0, hp: 0}},
-        cp: {options: [], value: '', connector: ',', negated: false},
-        year: {options: [], value: '', connector: ',', negated: false},
-        age: {options: [], value: '', connector: ',', negated: false},
-        shadow: {options: [], value: '', connector: ',', negated: false},
-        shiny: {options: [], value: '', connector: ',', negated: false},
-        purified: {options: [], value: '', connector: ',', negated: false},
-        legendary: {options: [], value: '', connector: ',', negated: false},
-        mythical: {options: [], value: '', connector: ',', negated: false},
-        ultraBeast: {options: [], value: '', connector: ',', negated: false},
-        xxs: {options: [], value: '', connector: ',', negated: false},
-        xxl: {options: [], value: '', connector: ',', negated: false},
-        evolveNew: {options: [], value: '', connector: ',', negated: false},
-        megaLevel: {options: [], value: '', connector: ',', negated: false},
-        buddyLevel: {options: [], value: '', connector: ',', negated: false},
-        event: {options: [], value: '', connector: ',', negated: false},
-    });
+    const [filtersSelected, setFiltersSelected] = useState(
+        Object.keys(filtersConfig).reduce((acc, key) => {
+            return {
+                ...acc,
+                [key]: filtersConfig[key].initialState
+            }
+        }, {})
+    );
 
     const handleFilterChange = (key: string) => (selected) => {
         return setFiltersSelected((filtersSelected) => {
@@ -98,7 +87,7 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
         })
     }
 
-    const [connectors, setConnectors] = useState(['&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&', '&']);
+    const [connectors, setConnectors] = useState(new Array(Object.keys(configs).length).fill('&'));
     const stickyActive = useStickyActive(previewHeight);
 
     const updateConnector = (index: number) => (connector: string) => {
@@ -126,15 +115,15 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
 
     const copyFilter = async () => {
         if (!navigator.clipboard) {
-            toast.error('No se puede copiar el filtro al portapapeles');
+            toast.error(t('go.filter.page.copy.error'));
             return;
         }
 
         try {
             await navigator.clipboard.writeText(filter);
-            toast.success('Filtro copiado al portapapeles');
+            toast.success(toast.error(t('go.filter.page.copy.success')));
         } catch (e) {
-            toast.error('No se puede copiar el filtro al portapapeles');
+            toast.error(t('go.filter.page.copy.error'));
         }
     }
 

@@ -1,6 +1,12 @@
 {
   "go": {
     "filter": {
+      "page": {
+        "copy": {
+          "error": "An error occurred while copying the filter to the clipboard",
+          "success:": "Filter copied to the clipboard"
+        }
+      },
       "type": {
         "name": "Type",
         "key": "type",
