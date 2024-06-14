@@ -1,6 +1,5 @@
 import React, {useMemo, useState} from 'react';
 
-
 import styled, {css} from 'styled-components';
 import {Container, IconButton, Input, Text} from "@consus/react-ui";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
@@ -65,9 +64,17 @@ export interface GoFilterBuilderPageProps {
 }
 
 export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
-    const {t} = useTranslation();
+    const {t, i18n} = useTranslation();
     const configs = useFilterConfigs();
     const filtersConfig = useMemo(() => configs, Object.values(configs).map((c) => c.filter.id));
+
+    const changeLanguage = () =>
+    {
+        localStorage.setItem('lang', "es");
+        //funciona, ver como guardar en localstorage y que i18n obtenga el idioma desde ahi
+        i18n.changeLanguage("es")
+    }
+
 
     const [filtersSelected, setFiltersSelected] = useState(
         Object.keys(filtersConfig).reduce((acc, key) => {
@@ -129,10 +136,11 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
 
     return (
         <>
+            <button onClick={changeLanguage}>Cambiar idioma</button>
             <PreviewContainer isSticky={stickyActive}>
                 <Container>
                     <Preview isSticky={stickyActive}>
-                        <Text size={'sm'} weight={'semiBold'}>Filtro construido</Text>
+                        <Text size={'sm'} weight={'semiBold'}>{t('go.filter.page.build')}</Text>
                         <InputContainer>
                             <Input value={filter}/>
                             <IconButton icon={faCopy} onClick={copyFilter}/>

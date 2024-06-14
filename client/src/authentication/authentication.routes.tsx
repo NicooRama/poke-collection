@@ -10,8 +10,11 @@ import {RecoverPasswordSentPage} from "./recover-password/RecoverPasswordSentPag
 import {ActivateAccountPage} from "./activation/ActivateAccountPage";
 import {ChangePasswordPage} from "./change-password/ChangePasswordPage";
 import { ChangePasswordSuccessPage } from "./change-password/ChangePasswordSuccessPage";
+import {useRouteNames} from "../core/hooks/useRouteNames";
 
 export const authenticationRoutes = () => {
+    const {authentication} = useRouteNames();
+
     return ([
         <Route exact path={"/registrarse"} component={SignUpPage} />,
         <Route exact path={"/ingresar"} component={SignInPage} />,

@@ -1,5 +1,6 @@
 import React from 'react';
 import {Button} from "@consus/react-ui";
+import { useTranslation } from 'react-i18next';
 
 
 export interface FilterConnectorButtonProps {
@@ -14,8 +15,10 @@ export const FilterConnectorButton = ({
                                           onChange,
                                           ...props
                                       }: FilterConnectorButtonProps) => {
+    const {t} = useTranslation();
+
     return (<Button variant={'primary'}
                     onClick={() => onChange(connector === '&' ? ',' : '&')}
                     {...props}
-    >{connector === '&' ? 'y' : 'o'}</Button>)
+    >{connector === '&' ? t('go.filter.connectors.and') : t('go.filter.connectors.or')}</Button>)
 };

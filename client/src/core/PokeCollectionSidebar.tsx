@@ -5,14 +5,18 @@ import {useLoggedIn} from "../authentication/authentication.hooks";
 import {faFilter, faIdBadge, faLink, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
+import { useTranslation } from 'react-i18next';
+import {useRouteNames} from "./hooks/useRouteNames";
 
 const StyledSidebar = styled(Sidebar)`
     
 `
 
 export const PokeCollectionSidebar = () => {
+    const {t} = useTranslation();
     const {pathname} = useLocation();
     const isLoggedIn = useLoggedIn();
+    const {go} = useRouteNames();
 
     const sections = [
         {
@@ -47,24 +51,24 @@ export const PokeCollectionSidebar = () => {
             ] : []
         },
         {
-            title: 'Pokemon GO',
+            title: t('sidebar.goSection.title'),
             buttons: [
                 {
                     id: 'go-filters',
-                    to: '/go/filtros',
-                    label: 'Filtros',
+                    to: go.filters,
+                    label: t('sidebar.goSection.filters'),
                     icon: fontAwesomeToIcon(faFilter),
                 },
                 {
                     id: 'go-recommended',
-                    to: '/go/recomendados',
-                    label: 'Sitios recomendados',
+                    to: go.recommendedSites,
+                    label: t('sidebar.goSection.sites'),
                     icon: fontAwesomeToIcon(faLink),
                 },
                 {
                     id: 'go-rango',
-                    to: '/go/pvp/rangos/requisitos',
-                    label: 'Requisitos por rango',
+                    to: go.pvpRanksRequirements,
+                    label: t('sidebar.goSection.battleRequirements'),
                     icon: fontAwesomeToIcon(faStar),
                 },
             ]
@@ -93,27 +97,27 @@ export const PokeCollectionSidebar = () => {
     const topButtons = isLoggedIn ? [
         {
             id: 'donation',
-            label: '¡Ayudame!',
+            label: t('header.donation'),
             to: Donation.link,
             icon: Donation.icon,
             type: 'button'
         },
         {
             id: 'logout',
-            label: 'Salir',
+            label: t('header.logout'),
             to: '/salir',
             icon: icons.logout,
         },
     ] : [
         {
             id: 'signIn',
-            label: 'Acceder',
+            label: t('header.signIn'),
             to: '/ingresar',
             icon: icons.user,
         },
         {
             id: 'signUp',
-            label: 'Registrarse',
+            label: t('header.signUp'),
             to: '/registrarse',
             icon: icons.signUp,
         },

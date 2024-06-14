@@ -1,0 +1,259 @@
+{
+  "sidebar": {
+    "goSection": {
+      "title": "Pokémon GO",
+      "filters": "Filtros",
+      "sites": "Sitios recomendados",
+      "battleRequirements": "Requisitos por rango"
+    }
+  },
+  "header": {
+    "changeLang": "Cambiar idioma",
+    "donation": "Donar",
+    "logout": "Cerrar sesión",
+    "signIn": "Iniciar sesión",
+    "signUp": "Registrarse"
+  },
+  "routes": {
+    "go": {
+      "filters": "/go/filtros",
+      "pvpRanksRequirements": "/go/pvp/rangos/requisitos",
+      "recommendedSites": "/go/recomendados/sitios"
+    },
+    "authentication": {
+      "logout": "/salir",
+      "signIn": "/ingresar",
+      "signUp": "/registrarse",
+      "termsAndConditions": "/terminos-y-condiciones"
+    }
+  },
+  "go": {
+    "filter": {
+      "page": {
+        "build": "Filtro construido",
+        "copy": {
+          "error": "Ocurrió un error al copiar el filtro al portapapeles",
+          "success:": "Filtro copiado al portapapeles"
+        }
+      },
+      "connectors": {
+        "and": "y",
+        "or": "o"
+      },
+      "type": {
+        "name": "Tipo",
+        "key": "tipo",
+        "options": {
+          "normal": {
+            "label": "Normal",
+            "value": "normal"
+          },
+          "fighting": {
+            "label": "Pelea",
+            "value": "pelea"
+          },
+          "flying": {
+            "label": "Volador",
+            "value": "volador"
+          },
+          "poison": {
+            "label": "Veneno",
+            "value": "veneno"
+          },
+          "ground": {
+            "label": "Tierra",
+            "value": "tierra"
+          },
+          "rock": {
+            "label": "Roca",
+            "value": "roca"
+          },
+          "bug": {
+            "label": "Bicho",
+            "value": "bicho"
+          },
+          "ghost": {
+            "label": "Fantasma",
+            "value": "fantasma"
+          },
+          "steel": {
+            "label": "Acero",
+            "value": "acero"
+          },
+          "fire": {
+            "label": "Fuego",
+            "value": "fuego"
+          },
+          "water": {
+            "label": "Agua",
+            "value": "agua"
+          },
+          "grass": {
+            "label": "Planta",
+            "value": "planta"
+          },
+          "electric": {
+            "label": "Eléctrico",
+            "value": "eléctrico"
+          },
+          "psychic": {
+            "label": "Psíquico",
+            "value": "psíquico"
+          },
+          "ice": {
+            "label": "Hielo",
+            "value": "hielo"
+          },
+          "dragon": {
+            "label": "Dragón",
+            "value": "dragón"
+          },
+          "dark": {
+            "label": "Siniestro",
+            "value": "siniestro"
+          },
+          "fairy": {
+            "label": "Hada",
+            "value": "hada"
+          }
+        }
+      },
+      "shadow": {
+        "name": "Oscuros",
+        "key": "oscuro"
+      },
+      "shiny": {
+        "name": "Variocolor",
+        "key": "variocolor"
+      },
+      "lucky": {
+        "name": "Con suerte",
+        "key": "suerte"
+      },
+      "purified": {
+        "name": "Purificado",
+        "key": "purificado"
+      },
+      "legendary": {
+        "name": "Legendario",
+        "key": "legendario"
+      },
+      "mythical": {
+        "name": "Singular",
+        "key": "Singular"
+      },
+      "ultraBeast": {
+        "name": "Ultra Ente",
+        "key": "ultraente"
+      },
+      "xxs": {
+        "name": "XXS",
+        "key": "xxs"
+      },
+      "xxl": {
+        "name": "XXL",
+        "key": "xxl"
+      },
+      "event": {
+        "name": "Evento",
+        "key": "evento"
+      },
+      "evolveNew": {
+        "name": "Evolución no registrada",
+        "key": "nuevaevolución"
+      },
+      "rating": {
+        "name": "Clasificación",
+        "key": "clasificacion",
+        "options": {
+          "0": {
+            "label": "0*",
+            "value": "0*"
+          },
+          "1": {
+            "label": "1*",
+            "value": "1*"
+          },
+          "2": {
+            "label": "2*",
+            "value": "2*"
+          },
+          "3": {
+            "label": "3*",
+            "value": "3*"
+          },
+          "4": {
+            "label": "4*",
+            "value": "4*"
+          }
+        }
+      },
+      "cp": {
+        "name": "PC",
+        "key": "pc",
+        "shortcuts": {
+          "small": {
+            "label": "Pequeño",
+            "key": "small"
+          },
+          "great": {
+            "label": "Grande",
+            "key": "great"
+          },
+          "ultra": {
+            "label": "Ultra",
+            "key": "ultra"
+          },
+          "master": {
+            "label": "Maestro",
+            "key": "master"
+          }
+        }
+      },
+      "mega": {
+        "name": "Mega evolución",
+        "key": "mega"
+      },
+      "buddy": {
+        "name": "Nivel de amistad",
+        "key": "compañero"
+      },
+      "age": {
+        "name": "Edad",
+        "key": "edad",
+        "shortcuts": {
+          "today": {
+            "label": "Hoy",
+            "key": "today"
+          },
+          "catch": {
+            "label": "Para la copa de captura",
+            "key": "catch"
+          }
+        }
+      },
+      "year": {
+        "name": "Año",
+        "key": "año"
+      },
+      "stats": {
+        "name": "Estadísticas",
+        "key": "stats",
+        "options": {
+          "atk": {
+            "name": "ATQ",
+            "key": "ataque"
+          },
+          "def": {
+            "name": "DEF",
+            "key": "defensa"
+          },
+          "hp": {
+            "name": "PS",
+            "key": "ps"
+          }
+        }
+      }
+    }
+  }
+}

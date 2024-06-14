@@ -1,11 +1,44 @@
 {
+  "sidebar": {
+    "goSection": {
+      "title": "Pokemon GO",
+      "filters": "Filters",
+      "sites": "Recommended sites",
+      "battleRequirements": "Battle requirements"
+    }
+  },
+  "header": {
+    "changeLang": "Change language",
+    "donation": "Donate",
+    "logout": "Logout",
+    "signIn": "Sign in",
+    "signUp": "Sign up"
+  },
+  "routes": {
+    "go": {
+      "filters": "/go/filters",
+      "pvpRanksRequirements": "/go/pvp/ranks/requirements",
+      "recommendedSites": "/go/recommended/sites"
+    },
+    "authentication": {
+      "logout": "/logout",
+      "signIn": "/sign-in",
+      "signUp": "/sign-up",
+      "termsAndConditions": "/terminos-y-condiciones"
+    }
+  },
   "go": {
     "filter": {
       "page": {
+        "build": "Filter built",
         "copy": {
           "error": "An error occurred while copying the filter to the clipboard",
           "success:": "Filter copied to the clipboard"
         }
+      },
+      "connectors": {
+        "and": "and",
+        "or": "or"
       },
       "type": {
         "name": "Type",
