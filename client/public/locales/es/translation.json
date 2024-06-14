@@ -7,6 +7,11 @@
       "battleRequirements": "Requisitos por rango"
     }
   },
+  "lang": {
+    "en": "EN",
+    "es": "ES",
+    "latam": "LATAM"
+  },
   "header": {
     "changeLang": "Cambiar idioma",
     "donation": "Donar",

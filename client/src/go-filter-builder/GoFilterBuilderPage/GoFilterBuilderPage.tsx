@@ -136,7 +136,6 @@ export const GoFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
 
     return (
         <>
-            <button onClick={changeLanguage}>Cambiar idioma</button>
             <PreviewContainer isSticky={stickyActive}>
                 <Container>
                     <Preview isSticky={stickyActive}>

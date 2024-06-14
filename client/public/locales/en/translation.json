@@ -7,6 +7,11 @@
       "battleRequirements": "Battle requirements"
     }
   },
+  "lang": {
+    "en": "EN",
+    "es": "ES",
+    "latam": "LATAM"
+  },
   "header": {
     "changeLang": "Change language",
     "donation": "Donate",

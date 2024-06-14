@@ -10,6 +10,9 @@
       <excludeFolder url="file://$MODULE_DIR$/server/dist" />
       <excludeFolder url="file://$MODULE_DIR$/client/node_modules/@consus" />
       <excludeFolder url="file://$MODULE_DIR$/node_modules" />
+      <excludeFolder url="file://$MODULE_DIR$/client/node_modules/@consus/js-utils" />
+      <excludeFolder url="file://$MODULE_DIR$/client/node_modules/@consus/react-forms" />
+      <excludeFolder url="file://$MODULE_DIR$/client/node_modules/@consus/react-ui" />
     </content>
     <content url="file://$MODULE_DIR$/client/node_modules/@consus" />
     <content url="file://$MODULE_DIR$/client/node_modules/@consus/js-utils" />

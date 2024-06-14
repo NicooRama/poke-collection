@@ -7,6 +7,7 @@ import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
 import {useRouteNames} from "./hooks/useRouteNames";
+import {LangSelector} from "./components/LangSelector/LangSelector";
 
 const StyledSidebar = styled(Sidebar)`
     
@@ -94,33 +95,47 @@ export const PokeCollectionSidebar = () => {
 
     const getActive = () => pathname === "/" ? homeButton?.id : active;
 
+    const langButton = {
+        id: 'lang',
+        type: 'custom',
+        render: <LangSelector />
+    }
+
+    const donationButton = {
+        id: 'donation',
+        label: t('header.donation'),
+        to: Donation.link,
+        icon: Donation.icon,
+        type: 'button'
+    }
+
     const topButtons = isLoggedIn ? [
-        {
-            id: 'donation',
-            label: t('header.donation'),
-            to: Donation.link,
-            icon: Donation.icon,
-            type: 'button'
-        },
+        langButton,
         {
             id: 'logout',
             label: t('header.logout'),
             to: '/salir',
             icon: icons.logout,
+            type: 'link'
         },
+        donationButton,
     ] : [
+        langButton,
         {
             id: 'signIn',
             label: t('header.signIn'),
             to: '/ingresar',
             icon: icons.user,
+            type: 'link'
         },
         {
             id: 'signUp',
             label: t('header.signUp'),
             to: '/registrarse',
             icon: icons.signUp,
+            type: 'link'
         },
+        donationButton,
     ]
 
 

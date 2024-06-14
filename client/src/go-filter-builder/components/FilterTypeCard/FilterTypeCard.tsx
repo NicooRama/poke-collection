@@ -14,7 +14,7 @@ export const FilterTypeCard = ({option, active, onClick, negateActive, onNegateC
             {
                 active && <NegateCard active={negateActive} onClick={onNegateClick} size={'xs'} onCorner={true}/>
             }
-            <FilterImage src={`/poke-collection/assets/go/types/${option.value}.png`} alt={option.label}/>
+            <FilterImage src={`/poke-collection/assets/go/types/${option.id}.png`} alt={option.label}/>
             <Text size={'xxs'}>{option.label}</Text>
         </ImageFilterCard>
     )
