@@ -35,7 +35,6 @@ export const FilterOptionsSection = ({
     //quedo muy engorroso
     const handleSelectOptions = (selectedOptions) => {
         const actualValues: string[] = selected.options;
-        console.log(selectedOptions)
         const updatedValues = selectedOptions.map(option => option.value)
             .map(updatedValue => {
                 const isNegated = actualValues.some(value => value === `!${updatedValue}`);

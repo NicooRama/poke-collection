@@ -2,7 +2,8 @@
   "sidebar": {
     "goSection": {
       "title": "Pokemon GO",
-      "filters": "Filters",
+      "pokemonFilters": "Pokemon Filters",
+      "friendFilters": "Friend Filters",
       "sites": "Recommended sites",
       "battleRequirements": "Battle requirements"
     }
@@ -21,7 +22,8 @@
   },
   "routes": {
     "go": {
-      "filters": "/go/filters",
+      "pokemonFilters": "/go/filters/pokemon",
+      "friendFilters": "/go/filters/friend",
       "pvpRanksRequirements": "/go/pvp/ranks/requirements",
       "recommendedSites": "/go/recommended/sites"
     },
@@ -38,13 +40,53 @@
         "build": "Filter built",
         "copy": {
           "error": "An error occurred while copying the filter to the clipboard",
-          "success:": "Filter copied to the clipboard"
+          "success": "Filter copied to the clipboard"
         }
       },
       "connectors": {
         "and": "and",
         "or": "or"
       },
+
+      "interactable": {
+        "name": "Interactable",
+        "key": "interactable"
+      },
+      "friendLevel": {
+        "name": "Friend level",
+        "key": "friendlevel",
+        "shortcuts": {
+          "0": {
+            "label": "0",
+            "key": "0"
+          },
+          "1": {
+            "label": "1",
+            "key": "1"
+          },
+          "2": {
+            "label": "2",
+            "key": "2"
+          },
+          "3": {
+            "label": "3",
+            "key": "3"
+          },
+          "4": {
+            "label": "4",
+            "key": "4"
+          }
+        }
+      },
+      "giftable": {
+        "name": "Giftable",
+        "key": "giftable"
+      },
+      "friendLucky": {
+        "name": "Lucky",
+        "key": "lucky"
+      },
+
       "type": {
         "name": "Type",
         "key": "type",

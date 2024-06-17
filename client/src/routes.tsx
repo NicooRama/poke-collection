@@ -10,11 +10,11 @@ import {useIsInitialized} from "./generations/generation.hooks";
 import {providerRoutes} from "./providers/provider.routes";
 import {GuardedRoute} from '@consus/react-ui';
 import {collectionRoutes} from "./collections/collection.routes";
-import {GoFilterBuilderPage} from "./go-filter-builder/GoFilterBuilderPage/GoFilterBuilderPage";
 import {RecommendedSitesPage} from "./pokemon-go/recommended-sites/RecommendedSitesPage";
 import {BattleRankRequirementsPage} from "./pokemon-go/BattleRankRequirementsPage/BattleRankRequirementsPage";
-import { useTranslation } from 'react-i18next';
 import {useRouteNames} from "./core/hooks/useRouteNames";
+import {PokemonFilterBuilderPage} from "./go-filter-builder/PokemonFilterBuilderPage/PokemonFilterBuilderPage";
+import {FriendFilterBuilderPage} from "./go-filter-builder/FriendFilterBuilderPage/FriendFilterBuilderPage";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -35,13 +35,14 @@ export const Routes = () => {
                               initialized={{initialized, loading}}
                               component={ProvidersPage}/>
                 <Route exact path={[go.recommendedSites]} component={RecommendedSitesPage}/>
-                <Route exact path={['/poke-collection','','/',go.filters]} component={GoFilterBuilderPage}/>
+                <Route exact path={['/poke-collection','','/',go.pokemonFilters]} component={PokemonFilterBuilderPage}/>
+                <Route exact path={[go.friendFilters]} component={FriendFilterBuilderPage}/>
                 <Route exact path={[go.pvpRanksRequirements]} component={BattleRankRequirementsPage}/>
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
-                <Redirect to={go.filters} />
+                <Redirect to={go.pokemonFilters} />
             </Switch>
         </main>
     )

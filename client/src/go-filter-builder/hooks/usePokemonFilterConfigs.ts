@@ -1,5 +1,5 @@
 import {useTranslation} from "react-i18next";
-import {Filter} from "../goFilter.interface";
+import {Filter, FilterConfigs} from "../goFilter.interface";
 import {TFunction} from "i18next";
 import {FilterOptionsSection} from "../sections/FilterOptionsSection/FilterOptionsSection";
 import {FilterTypeCard} from "../components/FilterTypeCard/FilterTypeCard";
@@ -7,7 +7,7 @@ import {
     buildOptionsStatement,
     buildSingleOptionStatement,
     buildSliderStatement,
-    buildStatsStatement
+    buildStatsStatement, createOptionWithLabel, createOptionWithNameAndKey, createShortcut
 } from "../goFilter.builders";
 import {FilterRatingCard} from "../components/FilterRatingCard/FilterRatingCard";
 import {FilterStatsOptionsSection} from "../sections/FilterStatsOptionsSection/FilterStatsOptionsSection";
@@ -16,33 +16,6 @@ import {FilterSliderCard} from "../components/FilterSliderCard/FilterSliderCard"
 import {FilterCpShortcutCard} from "../components/FilterCpShortcutCard/FilterCpShortcutCard";
 import {FilterAgeShortcutCard} from "../components/FilterAgeShortcutCard/FilterAgeShortcutCard";
 import {FilterSingleOptionSection} from "../sections/FilterSingleOptionSection/FilterSingleOptionSection";
-
-const createOptionWithLabel = (translator: TFunction, baseTranslationKey: string, id: string, options: any = {negated: false}) => {
-    return {
-        id,
-        label: translator(`${baseTranslationKey}.${id}.label`),
-        value: translator(`${baseTranslationKey}.${id}.value`),
-        ...options
-    }
-}
-
-const createOptionWithNameAndKey = (translator: TFunction, baseTranslationKey: string, id: string, options: any = {negated: false}) => {
-    return {
-        id,
-        name: translator(`${baseTranslationKey}.${id}.name`),
-        key: translator(`${baseTranslationKey}.${id}.key`),
-        ...options
-    }
-}
-
-const createShortcut = (translator: TFunction, baseTranslationKey: string, id: string, options: any = {negated: false}) => {
-    return {
-        id,
-        label: translator(`${baseTranslationKey}.${id}.label`),
-        key: translator(`${baseTranslationKey}.${id}.key`),
-        ...options
-    }
-}
 
 const createRatingFilter = (t: TFunction): Filter => {
     return {
@@ -274,22 +247,7 @@ const createBuddyFilter = (t: TFunction): Filter => {
     }
 }
 
-export interface UseFilterConfigsReturn {
-    [key: string]: {
-        filter: Filter,
-        initialState: {
-            options: any[],
-            connector: string,
-            value?: any;
-            negated?: boolean;
-        }
-        component: React.ComponentType<any>,
-        componentProps: any,
-        buildValue: (value: any) => string,
-    };
-}
-
-export const useFilterConfigs = (): UseFilterConfigsReturn => {
+export const usePokemonFilterConfigs = (): FilterConfigs => {
     const {t} = useTranslation();
 
     const type = {

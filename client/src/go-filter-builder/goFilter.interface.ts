@@ -31,6 +31,22 @@ export type FilterOption = {
     negated?: boolean;
 } | Filter;
 
+export interface FilterConfigs {
+    [key: string]: {
+        filter: Filter,
+        initialState: {
+            options: any[],
+            connector: string,
+            value?: any;
+            negated?: boolean;
+        }
+        component: React.ComponentType<any>,
+        componentProps: any,
+        buildValue: (value: any) => string,
+    };
+}
+
+
 // https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/1486-searching-filtering-your-pokemon-inventory/
 
 //TODO

@@ -27,7 +27,7 @@ const ShortcutsContainer = styled.div`
     margin: -${({theme}: any) => theme.spacing.xs}px;
     
     ${mobileMediaQuery} {
-        overflow: visible;
+        //overflow: visible;
         flex-wrap: nowrap;
         padding: ${({theme}: any) => theme.spacing.xs}px;
     }

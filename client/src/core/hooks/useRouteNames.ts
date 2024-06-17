@@ -11,7 +11,8 @@ export const useRouteNames = () => {
             termsAndConditions: t('routes.authentication.termsAndConditions'),
         },
         go: {
-            filters: t('routes.go.filters'),
+            pokemonFilters: t('routes.go.pokemonFilters'),
+            friendFilters: t('routes.go.friendFilters'),
             pvpRanksRequirements: t('routes.go.pvpRanksRequirements'),
             recommendedSites: t('routes.go.recommendedSites'),
         }

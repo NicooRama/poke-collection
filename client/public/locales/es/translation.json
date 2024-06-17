@@ -2,7 +2,8 @@
   "sidebar": {
     "goSection": {
       "title": "Pokémon GO",
-      "filters": "Filtros",
+      "pokemonFilters": "Filtros de Pokémon",
+      "friendFilters": "Filtros de Amistad",
       "sites": "Sitios recomendados",
       "battleRequirements": "Requisitos por rango"
     }
@@ -21,7 +22,8 @@
   },
   "routes": {
     "go": {
-      "filters": "/go/filtros",
+      "pokemonFilters": "/go/filtros/pokemon",
+      "friendFilters": "/go/filtros/amistad",
       "pvpRanksRequirements": "/go/pvp/rangos/requisitos",
       "recommendedSites": "/go/recomendados/sitios"
     },
@@ -38,13 +40,53 @@
         "build": "Filtro construido",
         "copy": {
           "error": "Ocurrió un error al copiar el filtro al portapapeles",
-          "success:": "Filtro copiado al portapapeles"
+          "success": "Filtro copiado al portapapeles"
         }
       },
       "connectors": {
         "and": "y",
         "or": "o"
       },
+
+      "interactable": {
+        "name": "Interacción",
+        "key": "interacción"
+      },
+      "friendLevel": {
+        "name": "Nivel de Amistad",
+        "key": "nivelamistad",
+        "shortcuts": {
+          "0": {
+            "label": "0",
+            "key": "0"
+          },
+          "1": {
+            "label": "1",
+            "key": "1"
+          },
+          "2": {
+            "label": "2",
+            "key": "2"
+          },
+          "3": {
+            "label": "3",
+            "key": "3"
+          },
+          "4": {
+            "label": "4",
+            "key": "4"
+          }
+        }
+      },
+      "giftable": {
+        "name": "Recibe Regalo",
+        "key": "regalo"
+      },
+      "friendLucky": {
+        "name": "Con Suerte",
+        "key": "suerte"
+      },
+
       "type": {
         "name": "Tipo",
         "key": "tipo",

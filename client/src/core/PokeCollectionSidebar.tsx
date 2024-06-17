@@ -55,9 +55,15 @@ export const PokeCollectionSidebar = () => {
             title: t('sidebar.goSection.title'),
             buttons: [
                 {
-                    id: 'go-filters',
-                    to: go.filters,
-                    label: t('sidebar.goSection.filters'),
+                    id: 'go-pokemon-filters',
+                    to: go.pokemonFilters,
+                    label: t('sidebar.goSection.pokemonFilters'),
+                    icon: fontAwesomeToIcon(faFilter),
+                },
+                {
+                    id: 'go-friend-filters',
+                    to: go.friendFilters,
+                    label: t('sidebar.goSection.friendFilters'),
                     icon: fontAwesomeToIcon(faFilter),
                 },
                 {
