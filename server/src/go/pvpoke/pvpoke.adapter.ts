@@ -1,4 +1,3 @@
-import {ShadowPokemon} from "../shadow/shadowPokemon.interface";
 import {PvpokeRegion} from "./pvpoke.interface";
 import {RegionType} from "../../pokemon/pokemon.interface";
 
