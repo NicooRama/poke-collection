@@ -1,18 +1,33 @@
-import {Document, model, Schema} from 'mongoose';
+import {RegionType} from "../../pokemon/pokemon.interface";
 
-export const PokemonPvpInfoSchema = new Schema({
-    id: Number,
-    number: Number,
-    name: String,
-    region: String,
-    shadow: Boolean,
-    ranking: Number,
-    rating: Number,
-}, {strict: false});
+export enum League {
+    small = 'small',
+    great = 'great',
+    ultra = 'ultra',
+    master = 'master',
+}
 
-export const PokemonPvpInfoModel  = model<any & Document>('PokemonPvpInfo', PokemonPvpInfoSchema, 'pokemonPvpInfos');
-
+export interface PokemonPvpLeagueRanking {
+    league: League;
+    ranking: number;
+    rating: number;
+    perfectIVs: {
+        atk: number;
+        def: number;
+        hp: number;
+    }
+}
 
 export interface PokemonPvpInfo {
-
+    id: number;
+    number: number;
+    name: string;
+    region: RegionType;
+    shadow: boolean;
+    leagues: {
+        small: PokemonPvpLeagueRanking,
+        great: PokemonPvpLeagueRanking,
+        ultra: PokemonPvpLeagueRanking,
+        master: PokemonPvpLeagueRanking,
+    }
 }

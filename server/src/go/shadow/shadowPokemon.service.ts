@@ -3,7 +3,7 @@ import {ShadowPokemonModel} from "./shadowPokemon.model";
 
 const save = async (shadowPokemon: ShadowPokemon): Promise<ShadowPokemon> => {
     return ShadowPokemonModel.findOneAndUpdate({
-        number: shadowPokemon.id,
+        id: shadowPokemon.id,
         region: shadowPokemon.region,
     }, {$set: {...shadowPokemon}}, {
         new: true,

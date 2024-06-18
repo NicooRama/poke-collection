@@ -1,6 +1,6 @@
 import {ApiLogger, Result} from "@consus/node-core";
 import data from './gamemaster.json';
-import {PvpokeAdapter} from "../../pvpoke/pvpoke.adapter";
+import {PvpokeAdapter} from "../../providers/pvpoke/pvpoke.adapter";
 import {PokemonModel} from "../../../pokemon/pokemon.model";
 import {ShadowPokemonService} from "../../shadow/shadowPokemon.service";
 import {connectToMongo} from "../../../core/mongo";
