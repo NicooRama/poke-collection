@@ -38,8 +38,8 @@ interface PvpokeStats {
 
 export type PvpokeSpecieId = string; //annihilape, whiscash_shadow
 
-//https://pvpoke.com/data/rankings/all/overall/rankings-1500.json?v=1.31.10.4
-interface PvpokePokemon {
+
+export interface PvpokePokemon {
     speciesId: PvpokeSpecieId;
     speciesName: string;
     rating: number;

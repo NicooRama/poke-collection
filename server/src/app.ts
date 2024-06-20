@@ -17,6 +17,7 @@ import { generationRouter } from './generations/generation.router';
 import {contactRouter} from "./contact/contact.router";
 import {collectionRouter} from "./collection/collection.router";
 import {pokemonRouter} from "./pokemon/pokemon.router";
+import {goBattleRouter} from "./go/goBattle.router";
 
 const app = express();
 connectToMongo();
@@ -32,6 +33,7 @@ app.use(bodyParser.json({limit: '50mb'}));
 
 app.use(`${apiBaseUrl}/users`, userRouter);
 app.use(`${apiBaseUrl}/pokes`, pokemonRouter);
+app.use(`${apiBaseUrl}/go/battle`, goBattleRouter);
 app.use(`${apiBaseUrl}/collections`, collectionRouter);
 app.use(`${apiBaseUrl}/providers`, providerRouter);
 app.use(`${apiBaseUrl}/groups`, groupRouter);

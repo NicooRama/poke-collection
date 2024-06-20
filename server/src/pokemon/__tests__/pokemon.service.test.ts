@@ -16,8 +16,7 @@ import {Status} from "../../group/group.interface";
 describe('pokemon.service.test', () => {
     let mongoServer: MongoMemoryServer;
     const userId = "62a0c623bbf5e50016db77ab";
-    const collectionId = "6610d82dfeb8ccffa1b93cc0"
-    // let collection;
+    const collectionId = "6610d82dfe b8ccffa1b93cc0"
 
     beforeAll(async () => {
         mongoServer = await MongoMemoryServer.create();
@@ -31,35 +30,6 @@ describe('pokemon.service.test', () => {
 
         await PokemonModel.insertMany(pokes);
         await PokemonFromCollectionModel.insertMany(pokesCollected);
-        // collection = await new CollectionModel({
-        //     "name": "Pokemon GO Completa",
-        //     "userId": "62a0c623bbf5e50016db77ab",
-        //     "description": "",
-        //     "generation": 9,
-        //     "variants": [
-        //         {
-        //             "type": "home",
-        //             "name": "Pokemon Home",
-        //             "description": "Pokemon Home",
-        //         },
-        //         {
-        //             "type": "shadow",
-        //             "name": "Oscuro",
-        //             "description": "Oscuro",
-        //         },
-        //         {
-        //             "type": "purified",
-        //             "name": "Purificado",
-        //             "description": "Purificado",
-        //         },
-        //         {
-        //             "type": "raid",
-        //             "name": "Raid",
-        //             "description": "Raid",
-        //         }
-        //     ],
-        //     "__v": 0
-        // }).save();
     });
 
     afterAll(async () => {

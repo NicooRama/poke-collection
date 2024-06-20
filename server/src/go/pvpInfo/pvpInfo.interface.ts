@@ -11,6 +11,7 @@ export interface PokemonPvpLeagueRanking {
     league: League;
     ranking: number;
     rating: number;
+    score: number;
     perfectIVs: {
         atk: number;
         def: number;

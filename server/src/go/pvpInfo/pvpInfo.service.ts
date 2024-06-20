@@ -4,7 +4,7 @@ import {PokemonModel} from "../../pokemon/pokemon.model";
 
 const save = async (pokemonId: number, shadow: boolean, leagueRanking: PokemonPvpLeagueRanking) => {
     const filter = {id: pokemonId};
-    let pvpInfoSaved = await PokemonPvpInfoModel.findOne(filter);
+    let pvpInfoSaved = await PokemonPvpInfoModel.findOne({...filter, shadow});
     if(!pvpInfoSaved) {
         const pokemon = await PokemonModel.findOne(filter);
         pvpInfoSaved = await new PokemonPvpInfoModel({id: pokemonId,
@@ -20,4 +20,8 @@ const save = async (pokemonId: number, shadow: boolean, leagueRanking: PokemonPv
     pvpInfoSaved.leagues[leagueRanking.league] = leagueRanking;
     await pvpInfoSaved.save();
     return pvpInfoSaved;
+}
+
+export const PvpInfoService = {
+    save,
 }

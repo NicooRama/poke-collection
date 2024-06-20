@@ -1,5 +1,13 @@
 import {PokemonModel} from "./pokemon.model";
 import {Pokemon} from "./pokemon.interface";
+import {
+    groupBy_idAggregation,
+    groupByEvolutionChainIdAggregation,
+    groupByIdsBySpecieId, groupBySpecieIdAggregation, matchPokemonsByQueryAggregation,
+    onlyProjectPokemonsAggregation,
+    projectBy_IdAggregation, sortBy_IdAggregation,
+    unwindPokemonsAggregation
+} from "./pokemon.aggregations";
 
 const save = async (pokemon: any) => {
     return new PokemonModel(pokemon).save();
@@ -100,14 +108,6 @@ const addSortBySpecieIdAggregation = (prefix = '') => {
     }
 }
 
-const sortBy_IdAggregation = () => {
-    return {
-        $sort: {
-            _id: 1
-        }
-    }
-}
-
 const matchStatusAggregation = (status?: string, prefix = '') => {
     if (!status) return undefined;
 
@@ -168,76 +168,10 @@ const matchObservationsAggregation = (observations?: string, prefix = '') => {
     }
 }
 
-const matchPokemonsByQueryAggregation = (query) => {
-    return {
-        $match: {
-            pokemons: {
-                $elemMatch: query
-            }
-        }
-    }
-}
-
-const groupByEvolutionChainIdAggregation = () => {
-    return {
-        $group: {
-            _id: "$evolutionChainId",
-            pokemons: {$push: "$$ROOT"}
-        }
-    }
-}
-
-const unwindPokemonsAggregation = () => {
-    return {
-        $unwind: "$pokemons"
-    }
-}
-
-const groupBy_idAggregation = () => {
-    return {
-        $group: {
-            _id: "$_id",
-            pokemons: {
-                $push: "$pokemons",
-            }, // Volver a agrupar los Pokémon en un array
-        },
-    }
-}
-
 const removeCollectedProjectionAggregation = () => {
     return {
         $project: {
             collected: 0
-        }
-    }
-}
-
-const projectBy_IdAggregation = () => {
-    return {
-        $project: {
-            _id: 1
-        }
-    }
-}
-
-const groupBySpecieIdAggregation = () => {
-    return {
-        $group: {
-            _id: "$specieId",
-            pokemons: {$push: "$$ROOT"}
-        }
-    }
-}
-
-const groupByIdsBySpecieId = () => {
-    return {"$group": {"_id": null, ids: {$push: "$$ROOT.pokemons.specieId"}}}
-}
-
-const onlyProjectPokemonsAggregation = () => {
-    return {
-        $project: {
-            _id: 0,
-            pokemons: 1
         }
     }
 }

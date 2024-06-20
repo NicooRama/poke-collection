@@ -15,3 +15,9 @@ export const connectToMongo = async () => {
         }
     });
 }
+
+export const disconnectFromMongo = async () => {
+    logger.info('Disconnecting from database...', {action: START_DB_ACTION, result: Result.IN_PROGRESS});
+    await mongoose.disconnect();
+    logger.info('Disconnected from database...', {action: START_DB_ACTION, result: Result.SUCCESS});
+}

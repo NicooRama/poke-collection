@@ -2,9 +2,10 @@ import {Document, model, Schema} from 'mongoose';
 import {League} from "./pvpInfo.interface";
 
 export const PokemonPvpRanking = new Schema({
-    league: League,
+    league: String,
     ranking: Number,
     rating: Number,
+    score: Number,
     perfectIVs: {
         atk: Number,
         def: Number,
