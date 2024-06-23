@@ -15,6 +15,7 @@ import {BattleRankRequirementsPage} from "./pokemon-go/BattleRankRequirementsPag
 import {useRouteNames} from "./core/hooks/useRouteNames";
 import {PokemonFilterBuilderPage} from "./go-filter-builder/PokemonFilterBuilderPage/PokemonFilterBuilderPage";
 import {FriendFilterBuilderPage} from "./go-filter-builder/FriendFilterBuilderPage/FriendFilterBuilderPage";
+import {PokemonGoPvpInfoPage} from "./pokemon-go/pvp/PokemonGoPvpInfoPage/PokemonGoPvpInfoPage";
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -38,6 +39,7 @@ export const Routes = () => {
                 <Route exact path={['/poke-collection','','/',go.pokemonFilters]} component={PokemonFilterBuilderPage}/>
                 <Route exact path={[go.friendFilters]} component={FriendFilterBuilderPage}/>
                 <Route exact path={[go.pvpRanksRequirements]} component={BattleRankRequirementsPage}/>
+                <Route exact path={[go.pvpInfo]} component={PokemonGoPvpInfoPage}/>
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}

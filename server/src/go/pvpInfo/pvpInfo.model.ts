@@ -6,11 +6,11 @@ export const PokemonPvpRanking = new Schema({
     ranking: Number,
     rating: Number,
     score: Number,
-    perfectIVs: {
+    perfectIVs: new Schema({
         atk: Number,
         def: Number,
         hp: Number,
-    }
+    })
 });
 export const PokemonPvpInfoSchema = new Schema({
     id: Number,

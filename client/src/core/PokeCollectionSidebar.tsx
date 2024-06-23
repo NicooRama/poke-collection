@@ -2,7 +2,7 @@ import React from 'react';
 import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
-import {faFilter, faIdBadge, faLink, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
+import {faFilter, faIdBadge, faLink, faList, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
@@ -73,10 +73,16 @@ export const PokeCollectionSidebar = () => {
                     icon: fontAwesomeToIcon(faLink),
                 },
                 {
-                    id: 'go-rango',
+                    id: 'go-rank',
                     to: go.pvpRanksRequirements,
                     label: t('sidebar.goSection.battleRequirements'),
                     icon: fontAwesomeToIcon(faStar),
+                },
+                {
+                    id: 'go-pvp-info',
+                    to: go.pvpInfo,
+                    label: t('sidebar.goSection.pvpInfo'),
+                    icon: fontAwesomeToIcon(faList),
                 },
             ]
         },

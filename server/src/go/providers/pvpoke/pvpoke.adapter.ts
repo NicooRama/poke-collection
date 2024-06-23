@@ -21,10 +21,10 @@ const getShadowPokemonName = (pvpokeShadowPokemon: string): string | undefined =
     if(pvpokeShadowPokemon.includes('_mega')) {
         return undefined;
     }
-    return getName(pvpokeShadowPokemon)
+    return fromName(pvpokeShadowPokemon)
 }
 
-const getName = (pvpokeName: string) => {
+const fromName = (pvpokeName: string) => {
     let name = pvpokeName;
     [...regionMap.entries()].forEach(([pvpokeRegion, region]) => {
         name = name.replace(pvpokeRegion, region);
@@ -32,6 +32,19 @@ const getName = (pvpokeName: string) => {
     name = name.replace('_shadow', '')
     name = name.replaceAll('_', '-');
     return name.toLowerCase();
+}
+
+const toName = (pokemonName: string, shadow: boolean): string => {
+    let name = pokemonName;
+    [...regionMap.entries()].forEach(([pvpokeRegion, region]) => {
+        name = name.replace(region, pvpokeRegion);
+    });
+    name = name.replaceAll('-', '_');
+    if(shadow){
+        name += '_shadow';
+    }
+
+    return name
 }
 
 const regionMap = new Map<string, string>([
@@ -64,7 +77,8 @@ const isShadow = (pvpokeName: string): boolean => {
 export const PvpokeAdapter = {
     getShadowPokemonName,
     getRegion,
-    getName,
+    fromName,
+    toName,
     getCpFromLeague,
     isShadow
 }

@@ -6,7 +6,8 @@ import {faBox, faBug, faInfo, faPlus, faStar} from "@fortawesome/free-solid-svg-
 import {faVimeoV} from "@fortawesome/free-brands-svg-icons";
 import {useState} from "react";
 import {Group, PokemonFigure} from "../../groups/group.interface";
-import {marginAndBorderFixCss, PokemonCard} from "../../pokes/components/PokemonCard/PokemonCard";
+import {PokemonCard} from "../../pokes/components/PokemonCard/PokemonCard";
+import { marginAndBorderFixCss } from "../../pokes/components/PokemonCard/PokemonCardContainer";
 
 const InfoIcon = styled(Icon as any)`
   position: absolute;
