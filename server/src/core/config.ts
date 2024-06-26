@@ -7,4 +7,5 @@ export const config = {
     mongoUri: process.env.MONGO_URI,
     apiKey: process.env.API_KEY,
     jwtSecret: process.env.JWT_SECRET,
+    chromePath: process.env.CHROME_PATH,
 };

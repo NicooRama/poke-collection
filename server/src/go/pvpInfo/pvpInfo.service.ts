@@ -1,6 +1,7 @@
 import {League, PokemonPvpLeagueRanking} from "./pvpInfo.interface";
 import {PokemonPvpInfoModel} from "./pvpInfo.model";
 import {PokemonModel} from "../../pokemon/pokemon.model";
+import {leagues} from "./pvpInfo.constants";
 
 /**
  * This function doesn't modifies perfect pvp ivs if they are already setted
@@ -33,6 +34,14 @@ const save = async (pokemonId: number, shadow: boolean, leagueRanking: PokemonPv
     return pvpInfoSaved;
 }
 
+const updateLeaguesIVs = async (pvpInfo, leagueIvs) => {
+    Object.entries(leagueIvs).forEach(([league, ivs]) => {
+        pvpInfo.leagues[league].perfectIVs = ivs;
+    });
+    await pvpInfo.save();
+    return pvpInfo;
+}
+
 const updateLeagueIVs = async (pokemonId: number, shadow: boolean, league: League, perfectIVs: {atk: number, def: number, hp: number}) => {
     const filter = {id: pokemonId};
     let pvpInfoSaved = await PokemonPvpInfoModel.findOne({...filter, shadow});
@@ -44,7 +53,28 @@ const updateLeagueIVs = async (pokemonId: number, shadow: boolean, league: Leagu
     return pvpInfoSaved;
 }
 
+const findWithoutIVsOrsClause = leagues.map((league) =>
+    ({
+        $and: [
+            {[`leagues.${league}`]: {$exists: true}},
+            {$or: [
+                    {[`leagues.${league}.perfectIVs.atk`]: {$exists: false}},
+                    {[`leagues.${league}.perfectIVs.def`]: {$exists: false}},
+                    {[`leagues.${league}.perfectIVs.hp`]: {$exists: false}},
+                ]}
+        ]})
+)
+
+const findWithoutIVs = async () => {
+    return PokemonPvpInfoModel.find({
+        $or: findWithoutIVsOrsClause
+    })
+
+}
+
 export const PvpInfoService = {
     save,
     updateLeagueIVs,
+    updateLeaguesIVs,
+    findWithoutIVs,
 }

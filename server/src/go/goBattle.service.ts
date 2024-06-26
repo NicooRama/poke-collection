@@ -26,11 +26,22 @@ const pvpInfoLookupAggregation = (prefix = '') => {
     }
 }
 
+const excluedNotPvpPokemonsAggregation = () => {
+    return {
+        $match: {
+            name: {
+                $not: /-mega|-primal|-gmax|alola-cap|-belle|-phd|-cosplay|-original-cap|-hoenn-cap|-sinnoh-cap|-unova-cap|-kalos-cap|-partner-cap|-starter|-world-cap/i
+            }
+        }
+    }
+}
+
 const groupByEvolutionBaseAggregation = (
     query
 ) => {
     const aggregation: any =
         [
+            excluedNotPvpPokemonsAggregation(),
             groupByEvolutionChainIdAggregation(),
             matchPokemonsByQueryAggregation(query),
             sortBy_IdAggregation(),

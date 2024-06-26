@@ -25,7 +25,7 @@ export const usePvpInfoParams = () => {
 }
 
 export const useInfinitePvpInfoChains = (fetch = true): [PokemonPvpInfoGroup[], boolean, boolean, () => void] => {
-    const {params} = usePvpInfoParams();
+    const {params, filters} = usePvpInfoParams();
 
     if(!fetch) {
         return [[], false, false, () => {}];
@@ -38,7 +38,7 @@ export const useInfinitePvpInfoChains = (fetch = true): [PokemonPvpInfoGroup[], 
         fetchNextPage,
     } = useInfiniteQuery(
         {
-            queryKey: [key],
+            queryKey: [key, {filters}],
             queryFn: ({pageParam = 1}) => PvpInfoService.getGroupByEvolutionChain(pageParam, params),
             getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
             getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,

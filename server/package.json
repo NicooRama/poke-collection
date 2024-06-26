@@ -12,7 +12,8 @@
     "start:watch": "nodemon -r tsconfig-paths/register ./src/app.ts",
     "clean": "rimraf ./dist/",
     "copy-pkg": "copyfiles ./package.json ./dist",
-    "build": "npm run clean && tsc && npm run copy-pkg"
+    "build": "npm run clean && tsc && npm run copy-pkg",
+    "ivs":"ts-node ./src/go/scripts/pvpoke/persistIVs.ts"
   },
   "license": "ISC",
   "dependencies": {
@@ -28,10 +29,13 @@
     "express": "^4.17.1",
     "express-session": "^1.17.1",
     "joi": "^17.3.0",
+    "jsdom": "^24.1.0",
     "logform": "^2.2.0",
     "mongoose": "^6.11.3",
     "passport": "^0.4.1",
     "passport-local": "^1.0.0",
+    "puppeteer": "^20.5.0",
+    "puppeteer-extra": "^3.3.6",
     "qs": "^6.9.4",
     "winston": "^3.3.3",
     "winston-daily-rotate-file": "^4.5.0"

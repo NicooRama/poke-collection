@@ -9,7 +9,6 @@ const loggingChain = apiLogging(logger, 'GO Battle Pokemon chain evolution');
 const groupByEvolutionChain = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingChain.all.start(req);
     let pokemons;
-    console.log(req.mongoParams)
     try {
         pokemons = await GoBattlePokemonService.groupByEvolutionChain(req.mongoParams)
     } catch (e) {

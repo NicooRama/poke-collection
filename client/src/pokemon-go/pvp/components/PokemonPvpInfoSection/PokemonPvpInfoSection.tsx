@@ -12,15 +12,24 @@ const Container = styled.div<{shadow: boolean}>`
     display: flex;
     gap: ${({theme}: any) => theme.spacing.xxs}px;
     flex-direction: column;
+    padding: ${({theme}: any) => theme.spacing.xs}px;
     ${({shadow}: any) =>
             shadow &&
             css`
-                background-color: violet;
+                background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
+                //background-color: violet;
             `}
 `
 
 const LeagueImage = styled.img`
     width: 20px;
+`
+
+const LeagueRankingContainer = styled.div`
+    display: flex;
+    gap: ${({theme}: any) => theme.spacing.xxs}px;
+    align-items: center;
+    justify-content: center;
 `
 
 export interface PokemonPvpInfoProps {
@@ -33,11 +42,20 @@ export const PokemonPvpInfoSection = ({pvpInfo, ...props}: PokemonPvpInfoProps) 
         {
             leagues.map((league, i) => {
                 const ranking = pvpInfo?.leagues[league]?.ranking;
+                const ivs = pvpInfo?.leagues[league]?.perfectIVs;
                 return (
                     <>
                         <PokemonLeagueContainer>
                             <LeagueImage src={`/poke-collection/assets/go/pvp/${league}.png`}/>
-                            <Text size={'sm'}>{ranking ? `#${ranking}` : '-'}</Text>
+                            {
+                                ranking ? <LeagueRankingContainer>
+                                    <Text size={'sm'}>#{ranking}</Text>
+                                    <Text size={'xs'}>
+                                        {ivs?.atk}/{ivs?.def}/{ivs?.hp}
+                                    </Text>
+                                </LeagueRankingContainer> : <Text size={'sm'}>-</Text>
+
+                            }
                         </PokemonLeagueContainer>
                         {!isLastElement(leagues, i) && <Divider/>}
                     </>

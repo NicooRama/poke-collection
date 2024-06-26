@@ -30,6 +30,8 @@ const fromName = (pvpokeName: string) => {
         name = name.replace(pvpokeRegion, region);
     });
     name = name.replace('_shadow', '')
+    name = name.replace('nidoran_female', 'nidoran_f')
+    name = name.replace('nidoran_male', 'nidoran_m')
     name = name.replaceAll('_', '-');
     return name.toLowerCase();
 }
@@ -39,6 +41,8 @@ const toName = (pokemonName: string, shadow: boolean): string => {
     [...regionMap.entries()].forEach(([pvpokeRegion, region]) => {
         name = name.replace(region, pvpokeRegion);
     });
+    name = name.replace('nidoran-f', 'nidoran-female')
+    name = name.replace('nidoran-m', 'nidoran-male')
     name = name.replaceAll('-', '_');
     if(shadow){
         name += '_shadow';

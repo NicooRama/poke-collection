@@ -4,7 +4,7 @@ import React from 'react';
 import styled from 'styled-components';
 import {getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
-import {PokemonWithPvpInfo} from "../../pvpInfo.interface";
+import {PokemonPvpInfo, PokemonWithPvpInfo} from "../../pvpInfo.interface";
 import {PokemonId} from "../../../../pokes/components/PokemonCard/PokemonIdText";
 import {PokemonCardContainer} from "../../../../pokes/components/PokemonCard/PokemonCardContainer";
 import {Text, VerticalDivider} from "@consus/react-ui";
@@ -48,12 +48,28 @@ export const PokemonLeagueContainer = styled.div`
 
 const PokemonPvpInfoSections = styled.div`
     display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
     justify-content: center;
+    border-radius: ${({theme}: any) => theme.borderRadius}px;
+    
+    & > div:first-child {
+        border-top-left-radius: ${({theme}: any) => theme.borderRadius}px;
+        border-bottom-left-radius: ${({theme}: any) => theme.borderRadius}px;
+    }
+    
+    & > div:nth-child(3) {
+        border-top-right-radius: ${({theme}: any) => theme.borderRadius}px;
+        border-bottom-right-radius: ${({theme}: any) => theme.borderRadius}px;
+    }
 `
 
-export const PokemonWithPvpInfoCard = ({pokemon, ...props}: PokemonWithPvpInfoCardProps) => {
+const sortShadows = (pvpInfos: PokemonPvpInfo[]) => pvpInfos.sort((a, b) => {
+    if (a.shadow === b.shadow) {
+        return 0; // No cambia el orden si ambos son iguales
+    }
+    return a.shadow ? 1 : -1; // Mueve los que tienen shadow en true al final
+});
 
+export const PokemonWithPvpInfoCard = ({pokemon, ...props}: PokemonWithPvpInfoCardProps) => {
     return (<StyledPokemonCardContainer data-testid={"pokemon-with-pvp-info-card"}
                                         position={pokemon.position}
                                         color={'gray.white'}
@@ -67,7 +83,7 @@ export const PokemonWithPvpInfoCard = ({pokemon, ...props}: PokemonWithPvpInfoCa
         </PokemonHeader>
         <PokemonPvpInfoSections>
             {
-                pokemon.pvpInfo.map((pvpInfo, index) => (
+                sortShadows(pokemon.pvpInfo).map((pvpInfo, index) => (
                     <>
                         <PokemonPvpInfoSection pvpInfo={pvpInfo} key={`${pokemon.name}-pvpInfo-${index}`}/>
                         {!isLastElement(pokemon.pvpInfo, index) && <VerticalDivider/>}

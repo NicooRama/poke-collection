@@ -13,6 +13,7 @@ import {GroupSkeletons} from "../../../groups/components/GroupSkeletons";
 import {HomePageSkeletons} from "../../../home/components/HomePageSkeletons";
 import {PokemonWithPvpInfo} from "../pvpInfo.interface";
 import {PokemonWithPvpInfoCard} from "../components/PokemonWithPvpInfoCard/PokemonWithPvpInfoCard";
+import {PokemonFilterName} from "../../../groups/components/PokemonFilterName";
 
 
 export interface PokemonGoPvpInfoPageProps {
@@ -57,6 +58,7 @@ export const PokemonGoPvpInfoPage = ({...props}: PokemonGoPvpInfoPageProps) => {
     return (<Container data-testid={"pokemon-go-pvp-info-page"}
                        {...props}>
         <Content>
+            <PokemonFilterName/>
             <SkeletonLoader loading={loading} skeleton={<HomePageSkeletons/>}>
                 <PokemonsContainer>
                     {
