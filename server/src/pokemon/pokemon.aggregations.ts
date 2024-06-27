@@ -71,3 +71,11 @@ export const matchPokemonsByQueryAggregation = (query) => {
         }
     }
 }
+
+export const sortBySpecieId = () => {
+    return {
+        $sort: {
+            'specieId': 1
+        }
+    }
+}

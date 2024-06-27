@@ -5,7 +5,7 @@ import {
     groupByEvolutionChainIdAggregation,
     groupByIdsBySpecieId, groupBySpecieIdAggregation, matchPokemonsByQueryAggregation,
     onlyProjectPokemonsAggregation,
-    projectBy_IdAggregation, sortBy_IdAggregation,
+    projectBy_IdAggregation, sortBy_IdAggregation, sortBySpecieId,
     unwindPokemonsAggregation
 } from "./pokemon.aggregations";
 
@@ -249,6 +249,7 @@ const groupByEvolutionBaseAggregation = (
     const aggregation: any =
         [
             matchGenerationAggregation(generation),
+            sortBySpecieId(),
             groupByEvolutionChainIdAggregation(),
             matchPokemonsByQueryAggregation(normalizedQuery),
             sortBy_IdAggregation(),

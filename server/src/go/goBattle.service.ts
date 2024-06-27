@@ -4,7 +4,7 @@ import {
     groupBy_idAggregation,
     groupByEvolutionChainIdAggregation, matchPokemonsByQueryAggregation,
     onlyProjectPokemonsAggregation,
-    projectBy_IdAggregation, sortBy_IdAggregation, unwindPokemonsAggregation
+    projectBy_IdAggregation, sortBy_IdAggregation, sortBySpecieId, unwindPokemonsAggregation
 } from "../pokemon/pokemon.aggregations";
 
 const pvpInfoLookupAggregation = (prefix = '') => {
@@ -42,6 +42,7 @@ const groupByEvolutionBaseAggregation = (
     const aggregation: any =
         [
             excluedNotPvpPokemonsAggregation(),
+            sortBySpecieId(),
             groupByEvolutionChainIdAggregation(),
             matchPokemonsByQueryAggregation(query),
             sortBy_IdAggregation(),
