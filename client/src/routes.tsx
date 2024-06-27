@@ -44,7 +44,7 @@ export const Routes = () => {
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
-                <Redirect to={go.pokemonFilters} />
+                <Redirect to={go.pvpInfo} />
             </Switch>
         </main>
     )
