@@ -17,7 +17,6 @@ const Container = styled.div<{shadow: boolean}>`
             shadow &&
             css`
                 background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
-                //background-color: violet;
             `}
 `
 
@@ -32,6 +31,13 @@ const LeagueRankingContainer = styled.div`
     justify-content: center;
 `
 
+const ShadowImage = styled.img`
+    position: absolute;
+    transform: scale(2);
+    top: 60%;
+    left: 62%
+`
+
 export interface PokemonPvpInfoProps {
     pvpInfo: PokemonPvpInfo;
     "data-testid"?: string;
@@ -40,12 +46,12 @@ export interface PokemonPvpInfoProps {
 export const PokemonPvpInfoSection = ({pvpInfo, ...props}: PokemonPvpInfoProps) => {
     return (<Container {...props} shadow={pvpInfo.shadow}>
         {
-            leagues.map((league, i) => {
+            leagues.map((league) => {
                 const ranking = pvpInfo?.leagues[league]?.ranking;
                 const ivs = pvpInfo?.leagues[league]?.perfectIVs;
                 return (
                     <>
-                        <PokemonLeagueContainer>
+                        <PokemonLeagueContainer shadow={pvpInfo.shadow}>
                             <LeagueImage src={`/poke-collection/assets/go/pvp/${league}.png`}/>
                             {
                                 ranking ? <LeagueRankingContainer>
@@ -57,7 +63,6 @@ export const PokemonPvpInfoSection = ({pvpInfo, ...props}: PokemonPvpInfoProps) 
 
                             }
                         </PokemonLeagueContainer>
-                        {!isLastElement(leagues, i) && <Divider/>}
                     </>
                 )
             })

@@ -1,13 +1,13 @@
 import React from 'react';
 
 
-import styled from 'styled-components';
+import styled, {css} from 'styled-components';
 import {getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
 import {PokemonPvpInfo, PokemonWithPvpInfo} from "../../pvpInfo.interface";
 import {PokemonId} from "../../../../pokes/components/PokemonCard/PokemonIdText";
 import {PokemonCardContainer} from "../../../../pokes/components/PokemonCard/PokemonCardContainer";
-import {Text, VerticalDivider} from "@consus/react-ui";
+import {Text, VerticalDivider, Card} from "@consus/react-ui";
 import {StrUtils, isLastElement} from '@consus/js-utils';
 import {PokemonPvpInfoSection} from "../PokemonPvpInfoSection/PokemonPvpInfoSection";
 
@@ -40,10 +40,20 @@ const PokemonHeader = styled.div`
     justify-content: space-evenly;
 `
 
-export const PokemonLeagueContainer = styled.div`
+export const PokemonLeagueContainer = styled(Card)`
     display: flex;
     gap: ${({theme}: any) => theme.spacing.sm}px;
     align-items: center;
+    padding: ${({theme}: any) => theme.spacing.xxs}px;
+    box-shadow: none;
+
+    ${({shadow}: any) =>
+            shadow &&
+            css`
+                opacity: 0.8;
+                //background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
+                //background-color: violet;
+            `}
 `
 
 const PokemonPvpInfoSections = styled.div`

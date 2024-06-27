@@ -30,7 +30,7 @@ const excluedNotPvpPokemonsAggregation = () => {
     return {
         $match: {
             name: {
-                $not: /-mega|-primal|-gmax|alola-cap|-belle|-phd|-cosplay|-original-cap|-hoenn-cap|-sinnoh-cap|-unova-cap|-kalos-cap|-partner-cap|-starter|-world-cap/i
+                $not: /-mega|-primal|-gmax|-totem|alola-cap|-belle|-phd|-cosplay|-original-cap|-hoenn-cap|-sinnoh-cap|-unova-cap|-kalos-cap|-partner-cap|-starter|-world-cap/i
             }
         }
     }
