@@ -4,9 +4,11 @@ import React from 'react';
 import styled, {css} from 'styled-components';
 import {leagues} from "../../pvpInfo.constants";
 import {PokemonLeagueContainer} from "../PokemonWithPvpInfoCard/PokemonWithPvpInfoCard";
-import {PokemonPvpInfo} from "../../pvpInfo.interface";
+import {League, PokemonPvpInfo} from "../../pvpInfo.interface";
 import { isLastElement } from '@consus/js-utils';
 import {Divider, Text} from '@consus/react-ui'
+import {generateMoreDetailsLink} from "../../pvpInfo.utils";
+import {LeagueImage} from "../LeagueImage/LeagueImage";
 
 const Container = styled.div<{shadow: boolean}>`
     display: flex;
@@ -18,10 +20,6 @@ const Container = styled.div<{shadow: boolean}>`
             css`
                 background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
             `}
-`
-
-const LeagueImage = styled.img`
-    width: 20px;
 `
 
 const LeagueRankingContainer = styled.div`
@@ -44,17 +42,23 @@ export interface PokemonPvpInfoProps {
 }
 
 export const PokemonPvpInfoSection = ({pvpInfo, ...props}: PokemonPvpInfoProps) => {
+    const goToDetails = (league: League) => {
+        const link = generateMoreDetailsLink(pvpInfo, league);
+        window.open(link, '_blank');
+    }
+
     return (<Container {...props} shadow={pvpInfo.shadow}>
         {
             leagues.map((league) => {
                 const ranking = pvpInfo?.leagues[league]?.ranking;
                 const ivs = pvpInfo?.leagues[league]?.perfectIVs;
+
                 return (
                     <>
-                        <PokemonLeagueContainer shadow={pvpInfo.shadow}>
-                            <LeagueImage src={`/poke-collection/assets/go/pvp/${league}.png`}/>
+                        <PokemonLeagueContainer shadow={pvpInfo.shadow} clickable={!!ranking}>
+                            <LeagueImage league={league}/>
                             {
-                                ranking ? <LeagueRankingContainer>
+                                ranking ? <LeagueRankingContainer onClick={() => goToDetails(league)}>
                                     <Text size={'sm'}>#{ranking}</Text>
                                     <Text size={'xs'}>
                                         {ivs?.atk}/{ivs?.def}/{ivs?.hp}

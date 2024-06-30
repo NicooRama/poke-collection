@@ -17,6 +17,12 @@ const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: grid;
     grid-template-rows: 1fr auto;
     gap: ${({theme}: any) => theme.spacing.xs}px;
+
+    &:hover {
+        background-color: white;
+        opacity: 1;
+        cursor: default;
+    }
 `
 
 const PokemonName = styled(Text).attrs({size: 'sm'})`
@@ -40,13 +46,25 @@ const PokemonHeader = styled.div`
     justify-content: space-evenly;
 `
 
-export const PokemonLeagueContainer = styled(Card)`
+export const PokemonLeagueContainer = styled(Card)<{clickable: boolean}>`
     display: flex;
     gap: ${({theme}: any) => theme.spacing.sm}px;
     align-items: center;
     padding: ${({theme}: any) => theme.spacing.xxs}px;
     box-shadow: none;
 
+    cursor: pointer;
+
+    ${({theme, clickable}: any) =>
+            clickable &&
+            css`
+                &:hover {
+                    transition-duration: 0.25s;
+                    opacity: 0.8;
+                    background-color: ${theme.colors.primary.normal};
+                }
+            `}
+    
     ${({shadow}: any) =>
             shadow &&
             css`
