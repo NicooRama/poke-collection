@@ -70,7 +70,7 @@ const getEvolutionChainIds = async (req: LoggedRequest & MongoRequest & UserRequ
         loggingChainIds.all.error(req, e);
         return next(e);
     }
-
+    ids = [...new Set(ids)];
     res.json(ids);
     loggingChainIds.all.finish(req);
 };
