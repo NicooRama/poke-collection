@@ -88,7 +88,7 @@ export const CollectionDetailsPage = () => {
 
     const [isGroupView, setIsGroupView] = useState(true);
 
-    const showUtilitiesButton = !!status && !!variant;
+    const showUtilitiesButton = !!variant;
 
     const stickyActive = useStickyActive(60);
 
