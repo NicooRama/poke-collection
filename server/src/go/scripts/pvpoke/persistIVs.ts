@@ -47,7 +47,8 @@ const main = async () => {
     logger.info('Starting script to persist iv pvp info', {action, result: Result.IN_PROGRESS});
 
     logger.info('Looking for pvp info to search', {action, result: Result.IN_PROGRESS});
-    const pvpInfos: any[] = await PvpInfoService.findWithoutIVs();
+    // const pvpInfos: any[] = await PvpInfoService.findWithoutIVs();
+    const pvpInfos: any[] = await PvpInfoService.findToUpdateIVs();
     logger.info(`Found [${pvpInfos.length}] pvp infos to search`, {action, result: Result.IN_PROGRESS});
     const {page, helper} = await initPuppeteer();
     for(const pvpInfo of pvpInfos) {

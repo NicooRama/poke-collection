@@ -65,11 +65,23 @@ const findWithoutIVsOrsClause = leagues.map((league) =>
         ]})
 )
 
+const findWithLeagueClause =  leagues.map((league) =>
+    ({
+        $and: [
+            {[`leagues.${league}`]: {$exists: true}},
+        ]})
+)
+
 const findWithoutIVs = async () => {
     return PokemonPvpInfoModel.find({
         $or: findWithoutIVsOrsClause
     })
+}
 
+const findToUpdateIVs = async () => {
+    return PokemonPvpInfoModel.find({
+        $or: findWithLeagueClause
+    })
 }
 
 export const PvpInfoService = {
@@ -77,4 +89,5 @@ export const PvpInfoService = {
     updateLeagueIVs,
     updateLeaguesIVs,
     findWithoutIVs,
+    findToUpdateIVs,
 }
