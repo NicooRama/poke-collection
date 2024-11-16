@@ -69,6 +69,11 @@ const findWithLeagueClause =  leagues.map((league) =>
     ({
         $and: [
             {[`leagues.${league}`]: {$exists: true}},
+            {$or: [
+                    {[`leagues.${league}.perfectIVs.atk`]: {$exists: true}},
+                    {[`leagues.${league}.perfectIVs.def`]: {$exists: true}},
+                    {[`leagues.${league}.perfectIVs.hp`]: {$exists: true}},
+                ]}
         ]})
 )
 
