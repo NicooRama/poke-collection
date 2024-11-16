@@ -10,7 +10,7 @@ import {PvpInfoService} from "../../pvpInfo/pvpInfo.service";
 import {Pokemon} from "../../../pokemon/pokemon.interface";
 import {connectToMongo, disconnectFromMongo} from "../../../core/mongo";
 
-const version = '1.31.10.4';
+const version = '1.32.5.9';
 
 const endpoint = (cp: string | number) => `https://pvpoke.com/data/rankings/all/overall/rankings-${cp}.json?v=${version}`;
 
