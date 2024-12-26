@@ -75,9 +75,22 @@ const getEvolutionChainIds = async (req: LoggedRequest & MongoRequest & UserRequ
     loggingChainIds.all.finish(req);
 };
 
+export const getPokemons = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingPoke.all.start(req);
+    let pokemons;
+    try {
+        pokemons = await PokemonService.getPokemons(req.mongoParams)
+    } catch (e) {
+        loggingPoke.all.error(req, e);
+        return next(e);
+    }
+    res.json(pokemons);
+    loggingPoke.all.finish(req);
+}
 
 export const pokemonController = {
     groupByEvolutionChain,
     getEvolutionChainIds,
-    allByPokedex
+    allByPokedex,
+    getPokemons
 }

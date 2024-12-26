@@ -5,37 +5,44 @@ import styled from 'styled-components';
 import { useState } from 'react';
 import loadingImg from './defaultPokemon.png';
 
+type Size = 'small' | 'medium';
+
 interface Props {
     src: string;
     alt: string;
+    size?: Size;
 }
 
-const size = css`
-  height: 85px;
-  min-width: 85px;
-  max-width: 85px;
+const sizeCss = (size: Size) =>{
+    const sizePx = size === 'medium' ? '85px' : '60px';
 
-  @media (max-width: 320px) {
-    height: 120px;
-    width: 120px;
-    max-width: 120px;
-  }
-`
+    return  css`
+        height: ${sizePx};
+        min-width: ${sizePx};
+        max-width: ${sizePx};
 
-const LoadingImage = styled.img`
+        @media (max-width: 320px) {
+            height: 120px;
+            width: 120px;
+            max-width: 120px;
+        }
+    `
+}
+
+const LoadingImage = styled.img<{size: Size}>`
   display: flex;
   margin: 0 auto;
   filter: brightness(3) grayscale(1);
-  ${size};
+  ${({size}) => sizeCss(size)};
 `
 
-const PokeImage = styled.img<{loaded: boolean}>`
-  ${size};
+const PokeImage = styled.img<{size : Size,loaded: boolean}>`
+  ${({size}) => sizeCss(size)};
   display: ${({loaded}) => loaded ? 'flex' : 'none'};
   margin: 0 auto;
 `
 
-export const PokemonImage = ({src, alt}: Props) => {
+export const PokemonImage = ({src, alt, size = 'medium'}: Props) => {
     const [loaded, setLoaded] = useState(false);
 
     const handleImageLoad = () => {
@@ -43,10 +50,11 @@ export const PokemonImage = ({src, alt}: Props) => {
     };
 
     return (<>
-        {!loaded && <LoadingImage src={loadingImg} alt="Cargando pokemon..." />}
+        {!loaded && <LoadingImage src={loadingImg} size={size} alt="Cargando pokemon..." />}
         <PokeImage
             src={src}
             alt={alt}
+            size={size}
             onLoad={handleImageLoad}
             loaded={loaded}
         />

@@ -1,0 +1,86 @@
+import {ApiController, apiLogging, LoggedRequest, MongoRequest, success, UserRequest} from "@consus/node-core";
+import {userEventChecklistMessages} from "./userEventChecklist.messages";
+import {logger} from "../../../core/logger";
+import {UserEventChecklistModel} from "./userEventChecklist.model";
+import {NextFunction, Response} from "express";
+
+const logging = apiLogging(logger, 'UserEventChecklist');
+
+export const userEventChecklistController: any = {};
+
+//if it doesn't exists, create it and return it
+userEventChecklistController.find = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    logging.find.start(req);
+    const userId = req.user._id;
+    const {eventChecklist} = req.params;
+
+    let userEventChecklist;
+    try {
+        userEventChecklist = await UserEventChecklistModel.findOne({userId, eventChecklist});
+    } catch (error) {
+        logging.find.error(req, error);
+        throw error;
+    }
+
+    if (!userEventChecklist) {
+        try {
+            userEventChecklist = await UserEventChecklistModel.create({userId, eventChecklist, pokemons: []});
+        } catch (error) {
+            logging.find.error(req, error);
+            throw error;
+        }
+    }
+
+    res.json(userEventChecklist);
+    logging.find.finish(req);
+}
+
+userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    const userId = req.user._id;
+    const {eventChecklist} = req.params;
+    const pokemon = req.body;
+
+    const $set = {};
+    ['quantity', 'status', 'desiredQuantity'].forEach(property => {
+        if (pokemon[property]) {
+            $set[`pokemons.$.${property}`] = pokemon[property];
+        }
+    });
+
+    console.log(pokemon);
+
+    try {
+        // Actualizar el Pokémon si ya existe
+        const updateResult = await UserEventChecklistModel.updateOne(
+            {
+                userId,
+                eventChecklist,
+                'pokemons.id': pokemon.id,
+                'pokemons.description': { $regex: new RegExp(`^${pokemon.description.replace('(', '\\(').replace(')','\\)')}$`, 'i') },
+            },
+            {
+                $set,
+            }
+        );
+
+        if (updateResult.matchedCount === 0) {
+            // Si no se encontró, insertar el nuevo Pokémon
+            await UserEventChecklistModel.updateOne(
+                {
+                    userId,
+                    eventChecklist,
+                },
+                {
+                    $push: {
+                        pokemons: pokemon,
+                    },
+                }
+            );
+
+        }
+        res.json(success(userEventChecklistMessages.UPDATED_SUCCESSFULLY, eventChecklist));
+    } catch (error) {
+        console.error('Error upserting Pokémon:', error);
+        throw error;
+    }
+}

@@ -22,6 +22,15 @@ export const getGroupByEvolutionChainIds = async (collectionId: string, generati
     return response.data;
 };
 
+export const getPokemons = async (queryParams: any = {}) => {
+    const response = await apiAxiosInstance.get(`/pokes`, {
+        params: {
+            ...queryParams,
+        }
+    });
+    return response.data || [];
+}
+
 export const getByPokedex = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
     const limit = groupsPerPage;
     const normalizedPageNumber = (pageNumber === null || pageNumber === undefined) ? 1 : pageNumber;

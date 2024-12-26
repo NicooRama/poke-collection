@@ -14,20 +14,23 @@ import {PokemonCardContainer} from "./PokemonCardContainer";
 
 export interface PokemonCardProps {
     pokemon: PokemonFigure | Pokemon;
+    size?: 'small' | 'medium';
     imageVariant?: 'normal' | 'shiny'
     children?: any;
     "data-testid"?: string;
     [props: string]: any;
 }
 
-export const PokemonCard = ({children, pokemon, variants, imageVariant = 'normal', ...props}:PokemonCardProps) => {
+export const PokemonCard = ({children, pokemon, size = 'medium', variants, imageVariant = 'normal', ...props}:PokemonCardProps) => {
     return (<PokemonCardContainer data-testid={'pokemon-card'}
                        position={pokemon.position}
                        color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
                        {...props}>
         {children}
         <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
-                      alt={pokemon.name}/>
+                      alt={pokemon.name}
+                      size={size}
+        />
         {
             !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }

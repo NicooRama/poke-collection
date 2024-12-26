@@ -84,6 +84,12 @@ export const PokeCollectionSidebar = () => {
                     label: t('sidebar.goSection.pvpInfo'),
                     icon: fontAwesomeToIcon(faList),
                 },
+                {
+                    id: 'go-event-checklist',
+                    to: '/go/event-checklist',
+                    label: "Event checklist",
+                    icon: fontAwesomeToIcon(faList),
+                },
             ]
         },
         //TODO: fixear y modularizar, no funciona bien

@@ -366,6 +366,18 @@ const getEvolutionChainIds = async (
     return result[0]?.ids?.filter(id => !!id) || [];
 };
 
+const getPokemons = async (
+    options = {
+        query: {},
+        sort: {},
+        skip: 0,
+        limit: 100,
+    }): Promise<Pokemon[]> => {
+    let {query, sort, skip, limit} = options;
+    const pokemons: Pokemon[] = await PokemonModel.find(query, null, {skip, limit, sort}).lean();
+    return pokemons;
+}
+
 export const PokemonService = {
     save,
     find,
@@ -375,5 +387,6 @@ export const PokemonService = {
     countAllByPokedex,
     groupByEvolutionChain,
     countGroupByEvolutionChain,
-    getEvolutionChainIds
+    getEvolutionChainIds,
+    getPokemons,
 }

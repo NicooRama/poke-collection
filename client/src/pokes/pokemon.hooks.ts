@@ -1,13 +1,33 @@
 import {useQueryParams} from "@consus/react-ui";
 import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
-import {useInfiniteQuery} from "react-query";
-import {getByPokedex, getGroupByEvolutionChain} from "./pokemon.service";
+import {useQuery, useInfiniteQuery} from "react-query";
+import {getByPokedex, getGroupByEvolutionChain, getPokemons} from "./pokemon.service";
 import {useCollection} from "../collections/collection.hooks";
 import {useParams} from "react-router-dom";
-import {PokemonGroup} from "../collections/collection.interface";
+import {Pokemon, PokemonGroup} from "../collections/collection.interface";
 
 const key = 'collections';
+const pokesByIdsKey = 'pokemons';
 
+export const usePokesByIds = (ids: string[]): [{[id: number]: Pokemon}, boolean] => {
+    const filters: any = deleteUndefinedProps({
+        id: ids.join('|') || undefined,
+    });
+
+    const params: any = deleteUndefinedProps({
+        filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
+    })
+
+    const {data, isLoading} = useQuery([pokesByIdsKey, {filters}], () => {
+        if (!filters.id) return Promise.resolve([]);
+        return getPokemons(params)
+    });
+    const mapData = data?.reduce((acc: any, item: Pokemon) => {
+        acc[item.id] = item;
+        return acc;
+    }, {}) || {};
+    return [mapData, isLoading]
+}
 
 export const usePokeParams = () => {
     const {
