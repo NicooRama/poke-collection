@@ -3,6 +3,7 @@ import {useMutation, useQuery, useQueryClient} from "react-query";
 import {NotifierService} from "../../shared/notifier.service";
 import {EventChecklistMessages} from "./eventChecklist.messages";
 import {UserEventChecklistService} from "./userEventChecklist.service";
+import {UserEventPokemon} from "./userEventChecklist.interface";
 
 const key = 'userEventChecklists';
 
@@ -14,11 +15,10 @@ export const useUserEventChecklist = (eventChecklistKey: string) => {
     return [data, isLoading]
 }
 
-export const useUpdateUserPokemonEventChecklist  = (eventChecklistKey: string) => {
+export const useUpdateUserPokemonEventChecklist  = (eventChecklistKey: string): [(userPoke: UserEventPokemon) => any, boolean] => {
     const queryClient = useQueryClient();
     const mutation = useMutation(UserEventChecklistService.update(eventChecklistKey), {
-        onSuccess: async (res) => {
-            // const eventChecklist = res.data.data;
+        onSuccess: async (_) => {
             queryClient.invalidateQueries({ queryKey: [key] });
         },
         onError: async(error: any) => {

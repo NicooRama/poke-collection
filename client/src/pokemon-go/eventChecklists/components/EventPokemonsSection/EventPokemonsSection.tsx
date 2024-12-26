@@ -45,7 +45,7 @@ export interface EventPokemonsSectionProps {
         schedules?: [[string, string]],
         pokemons: EventPokemon[],
     }[];
-    onUpdateUserPoke: (userPoke: UserEventPokemon) => Promise<void>;
+    onUpdateUserPoke: (userPoke: UserEventPokemon) => Promise<any>;
     title: string;
     type: 'biome' | 'raid' | 'egg' | 'unown' | 'common';
     "data-testid"?: string;
