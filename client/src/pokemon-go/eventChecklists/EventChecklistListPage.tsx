@@ -1,9 +1,10 @@
 import {useEventChecklists} from "./eventChecklist.hooks";
 import {EventChecklist} from "./eventChecklist.interface";
-import {Card, Container, NewEntityCard, SkeletonLoader, Text} from '@consus/react-ui';
+import {Card, Container, NewEntityCard, SkeletonLoader, Text, EditButton} from '@consus/react-ui';
 import {Link} from "react-router-dom";
 import {history} from "../../shared/history";
 import styled from "styled-components";
+import {useIsAdmin} from "../../authentication/role/role.hooks";
 
 const CollectionCardsContainer = styled.div`
     display: grid;
@@ -29,10 +30,10 @@ const CollectionCardContainer = styled(Card)`
     &:hover {
         cursor: pointer;
         background-color: ${({theme}: any) => theme.colors.primary.light};
-        
+
         .interactive-buttons-panel {
             opacity: 1;
-            
+
             svg {
                 display: flex;
             }
@@ -42,14 +43,8 @@ const CollectionCardContainer = styled(Card)`
 
 const ButtonsPanel = styled.div`
     position: absolute;
-    right: -10px;
-    top: -10px;
-
-    button {
-        svg {
-            display: flex;
-        }
-    }
+    top: 12px;
+    right: 12px;
 `
 
 const StyledLink = styled(Link)`
@@ -67,6 +62,7 @@ const StyledLink = styled(Link)`
 export const EventChecklistListPage = () => {
     const [eventChecklists, loadingEventChecklists] = useEventChecklists();
     const loading = loadingEventChecklists;
+    const [isAdmin] = useIsAdmin();
 
     return (<Container>
         <CollectionCardsContainer>
@@ -77,10 +73,20 @@ export const EventChecklistListPage = () => {
                             <StyledLink to={`/go/event-checklist/${eventChecklist._id}`}>
                                 <Text size={'sm'} weight={'semiBold'}>{eventChecklist.name}</Text>
                             </StyledLink>
+                            {
+                                isAdmin &&
+                                <ButtonsPanel>
+                                    <StyledLink to={`/go/event-checklist/${eventChecklist._id}/editar`}>
+                                        <EditButton onClick={() => {
+                                        }} mini/>
+                                    </StyledLink>
+                                </ButtonsPanel>
+                            }
                         </CollectionCardContainer>
                     ))
                 }
             </SkeletonLoader>
+            <NewEntityCard description={'Crear nueva lista'} onClick={() => history.push(`/go/event-checklist/nuevo`)}/>
         </CollectionCardsContainer>
     </Container>)
 };

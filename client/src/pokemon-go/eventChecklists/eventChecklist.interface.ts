@@ -1,7 +1,9 @@
+import {Pokemon} from "../../collections/collection.interface";
 
 export interface EventPokemon {
     id: string;
     description: string;
+    pokemon?: Pokemon;
 }
 
 export interface Biome {

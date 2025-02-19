@@ -10,7 +10,10 @@ export const getPokemonIds = (eventChecklist: EventChecklist): string[] => {
             return [...accum, pokemon.pokemons.map(pokemon => pokemon.id)];
         }, [])];
     }, [])
-    const ids: any[] = [...new Set(reducedIds.flat().flat()), ...eventChecklist.unowns?.pokemons.map(unown => unown.id)];
+    const ids: any[] = [
+        ...new Set(reducedIds.flat().flat()),
+        ...eventChecklist.unowns?.pokemons.map(unown => unown.id),
+        ...eventChecklist.commons?.pokemons.map(pokemon => pokemon.id)];
     return ids as string[];
 }
 
@@ -30,7 +33,7 @@ export const getSectionName = (section: Biome | Raid | Egg, type: 'biome' | 'rai
 }
 
 export const findUserPokemonCb = (eventPokemon: EventPokemon) => (userPokemon: UserEventPokemon) => {
-    return userPokemon.id === eventPokemon.id && userPokemon.description === eventPokemon.description;
+    return userPokemon.id == eventPokemon.id && userPokemon.description === eventPokemon.description;
 }
 
 export const getUserPokemon = (eventPokemon: EventPokemon, userPokes: UserEventPokemon[]): UserEventPokemon => {
@@ -79,7 +82,6 @@ export const filterEventChecklist = (eventChecklist: EventChecklist, userPokes: 
 const filterPokemons = (pokemons: EventPokemon[], userPokes: UserEventPokemon[], pokes: { [id: number]: Pokemon; }, filters: {name?: string, status?: string}) => {
     const {status} = filters;
     const name = filters?.name?.replace('contains:', '');
-    console.log(name);
     const filtersStrategies: ((poke: EventPokemon) => boolean)[] = [];
     if(status) {
         filtersStrategies.push(poke => {
@@ -100,3 +102,30 @@ const filterPokemons = (pokemons: EventPokemon[], userPokes: UserEventPokemon[],
 
     return pokemons.filter(poke => filtersStrategies.every(strategy => strategy(poke)));
 }
+
+export const emptyCommons = () => ({
+    pokemons: [],
+});
+
+export const newEventPokemon = (pokemon: Pokemon) => ({
+    id: pokemon.id.toString(),
+    description: '',
+    pokemon,
+})
+
+export const newBiome = () => ({
+    name: '',
+    schedules: [],
+    pokemons: []
+})
+
+export const emptyRaid = () => ({
+    level: null,
+    schedules: [],
+    pokemons: []
+})
+
+export const emptyEgg = () => ({
+    km: null,
+    pokemons: []
+})

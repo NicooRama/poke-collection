@@ -38,4 +38,5 @@ export const EventChecklistSchema = new Schema({
     commons: CommonSchema,
     unowns: CommonSchema,
 });
+
 export const EventChecklistModel = model<EventChecklist & Document>('EventChecklist', EventChecklistSchema, 'eventChecklists');

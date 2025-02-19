@@ -1,3 +1,4 @@
+import { StrUtils } from "@consus/js-utils";
 import {Pokemon} from "../collections/collection.interface";
 import {PokemonFigure} from "../groups/group.interface";
 
@@ -6,4 +7,8 @@ export const getPokemonImage = (pokemon: PokemonFigure | Pokemon, variant = 'nor
         return pokemon.image[variant]
     }
     return pokemon.image
+}
+
+export const formatName = (name: string) => {
+    return StrUtils.firstCapitalize(name.replaceAll('-', ' '))
 }

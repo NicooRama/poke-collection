@@ -2,7 +2,7 @@ import React from 'react';
 
 
 import styled, {css} from 'styled-components';
-import {getPokemonImage} from "../../../../pokes/pokemon.utils";
+import {formatName, getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
 import {PokemonPvpInfo, PokemonWithPvpInfo} from "../../pvpInfo.interface";
 import {PokemonId} from "../../../../pokes/components/PokemonCard/PokemonIdText";
@@ -32,10 +32,6 @@ const PokemonName = styled(Text).attrs({size: 'sm'})`
 export interface PokemonWithPvpInfoCardProps {
     pokemon: PokemonWithPvpInfo;
     "data-testid"?: string;
-}
-
-const formatName = (name: string) => {
-    return StrUtils.firstCapitalize(name.replaceAll('-', ' '))
 }
 
 const PokemonHeader = styled.div`

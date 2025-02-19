@@ -39,14 +39,14 @@ export const EventChecklistPage = () => {
     const [userEventChecklist, loadingUserChecklist] = useUserEventChecklist(eventChecklist?.key);
     const [updateUserEventPokemon, updating] = useUpdateUserPokemonEventChecklist(eventChecklist?.key);
     const filters = useQueryParams();
-    const [filteredEventChecklist,setFilteredEventChecklist] = useState(eventChecklist);
+    const [filteredEventChecklist, setFilteredEventChecklist] = useState(eventChecklist);
 
     useEffect(() => {
         setFilteredEventChecklist(eventChecklist);
     }, [eventChecklist]);
 
     useEffect(() => {
-        if(!filteredEventChecklist) {
+        if (!filteredEventChecklist) {
             return;
         }
         setFilteredEventChecklist(filterEventChecklist(eventChecklist, userEventChecklist?.pokemons || [], pokes, filters));
@@ -60,13 +60,13 @@ export const EventChecklistPage = () => {
     }
 
     return (<Container>
-        <SkeletonLoader loading={loadingChecklist || loadingPokes} skeleton={<Loader />}>
+        <SkeletonLoader loading={loadingChecklist || loadingPokes} skeleton={<Loader/>}>
             {
                 eventChecklist && filteredEventChecklist && <Content>
-                <FiltersContainer>
-                    <PokemonFilterName/>
-                    <StatusFilter />
-                </FiltersContainer>
+                    <FiltersContainer>
+                        <PokemonFilterName/>
+                        <StatusFilter/>
+                    </FiltersContainer>
                     <Text size={'xlg'}>{eventChecklist.name}</Text>
                     <EventPokemonsSection pokemonsSection={filteredEventChecklist.biomes}
                                           title={"Biomas"}
@@ -88,11 +88,14 @@ export const EventChecklistPage = () => {
                                           type={'egg'}
                                           {...commonSectionProps}
                     />
-                    <EventPokemonsSection pokemonsSection={[filteredEventChecklist.unowns]}
-                                          title={"Unowns"}
-                                          type={'unown'}
-                                          {...commonSectionProps}
-                    />
+                    {
+                        filteredEventChecklist.unowns?.pokemons?.length > 0 &&
+                        <EventPokemonsSection pokemonsSection={[filteredEventChecklist.unowns]}
+                                              title={"Unowns"}
+                                              type={'unown'}
+                                              {...commonSectionProps}
+                        />
+                    }
                 </Content>
             }
         </SkeletonLoader>

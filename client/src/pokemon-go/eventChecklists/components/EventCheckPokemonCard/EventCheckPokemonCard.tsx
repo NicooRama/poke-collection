@@ -87,7 +87,6 @@ export const EventCheckPokemonCard = ({
         if (currentStatus === 'shipped') updatedStatus = 'pending';
 
         setUpdating(true);
-        console.log(userPokemon)
         onUpdateUserPoke({...userPokemon, status: updatedStatus}).finally(() => {
             setUpdating(false);
         });

@@ -39,7 +39,7 @@ const Content = styled.div`
 `
 
 export interface EventPokemonsSectionProps {
-    pokes: {[id: number]: Pokemon};
+    pokes: { [id: number]: Pokemon };
     userPokes: UserEventPokemon[];
     pokemonsSection: {
         schedules?: [[string, string]],
@@ -60,13 +60,16 @@ export const EventPokemonsSection = ({
                                          type,
                                          onUpdateUserPoke,
                                          loadingUserPoke,
-}: EventPokemonsSectionProps) => {
-    const [collapse,setCollapse] = useState(false);
+                                     }: EventPokemonsSectionProps) => {
+    const [collapse, setCollapse] = useState(false);
 
-
+    if (pokemonsSection.length === 0) {
+        return null;
+    }
 
     return (<>
-        <Collapse title={title} titleProps={{size: 'lg', weight:'regular'}} open={collapse} onToggle={()=>setCollapse(!collapse)}>
+        <Collapse title={title} titleProps={{size: 'lg', weight: 'regular'}} open={collapse}
+                  onToggle={() => setCollapse(!collapse)}>
             <Content>
                 <Divider/>
                 {pokemonsSection.length > 0 && <SectionContainer>

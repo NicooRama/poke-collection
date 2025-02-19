@@ -26,7 +26,7 @@ export const useSaveEventChecklist = (): [(values: any) => Promise<AxiosResponse
         onSuccess: async (res) => {
             const eventChecklist = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/go/event-checklist/${ eventChecklist._id}`);
+            history.push(`/go/event-checklist/${eventChecklist._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;

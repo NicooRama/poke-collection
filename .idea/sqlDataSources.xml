@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DdlMappings">
+    <mapping uuid="6f2546c9-0523-42ad-bcd1-b4ce820ef1f2" name="Atlas Mapping">
+      <data-sources db="e3cb8015-e536-413f-94a2-77b87dd86909" ddl="2cab4262-18a8-42bf-b74b-bafa8eabc226" />
+      <scope>
+        <node kind="schema" qname="poke-collection-local" />
+      </scope>
+    </mapping>
+  </component>
+</project>

@@ -47,8 +47,6 @@ userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedReques
         }
     });
 
-    console.log(pokemon);
-
     try {
         // Actualizar el Pokémon si ya existe
         const updateResult = await UserEventChecklistModel.updateOne(

@@ -9,6 +9,11 @@ import {Pokemon, PokemonGroup} from "../collections/collection.interface";
 const key = 'collections';
 const pokesByIdsKey = 'pokemons';
 
+export const useAllPokemons = () => {
+    const {data, isLoading} = useQuery([pokesByIdsKey, 'all'], () => getPokemons());
+    return [data, isLoading]
+}
+
 export const usePokesByIds = (ids: string[]): [{[id: number]: Pokemon}, boolean] => {
     const filters: any = deleteUndefinedProps({
         id: ids.join('|') || undefined,
