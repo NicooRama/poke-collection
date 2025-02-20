@@ -37,13 +37,13 @@ userEventChecklistController.find = async (req: LoggedRequest & MongoRequest & U
 
 userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     const userId = req.user._id;
-    const {eventChecklist} = req.params;
+    const { eventChecklist } = req.params;
     const pokemon = req.body;
 
     const $set = {};
     ['quantity', 'status', 'desiredQuantity'].forEach(property => {
-        if (pokemon[property]) {
-            $set[`pokemons.$.${property}`] = pokemon[property];
+        if (pokemon[property] !== undefined) {
+            $set[`pokemons.$[elem].${property}`] = pokemon[property];
         }
     });
 
@@ -53,11 +53,12 @@ userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedReques
             {
                 userId,
                 eventChecklist,
-                'pokemons.id': pokemon.id,
-                'pokemons.description': { $regex: new RegExp(`^${pokemon.description.replace('(', '\\(').replace(')','\\)')}$`, 'i') },
             },
             {
                 $set,
+            },
+            {
+                arrayFilters: [{ 'elem.id': pokemon.id, 'elem.description': { $regex: new RegExp(`^${pokemon.description.replace('(', '\\(').replace(')','\\)')}$`, 'i') } }]
             }
         );
 
@@ -74,8 +75,8 @@ userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedReques
                     },
                 }
             );
-
         }
+
         res.json(success(userEventChecklistMessages.UPDATED_SUCCESSFULLY, eventChecklist));
     } catch (error) {
         console.error('Error upserting Pokémon:', error);
