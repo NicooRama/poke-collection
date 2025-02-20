@@ -62,7 +62,7 @@ userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedReques
             }
         );
 
-        if (updateResult.matchedCount === 0) {
+        if (updateResult.modifiedCount === 0) {
             // Si no se encontró, insertar el nuevo Pokémon
             await UserEventChecklistModel.updateOne(
                 {
