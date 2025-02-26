@@ -58,6 +58,7 @@ const featureHourBonus = ['exp', 'evolution', 'stardust', 'candy'];
 // const hours = generateHours();
 
 export const MonthEventForm = ({
+    //@ts-ignore
                                    monthEvent,
                                    pokemons,
                                    onSubmit,
