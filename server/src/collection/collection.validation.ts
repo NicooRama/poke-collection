@@ -8,6 +8,7 @@ export const collectionValidationSchema = Joi.object({
     generation: Joi.number().required(),
     pokemons: Joi.array(),
     variants: Joi.array().items(Joi.object({
+        _id: Joi.string(),
         type: Joi.string().required(),
         name: Joi.string().required(),
         description: Joi.string().allow('')

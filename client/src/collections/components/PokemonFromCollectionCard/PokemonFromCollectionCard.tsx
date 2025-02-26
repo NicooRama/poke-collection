@@ -30,7 +30,9 @@ const QuantityText = styled(Text).attrs({size: 'xs', weight: 'semiBold'})`
 const VariantsContainer = styled.div`
     position: absolute;
     display: flex;
-    justify-content: space-between;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: wrap;
     bottom: 4px;
     width: 90%;
     left: 0;
@@ -43,6 +45,7 @@ export interface PokemonFromCollectionCardProps {
     pokemon: Pokemon;
     pokemonCollected: PokemonFromCollection;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
+    variantToShow?: CollectionVariant;
     variants?: CollectionVariant[];
     "data-testid"?: string;
 
@@ -53,6 +56,7 @@ export const PokemonFromCollectionCard = ({
                                               pokemon,
                                               pokemonCollected,
                                               onVariantChange,
+                                              variantToShow,
                                               onRightClick,
                                               variants = [],
                                               ...props
@@ -67,20 +71,32 @@ export const PokemonFromCollectionCard = ({
         onVariantChange(pokemonCollected, status, variant);
     }
 
+    const status = () => {
+        if(!variantToShow) {
+            return pokemonCollected?.status || 'pending';
+        }
+        if(pokemonCollected?.variants) {
+            return pokemonCollected.variants[variantToShow.type] || 'pending';
+        }
+        return 'pending';
+    }
+
     return (<Container onContextMenu={handleRightClick}>
         {pokemonCollected?.quantity > 0 && <QuantityText>{pokemonCollected?.quantity}</QuantityText>}
-        <PokemonCard pokemon={{...pokemon, status: pokemonCollected?.status || 'pending'}}
+        <PokemonCard pokemon={{...pokemon, status: status()}}
                      {...props}/>
-        <VariantsContainer>
-            {
-                variants.map((variant) => {
-                    return <VariantIcon variant={variant}
-                                        key={variant.type}
-                                        status={pokemonCollected.variants ?  pokemonCollected.variants[variant.type]: 'pending'}
-                                        onClick={handleVariantClick}
-                    />
-                })
-            }
-        </VariantsContainer>
+        {
+            !variantToShow && <VariantsContainer>
+                {
+                    variants.map((variant) => {
+                        return <VariantIcon variant={variant}
+                                            key={variant.type}
+                                            status={pokemonCollected.variants ? pokemonCollected.variants[variant.type] : 'pending'}
+                                            onClick={handleVariantClick}
+                        />
+                    })
+                }
+            </VariantsContainer>
+        }
     </Container>)
 };

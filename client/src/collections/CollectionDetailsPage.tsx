@@ -22,12 +22,22 @@ import {CollectionUtilitiesModal} from "./components/CollectionUtilitiesModal/Co
 import {PokemonCardsSection} from "../pokes/components/PokemonCardsSection/PokemonCardsSection";
 import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
 import {useStickyActive} from "../shared/hooks/useStickyActive";
+import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPanel";
 
 const Content = styled.div`
     display: flex;
     gap: 16px;
     flex-direction: column;
     position: relative;
+`
+
+const StyledViewVariantsPanel = styled(ViewVariantsPanel)`
+    ${mobileMediaQuery} {
+        display: none;
+    }
+    position: absolute;
+    left: -90px;
+    top: 58px;
 `
 
 const StyledOrderTypeButton = styled(OrderTypeButton)`
@@ -85,8 +95,8 @@ export const CollectionDetailsPage = () => {
     const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
     const {variant: variantParam, status} = useQueryParams<{ variant: PokemonVariant }>();
     const variant = variantParam || 'normal';
-
     const [isGroupView, setIsGroupView] = useState(true);
+    const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
 
     const showUtilitiesButton = !!variant;
 
@@ -102,6 +112,13 @@ export const CollectionDetailsPage = () => {
     }
 
     const handlePokemonRightClick = async (pokemon: PokemonFromCollection) => {
+        if(!showVariantSelected) {
+            return await updatePokemonAsOwned(pokemon);
+        }
+        return await handleVariantChange(pokemon, 'owned', showVariantSelected);
+    }
+
+    const updatePokemonAsOwned = async (pokemon: PokemonFromCollection) => {
         const updatedPokemon = {
             ...pokemon,
             status: 'owned' as Status
@@ -149,6 +166,10 @@ export const CollectionDetailsPage = () => {
             }
         }
     }, [inView, isGroupView]);
+
+    useEffect(() => {
+        console.log(showVariantSelected)
+    }, [showVariantSelected]);
 
     if (!collection) return <div></div>;
 
@@ -199,6 +220,7 @@ export const CollectionDetailsPage = () => {
                                     variant={variant}
         />
         <Content>
+            <StyledViewVariantsPanel variants={collection.variants} onVariantChange={setShowVariantSelected}/>
             <GridContainer columns={'1fr auto'}
                            align={'center'}
                            mobile={{columns: 1}}>
@@ -222,6 +244,7 @@ export const CollectionDetailsPage = () => {
                                                    onPokemonClick={handlePokemonClick}
                                                    onPokemonRightClick={handlePokemonRightClick}
                                                    variant={variant}
+                                                   variantToShow={showVariantSelected}
                                                    variants={collection.variants}
                                                    fetching={fetchingEvolutionChains}
                                                    onVariantChange={handleVariantChange}
@@ -231,6 +254,7 @@ export const CollectionDetailsPage = () => {
                                          onPokemonClick={handlePokemonClick}
                                          onPokemonRightClick={handlePokemonRightClick}
                                          variant={variant}
+                                         variantToShow={showVariantSelected}
                                          variants={collection.variants}
                                          fetching={fetchingPokedex}
                                          onVariantChange={handleVariantChange}

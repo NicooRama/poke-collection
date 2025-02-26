@@ -5,7 +5,7 @@ import {Status} from "../../../groups/group.interface";
 import {statusColorMap} from "../../../home/pokemon.utils";
 import {ThemeColorIndex} from "@consus/react-ui";
 import { getIn } from 'formik';
-import {variantIconMap} from "../../collection.utils";
+import {getNextStatus, variantIconMap} from "../../collection.utils";
 
 const Container = styled.div<{color: string}>`
     display: flex;
@@ -39,12 +39,7 @@ export interface VariantIconProps {
 
 export const VariantIcon = ({variant, onClick, status = 'pending', ...props}: VariantIconProps) => {
     const handleStatusChange = () => {
-        let updatedStatus: Status = 'pending';
-        if(!status || status === 'pending') updatedStatus = 'owned';
-        if(status === 'owned') updatedStatus = 'shipped';
-        if(status === 'shipped') updatedStatus = 'pending';
-
-        onClick(updatedStatus, variant);
+        onClick(getNextStatus(status), variant);
     }
 
     return (<Container data-testid={"variant-icon"}

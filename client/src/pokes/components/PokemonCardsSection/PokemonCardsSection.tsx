@@ -24,7 +24,8 @@ export interface PokemonCardsSectionProps {
     onPokemonClick: (pokemon: Pokemon) => void;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     onPokemonRightClick: (pokemon: PokemonFromCollection) => Promise<void>;
-    variant: string;
+    variant: string; //normal or shiny
+    variantToShow?: CollectionVariant;
     variants: CollectionVariant[];
     fetching: boolean;
     loading: boolean;
@@ -38,6 +39,7 @@ export const PokemonCardsSection = ({
                                         onPokemonRightClick,
                                         onVariantChange,
                                         variant,
+                                        variantToShow,
                                         variants,
                                         fetching,
                                         loading,
@@ -58,6 +60,7 @@ export const PokemonCardsSection = ({
                                                    onVariantChange={onVariantChange}
                                                    imageVariant={variant}
                                                    variants={variants}
+                                                   variantToShow={variantToShow}
                         />
                     ))
                 ))
