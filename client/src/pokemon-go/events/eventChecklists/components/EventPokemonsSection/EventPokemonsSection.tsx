@@ -80,7 +80,7 @@ export const EventPokemonsSection = ({
 
                             return (<Card>
                                 <FlexContainer direction={'column'} gap={'sm'}>
-                                    {sectionName || hasSchedules && <PokemonSectionHeader>
+                                    {(sectionName || hasSchedules) && <PokemonSectionHeader>
                                         <Text size={'sm'} weight={'semiBold'}>{sectionName}</Text>
                                         {hasSchedules && <TagList items={section.schedules} render={scheduleToString}/>}
                                     </PokemonSectionHeader>}
