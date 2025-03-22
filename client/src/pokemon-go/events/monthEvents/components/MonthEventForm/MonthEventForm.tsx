@@ -159,7 +159,7 @@ export const MonthEventForm = ({
             enableReinitialize={false}
             onSubmit={handleSubmit}
         >
-            {({ values, errors }) => <>
+            {({}) => <>
             <InnerForm pokemons={pokemons} />
             {/* {JSON.stringify(values)} */}
             {/* {JSON.stringify(errors)} */}

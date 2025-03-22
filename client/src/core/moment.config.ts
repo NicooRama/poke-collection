@@ -16,13 +16,13 @@ moment.locale('es', {
         LLLL: 'dddd, D [de] MMMM [de] YYYY [a las] HH:mm',
     },
     meridiemParse: /am|pm/,
-    meridiemHour: function (hour: number, minute: number) {
+    meridiemHour: function (hour: number, _: number) {
         if (hour < 12) {
             return hour === 0 ? 12 : hour;
         }
         return hour - 12;
     },
-    meridiem: function (hour: number, minute: number) {
+    meridiem: function (hour: number, _: number) {
         if (hour < 12) {
             return 'am';
         }

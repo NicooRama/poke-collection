@@ -36,7 +36,7 @@ const calculateFemalePosition = (pokemon: Pokemon) => {
     if(pokemon.position === 'first') {
         return 'middle';
     }
-    if(pokemon.position === 'unique' ||pokemon.position === 'last') {
+    if(pokemon.position === 'unique' || pokemon.position === 'last') {
         return 'last';
     }
     return 'middle';

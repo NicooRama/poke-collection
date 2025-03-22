@@ -1,17 +1,16 @@
 import { Checkbox } from '@consus/react-ui';
 
-import styled from 'styled-components';
-import { useHasFemaleVariant } from '../../../groups/group.hooks';
-import { queryParamsObjectToString } from '../../../utils/router.utils';
 import { useHistory } from "react-router-dom";
 import { useQueryParams } from '../../../core/router.hooks';
+import { useHasFemaleVariant } from '../../../groups/group.hooks';
+import { queryParamsObjectToString } from '../../../utils/router.utils';
 
 
 export interface GenderFilterProps {
     "data-testid"?: string;
 }
 
-export const GenderFilter = ({...props}:GenderFilterProps) => {
+export const GenderFilter = ({}:GenderFilterProps) => {
     const hasFemaleVariant = useHasFemaleVariant();
     const queryParams = useQueryParams();
     const history = useHistory();
