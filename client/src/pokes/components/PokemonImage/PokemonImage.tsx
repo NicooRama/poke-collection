@@ -10,11 +10,11 @@ type Size = 'small' | 'medium';
 interface Props {
     src: string;
     alt: string;
-    size?: Size;
+    size?: Size | number;
 }
 
-const sizeCss = (size: Size) =>{
-    const sizePx = size === 'medium' ? '85px' : '60px';
+const sizeCss = (size: Size | number) =>{
+    const sizePx = typeof size === 'number' ? `${size}px` : size === 'medium' ? '85px' : '60px';
 
     return  css`
         height: ${sizePx};
@@ -29,20 +29,20 @@ const sizeCss = (size: Size) =>{
     `
 }
 
-const LoadingImage = styled.img<{size: Size}>`
+const LoadingImage = styled.img<{size: Size | number}>`
   display: flex;
   margin: 0 auto;
   filter: brightness(3) grayscale(1);
   ${({size}) => sizeCss(size)};
 `
 
-const PokeImage = styled.img<{size : Size,loaded: boolean}>`
+const PokeImage = styled.img<{size : Size | number,loaded: boolean}>`
   ${({size}) => sizeCss(size)};
   display: ${({loaded}) => loaded ? 'flex' : 'none'};
   margin: 0 auto;
 `
 
-export const PokemonImage = ({src, alt, size = 'medium'}: Props) => {
+export const PokemonImage = ({src, alt, size = 'medium', ...props}: Props) => {
     const [loaded, setLoaded] = useState(false);
 
     const handleImageLoad = () => {
@@ -50,13 +50,14 @@ export const PokemonImage = ({src, alt, size = 'medium'}: Props) => {
     };
 
     return (<>
-        {!loaded && <LoadingImage src={loadingImg} size={size} alt="Cargando pokemon..." />}
+        {!loaded && <LoadingImage src={loadingImg} size={size} alt="Cargando pokemon..." {...props}/>}
         <PokeImage
             src={src}
             alt={alt}
             size={size}
             onLoad={handleImageLoad}
             loaded={loaded}
+            {...props}
         />
     </>)
 };

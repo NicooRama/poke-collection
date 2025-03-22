@@ -11,6 +11,7 @@ import {PokeCollectionSidebar} from "./core/PokeCollectionSidebar";
 import {QueryClient, QueryClientProvider} from 'react-query';
 import {ErrorBoundary} from 'react-error-boundary';
 import {ErrorPage} from "@consus/react-ui";
+import "./core/moment.config";
 
 const queryClient = new QueryClient({
     defaultOptions: {

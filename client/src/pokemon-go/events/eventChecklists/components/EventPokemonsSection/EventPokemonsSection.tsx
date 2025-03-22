@@ -8,6 +8,7 @@ import {EventPokemon} from "../../eventChecklist.interface";
 import {Pokemon} from "../../../../../collections/collection.interface";
 import {UserEventPokemon} from "../../userEventChecklist.interface";
 import {EventCheckPokemonCard} from "../../../components/EventCheckPokemonCard/EventCheckPokemonCard";
+import { PokemonCardsContainer } from '../../../../shared/components/styled';
 
 const SectionContainer = styled.div`
     display: flex;
@@ -20,14 +21,6 @@ const PokemonSectionHeader = styled.div`
     align-items: center;
     gap: ${({theme}: any) => theme.spacing.sm}px;
     justify-content: space-between;
-`
-
-const PokemonCardsContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
 `
 
 const Content = styled.div`

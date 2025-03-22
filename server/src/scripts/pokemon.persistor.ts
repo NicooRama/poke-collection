@@ -17,6 +17,7 @@ const persistPokemon = async (id: number) => {
     try {
         pokemonFamily = await getPokemonFamilyInfo(id);
     } catch (e) {
+        console.log(e);
         console.log(`Error found looking for family pokemon ${[id]}`);
         return;
     }
@@ -47,7 +48,7 @@ const main = async () => {
     ids.shift();
     console.log("Looking for pokemons data");
 
-    for(let i=0; i<ids.length; i++) {
+    for(let i=1060; i<ids.length; i++) {
         const id = ids[i];
         await persistPokemon(id);
         await sleep(0.5);
@@ -60,4 +61,4 @@ const persistOnlyOnePokemon = async (id: number) => {
 }
 
 main();
-// persistOnlyOnePokemon(487)
+// persistOnlyOnePokemon(201)

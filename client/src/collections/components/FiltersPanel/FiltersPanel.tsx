@@ -6,6 +6,7 @@ import {cssHorizontalScroll, mobileMediaQuery} from "@consus/react-ui";
 import styled from "styled-components";
 import {ObservationFilter} from "../ObservationFilter/ObservationFilter";
 import {VariantFilter} from "../VariantFilter/VariantFilter";
+import { GenderFilter } from '../GenderFilter/GenderFilter';
 
 export const Content = styled.div`
     display: grid;
@@ -53,7 +54,10 @@ export const FiltersPanel = ({collection, className = ''}) => {
             </FiltersHeader>
             <StatusFilter/>
         </Content>
-        <ObservationFilter/>
+        <Content>
+            <ObservationFilter/>
+            <GenderFilter/>
+        </Content>
         <VariantFilters>
             {
                 collection.variants.map((variant) => {

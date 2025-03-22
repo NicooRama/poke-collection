@@ -223,6 +223,10 @@ const getNormalizedQuery = (query) => {
         })
     });
 
+    if(normalizedQuery.hasFemaleVariant) {
+        normalizedQuery.hasFemaleVariant = true;
+    }
+
     return normalizedQuery;
 }
 

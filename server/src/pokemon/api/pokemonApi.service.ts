@@ -36,6 +36,34 @@ const buildEvolutionFamilyIds = (evolutionChain, family: number[]) => {
     return family;
 }
 
+const parsePokemonForm = (form: any) => {
+    return ({
+        name: form.name,
+        url: form.url,
+    });
+}
+
+const getPokemonsToPersist = (pokemon: any, specie: any, evolutionChainId: number): Pokemon => {
+    const pokemonData: Pokemon = {
+        id: pokemon.id,
+        number: pokemon.id,
+        name: pokemon.name,
+        specieId: specie.id,
+        evolutionChainId,
+        generation: getIdFromUrl(specie.generation.url),
+        image: {
+            normal: pokemon.sprites.other['official-artwork'].front_default,
+            shiny: (pokemon.sprites.other['official-artwork'] as any).front_shiny,
+        },
+        region: getRegionFromVariety(pokemon) || 'original', //TODO: ver bien
+        gender: 'male',
+        hasFemaleVariant: !!pokemon.sprites.front_female,
+        forms: pokemon.forms.map(parsePokemonForm),
+    }
+
+    return pokemonData;
+}
+
 export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
     const specie = await getSpecie(id);
     const evolutionChainId = getIdFromUrl(specie.evolution_chain.url);
@@ -58,40 +86,14 @@ export const getPokemonFamilyInfo = async (id: number): Promise<Pokemon[]> => {
         const pokemon = pokemons[i];
         const specie = species[i];
         const evolutionChainId = getIdFromUrl(specie.evolution_chain.url);
-        const specieId = specie.id;
-        const pokemonData: Pokemon = {
-            id: pokemon.id,
-            number: pokemon.id,
-            name: pokemon.name,
-            specieId,
-            evolutionChainId,
-            generation: getIdFromUrl(specie.generation.url),
-            image: {
-                normal: pokemon.sprites.other['official-artwork'].front_default,
-                shiny: (pokemon.sprites.other['official-artwork'] as any).front_shiny,
-            },
-            region: 'original',
-        };
-        pokemonFamily.push(pokemonData);
+        pokemonFamily.push(getPokemonsToPersist(pokemon, specie, evolutionChainId));
+
         if (hasOtherVarieties(specie)) {
             const varieties = specie.varieties.filter((variety) => variety.is_default === false);
             for (const variety of varieties) {
                 const {url} = variety.pokemon;
                 const varietyPokemon = await getPokemon(getIdFromUrl(url));
-                const regionPokemonData: Pokemon = {
-                    id: varietyPokemon.id,
-                    number: varietyPokemon.id,
-                    name: varietyPokemon.name,
-                    specieId: specieId,
-                    evolutionChainId: evolutionChainId,
-                    generation: getIdFromUrl(specie.generation.url),
-                    image: {
-                        normal: varietyPokemon.sprites.other['official-artwork'].front_default,
-                        shiny: (varietyPokemon.sprites.other['official-artwork'] as any).front_shiny,
-                    },
-                    region: getRegionFromVariety(variety) || 'original',
-                };
-                pokemonFamily.push(regionPokemonData);
+                pokemonFamily.push(getPokemonsToPersist(varietyPokemon, specie, evolutionChainId));
             }
         }
     }
@@ -112,6 +114,7 @@ const getRegionVarieties = (specie: any, region: string): any[] => {
 }
 
 const getRegionFromVariety = (variety: any): string => {
+    if(!variety || !variety.pokemon) return null;
     return regionTypes.find((region) => variety.pokemon.name.includes(`-${region}`));
 }
 

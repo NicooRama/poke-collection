@@ -111,6 +111,8 @@ export const newEventPokemon = (pokemon: Pokemon) => ({
     id: pokemon.id.toString(),
     description: '',
     pokemon,
+    shinyAvailable: true,
+    shinyBoost: false
 })
 
 export const newBiome = () => ({

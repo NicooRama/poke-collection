@@ -159,6 +159,11 @@ export const useSearchedObservation = () => {
     return (useQueryParamValue('observations') as string)?.replace('contains:', '') || '';
 }
 
+export const useHasFemaleVariant = () => {
+    const value = (useQueryParamValue('hasFemaleVariant') as string) || '';
+    return value.toLowerCase() === 'true';
+}
+
 export const useFiltersSelected = () => (
     {
         status: useQueryParamValue('status'),

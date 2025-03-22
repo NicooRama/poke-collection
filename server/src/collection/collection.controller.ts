@@ -24,7 +24,9 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
         variants = {},
         quantity,
         observations,
-        status} = req.body as PokemonFromCollection;
+        status,
+        gender
+    } = req.body as PokemonFromCollection;
 
     pokemonFromCollectionLogging.create.start(req);
 
@@ -36,6 +38,7 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
         userId,
         region,
         variant,
+        gender,
     }
 
     const update = {
@@ -44,7 +47,8 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
             variants,
             quantity,
             observations,
-            status
+            status,
+            gender
         }
     }
 

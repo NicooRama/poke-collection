@@ -112,6 +112,7 @@ export const CollectionDetailsPage = () => {
     }
 
     const handlePokemonRightClick = async (pokemon: PokemonFromCollection) => {
+        console.log(pokemon);
         if(!showVariantSelected) {
             return await updatePokemonAsOwned(pokemon);
         }
@@ -189,8 +190,9 @@ export const CollectionDetailsPage = () => {
             quantity: 0,
             observations: [],
             status: '' as Status,
+            gender: 'male'
         }
-        const pokeCollected = pokesCollected.get(`${foundPokemon.id}-${foundPokemon.region}-${variant}`);
+        const pokeCollected = pokesCollected.get(`${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}`);
         if (pokeCollected) return pokeCollected;
         return {
             _id: undefined as unknown as string,
@@ -203,6 +205,7 @@ export const CollectionDetailsPage = () => {
             quantity: 0,
             observations: [],
             status: '' as Status,
+            gender: foundPokemon.gender
         }
     }
 

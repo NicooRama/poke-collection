@@ -1,7 +1,7 @@
 import {Document, model, Schema} from 'mongoose';
 
 export const PokemonSchema = new Schema({
-    id: Number,
+    id: String,
     number: Number,
     name: String,
     specieId: Number,
@@ -10,8 +10,15 @@ export const PokemonSchema = new Schema({
     image: {
         normal: String,
         shiny: String,
+        normalFemale: String,
+        shinyFemale: String,
     },
     region: String,
+    gender: String,
+    form: {
+        name: String,
+        url: String,
+    },
 }, {strict: false});
 
 export const PokemonModel  = model<any & Document>('Pokemon', PokemonSchema, 'pokes');

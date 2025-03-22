@@ -12,21 +12,24 @@ interface Props {
 
 export const MonthEventFormPage = ({editMode = false}: Props) => {
     const {id} = useParams<{id: string}>();
-    const [monthEvent, isLoading] = useMonthEvent(id);
+    const [monthEvent, loadingMonthEvent] = useMonthEvent(id);
     const [saveMonthEvent] = useSaveMonthEvent();
     const [updateMonthEvent] = useUpdateMonthEvent();
-    const [pokemons, loading] = useAllPokemons();
+    const [pokemons, loadingPokemons] = useAllPokemons();
 
     const handleSubmit = async (values: any) => {
         if(editMode) {
-            await updateMonthEvent(values);
+            await updateMonthEvent({_id: monthEvent._id, ...values});
         } else {
             await saveMonthEvent(values);
         }
     }
 
+    const loading = loadingMonthEvent || loadingPokemons;
+    console.log(pokemons)
+
     return (<Container>
-        <SkeletonLoader loading={isLoading} skeleton={<MonthEventFormSkeleton />}>
+        <SkeletonLoader loading={loading} skeleton={<MonthEventFormSkeleton />}>
             <MonthEventForm pokemons={pokemons}
                             monthEvent={editMode ? monthEvent : undefined}
                             onSubmit={handleSubmit}/>

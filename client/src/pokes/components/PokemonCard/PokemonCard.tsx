@@ -10,7 +10,7 @@ import {PokemonImage} from "../PokemonImage/PokemonImage";
 import {getPokemonImage} from "../../pokemon.utils";
 import {PokemonId} from "./PokemonIdText";
 import {PokemonCardContainer} from "./PokemonCardContainer";
-
+import FemaleIcon from '../../../../public/assets/go/variants/female.png';
 
 export interface PokemonCardProps {
     pokemon: PokemonFigure | Pokemon;
@@ -18,10 +18,19 @@ export interface PokemonCardProps {
     imageVariant?: 'normal' | 'shiny'
     children?: any;
     "data-testid"?: string;
+    female?: boolean;
     [props: string]: any;
 }
 
-export const PokemonCard = ({children, pokemon, size = 'medium', variants, imageVariant = 'normal', ...props}:PokemonCardProps) => {
+const FemaleImg = styled.img`
+    width: 25px;
+    height: 25px;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+`;
+
+export const PokemonCard = ({children, pokemon, size = 'medium', variants, imageVariant = 'normal', female, ...props}:PokemonCardProps) => {
     return (<PokemonCardContainer data-testid={'pokemon-card'}
                        position={pokemon.position}
                        color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
@@ -31,6 +40,11 @@ export const PokemonCard = ({children, pokemon, size = 'medium', variants, image
                       alt={pokemon.name}
                       size={size}
         />
+        {
+            female && (
+                <FemaleImg src={FemaleIcon} alt="Female" />
+            )
+        }
         {
             !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }

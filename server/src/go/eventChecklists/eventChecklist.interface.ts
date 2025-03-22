@@ -2,6 +2,8 @@
 export interface EventPokemon {
     id: string;
     description: string;
+    shinyAvailable?: boolean;
+    shinyBoost?: boolean;
 }
 
 export interface Biome {

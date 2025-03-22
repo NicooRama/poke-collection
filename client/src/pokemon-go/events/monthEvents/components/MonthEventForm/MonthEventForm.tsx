@@ -1,22 +1,17 @@
-import {Form, Formik} from "formik"
-import * as Yup from 'yup';
 import {
-    FormDateInput,
     FormContainer,
-    FormInput,
-    SubmitButton,
-    FormDateTimeInput,
-    FormRadioGroup
+    FormRadioGroup,
+    SubmitButton
 } from "@consus/react-forms";
-import {MonthEvent} from "../../monthEvent.interface";
-import {EventPokemon} from "../../../eventChecklists/eventChecklist.interface";
-import {EventChecklistFormSection} from "../../../components/EventChecklistFormSection/EventChecklistFormSection";
-import {emptyRaid} from "../../../eventChecklists/eventChecklist.utils";
-import {EventPokemonsForm} from "../../../components/EventPokemonsForm/EventPokemonsForm";
-import {emptyLegendaryHour, renderFeaturedHourBonus} from "../../monthEvent.utils";
-import {FlexContainer, GridContainer} from '@consus/react-ui';
-import {Pokemon} from "../../../../../collections/collection.interface";
-import styled from "styled-components";
+import { Form, Formik, useFormikContext } from "formik";
+import moment from "moment";
+import * as Yup from 'yup';
+import { Pokemon } from "../../../../../collections/collection.interface";
+import { MonthEvent } from "../../monthEvent.interface";
+import { EventBonusType, EventCommunityType, EventType, eventTypes } from "../../monthEvent.types";
+import { getMonthEventHandler, renderEventType } from "../../monthEvent.utils";
+import { LegendaryHourForm } from "../LegendaryHourForm/LegendaryHourForm";
+import { mapEventPokemon, mapEventPokemons } from "../../../event.utils";
 
 interface MonthEventFormProps {
     monthEvent?: MonthEvent,
@@ -24,46 +19,129 @@ interface MonthEventFormProps {
     onSubmit: (values: any) => Promise<void>;
 }
 
-// const FormContainer = styled.div`
-//     display: flex;
-//     flex-direction: column;
-//     grid-gap: ${({theme}: any) => theme.spacing.md}px;
-//     `
-
-const SectionContent = styled(FlexContainer)`
-`
+const eventPokemonSchema = Yup.object().shape({
+    id: Yup.string().required(),
+    description: Yup.string(),
+    shinyAvailable: Yup.boolean(),
+    shinyBoost: Yup.boolean(),
+});
 
 const validationSchema = () => Yup.object().shape({
-    key: Yup.string().required(),
-    date: Yup.date().required(),
+    name: Yup.string(),
+    startDate: Yup.date().required(),
+    endDate: Yup.date().required(),
+    type: Yup.string().required().oneOf(eventTypes),
+    pokemons: Yup.array().of(eventPokemonSchema),
+    communityType: Yup.string().oneOf(Object.values(EventCommunityType)),
+    bonuses: Yup.array().of(
+        Yup.object().shape({
+            type: Yup.string().required(),
+            multiplier: Yup.number().required()
+        })
+    ),
+    fieldResearches: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+            research: Yup.string()
+        })
+    ),
+    raids: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+            level: Yup.number().integer().min(1).max(6)
+        })
+    ),
+    eggs: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+            kms: Yup.number().oneOf([2, 5, 7, 10, 12])
+        })
+    ),
+    incense: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+        })
+    ),
+    lure: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+        })
+    ),
+    wilds: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+        })
+    ),
+    snapshots: Yup.array().of(
+        Yup.object().shape({
+            pokemon: eventPokemonSchema,
+        })
+    )
 });
-const initialValues = () => ({
-    key: '',
-    featuredHours: [],
-    legendaryHours: [],
-});
 
-// export const generateHours = () => {
-//     const times: string[] = [];
-//     for (let i = 10; i < 24; i++) {
-//         times.push(`${i.toString().padStart(2, '0')}:00`)
-//     }
-//     times.push('00:00');
-//     return times;
-// }
+const initialValues = (monthEvent?: MonthEvent, pokemons: Pokemon[] = []) => {
+    const mapEventPokemonCb = mapEventPokemon(pokemons);
 
 
-const featureHourBonus = ['exp', 'evolution', 'stardust', 'candy'];
+    return {
+        name: monthEvent?.name || '',
+        startDate: monthEvent?.startDate ? new Date(monthEvent?.startDate) : moment().hour(18).minute(0).toDate(),
+        endDate: monthEvent?.endDate ? new Date(monthEvent?.endDate) : moment().hour(19).minute(0).toDate(),
+        type: monthEvent?.type || '',
+        pokemons: mapEventPokemons(monthEvent?.pokemons || [], pokemons),
+        communityType: monthEvent?.communityType || '',
+        bonuses: monthEvent?.bonuses || [],
+        fieldResearches: (monthEvent?.fieldResearches || []).map(fieldResearch => ({
+            ...fieldResearch,
+            pokemon: mapEventPokemonCb(fieldResearch.pokemon)
+        })),
+        raids: (monthEvent?.raids || []).map(raid => ({
+            ...raid,
+            pokemon: mapEventPokemonCb(raid.pokemon)
+        })),
+        eggs: (monthEvent?.eggs || []).map(egg => ({
+            ...egg,
+            pokemon: mapEventPokemonCb(egg.pokemon)
+        })),
+        incense: mapEventPokemons(monthEvent?.incense || [], pokemons),
+        lure: mapEventPokemons(monthEvent?.lure || [], pokemons),
+        wilds: mapEventPokemons(monthEvent?.wilds || [], pokemons),
+        snapshots: mapEventPokemons(monthEvent?.snapshots || [], pokemons)
+    }
+};
 
-// const hours = generateHours();
+const InnerForm = ({ pokemons }: { pokemons: Pokemon[] }) => {
+    const { values } = useFormikContext<MonthEvent>();
+    const handler = getMonthEventHandler(values.type);
+
+    return <Form>
+        <FormContainer>
+            <FormRadioGroup
+                name={`type`}
+                label="Tipo de evento"
+                options={eventTypes}
+                render={renderEventType}
+            />
+            {
+                values.type && handler && (
+                    <handler.FormComponent
+                        pokemons={pokemons}
+                    />
+                )
+            }
+            <SubmitButton>Guardar Eventos del mes</SubmitButton>
+        </FormContainer>
+    </Form>
+}
 
 export const MonthEventForm = ({
-    //@ts-ignore
-                                   monthEvent,
-                                   pokemons,
-                                   onSubmit,
-                               }: MonthEventFormProps) => {
-    const handleSubmit = async (values: any, {setSubmitting}: any) => {
+    monthEvent,
+    pokemons,
+    onSubmit,
+}: MonthEventFormProps) => {
+    const handleSubmit = async (formValues: any, { setSubmitting }: any) => {
+        const handler = getMonthEventHandler(formValues.type);
+        const values = handler.getSubmitValues(formValues);
         setSubmitting(true);
         try {
             await onSubmit(values);
@@ -74,59 +152,18 @@ export const MonthEventForm = ({
         setSubmitting(false);
     }
 
-    return <Formik
-        initialValues={initialValues()}
-        validationSchema={validationSchema()}
-        enableReinitialize={true}
-        onSubmit={handleSubmit}
-    >
-        {() => (
-            <Form>
-                <FormContainer>
-                    <FormDateInput name="month" label="Mes"
-                                   dateFormat="MMMM 'de' yyyy"
-                                   showMonthYearPicker/>
-                    <FormInput name="key" label="Key"/>
-                    <EventChecklistFormSection title={'Horas legendarias'} name={'legendaryHours'}
-                                               addDescription={"Agregar hora legendaria"}
-                                               itemGenerator={emptyLegendaryHour}
-                    >
-                        {
-                            ({index}) => (
-                                <SectionContent direction={'column'}>
-                                    <FormDateInput name={`legendaryHours.${index}.startDate`}
-                                                       label="Fecha de inicio"/>
-                                    <EventPokemonsForm name={`legendaryHours.${index}.pokemons`} pokemons={pokemons}/>
-                                </SectionContent>
-                            )
-                        }
-                    </EventChecklistFormSection>
-                    <EventChecklistFormSection title={'Horas destacadas'} name={'featureHours'}
-                                               addDescription={"Agregar hora destacada"}
-                                               itemGenerator={emptyLegendaryHour}
-                    >
-                        {
-                            ({index}) => (
-                                <SectionContent direction={'column'}>
-                                    {/*<FormDateTimeInput name={`featureHours.${index}.startDate`}*/}
-                                    {/*                   timeName={`featureHours.${index}.startDateTime`}*/}
-                                    {/*                   timeOptions={hours}*/}
-                                    {/*                   label="Fecha de inicio"/>*/}
-                                    {/*<FormDateTimeInput name={`featureHours.${index}.endDate`}*/}
-                                    {/*                   timeName={`featureHours.${index}.endDateTime`}*/}
-                                    {/*                   timeOptions={hours}*/}
-                                    {/*                   label="Fecha de fin"/>*/}
-                                    <FormRadioGroup name={`featureHours.${index}.bonusType`} label={'Bonus'}
-                                                    render={renderFeaturedHourBonus}
-                                                    options={featureHourBonus}/>
-                                    <EventPokemonsForm name={`featureHours.${index}.pokemons`} pokemons={pokemons}/>
-                                </SectionContent>
-                            )
-                        }
-                    </EventChecklistFormSection>
-                    <SubmitButton>Guardar Eventos del mes</SubmitButton>
-                </FormContainer>
-            </Form>
-        )}
-    </Formik>
-}
+    return (
+        <Formik
+            initialValues={initialValues(monthEvent, pokemons)}
+            validationSchema={validationSchema()}
+            enableReinitialize={false}
+            onSubmit={handleSubmit}
+        >
+            {({ values, errors }) => <>
+            <InnerForm pokemons={pokemons} />
+            {/* {JSON.stringify(values)} */}
+            {/* {JSON.stringify(errors)} */}
+            </>}
+        </Formik>
+    );
+};

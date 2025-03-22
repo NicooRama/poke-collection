@@ -12,6 +12,7 @@ export interface PokemonFromCollection {
     quantity: number;
     observations: string[];
     status: Status;
+    gender: 'male' | 'female';
 }
 
 export interface PokemonGroup {
@@ -29,9 +30,15 @@ export interface Pokemon {
         normal: string;
         shiny: string;
     },
+    hasFemaleVariant: boolean;
+
     region: string;
+    gender: 'male' | 'female';
+    forms: {
+        name: string;
+        url: string;
+    }[];
     position: Position;
-    //TODO: momentaneo
     status: string;
 }
 

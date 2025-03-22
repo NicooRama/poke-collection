@@ -2,6 +2,7 @@ import { StrUtils } from "@consus/js-utils";
 import {ThemeColorIndex} from "@consus/react-ui";
 import {Group, PokemonFigure, Status} from "../groups/group.interface";
 import {Pokemon} from "../collections/collection.interface";
+import { config } from "../core/config";
 
 export const createProvider = () => ({
     name: '',
@@ -63,4 +64,8 @@ export const statusStrongestColorMap: Map<string, ThemeColorIndex> = new Map([
     ['shipped', 'warn.dark'],
     ['pending', 'error.dark'],
 ]);
+
+export const getPokemonImageUrl = (id: string | number) => {
+    return `${config.pokemonImageBaseUrl}${id}.png`;
+}
 

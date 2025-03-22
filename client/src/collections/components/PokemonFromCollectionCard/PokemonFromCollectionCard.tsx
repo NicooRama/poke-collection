@@ -47,8 +47,8 @@ export interface PokemonFromCollectionCardProps {
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     variantToShow?: CollectionVariant;
     variants?: CollectionVariant[];
+    female?: boolean;
     "data-testid"?: string;
-
     [props: string]: any;
 }
 
@@ -59,6 +59,7 @@ export const PokemonFromCollectionCard = ({
                                               variantToShow,
                                               onRightClick,
                                               variants = [],
+                                              female = false,
                                               ...props
                                           }: PokemonFromCollectionCardProps) => {
     const handleRightClick = (e) => {
@@ -84,7 +85,8 @@ export const PokemonFromCollectionCard = ({
     return (<Container onContextMenu={handleRightClick}>
         {pokemonCollected?.quantity > 0 && <QuantityText>{pokemonCollected?.quantity}</QuantityText>}
         <PokemonCard pokemon={{...pokemon, status: status()}}
-                     {...props}/>
+                    female={female}
+                    {...props}/>
         {
             !variantToShow && <VariantsContainer>
                 {

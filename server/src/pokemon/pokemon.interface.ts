@@ -26,15 +26,11 @@ export interface Pokemon {
         normal: string;
         shiny: string;
     },
+    hasFemaleVariant: boolean;
     region: string;
-    // regions: {
-    //     id: number;
-    //     number: number;
-    //     specieId: number;
-    //     generation: number;
-    //     image: {
-    //         normal: string;
-    //         shiny: string;
-    //     },
-    // }[]
+    gender: 'male' | 'female';
+    forms: {
+        name: string;
+        url: string;
+    }[];
 }

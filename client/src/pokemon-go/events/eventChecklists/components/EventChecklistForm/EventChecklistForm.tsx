@@ -9,6 +9,8 @@ import React from "react";
 import {emptyCommons, emptyEgg, emptyRaid, newBiome} from "../../eventChecklist.utils";
 import {EventPokemonsForm} from "../../../components/EventPokemonsForm/EventPokemonsForm";
 import {EventChecklistFormSection} from "../../../components/EventChecklistFormSection/EventChecklistFormSection";
+import { mapEventPokemons } from "../../../event.utils";
+import { raidLevels, eggLevels } from "../../../event.utils";
 
 interface EventChecklistFormProps {
     pokemons: Pokemon[];
@@ -63,15 +65,6 @@ const validationSchema = () => Yup.object().shape({
 });
 
 
-const mapEventChecklistPokemons = (eventPokemons: EventPokemon[], pokemons: Pokemon[]) => {
-    return eventPokemons.map(eventPokemon => ({
-        id: eventPokemon.id,
-        description: eventPokemon.description,
-        //@ts-ignore
-        pokemon: pokemons.find(poke => poke.id == eventPokemon.id)
-    }));
-};
-
 const initialValues = (eventChecklist?: EventChecklist, pokemons: Pokemon[] = []) => {
     if(!eventChecklist) {
         return {
@@ -89,37 +82,35 @@ const initialValues = (eventChecklist?: EventChecklist, pokemons: Pokemon[] = []
         key: eventChecklist.key,
         name: eventChecklist.name,
         commons: {
-            pokemons: mapEventChecklistPokemons(eventChecklist.commons.pokemons, pokemons),
+            pokemons: mapEventPokemons(eventChecklist.commons.pokemons, pokemons),
         },
         biomes: eventChecklist.biomes.map(
             biome => ({
                 name: biome.name,
                 schedules: biome.schedules,
-                pokemons: mapEventChecklistPokemons(biome.pokemons, pokemons),
+                pokemons: mapEventPokemons(biome.pokemons, pokemons),
             })
         ),
         raids: eventChecklist.raids.map(
             raid => ({
                 level: raid.level,
-                pokemons: mapEventChecklistPokemons(raid.pokemons, pokemons),
+                pokemons: mapEventPokemons(raid.pokemons, pokemons),
             })
         ),
         eggs: eventChecklist.eggs.map(
             egg => ({
                 km: egg.km,
-                pokemons: mapEventChecklistPokemons(egg.pokemons, pokemons),
+                pokemons: mapEventPokemons(egg.pokemons, pokemons),
             })
         ),
         unowns: {
-            pokemons: mapEventChecklistPokemons(eventChecklist.unowns.pokemons, pokemons),
+            pokemons: mapEventPokemons(eventChecklist.unowns.pokemons, pokemons),
         },
     }
 
 
 }
 
-const raidLevels = [1,3,4,5,6];
-const eggLevels = [2,5,7,10,12];
 
 export const EventChecklistForm = ({
                                        pokemons = [],
