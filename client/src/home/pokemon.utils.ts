@@ -1,7 +1,7 @@
 import { StrUtils } from "@consus/js-utils";
 import {ThemeColorIndex} from "@consus/react-ui";
 import {Group, PokemonFigure, Status} from "../groups/group.interface";
-import {Pokemon} from "../collections/collection.interface";
+import {Pokemon, PokemonForm} from "../collections/collection.interface";
 import { config } from "../core/config";
 
 export const createProvider = () => ({
@@ -37,8 +37,9 @@ export const isOwned = (group: Group) => group.pokemons.every((pokemon) => pokem
 export const isShipped = (group: Group) => group.pokemons.every((pokemon) => pokemon.status === 'shipped');
 export const hasProviders = (entity: Group | PokemonFigure) => entity.providers.length > 0;
 
-export const displayPokemon = (pokemon: PokemonFigure | Pokemon) => {
-    return StrUtils.firstCapitalize(pokemon.name.replace(/\-/g, ' '));
+export const displayPokemon = (pokemon: PokemonFigure | Pokemon | PokemonForm) => {
+    const parts = StrUtils.firstCapitalize(pokemon.name.replace(/\-/g, ' ')).split(' ');
+    return parts.map((part) => part.length === 1 ? part.toUpperCase() : part).join(' ');
 };
 
 export const statusColorMap: Map<string, ThemeColorIndex> = new Map([

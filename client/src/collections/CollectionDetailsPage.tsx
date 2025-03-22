@@ -192,7 +192,8 @@ export const CollectionDetailsPage = () => {
             status: '' as Status,
             gender: 'male'
         }
-        const pokeCollected = pokesCollected.get(`${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}`);
+        const key = `${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}${foundPokemon.form ? `-${foundPokemon.form}` : ''}`;
+        const pokeCollected = pokesCollected.get(key);
         if (pokeCollected) return pokeCollected;
         return {
             _id: undefined as unknown as string,
@@ -205,7 +206,8 @@ export const CollectionDetailsPage = () => {
             quantity: 0,
             observations: [],
             status: '' as Status,
-            gender: foundPokemon.gender
+            gender: foundPokemon.gender,
+            form: foundPokemon.form
         }
     }
 

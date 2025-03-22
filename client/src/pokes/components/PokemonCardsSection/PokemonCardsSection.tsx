@@ -14,6 +14,8 @@ import {
 import { GroupSkeletons } from "../../../groups/components/GroupSkeletons";
 import { SkeletonLoader } from "@consus/react-ui";
 import { Status } from "../../../groups/group.interface";
+import { displayPokemon } from '../../../home/pokemon.utils';
+import { isLastElement } from '@consus/js-utils';
 
 const Container = styled.div`
 `
@@ -42,7 +44,13 @@ const calculateFemalePosition = (pokemon: Pokemon) => {
     return 'middle';
 }
 
-const getMalePosition = (malePokemon: Pokemon, femalePokemon: Pokemon | null) => {
+const getMalePosition = (malePokemon: Pokemon, femalePokemon: Pokemon | null, hasAdditionalForms: boolean) => {
+    if(hasAdditionalForms && malePokemon.position === 'unique') {
+        return 'first';
+    }
+    if(hasAdditionalForms && malePokemon.position === 'last') {
+        return 'middle';
+    }
     if(!femalePokemon) {
         return malePokemon.position;
     }
@@ -79,9 +87,12 @@ export const PokemonCardsSection = ({
                             position: calculateFemalePosition(pokemon)
                         } : null;
 
+                        const forms = pokemon.forms.slice(1);
+                        const hasAdditionalForms = forms.length > 0;
+
                         return (
                             <>
-                                <PokemonFromCollectionCard pokemon={{...pokemon, position: getMalePosition(pokemon, femalePokemon)}}
+                                <PokemonFromCollectionCard pokemon={{...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms)}}
                                     pokemonCollected={findPokeCollected(pokemon)}
                                     key={`${pokemon.id}-${pokemon.gender}`}
                                     onClick={() => {
@@ -92,6 +103,7 @@ export const PokemonCardsSection = ({
                                     imageVariant={variant}
                                     variants={variants}
                                     variantToShow={variantToShow}
+                                    description={hasAdditionalForms ? displayPokemon(pokemon.forms[0]) : undefined}
                                 />
                                 {
                                     femalePokemon && (
@@ -109,6 +121,31 @@ export const PokemonCardsSection = ({
                                             female={true}
                                             />
                                     )
+                                }
+                                {
+                                    forms.map((form, index) => {
+                                        const formPokemon: Pokemon = {
+                                            ...pokemon,
+                                            form: form.name,
+                                            position: isLastElement(forms, index) ? 'last' : 'middle'
+                                        }
+
+                                        return (
+                                            <PokemonFromCollectionCard pokemon={formPokemon}
+                                                pokemonCollected={findPokeCollected(formPokemon)}
+                                                key={`${pokemon.id}-${pokemon.gender}-${pokemon.form}`}
+                                                onClick={() => {
+                                                    onPokemonClick(formPokemon);
+                                                }}
+                                                onRightClick={onPokemonRightClick}
+                                                onVariantChange={onVariantChange}
+                                                imageVariant={variant}
+                                                variants={variants}
+                                                variantToShow={variantToShow}
+                                                description={displayPokemon(form)}
+                                            />
+                                        )
+                                    })
                                 }
                             </>
                         )

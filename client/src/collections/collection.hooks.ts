@@ -43,7 +43,7 @@ export const usePokesCollected = (id: string): [Map<String, PokemonFromCollectio
                 const map: Map<string, PokemonFromCollection> = new Map([]);
 
                 (data || []).forEach((poke: PokemonFromCollection) => {
-                    map.set(`${poke.id}-${poke.region}-${poke.variant}-${poke.gender}`, poke);
+                    map.set(`${poke.id}-${poke.region}-${poke.variant}-${poke.gender}${poke.form ? `-${poke.form}` : ''}`, poke);
                 });
                 return map;
             },
@@ -59,7 +59,7 @@ export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) =>
         onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection, message: string}>) => {
             const pokemonSaved = res.data.data;
             queryClient.setQueriesData({ queryKey: [key, 'collection', id, 'pokes'] }, (pokesFromCollection: Map<string, PokemonFromCollection> = new Map()) => {
-                pokesFromCollection.set(`${pokemonSaved.id}-${pokemonSaved.region}-${pokemonSaved.variant}-${pokemonSaved.gender}`, pokemonSaved);
+                pokesFromCollection.set(`${pokemonSaved.id}-${pokemonSaved.region}-${pokemonSaved.variant}-${pokemonSaved.gender}${pokemonSaved.form ? `-${pokemonSaved.form}` : ''}`, pokemonSaved);
                 return pokesFromCollection;
             });
             NotifierService.showSuccess(res.data.message);

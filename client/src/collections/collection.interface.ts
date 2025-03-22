@@ -13,10 +13,16 @@ export interface PokemonFromCollection {
     observations: string[];
     status: Status;
     gender: 'male' | 'female';
+    form?: string;
 }
 
 export interface PokemonGroup {
     pokemons: Pokemon[];
+}
+
+export interface PokemonForm {
+    name: string;
+    url: string;
 }
 
 export interface Pokemon {
@@ -34,10 +40,8 @@ export interface Pokemon {
 
     region: string;
     gender: 'male' | 'female';
-    forms: {
-        name: string;
-        url: string;
-    }[];
+    forms: PokemonForm[];
+    form?: string;
     position: Position;
     status: string;
 }

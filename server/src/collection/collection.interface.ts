@@ -12,6 +12,7 @@ export interface PokemonFromCollection {
     observations: string[];
     status: Status;
     gender: "male" | "female";
+    form: string;
 }
 
 export interface CollectionVariant {
