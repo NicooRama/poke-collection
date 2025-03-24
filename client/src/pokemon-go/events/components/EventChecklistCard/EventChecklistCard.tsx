@@ -3,10 +3,6 @@ import { Card, EditButton, Text } from '@consus/react-ui';
 import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 import { useIsAdmin } from "../../../../authentication/role/role.hooks";
-import { PokemonPreviewsList } from '../PokemonPreviewsList/PokemonPreviewsList';
-import moment from '../../../../core/moment.config';
-import { StrUtils } from '@consus/js-utils';
-import { renderEventStatus } from '../../event.utils';
 import { EventChecklist } from '../../eventChecklists/eventChecklist.interface';
 
 const StyledCard = styled(Card)`

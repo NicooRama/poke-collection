@@ -22,7 +22,7 @@ export const useMonthEvent = (id: string): [MonthEvent, boolean] => {
 export const useSaveMonthEvent = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
     const mutation = useMutation(MonthEventService.create, {
-        onSuccess: async (res: any) => {
+        onSuccess: async (_: any) => {
             queryClient.invalidateQueries({ queryKey: [key] });
             NotifierService.showSuccess(MonthEventMessages.SAVE_SUCCESS);
         },
