@@ -8,7 +8,7 @@ import { getMonthEventHandler, monthEventTitle } from '../../monthEvents/monthEv
 import { PokemonPreviewsList } from '../PokemonPreviewsList/PokemonPreviewsList';
 import moment from '../../../../core/moment.config';
 import { StrUtils } from '@consus/js-utils';
-import { renderEventStatus } from '../../event.utils';
+import { EventDateCountdown } from '../EventDateCountdown/EventDateCountdown';
 
 const StyledCard = styled(Card)`
     display: flex;
@@ -78,7 +78,7 @@ export const MonthEventCard = ({
         <Text size={'sm'} textAlign={'center'} color='fade'>
             {StrUtils.firstCapitalize(moment(monthEvent.startDate).format('ddd DD [de] MMMM [a las] HH:mm'))}
         </Text>
-        {renderEventStatus(monthEvent)}
+        <EventDateCountdown monthEvent={monthEvent} />
         {
             isAdmin &&
             <ButtonsPanel className='interactive-buttons-panel'>

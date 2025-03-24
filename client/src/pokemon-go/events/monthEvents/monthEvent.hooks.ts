@@ -21,12 +21,10 @@ export const useMonthEvent = (id: string): [MonthEvent, boolean] => {
 
 export const useSaveMonthEvent = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
     const mutation = useMutation(MonthEventService.create, {
         onSuccess: async (res: any) => {
-            const monthEvent = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/go/eventos-del-mes/${ monthEvent._id}`);
+            NotifierService.showSuccess(MonthEventMessages.SAVE_SUCCESS);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
@@ -90,6 +88,11 @@ export const useMonthEvents = () => {
     })
 
     const {data, isLoading} = useQuery([key, {filters}], () => MonthEventService.all(params));
+    return [data || [], isLoading]
+}
+
+export const useCurrentMonthEvents = () => {
+    const {data, isLoading} = useQuery([key, 'current'], () => MonthEventService.current());
     return [data || [], isLoading]
 }
 

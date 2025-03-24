@@ -1,8 +1,9 @@
 import {
     FormContainer,
     FormRadioGroup,
-    SubmitButton
+    SubmitButton,
 } from "@consus/react-forms";
+import { Button, mobileMediaQuery } from "@consus/react-ui";
 import { Form, Formik, useFormikContext } from "formik";
 import moment from "moment";
 import * as Yup from 'yup';
@@ -12,7 +13,8 @@ import { EventBonusType, EventCommunityType, EventType, eventTypes } from "../..
 import { getMonthEventHandler, renderEventType } from "../../monthEvent.utils";
 import { LegendaryHourForm } from "../LegendaryHourForm/LegendaryHourForm";
 import { mapEventPokemon, mapEventPokemons } from "../../../event.utils";
-
+import styled from "styled-components";
+import { history } from "../../../../../shared/history";
 interface MonthEventFormProps {
     monthEvent?: MonthEvent,
     pokemons: Pokemon[],
@@ -79,6 +81,31 @@ const validationSchema = () => Yup.object().shape({
     )
 });
 
+const CreateAnotherButton = styled(Button)`
+    color: ${props => props.theme.colors.primary.normal};
+
+    &:hover {
+        transition: all 0.3s ease;
+        color: white;
+        background-color: ${props => props.theme.colors.primary.normal};
+    }
+`;
+
+const ButtonContainer = styled.div`
+    display: flex;
+    gap: ${props => props.theme.spacing.sm}px;
+    margin-left: auto;
+
+    div.center {
+        margin: 0;
+    }
+
+    ${mobileMediaQuery} {
+        margin-left: 0;
+        flex-direction: column;
+    }
+`;
+
 const initialValues = (monthEvent?: MonthEvent, pokemons: Pokemon[] = []) => {
     const mapEventPokemonCb = mapEventPokemon(pokemons);
 
@@ -111,8 +138,13 @@ const initialValues = (monthEvent?: MonthEvent, pokemons: Pokemon[] = []) => {
 };
 
 const InnerForm = ({ pokemons }: { pokemons: Pokemon[] }) => {
-    const { values } = useFormikContext<MonthEvent>();
+    const { values, submitForm, isSubmitting, setFieldValue } = useFormikContext<MonthEvent>();
     const handler = getMonthEventHandler(values.type);
+
+    const handleSaveAndCreateAnother = () => {
+        setFieldValue('noRedirect', true);
+        submitForm();
+    }
 
     return <Form>
         <FormContainer>
@@ -129,7 +161,10 @@ const InnerForm = ({ pokemons }: { pokemons: Pokemon[] }) => {
                     />
                 )
             }
-            <SubmitButton>Guardar Eventos del mes</SubmitButton>
+            <ButtonContainer>
+                <CreateAnotherButton variant='secontary' type='button' onClick={handleSaveAndCreateAnother} disabled={isSubmitting}>Guardar y crear otro</CreateAnotherButton>
+                <SubmitButton>Guardar Eventos del mes</SubmitButton>
+            </ButtonContainer>
         </FormContainer>
     </Form>
 }
@@ -139,12 +174,22 @@ export const MonthEventForm = ({
     pokemons,
     onSubmit,
 }: MonthEventFormProps) => {
-    const handleSubmit = async (formValues: any, { setSubmitting }: any) => {
+    const handleSubmit = async (formValues: any, { setSubmitting, resetForm, setFieldValue }: any) => {
         const handler = getMonthEventHandler(formValues.type);
+        const noRedirect = formValues.noRedirect;
+        delete formValues.noRedirect;
         const values = handler.getSubmitValues(formValues);
         setSubmitting(true);
         try {
             await onSubmit(values);
+            if (noRedirect) {
+                resetForm();
+                setFieldValue('type', formValues.type);
+                setFieldValue('startDate', moment(formValues.startDate).add(1, 'week').toDate());
+                setFieldValue('endDate', moment(formValues.endDate).add(1, 'week').toDate());
+            } else {
+                history.push(`/go/eventos-del-mes`);
+            }
         } catch (e) {
             setSubmitting(false);
             console.error(e);
@@ -159,10 +204,10 @@ export const MonthEventForm = ({
             enableReinitialize={false}
             onSubmit={handleSubmit}
         >
-            {({}) => <>
-            <InnerForm pokemons={pokemons} />
-            {/* {JSON.stringify(values)} */}
-            {/* {JSON.stringify(errors)} */}
+            {({ }) => <>
+                <InnerForm pokemons={pokemons} />
+                {/* {JSON.stringify(values)} */}
+                {/* {JSON.stringify(errors)} */}
             </>}
         </Formik>
     );

@@ -2,10 +2,14 @@ import { MonthEvent } from "../../monthEvent.interface";
 import { pokemonsListToNames } from "../../monthEvent.utils";
 import { DynamaxHourForm } from "./DynamaxHourForm";
 
+const getPokemons = (values: MonthEvent) => {
+    return values.raids.map(raid => raid.pokemon);
+}
+
 export const dynamaxHour = {
     getSubmitValues: (values: MonthEvent) => {
         return {
-            name: `Hora dinamax: ${pokemonsListToNames(values.pokemons)}`,
+            name: `Hora dinamax: ${pokemonsListToNames(getPokemons(values))}`,
             startDate: values.startDate,
             endDate: values.endDate,
             pokemons: values.pokemons.map(pokemon => ({id: pokemon.id, description: pokemon.description})),
@@ -16,8 +20,7 @@ export const dynamaxHour = {
             }))
         }
     },
-    getPokemons: (values: MonthEvent) => {
-        return values.raids.map(raid => raid.pokemon);
-    },
-    FormComponent: DynamaxHourForm
+    getPokemons: getPokemons,
+    FormComponent: DynamaxHourForm,
+    monthTitle: 'Horas dinamax'
 } 

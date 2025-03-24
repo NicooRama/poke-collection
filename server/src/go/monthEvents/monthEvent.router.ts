@@ -7,11 +7,11 @@ import {validateAdmin} from "../../user/roles/role.middlewares";
 
 export const monthEventRouter = Router();
 
-monthEventRouter.use(validateToken);
-
 monthEventRouter.get('', [parseQueryParams], monthEventController.all);
+monthEventRouter.get('/current', [parseQueryParams], monthEventController.current);
 monthEventRouter.get('/:id', [parseQueryParams], monthEventController.find);
 
+monthEventRouter.use(validateToken);
 monthEventRouter.use(validateAdmin);
 monthEventRouter.post('', [validateBody(monthEventValidationSchema(true))], monthEventController.create);
 monthEventRouter.patch('/:id', [validateBody(monthEventValidationSchema(false))], monthEventController.update);

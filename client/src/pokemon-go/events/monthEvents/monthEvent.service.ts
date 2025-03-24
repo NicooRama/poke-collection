@@ -11,9 +11,13 @@ export const MonthEventService = {
     return response.data;
 },
     all: async (params: any = {}) => {
-        const response = await apiAxiosInstance.get(`${baseUrl}`, {params});
+        const response = await apiAxiosInstance.get(`${baseUrl}`, { params });
         return response.data || [];
-},
+    },
+    current: async () => {
+        const response = await apiAxiosInstance.get(`${baseUrl}/current`);
+        return response.data;
+    },
     allPaginated: async (pageNumber: number, queryParams: any = {}): Promise<{items: MonthEvent[], prevPage?: number, nextPage?: number}> => {
         const limit = 12;
         const offset = (pageNumber - 1) * limit;

@@ -2,11 +2,15 @@ import { MonthEvent } from "../../monthEvent.interface";
 import { pokemonsListToNames } from "../../monthEvent.utils";
 import { LegendaryHourForm } from "./LegendaryHourForm";
 
+const getPokemons = (values: MonthEvent) => {
+    return values.raids.map(raid => raid.pokemon);
+}
 
 export const legendaryHour =  {
+    monthTitle: 'Horas legendarias',
     getSubmitValues: (values: MonthEvent) => {
         return {
-            name: `Hora legendaria: ${pokemonsListToNames(values.pokemons)}`,
+            name: `Hora legendaria: ${pokemonsListToNames(getPokemons(values))}`,
             startDate: values.startDate,
             endDate: values.endDate,
             pokemons: values.pokemons.map(pokemon => ({id: pokemon.id, description: pokemon.description})),
@@ -17,8 +21,6 @@ export const legendaryHour =  {
             }))
         }
     },
-    getPokemons: (values: MonthEvent) => {
-        return values.raids.map(raid => raid.pokemon);
-    },
-    FormComponent: LegendaryHourForm
+    getPokemons: getPokemons,
+    FormComponent: LegendaryHourForm,
 }

@@ -5,4 +5,6 @@ export const MonthEventMessages = {
     SAVE_ERROR: 'No se pudo guardar la eventos del mes',
     UPDATE_ERROR: 'No se pudo modificar la eventos del mes',
     REMOVE_ERROR: 'No se pudo eliminar la eventos del mes',
+    SAVE_SUCCESS: 'Evento del mes guardado correctamente',
+    UPDATE_SUCCESS: 'Evento del mes modificado correctamente',
 }

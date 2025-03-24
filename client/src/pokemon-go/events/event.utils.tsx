@@ -17,41 +17,6 @@ export const mapEventPokemon = (pokemons: Pokemon[]) => (eventPokemon: EventPoke
     shinyBoost: eventPokemon.shinyBoost
 });
 
-export const renderEventStatus = (monthEvent: MonthEvent) => {
-    const started = moment(monthEvent.startDate).isSameOrBefore(moment());
-    const ended = monthEvent.endDate ? moment(monthEvent.endDate).isBefore(moment()) : false;
-
-    if (!started && !ended) {
-        return (
-            <Text size={'sm'} weight={'semiBold'} textAlign={'center'}>
-                <Text color='fade' tag='span'>Empieza en&nbsp;</Text>
-                {moment(monthEvent.startDate).diff(moment(), 'days')}
-                <Text color='fade' tag='span'>&nbsp;dias</Text>
-            </Text>
-        );
-    }
-
-    if (started && !ended) {
-        return (
-            <Text size={'sm'} weight={'semiBold'} textAlign={'center'}>
-                <Text color='fade' tag='span'>Termina en </Text>
-                {moment(monthEvent.endDate).diff(moment(), 'days')}
-                <Text color='fade' tag='span'> dias</Text>
-            </Text>
-        );
-    }
-
-    if (ended) {
-        return (
-            <Text size={'sm'} weight={'semiBold'} textAlign={'center'}>
-                <Text color='fade' tag='span'>Terminó</Text>
-            </Text>
-        );
-    }
-
-    return null;
-};
-
 export const raidLevels = [1, 3, 4, 5, 6];
 export const dynamaxLevels = [1, 2, 3, 5, 6];
 export const eggLevels = [2, 5, 7, 10, 12];

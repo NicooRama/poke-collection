@@ -1,6 +1,6 @@
 import moment from "moment";
 import { EventBonusType, EventType } from "./monthEvent.types";
-import { MonthEvent } from "./monthEvent.interface";
+import { EventBonus, MonthEvent } from "./monthEvent.interface";
 import { Pokemon } from "../../../collections/collection.interface";
 import { EventPokemon } from "../eventChecklists/eventChecklist.interface";
 import { legendaryHour } from "./components/LegendaryHourForm/LegendaryHour";
@@ -84,6 +84,10 @@ const bonusLabels = {
 
 export const renderBonusType = (type: EventBonusType | string) => {
     return bonusLabels[type] || type;
+};
+
+export const renderBonus = (bonus: EventBonus) => {
+    return `${bonusLabels[bonus.type]} x${bonus.multiplier}`;
 };
 
 export const renderFeaturedHourBonus = (type: EventBonusType | string) => {
