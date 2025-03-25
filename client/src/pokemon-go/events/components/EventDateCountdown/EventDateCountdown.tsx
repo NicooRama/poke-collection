@@ -20,22 +20,40 @@ export const EventDateCountdown = ({monthEvent, short = false, ...props}:EventDa
 
     const size = props.size || 'sm';
 
+    const calculateDiff = (date: Date | string): {messure: string, value: number} => {
+        const days =  moment(date).diff(moment(), 'days')
+        if (days > 0) {
+            return {messure: days > 1 ? 'dias' : 'dia', value: days};
+        }
+        const hours = moment(date).diff(moment(), 'hours')
+        if (hours > 0) {
+            return {messure: hours > 1 ? 'horas' : 'hora', value: hours};
+        }
+        const minutes = moment(date).diff(moment(), 'minutes')
+        if (minutes > 0) {
+            return {messure: minutes > 1 ? 'minutos' : 'minuto', value: minutes};
+        }
+        return {messure: 'minutos', value: 0};
+    }
+
     if (!started && !ended) {
+        const {value, messure} = calculateDiff(monthEvent.startDate);
         return (
             <Text size={size} weight={'semiBold'} textAlign={'center'} {...props}>
                 <Text color='fade' tag='span' size={size}>{short ? 'En ' : 'Empieza en '}</Text>
-                {moment(monthEvent.startDate).diff(moment(), 'days')}
-                <Text color='fade' tag='span' size={size}>&nbsp;dias</Text>
+                {value}
+                <Text color='fade' tag='span' size={size}>{' '}{messure}</Text>
             </Text>
         );
     }
 
     if (started && !ended) {
+        const {value, messure} = calculateDiff(monthEvent.endDate);
         return (
             <Text size={size} weight={'semiBold'} textAlign={'center'} {...props}>
                 <Text color='fade' tag='span' size={size}>Termina en </Text>
-                {moment(monthEvent.endDate).diff(moment(), 'days')}
-                <Text color='fade' tag='span' size={size}> dias</Text>
+                {value}
+                <Text color='fade' tag='span' size={size}>{' '}{messure}</Text>
             </Text>
         );
     }

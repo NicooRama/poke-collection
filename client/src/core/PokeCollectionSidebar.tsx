@@ -97,7 +97,7 @@ export const PokeCollectionSidebar = () => {
                     icon: fontAwesomeToIcon(faList),
                 },
                 {
-                    id: 'go-month-events-current',
+                    id: 'go-current-month-events',
                     to: '/go/eventos-del-mes/actual',
                     label: "Eventos del mes actual",
                     icon: fontAwesomeToIcon(faList),

@@ -23,6 +23,7 @@ import { EventPokemon } from '../eventChecklists/eventChecklist.interface';
 import { UserEventPokemon } from '../eventChecklists/userEventChecklist.interface';
 import { PokemonCard } from '../../../pokes/components/PokemonCard/PokemonCard';
 import { Pokemon } from '../../../collections/collection.interface';
+
 export const StyledPokemonCardsContainer = styled(PokemonCardsContainer)`
     justify-content: flex-start;
 `
@@ -48,7 +49,7 @@ const StyledPokemonCard = styled(PokemonCard)`
     }
 `
 
-const PokemonCardItem = ({pokemon}: {pokemon: Pokemon}) => <StyledPokemonCard pokemon={pokemon} size={'small'} />;
+const PokemonCardItem = ({ pokemon }: { pokemon: Pokemon }) => <StyledPokemonCard pokemon={pokemon} size={'small'} />;
 
 export const MonthEventDetailsPage = () => {
     const { id } = useParams<{ id: string }>();
@@ -98,121 +99,93 @@ export const MonthEventDetailsPage = () => {
             </If>
             <If condition={monthEvent.pokemons.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
-                        <SectionIcon src={PokemonIcon} alt="Salvajes" />
+                    <FlexContainer>
+                        <SectionIcon src={PokemonIcon} alt="Pokemons" />
                         <Divider orientation='vertical' />
-                        {monthEvent.pokemons.length > 0 && monthEvent.pokemons.map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.pokemons.length > 0 && monthEvent.pokemons.map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
             <If condition={monthEvent.wilds.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={WildIcon} alt="Salvajes" />
                         <Divider orientation='vertical' />
-                        {monthEvent.wilds.map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.wilds.map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
             <If condition={monthEvent.incense.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={IncenseIcon} alt="Incienso" />
                         <Divider orientation='vertical' />
-                        {monthEvent.incense.map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.incense.map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
             <If condition={monthEvent.lure.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={LureIcon} alt="Lure" />
                         <Divider orientation='vertical' />
-                        {monthEvent.lure.map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.lure.map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
             <If condition={monthEvent.raids.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={RaidImage} alt="Incursiones" />
                         <Divider orientation='vertical' />
-                        {monthEvent.raids.map(r => r.pokemon).map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.raids.map(r => r.pokemon).map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
             <If condition={monthEvent.eggs.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={EggIcon} alt="Huevos" />
                         <Divider orientation='vertical' />
-                        {monthEvent.eggs.map(e => e.pokemon).map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
-                </Card>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.eggs.map(e => e.pokemon).map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
+            </Card>
             </If>
             <If condition={monthEvent.fieldResearches.length > 0}>
                 <Card>
-                    <StyledPokemonCardsContainer>
+                    <FlexContainer>
                         <SectionIcon src={FieldResearchIcon} alt="Campo" />
                         <Divider orientation='vertical' />
-                        {monthEvent.fieldResearches.map(f => f.pokemon).map(pokemon => (
-                            <PokemonCardItem pokemon={pokes[pokemon.id]} />
-                            // <EventCheckPokemonCard pokemon={pokes[pokemon.id]}
-                            //     eventPokemon={pokemon}
-                            //     userPokemon={generateUserPokemon(pokemon)}
-                            //     onUpdateUserPoke={() => Promise.resolve()}
-                            //     loading={false}
-                            // />
-                        ))}
-                    </StyledPokemonCardsContainer>
+                        <StyledPokemonCardsContainer>
+                            {monthEvent.fieldResearches.map(f => f.pokemon).map(pokemon => (
+                                <PokemonCardItem pokemon={pokes[pokemon.id]} />
+                            ))}
+                        </StyledPokemonCardsContainer>
+                    </FlexContainer>
                 </Card>
             </If>
         </FlexContainer>

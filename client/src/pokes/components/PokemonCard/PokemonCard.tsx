@@ -32,6 +32,7 @@ export interface PokemonCardProps {
     children?: any;
     "data-testid"?: string;
     female?: boolean;
+    showId?: boolean;
     description?: string;
     [props: string]: any;
 }
@@ -49,6 +50,7 @@ export const PokemonCard = ({ children,
     size = 'medium',
     variants,
     imageVariant = 'normal',
+    showId = true,
     female,
     description,
     ...props }: PokemonCardProps) => {
@@ -70,7 +72,7 @@ export const PokemonCard = ({ children,
             description && <Description size={'xs'}>{description}</Description>
         }
         {
-            !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
+            showId && !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }
     </PokemonCardContainer>)
 };

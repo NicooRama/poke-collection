@@ -37,7 +37,7 @@ const eggSchema = Joi.object({
 
 const fieldResearchSchema = Joi.object({
     pokemon: eventPokemonSchema.required(),
-    research: Joi.string().required()
+    research: Joi.string().allow('', null)
 });
 
 

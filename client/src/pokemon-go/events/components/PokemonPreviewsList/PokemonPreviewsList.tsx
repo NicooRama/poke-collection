@@ -29,12 +29,11 @@ const MorePokemonsIndicator = styled.div`
 
 export interface PokemonPreviewsListProps {
     eventPokemons: EventPokemon[],
+    maxPokemonsToShow?: number,
     "data-testid"?: string;
 }
 
-export const PokemonPreviewsList = ({ eventPokemons, ...props }: PokemonPreviewsListProps) => {
-    const maxPokemonsToShow = 3;
-
+export const PokemonPreviewsList = ({ eventPokemons, maxPokemonsToShow = 3, ...props }: PokemonPreviewsListProps) => {
     const tooltipContent = (
         <div>
             {eventPokemons.slice(maxPokemonsToShow).map((pokemon: EventPokemon) => <Text size='xs' color='white'>{pokemon.id}</Text>)}

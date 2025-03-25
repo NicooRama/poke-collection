@@ -36,7 +36,7 @@ export const weekEvent = {
             ...values.incense,
             ...values.lure,
             ...values.wilds,
-            // ...values.fieldResearches.map(fieldResearch => fieldResearch.pokemon),
+            ...values.fieldResearches.map(fieldResearch => fieldResearch.pokemon),
             ...values.snapshots
         ]
     },

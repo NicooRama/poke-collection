@@ -9,6 +9,8 @@ import moment from 'moment';
 import { MonthEvent } from '../../monthEvent.interface';
 import { getMonthEventHandler, renderBonus } from '../../monthEvent.utils';
 import { EventType } from '../../monthEvent.types';
+import { Pokemon } from '../../../../../collections/collection.interface';
+import { PokemonEventList } from '../PokemonEventList/PokemonEventList';
 
 const StyledCard = styled(Card)`
     height: auto;
@@ -39,10 +41,11 @@ export interface HourEventCardProps {
     "data-testid"?: string;
     monthEvents: MonthEvent[];
     type: EventType;
+    pokemons: Pokemon[];
 }
 
-export const HourEventCard = ({ monthEvents, type, ...props }: HourEventCardProps) => {
-    const filteredMonthEvents = monthEvents.filter(monthEvent => monthEvent.type === type);
+export const HourEventCard = ({ monthEvents, type, pokemons, ...props }: HourEventCardProps) => {
+    const filteredMonthEvents = monthEvents.filter(monthEvent => monthEvent.type === type && moment(monthEvent.endDate).isAfter(moment()));
     const handler = getMonthEventHandler(type); 
 
     if (filteredMonthEvents.length === 0) return null;
@@ -63,8 +66,9 @@ export const HourEventCard = ({ monthEvents, type, ...props }: HourEventCardProp
                                     <Text size='xs'>{StrUtils.firstCapitalize(moment(monthEvent.startDate).format('dddd DD'))}</Text>
                                     <EventDateCountdown size='xs' short={true} monthEvent={monthEvent} />
                                 </FlexContainer>
-                                <PokemonPreviewsList
+                                <PokemonEventList
                                     eventPokemons={handler.getPokemons(monthEvent)}
+                                    pokemons={pokemons}
                                 />
                                 {hasBonuses && <Text size='xs'>{monthEvent.bonuses.map(renderBonus)}</Text>}
                             </FlexContainer>

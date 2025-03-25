@@ -14,19 +14,21 @@ import moment from 'moment';
 import { StrUtils } from '@consus/js-utils';
 import { EventDateCountdown } from '../../components/EventDateCountdown/EventDateCountdown';
 import { HourEventCard } from '../components/HourEventCard/HourEventCard';
+import { WeekEventCard } from '../components/WeekEventCard/WeekEventCard';
 
 const Content = styled.div`
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: ${({ theme }: any) => theme.spacing.md}px;
-
-    ${mobileMediaQuery} {
-        grid-template-columns: 1fr;
+     display: flex;
+     flex-wrap: wrap;
+     gap: ${({ theme }: any) => theme.spacing.md}px;
+     & > div {
+        flex-grow: 1;
     }
 `
 
 const BigHourEventCard = styled(HourEventCard)`
-    grid-column: span 2;
+`
+
+const StyledWeekEventCard = styled(WeekEventCard)`
 `
 
 export interface CurrentMonthEventsPageProps {
@@ -40,14 +42,19 @@ export const CurrentMonthEventsPage = ({ ...props }: CurrentMonthEventsPageProps
 
     if (isLoading || loadingPokemons) return <Loader />;
 
-    const weekEvents = monthEvents.filter(monthEvent => monthEvent.type === EventType.Week);
+    const weekEvents = monthEvents.filter(monthEvent => monthEvent.type === EventType.Week && moment(monthEvent.endDate).isAfter(moment()));
 
     return (<Container data-testid={"current-month-events-page"}
         {...props}>
         <Content>
-            <HourEventCard monthEvents={monthEvents} type={EventType.Dynamax} />
-            <HourEventCard monthEvents={monthEvents} type={EventType.Featured} />
-            <BigHourEventCard monthEvents={monthEvents} type={EventType.Legendary} />
+            <HourEventCard monthEvents={monthEvents} type={EventType.Dynamax} pokemons={pokemons} />
+            <HourEventCard monthEvents={monthEvents} type={EventType.Featured} pokemons={pokemons} />
+            <BigHourEventCard monthEvents={monthEvents} type={EventType.Legendary} pokemons={pokemons} />
+            {
+                weekEvents.map(weekEvent => (
+                    <StyledWeekEventCard key={weekEvent.id} monthEvent={weekEvent} pokemons={pokemons} />
+                ))
+            }
         </Content>
     </Container>)
 };
