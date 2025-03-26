@@ -11,11 +11,10 @@ const requiredFields = ["key","name"];
 const eventPokemonSchema = Joi.array().items(Joi.object({
     id: Joi.alternatives().try(Joi.string(), Joi.number()).required(),
     description: Joi.string().allow(''),
+    pokemon: Joi.object(),
     shinyAvailable: Joi.boolean(),
     shinyBoost: Joi.boolean()
 })).required();
-
-
 const schemaToUpdate = Joi.object({
     key: Joi.string(),
     name: Joi.string(),
