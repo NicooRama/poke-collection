@@ -10,7 +10,7 @@ const EventPokemonSchema = new Schema({
 });
 
 const EventBonusSchema = new Schema({
-    type: {type: String, enum: ['exp', 'evolution', 'stardust', 'candy', 'hatch', 'lure', 'incense', 'trade']},
+    type: {type: String},
     multiplier: {type: Number}
 });
 
@@ -34,10 +34,10 @@ export const MonthEventSchema: Schema = new Schema(
         name: {type: String},
         startDate: {type: Date},
         endDate: {type: Date},
-        type: {type: String, enum: ['featured', 'legendary', 'dynamax', 'week', 'weekRaid', 'weekDynamax', 'communityDay']},
+        type: {type: String},
         pokemons: [EventPokemonSchema],
         bonus: EventBonusSchema,
-        communityType: {type: String, enum: ['normal', 'classic']},
+        communityType: {type: String},
         bonuses: [EventBonusSchema],
         fieldResearches: [FieldResearchSchema],
         raids: [RaidSchema],

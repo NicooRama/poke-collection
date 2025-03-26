@@ -1,5 +1,5 @@
 import moment from "moment";
-import { EventBonusType, EventType } from "./monthEvent.types";
+import { EventBonusType, EventCommunityType, EventType } from "./monthEvent.types";
 import { EventBonus, MonthEvent } from "./monthEvent.interface";
 import { Pokemon } from "../../../collections/collection.interface";
 import { EventPokemon } from "../eventChecklists/eventChecklist.interface";
@@ -8,6 +8,9 @@ import { featuredHour } from "./components/FeaturedHourForm/FeaturedHour";
 import { StrUtils } from "@consus/js-utils";
 import { dynamaxHour } from "./components/DynamaxHourForm/DynamaxHour";
 import { weekEvent } from "./components/WeekEventForm/WeekEvent";
+import { communityDay } from "./components/CommunityDayForm/CommunityDay";
+import { raidDay } from "./components/RaidDayForm/RaidDay";
+import { hatchDay } from "./components/HatchDayForm/HatchDay";
 
 export const emptyFeatureHour = () => ({
     name: '',
@@ -31,7 +34,9 @@ const eventTypeMap = {
     [EventType.Week]: 'Evento semanal',
     [EventType.WeekRaid]: 'Incursión semanal',
     [EventType.WeekDynamax]: 'Dinamax semanal',
-    [EventType.CommunityDay]: 'Día de la comunidad'
+    [EventType.CommunityDay]: 'Día de la comunidad',
+    [EventType.RaidDay]: 'Día de Incursión',
+    [EventType.HatchDay]: 'Día de Eclosión',
 };
 
 export const renderEventType = (type: string) => {
@@ -52,7 +57,10 @@ const monthEventHandlerMap = {
     [EventType.Legendary]: legendaryHour,
     [EventType.Featured]: featuredHour,
     [EventType.Dynamax]: dynamaxHour,
-    [EventType.Week]: weekEvent
+    [EventType.Week]: weekEvent,
+    [EventType.CommunityDay]: communityDay,
+    [EventType.RaidDay]: raidDay,
+    [EventType.HatchDay]: hatchDay
 };
 
 export const getMonthEventHandler = (type: EventType) => {
@@ -82,6 +90,13 @@ const bonusLabels = {
     [EventBonusType.XlCandyTrade]: 'Intercambio de caramelos XL',
 };
 
+const communityDayLabels = {
+    [EventCommunityType.Classic]: 'Clásico',
+    [EventCommunityType.Normal]: 'Normal',
+};
+
+export const communityDayTypes = Object.values(EventCommunityType);
+
 export const renderBonusType = (type: EventBonusType | string) => {
     return bonusLabels[type] || type;
 };
@@ -92,6 +107,10 @@ export const renderBonus = (bonus: EventBonus) => {
 
 export const renderFeaturedHourBonus = (type: EventBonusType | string) => {
     return `${bonusLabels[type]} x2`;
+};
+
+export const renderCommunityDay = (type: EventCommunityType | string) => {
+    return communityDayLabels[type] || type;
 };
 
 export const eventBonusTypes = Object.values(EventBonusType);

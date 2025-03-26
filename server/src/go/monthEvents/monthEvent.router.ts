@@ -9,6 +9,7 @@ export const monthEventRouter = Router();
 
 monthEventRouter.get('', [parseQueryParams], monthEventController.all);
 monthEventRouter.get('/current', [parseQueryParams], monthEventController.current);
+monthEventRouter.get('/next', [parseQueryParams], monthEventController.next);
 monthEventRouter.get('/:id', [parseQueryParams], monthEventController.find);
 
 monthEventRouter.use(validateToken);

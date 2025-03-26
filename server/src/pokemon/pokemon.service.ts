@@ -77,8 +77,6 @@ const addDefaultStatusAggregation = (status?: string, prefix = '') => {
 const addDefaultVariantsStatusAggregation = (pokeCollectedQuery: any, prefix = '') => {
     // if (!status) return undefined;
 
-    console.log(pokeCollectedQuery)
-
     return [
         {
             $addFields: {

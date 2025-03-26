@@ -112,7 +112,6 @@ export const CollectionDetailsPage = () => {
     }
 
     const handlePokemonRightClick = async (pokemon: PokemonFromCollection) => {
-        console.log(pokemon);
         if(!showVariantSelected) {
             return await updatePokemonAsOwned(pokemon);
         }
@@ -169,7 +168,6 @@ export const CollectionDetailsPage = () => {
     }, [inView, isGroupView]);
 
     useEffect(() => {
-        console.log(showVariantSelected)
     }, [showVariantSelected]);
 
     if (!collection) return <div></div>;

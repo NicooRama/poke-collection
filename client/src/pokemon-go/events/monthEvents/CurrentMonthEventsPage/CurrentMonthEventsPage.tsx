@@ -50,9 +50,12 @@ export const CurrentMonthEventsPage = ({ ...props }: CurrentMonthEventsPageProps
             <HourEventCard monthEvents={monthEvents} type={EventType.Dynamax} pokemons={pokemons} />
             <HourEventCard monthEvents={monthEvents} type={EventType.Featured} pokemons={pokemons} />
             <BigHourEventCard monthEvents={monthEvents} type={EventType.Legendary} pokemons={pokemons} />
+            <HourEventCard monthEvents={monthEvents} type={EventType.HatchDay} pokemons={pokemons} />
+            <HourEventCard monthEvents={monthEvents} type={EventType.CommunityDay} pokemons={pokemons} />
+            <HourEventCard monthEvents={monthEvents} type={EventType.RaidDay} pokemons={pokemons} />
             {
                 weekEvents.map(weekEvent => (
-                    <StyledWeekEventCard key={weekEvent.id} monthEvent={weekEvent} pokemons={pokemons} />
+                    <StyledWeekEventCard key={weekEvent._id} monthEvent={weekEvent} pokemons={pokemons} />
                 ))
             }
         </Content>

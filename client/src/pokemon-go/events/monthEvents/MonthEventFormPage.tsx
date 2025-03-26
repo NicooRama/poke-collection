@@ -26,7 +26,6 @@ export const MonthEventFormPage = ({editMode = false}: Props) => {
     }
 
     const loading = loadingMonthEvent || loadingPokemons;
-    console.log(pokemons)
 
     return (<Container>
         <SkeletonLoader loading={loading} skeleton={<MonthEventFormSkeleton />}>

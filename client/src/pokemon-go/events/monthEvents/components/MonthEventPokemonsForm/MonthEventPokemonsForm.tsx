@@ -44,7 +44,6 @@ export const MonthEventPokemonsForm = ({ name,
     pokemonGenerator = (pokemon: Pokemon) => ({pokemon: newEventPokemon(pokemon)}),
     pokemonAccessor = 'pokemon',
     ...props }: MonthEventPokemonsFormProps) => {
-        console.log(name, pokemonAccessor)
     return <FieldArray name={name} {...props}>
         {({ form, push, remove }) => (
             <FlexContainer direction={'column'}>
@@ -55,7 +54,6 @@ export const MonthEventPokemonsForm = ({ name,
                 {getIn(form.values, name) && getIn(form.values, name).length > 0 && (
                     <EventPokemonFormCardsContainer>
                         {getIn(form.values, name).map((value, index) => {
-                            console.log(value);
                             return (
                                 <EventPokemonFormCard key={index} name={`${name}.${index}.${pokemonAccessor}`}
                                     eventPokemon={pokemonAccessor ? value[pokemonAccessor] : value}

@@ -84,7 +84,7 @@ export const useMonthEvents = () => {
 
     const params: any = deleteUndefinedProps({
         filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
-        sort: 'name',
+        sort: '-startDate',
     })
 
     const {data, isLoading} = useQuery([key, {filters}], () => MonthEventService.all(params));
@@ -93,6 +93,11 @@ export const useMonthEvents = () => {
 
 export const useCurrentMonthEvents = () => {
     const {data, isLoading} = useQuery([key, 'current'], () => MonthEventService.current());
+    return [data || [], isLoading]
+}
+
+export const useNextMonthEvents = () => {
+    const {data, isLoading} = useQuery([key, 'next'], () => MonthEventService.next());
     return [data || [], isLoading]
 }
 

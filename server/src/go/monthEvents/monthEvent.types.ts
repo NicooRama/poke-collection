@@ -5,7 +5,9 @@ export enum EventType {
     Week = 'week',
     WeekRaid = 'weekRaid',
     WeekDynamax = 'weekDynamax',
-    CommunityDay = 'communityDay'
+    CommunityDay = 'communityDay',
+    RaidDay = 'raidDay',
+    HatchDay = 'hatchDay'
   }
 
   export enum EventCommunityType {

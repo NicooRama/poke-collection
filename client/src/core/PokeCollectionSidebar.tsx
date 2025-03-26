@@ -102,6 +102,12 @@ export const PokeCollectionSidebar = () => {
                     label: "Eventos del mes actual",
                     icon: fontAwesomeToIcon(faList),
                 },
+                {
+                    id: 'go-next-month-events',
+                    to: '/go/eventos-del-mes/siguiente',
+                    label: "Eventos del mes siguiente",
+                    icon: fontAwesomeToIcon(faList),
+                },
             ]
         },
         //TODO: fixear y modularizar, no funciona bien

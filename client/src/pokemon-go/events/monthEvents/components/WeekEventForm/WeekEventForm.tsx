@@ -1,4 +1,4 @@
-import { FieldArray, useFormikContext } from "formik";
+import { useFormikContext } from "formik";
 import { MonthEvent } from "../../monthEvent.interface";
 import { Pokemon } from "../../../../../collections/collection.interface";
 import { EventDateInputs } from "../EventDateInputs";
@@ -14,10 +14,9 @@ import LureIcon from '../../../../../../public/assets/go/others/lure.png';
 import FieldResearchIcon from '../../../../../../public/assets/go/others/fieldResearch.png';
 import { newEventPokemon } from "../../../eventChecklists/eventChecklist.utils";
 import styled from "styled-components";
-import { eventBonusTypes, renderBonusType } from "../../monthEvent.utils";
-import { Text, Button } from "@consus/react-ui";
-import { GridContainer } from "@consus/react-ui";
-import { TrashButton } from "@consus/react-ui";
+import { BonusesForm } from "../BonusesForm/BonusesForm";
+import moment from "moment";
+import { useEffect } from "react";
 
 const StyledFormInput = styled(FormInput)`
     width: 100%;
@@ -30,43 +29,21 @@ export interface WeekEventFormProps {
 export const WeekEventForm = ({ pokemons }: WeekEventFormProps) => {
     const { values, setFieldValue } = useFormikContext<MonthEvent>();
 
+    useEffect(() => {
+        setFieldValue('startDate', moment().hour(10).minute(0).second(0).toDate());
+    }, []);
+    
+    useEffect(() => {
+        if (values.startDate) {
+            setFieldValue('endDate', moment(values.startDate).add(3, 'days').add(10, 'hours').toDate());
+        }
+    }, [values.startDate]);
+
     return <FormContainer>
         <FormInput label={"Nombre"} name={"name"}/>
         <EventDateInputs />
         <SectionContainer>
-            <FormContainer>
-                <Text>Bonus</Text>
-                <FieldArray name="bonuses">
-                    {({ push, remove }) => (
-                        <>
-                            {values.bonuses.map((_, index) => (
-                                <GridContainer key={index} columns={'1fr auto auto auto'} align="center">
-                                    <MonthEventFormSelect 
-                                        name={`bonuses.${index}.type`} 
-                                        options={eventBonusTypes} 
-                                        render={renderBonusType}
-                                        placeholder={'Tipo'} 
-                                    />
-                                    <Text>x</Text>
-                                    <StyledFormInput 
-                                        name={`bonuses.${index}.multiplier`}
-                                        type="number"
-                                        placeholder={'Multiplicador'} 
-                                    />
-                                    <TrashButton type="button" onClick={() => remove(index)} />
-                                </GridContainer>
-                            ))}
-                            <Button 
-                                type="button" 
-                                onClick={() => push({type: '', multiplier: 2})}
-                                variant="tertiary"
-                            >
-                                Añadir bonus
-                            </Button>
-                        </>
-                    )}
-                </FieldArray>
-            </FormContainer>
+            <BonusesForm />
         </SectionContainer>
         <SectionContainer>
             <MonthEventPokemonsForm 

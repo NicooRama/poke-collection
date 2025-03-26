@@ -1,5 +1,5 @@
 import {EventPokemon} from "../eventChecklists/eventChecklist.interface";
-import { EventType } from "./monthEvent.types";
+import { EventCommunityType, EventType } from "./monthEvent.types";
 
 export interface EventBonus {
     type: 'exp' | 'evolution' | 'stardust' | 'candy' | 'hatch' | 'lure' | 'incense' | 'trade';
@@ -28,7 +28,7 @@ export interface MonthEvent{
     endDate: Date;
     type: EventType;
     pokemons: EventPokemon[];
-    communityType?: 'normal' | 'classic';
+    communityType?: EventCommunityType;
     bonuses: EventBonus[];
     fieldResearches: FieldResearch[];
     raids: Raid[];
