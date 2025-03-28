@@ -7,6 +7,8 @@ import { PokemonCard } from '../../../../../pokes/components/PokemonCard/Pokemon
 import { EventPokemon } from '../../../eventChecklists/eventChecklist.interface';
 import { Tooltip } from 'react-tooltip';
 import { displayPokemon } from '../../../../../home/pokemon.utils';
+import { EventCheckPokemonCard } from '../../../components/EventCheckPokemonCard/EventCheckPokemonCard';
+import { UserEventPokemon } from '../../../eventChecklists/userEventChecklist.interface';
 
 export const StyledPokemonCardsContainer = styled(PokemonCardsContainer)`
     justify-content: flex-start;
@@ -22,8 +24,17 @@ const StyledPokemonCard = styled(PokemonCard)`
     }
 `
 
-const PokemonCardItem = ({ pokemon, ...props }: { pokemon: Pokemon }) => <StyledPokemonCard pokemon={pokemon} size={'small'} showId={false} {...props} />;
-
+const PokemonCardItem = ({ pokemon, eventPokemon, ...props }: { pokemon: Pokemon, eventPokemon: EventPokemon }) => {
+    return (
+        <EventCheckPokemonCard userPokemon={{
+            id: eventPokemon.id,
+            quantity: 0,
+            desiredQuantity: 0,
+            status: 'pending',
+            description: eventPokemon.description,
+        }} onUpdateUserPoke={async () => {}} loading={false} pokemon={pokemon} eventPokemon={eventPokemon} {...props} />
+    )
+}
 
 export interface PokemonEventListProps {
     eventPokemons: EventPokemon[];
@@ -41,6 +52,7 @@ export const PokemonEventList = ({ eventPokemons, pokemons, ...props }: PokemonE
                 return (
                     <>
                         <PokemonCardItem pokemon={pokemon}
+                            eventPokemon={eventPokemon}
                             data-tooltip-id={`pokemon-${eventPokemon.id}-${index}`}
                         />
                         <Tooltip id={`pokemon-${eventPokemon.id}-${index}`}

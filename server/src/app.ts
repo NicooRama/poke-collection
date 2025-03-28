@@ -22,6 +22,7 @@ import {eventChecklistRouter} from "./go/eventChecklists/eventChecklist.router";
 import {userEventChecklistRouter} from "./go/eventChecklists/userEventChecklist/userEventChecklist.router";
 import {roleRouter} from "./user/roles/role.router";
 import {monthEventRouter} from "./go/monthEvents/monthEvent.router";
+import {userMonthEventRouter} from './go/monthEvents/userMonthEvent/userMonthEvent.router';
 
 const app = express();
 connectToMongo();
@@ -41,6 +42,7 @@ app.use(`${apiBaseUrl}/pokes`, pokemonRouter);
 app.use(`${apiBaseUrl}/go/event-checklist`, eventChecklistRouter);
 app.use(`${apiBaseUrl}/go/month-events`, monthEventRouter);
 app.use(`${apiBaseUrl}/go/user/event-checklist`, userEventChecklistRouter);
+app.use(`${apiBaseUrl}/go/user/month-events`, userMonthEventRouter);
 app.use(`${apiBaseUrl}/go/battle`, goBattleRouter);
 app.use(`${apiBaseUrl}/collections`, collectionRouter);
 app.use(`${apiBaseUrl}/providers`, providerRouter);

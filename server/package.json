@@ -13,7 +13,7 @@
     "clean": "rimraf ./dist/",
     "copy-pkg": "copyfiles ./package.json ./dist",
     "build": "npm run clean && tsc && npm run copy-pkg",
-    "ivs":"ts-node ./src/go/scripts/pvpoke/persistIVs.ts",
+    "ivs": "ts-node ./src/go/scripts/pvpoke/persistIVs.ts",
     "persist:pokemons": "ts-node ./src/scripts/pokemon.persistor.ts"
   },
   "license": "ISC",
@@ -39,7 +39,8 @@
     "puppeteer-extra": "^3.3.6",
     "qs": "^6.9.4",
     "winston": "^3.3.3",
-    "winston-daily-rotate-file": "^4.5.0"
+    "winston-daily-rotate-file": "^4.5.0",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "@types/express": "^4.17.6",
