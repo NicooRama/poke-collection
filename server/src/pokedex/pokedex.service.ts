@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { PokedexDetailResponse, PokedexEntry, PokedexListResponse } from './pokedex.interface';
+import { EnhancedPokedexDetailResponse, PokedexDetailResponse, PokedexEntry, PokedexListResponse } from './pokedex.interface';
 import { logger } from '../core/logger';
 import { Result } from '@consus/node-core';
+import { PokemonModel } from '../pokemon/pokemon.model';
 
 export class PokedexService {
   private static readonly BASE_URL = 'https://pokeapi.co/api/v2';
@@ -50,12 +51,46 @@ export class PokedexService {
   }
   
   /**
-   * Get detailed information about a specific pokedex by ID
+   * Get detailed information about a specific pokedex by ID with Pokemon data from database
    */
-  static async getPokedexById(id: number): Promise<PokedexDetailResponse> {
+  static async getPokedexById(id: number): Promise<EnhancedPokedexDetailResponse> {
     try {
+      // First, get the pokedex data from PokeAPI
       const response = await axios.get<PokedexDetailResponse>(`${this.BASE_URL}/pokedex/${id}`);
-      return response.data;
+      const pokedexData = response.data;
+      
+      // Create a list of all Pokemon names from the pokedex entries
+      const pokemonNames = pokedexData.pokemon_entries.map(entry => 
+        entry.pokemon_species.name.toLowerCase()
+      );
+      
+      // Fetch all Pokemon from our database that match the names in the pokedex
+      const dbPokemons = await PokemonModel.find(
+        { name: { $in: pokemonNames } }
+      ).lean();
+      
+      // Create a map of Pokemon names to database entries for quick lookup
+      const pokemonMap = new Map();
+      dbPokemons.forEach(pokemon => {
+        pokemonMap.set(pokemon.name.toLowerCase(), pokemon);
+      });
+      
+      // Enhance the pokemon_entries with data from our database
+      const enhancedPokemonEntries = pokedexData.pokemon_entries.map(entry => {
+        const pokemonName = entry.pokemon_species.name.toLowerCase();
+        const dbPokemon = pokemonMap.get(pokemonName);
+        
+        return {
+          ...entry,
+          db_pokemon: dbPokemon || undefined
+        };
+      });
+      
+      // Return the enhanced response
+      return {
+        ...pokedexData,
+        pokemon_entries: enhancedPokemonEntries
+      };
     } catch (error) {
       logger.error(`Failed to fetch pokedex with ID ${id}`, {
         action: 'FETCH_POKEDEX_BY_ID',
@@ -67,12 +102,46 @@ export class PokedexService {
   }
   
   /**
-   * Get detailed information about a specific pokedex by name
+   * Get detailed information about a specific pokedex by name with Pokemon data from database
    */
-  static async getPokedexByName(name: string): Promise<PokedexDetailResponse> {
+  static async getPokedexByName(name: string): Promise<EnhancedPokedexDetailResponse> {
     try {
+      // First, get the pokedex data from PokeAPI
       const response = await axios.get<PokedexDetailResponse>(`${this.BASE_URL}/pokedex/${name}`);
-      return response.data;
+      const pokedexData = response.data;
+      
+      // Create a list of all Pokemon names from the pokedex entries
+      const pokemonNames = pokedexData.pokemon_entries.map(entry => 
+        entry.pokemon_species.name.toLowerCase()
+      );
+      
+      // Fetch all Pokemon from our database that match the names in the pokedex
+      const dbPokemons = await PokemonModel.find(
+        { name: { $in: pokemonNames } }
+      ).lean();
+      
+      // Create a map of Pokemon names to database entries for quick lookup
+      const pokemonMap = new Map();
+      dbPokemons.forEach(pokemon => {
+        pokemonMap.set(pokemon.name.toLowerCase(), pokemon);
+      });
+      
+      // Enhance the pokemon_entries with data from our database
+      const enhancedPokemonEntries = pokedexData.pokemon_entries.map(entry => {
+        const pokemonName = entry.pokemon_species.name.toLowerCase();
+        const dbPokemon = pokemonMap.get(pokemonName);
+        
+        return {
+          ...entry,
+          db_pokemon: dbPokemon || undefined
+        };
+      });
+      
+      // Return the enhanced response
+      return {
+        ...pokedexData,
+        pokemon_entries: enhancedPokemonEntries
+      };
     } catch (error) {
       logger.error(`Failed to fetch pokedex with name ${name}`, {
         action: 'FETCH_POKEDEX_BY_NAME',

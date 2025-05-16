@@ -3,6 +3,7 @@ import { LoggedRequest, MongoRequest } from '@consus/node-core';
 import { apiLogging } from '@consus/node-core';
 import { logger } from '../core/logger';
 import { PokedexService } from './pokedex.service';
+import { EnhancedPokedexDetailResponse } from './pokedex.interface';
 
 const loggingPokedex = apiLogging(logger, 'Pokedex');
 
@@ -30,7 +31,7 @@ const getPokedexById = async (req: LoggedRequest & MongoRequest, res: Response, 
   const { id } = req.params;
   
   try {
-    const pokedex = await PokedexService.getPokedexById(Number(id));
+    const pokedex: EnhancedPokedexDetailResponse = await PokedexService.getPokedexById(Number(id));
     res.json(pokedex);
     loggingPokedex.find.finish(req);
   } catch (error) {
@@ -47,7 +48,7 @@ const getPokedexByName = async (req: LoggedRequest & MongoRequest, res: Response
   const { name } = req.params;
   
   try {
-    const pokedex = await PokedexService.getPokedexByName(name);
+    const pokedex: EnhancedPokedexDetailResponse = await PokedexService.getPokedexByName(name);
     res.json(pokedex);
     loggingPokedex.find.finish(req);
   } catch (error) {
