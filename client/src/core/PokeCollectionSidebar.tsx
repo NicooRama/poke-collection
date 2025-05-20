@@ -44,6 +44,12 @@ export const PokeCollectionSidebar = () => {
                     },
                 },
                 {
+                    id: 'pokedexes',
+                    to: '/pokedexes',
+                    label: 'Pokedexes',
+                    icon: fontAwesomeToIcon(faList),
+                },
+                {
                     id: 'providers',
                     to: '/proveedores',
                     label: 'Proveedores',

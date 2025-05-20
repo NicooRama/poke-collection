@@ -3,7 +3,7 @@ import styled from "styled-components";
 export const ListCardsContainer = styled.div`
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(250px, 300px));
-    /* grid-template-rows: repeat(auto-fill, 150px); */
+    grid-auto-rows: 150px;
     gap: ${({theme}: any) => theme.spacing.sm}px;
     justify-content: center;
     position: relative;

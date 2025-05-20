@@ -40,25 +40,7 @@ const getPokedexById = async (req: LoggedRequest & MongoRequest, res: Response, 
   }
 };
 
-/**
- * Get pokedex by name
- */
-const getPokedexByName = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
-  loggingPokedex.find.start(req);
-  const { name } = req.params;
-  
-  try {
-    const pokedex: EnhancedPokedexDetailResponse = await PokedexService.getPokedexByName(name);
-    res.json(pokedex);
-    loggingPokedex.find.finish(req);
-  } catch (error) {
-    loggingPokedex.find.error(req, error);
-    return next(error);
-  }
-};
-
 export const pokedexController = {
   getAllPokedexes,
   getPokedexById,
-  getPokedexByName
 }; 

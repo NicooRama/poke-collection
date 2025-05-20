@@ -19,6 +19,7 @@ import {PokemonGoPvpInfoPage} from "./pokemon-go/pvp/PokemonGoPvpInfoPage/Pokemo
 import {EventChecklistListPage} from "./pokemon-go/events/eventChecklists/EventChecklistListPage";
 import {eventChecklistRoutes} from "./pokemon-go/events/eventChecklists/eventChecklist.routes";
 import {monthEventRoutes} from "./pokemon-go/events/monthEvents/monthEvent.routes";
+import { pokedexRoutes } from './pokedexs/pokedex.routes';
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -43,6 +44,7 @@ export const Routes = () => {
                 <Route exact path={[go.friendFilters]} component={FriendFilterBuilderPage}/>
                 <Route exact path={[go.pvpRanksRequirements]} component={BattleRankRequirementsPage}/>
                 <Route exact path={[go.pvpInfo]} component={PokemonGoPvpInfoPage}/>
+                {pokedexRoutes()}
                 {eventChecklistRoutes(isLoggedIn)}
                 {monthEventRoutes(isLoggedIn)}
                 {authenticationRoutes()}

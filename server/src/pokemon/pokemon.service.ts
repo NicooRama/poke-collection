@@ -1,5 +1,5 @@
 import {PokemonModel} from "./pokemon.model";
-import {Pokemon} from "./pokemon.interface";
+import {EvolutionCondition, EvolutionConditionItemWithImage, EvolutionConditionType, Pokemon} from "./pokemon.interface";
 import {
     groupBy_idAggregation,
     groupByEvolutionChainIdAggregation,
@@ -8,6 +8,9 @@ import {
     projectBy_IdAggregation, sortBy_IdAggregation, sortBySpecieId,
     unwindPokemonsAggregation
 } from "./pokemon.aggregations";
+import { EvolutionChainModel } from "evolutionChain/evolutionChain.model";
+import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "evolutionChain/evolutionChain.interface";
+import axios from 'axios';
 
 const save = async (pokemon: any) => {
     return new PokemonModel(pokemon).save();
@@ -380,6 +383,121 @@ const getPokemons = async (
     return pokemons;
 }
 
+const getPokemonIdFromUrl = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2,-1)[0]) : null;
+
+const findEvolvesTo = (evolutionChain: Evolution, specieId: number): Evolution | undefined => {
+    if (!evolutionChain) {
+        return undefined;
+    }
+
+    // Check if current Pokemon is the one we're looking for
+    if (getPokemonIdFromUrl(evolutionChain.species.url) === specieId) {
+        return evolutionChain;
+    }
+
+    // If no more evolutions, return undefined
+    if (!evolutionChain.evolves_to?.length) {
+        return undefined;
+    }
+
+    for(let i=0; i< evolutionChain.evolves_to.length; i++) {
+        const evolution = evolutionChain.evolves_to[i];
+        if(getPokemonIdFromUrl(evolution.species.url) === specieId) {
+            return evolution;
+        }
+        
+        const result = findEvolvesTo(evolution, specieId);
+        if (result) {
+            return result;
+        }
+    }
+
+    return undefined;
+}
+
+const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | undefined> => {
+    const pokemon: Pokemon | null = await PokemonModel.findOne({id}).lean();
+    const evolutionChain = await EvolutionChainModel.findOne({id: pokemon?.evolutionChainId}).lean();
+    const evolution = findEvolvesTo(evolutionChain?.chain, pokemon?.specieId);
+    const evolutionDetails: EvolutionDetails = evolution?.evolution_details[0];
+
+    if (!evolutionDetails) {
+        return undefined;
+    }
+
+    const evolutionCondition: EvolutionCondition = {
+        type: evolutionDetails.trigger.name as EvolutionConditionType,
+        item: await getItemDetails(evolutionDetails.item),
+        heldItem: await getItemDetails(evolutionDetails.held_item),
+        gender: evolutionDetails.gender,
+        level: evolutionDetails.min_level,
+        happiness: evolutionDetails.min_happiness,
+        needsRain: evolutionDetails.needs_overworld_rain,
+        beauty: evolutionDetails.min_beauty,
+        turnUpsideDown: evolutionDetails.turn_upside_down,
+        timeOfDay: evolutionDetails.time_of_day,
+        location: evolutionDetails.location,
+        partySpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.party_species),
+        partyType: evolutionDetails.party_type,
+        tradeSpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.trade_species),
+        relativePhysicalStats: evolutionDetails.relative_physical_stats,
+        knowMove: evolutionDetails.known_move,
+        knowMoveType: evolutionDetails.known_move_type,
+    }
+    
+    return evolutionCondition;
+}
+
+export const getMoveDetails = async (move: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
+    const { data: moveData } = await axios.get(move.url);
+    return {
+        name: move.name,
+        displayName: move.name,
+        url: move.url,
+        image: moveData.sprites?.default || ''
+    }
+}
+
+export const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
+    if (!item) {
+        return null;
+    }
+
+    const pokemonDetails: Pokemon | null = await PokemonModel.findOne({specieId: getPokemonIdFromUrl(item.url)}).lean();
+
+    return {
+        name: pokemonDetails.name,
+        displayName: pokemonDetails.name,
+        url: item.url,
+        image: pokemonDetails.image.normal,
+    }
+}
+
+export const getItemDetails = async (item: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
+    if (!item) {
+        return null;
+    }
+
+    try {
+        const { data: itemData } = await axios.get(item.url);
+        const displayName = itemData.names?.find(name => name.language.name === 'en')?.name || item.name;
+        
+        return {
+            name: item.name,
+            displayName,
+            url: item.url,
+            image: itemData.sprites?.default || ''
+        };
+    } catch (error) {
+        return {
+            name: item.name,
+            displayName: item.name,
+            url: item.url,
+            image: ''
+        };
+    }
+}
+
 export const PokemonService = {
     save,
     find,
@@ -391,4 +509,5 @@ export const PokemonService = {
     countGroupByEvolutionChain,
     getEvolutionChainIds,
     getPokemons,
+    getEvolutionCondition,
 }

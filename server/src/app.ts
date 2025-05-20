@@ -40,7 +40,7 @@ app.use(bodyParser.json({limit: '50mb'}));
 app.use(`${apiBaseUrl}/users`, userRouter);
 app.use(`${apiBaseUrl}/user/roles`, roleRouter);
 app.use(`${apiBaseUrl}/pokes`, pokemonRouter);
-app.use(`${apiBaseUrl}/pokedex`, pokedexRouter);
+app.use(`${apiBaseUrl}/pokedexes`, pokedexRouter);
 app.use(`${apiBaseUrl}/go/event-checklist`, eventChecklistRouter);
 app.use(`${apiBaseUrl}/go/month-events`, monthEventRouter);
 app.use(`${apiBaseUrl}/go/user/event-checklist`, userEventChecklistRouter);
@@ -55,12 +55,12 @@ app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({status: "UP"})
 });
 
-// app.use(express.static(path.join(__dirname, '../../client/build')));
-// app.use(baseUrl, express.static(path.join(__dirname, '../../client/build')));
+app.use(express.static(path.join(__dirname, '../../client/build')));
+app.use(baseUrl, express.static(path.join(__dirname, '../../client/build')));
 
-// app.get(`**`, (req: Request, res: Response) => {
-//     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
-// });
+app.get(`**`, (req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, '../../client/build/index.html'));
+});
 
 
 app.use(createErrorHandlerMiddleware(logger));

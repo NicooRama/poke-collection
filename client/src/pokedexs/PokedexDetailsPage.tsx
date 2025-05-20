@@ -1,0 +1,64 @@
+
+import styled from 'styled-components';
+import { useParams } from "react-router-dom";
+import { useSelectedPokedex } from "./pokedex.hooks";
+import { Container, Text } from "@consus/react-ui";
+import { Pokemons } from '../home/components/homePaye.layout';
+import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
+import { StatusText } from '../home/components/StatusText';
+import { PokemonEntry } from './pokedex.interface';
+import { useEffect, useState } from 'react';
+import { Input } from '@consus/react-ui';
+
+const Content = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+`
+
+const Title = styled(Text)`
+    text-transform: capitalize;
+`
+
+export const PokedexDetailsPage = () => {
+    const { id } = useParams<{ id: string }>();
+    const [pokedex] = useSelectedPokedex(id);
+    const [filteredEntries, setFilteredEntries] = useState<PokemonEntry[]>([]);
+    const [search, setSearch] = useState<string>('');
+
+    useEffect(() => {
+        if (pokedex?.entries) {
+            setFilteredEntries(pokedex.entries);
+        }
+    }, [pokedex?.entries]);
+
+
+    useEffect(() => {
+        if (search) {
+            const entriesWithName = pokedex?.entries.filter((entry) => entry.name.toLowerCase().includes(search.toLowerCase()));
+            const evolutionChainIds = entriesWithName?.map((entry) => entry.evolutionChainId);
+            const names = entriesWithName?.map((entry) => entry.name);
+            const filtered = pokedex?.entries.filter((entry) => evolutionChainIds?.includes(entry.evolutionChainId) || names?.includes(entry.name));
+            setFilteredEntries(filtered);
+        }
+        else {
+            setFilteredEntries(pokedex?.entries || []);
+        }
+    }, [search]);
+
+    if (!pokedex) return <div></div>;
+
+    return (<Container>
+        <Content>
+            <Title size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Title>
+            <Input placeholder="Buscar por nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <Pokemons>
+                {
+                    filteredEntries.map((pokemon) => (
+                        <PokedexEntryCard key={pokemon.name} pokemon={pokemon} />
+                    ))
+                }
+            </Pokemons>
+        </Content>
+    </Container>)
+};

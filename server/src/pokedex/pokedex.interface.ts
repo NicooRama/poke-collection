@@ -1,7 +1,9 @@
+import { Pokemon } from "../pokemon/pokemon.interface";
+
 export interface PokedexEntry {
   id: number;
   name: string;
-  entries_number?: number;
+  entriesNumber?: number;
   description?: string;
   region?: string;
 }
@@ -51,34 +53,14 @@ export interface PokedexDetailResponse {
   }[];
 }
 
-export interface EnhancedPokemonEntry {
-  entry_number: number;
-  pokemon_species: {
+export interface PokemonEntry extends Pokemon {
+  pokeApiSpecies?: {
     name: string;
     url: string;
   };
-  db_pokemon?: {
-    id: number | string;
-    number: number;
-    name: string;
-    specieId: number;
-    evolutionChainId: number;
-    generation: number;
-    image: {
-      normal: string;
-      shiny: string;
-      normalFemale?: string;
-      shinyFemale?: string;
-    };
-    region?: string;
-    gender?: string;
-    form?: {
-      name: string;
-      url: string;
-    };
-  };
+  entryNumber?: number;
 }
 
 export interface EnhancedPokedexDetailResponse extends Omit<PokedexDetailResponse, 'pokemon_entries'> {
-  pokemon_entries: EnhancedPokemonEntry[];
+  entries: PokemonEntry[];
 } 

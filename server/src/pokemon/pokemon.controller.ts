@@ -88,9 +88,23 @@ export const getPokemons = async (req: LoggedRequest & MongoRequest & UserReques
     loggingPoke.all.finish(req);
 }
 
+const getEvolutionConditions = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingPoke.all.start(req);
+    const {id} = req.params;
+    let evolutionConditions;
+    try {
+        evolutionConditions = await PokemonService.getEvolutionCondition(id)
+    } catch (e) {
+        loggingPoke.all.error(req, e);
+        return next(e);
+    }
+    res.json(evolutionConditions);
+}
+
 export const pokemonController = {
     groupByEvolutionChain,
     getEvolutionChainIds,
     allByPokedex,
-    getPokemons
+    getPokemons,
+    getEvolutionConditions
 }
