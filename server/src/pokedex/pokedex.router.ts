@@ -8,6 +8,7 @@ pokedexRouter.get('/', pokedexController.getAllPokedexes);
 
 // Get pokedex by ID
 pokedexRouter.get('/:id', pokedexController.getPokedexById);
+pokedexRouter.get('/:id/evolution-conditions', pokedexController.getEvolutionConditions);
 
 // Get pokedex by name
 // pokedexRouter.get('/name/:name', pokedexController.getPokedexByName); 

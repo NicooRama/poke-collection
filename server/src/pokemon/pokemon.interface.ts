@@ -48,6 +48,7 @@ export interface EvolutionConditionItemWithImage extends EvolutionConditionItem 
 export type EvolutionConditionType = 'level' | 'trade' | 'use-item' | 'shed' | 'spin' | 'tower-of-darkness' | 'tower-of-waters' | 'three-critical-hits' | 'take-damage' | 'other' | 'agile-style-move' | 'strong-style-move' | 'other-style-move' | 'recoil-damage';
 
 export interface EvolutionCondition {
+    pokemonId: number;
     type: EvolutionConditionType;
     item: EvolutionConditionItemWithImage,
     heldItem: EvolutionConditionItemWithImage,

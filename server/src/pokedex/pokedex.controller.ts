@@ -12,7 +12,7 @@ const loggingPokedex = apiLogging(logger, 'Pokedex');
  */
 const getAllPokedexes = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
   loggingPokedex.all.start(req);
-  
+
   try {
     const pokedexes = await PokedexService.getAllPokedexes();
     res.json(pokedexes);
@@ -29,7 +29,7 @@ const getAllPokedexes = async (req: LoggedRequest & MongoRequest, res: Response,
 const getPokedexById = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
   loggingPokedex.find.start(req);
   const { id } = req.params;
-  
+
   try {
     const pokedex: EnhancedPokedexDetailResponse = await PokedexService.getPokedexById(Number(id));
     res.json(pokedex);
@@ -40,7 +40,21 @@ const getPokedexById = async (req: LoggedRequest & MongoRequest, res: Response, 
   }
 };
 
+const getEvolutionConditions = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+  loggingPokedex.find.start(req);
+  const { id } = req.params;
+  try {
+    const evolutionChains = await PokedexService.getEvolutionConditions(id);
+    res.json(evolutionChains);
+    loggingPokedex.find.finish(req);
+  } catch (error) {
+    loggingPokedex.find.error(req, error);
+    return next(error);
+  }
+};
+
 export const pokedexController = {
   getAllPokedexes,
   getPokedexById,
+  getEvolutionConditions
 }; 

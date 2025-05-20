@@ -133,3 +133,14 @@ const getIdFromUrl = (url: string): number => {
         throw new Error(`No se pudo obtener el id del pokemon desde la url [${url}]`);
     }
 }
+
+export const getPokedexList = async (): Promise<any> => {
+    const response = await api.get('/pokedex?limit=1000');
+    return response.data;
+}
+
+export const getPokedexById = async (id: number): Promise<any> => {
+    const response = await api.get(`/pokedex/${id}`);
+    return response.data;
+}
+

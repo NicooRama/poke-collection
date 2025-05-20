@@ -1,33 +1,34 @@
-import axios from 'axios';
 import { PokemonEntry, EnhancedPokedexDetailResponse, PokedexDetailResponse, PokedexEntry, PokedexListResponse } from './pokedex.interface';
 import { logger } from '../core/logger';
 import { Result } from '@consus/node-core';
 import { PokemonModel } from '../pokemon/pokemon.model';
+import { EvolutionChain } from 'evolutionChain/evolutionChain.interface';
+import { PokemonService } from 'pokemon/pokemon.service';
+import { EvolutionCondition } from 'pokemon/pokemon.interface';
+import { getPokedexList, getPokedexById } from '../pokemon/api/pokemonApi.service';
 
 export class PokedexService {
-  private static readonly BASE_URL = 'https://pokeapi.co/api/v2';
-  
   /**
    * Get list of all available pokedexes
    */
   static async getAllPokedexes(): Promise<PokedexEntry[]> {
     try {
-      const response = await axios.get<PokedexListResponse>(`${this.BASE_URL}/pokedex?limit=1000`);
+      const response = await getPokedexList();
       
       // Get detailed information for each pokedex
       const pokedexes: PokedexEntry[] = [];
       
-      for (const result of response.data.results) {
+      for (const result of response.results) {
         try {
-          const detailResponse = await axios.get<PokedexDetailResponse>(result.url);
-          const englishName = detailResponse.data.names.find(name => name.language.name === 'en')?.name || detailResponse.data.name;
-          const englishDescription = detailResponse.data.descriptions.find(desc => desc.language.name === 'en')?.description;
-          const regionName = detailResponse.data.region?.name;
+          const detailResponse = await getPokedexById(result.url.split('/').reverse()[1]);
+          const englishName = detailResponse.names.find(name => name.language.name === 'en')?.name || detailResponse.name;
+          const englishDescription = detailResponse.descriptions.find(desc => desc.language.name === 'en')?.description;
+          const regionName = detailResponse.region?.name;
           
           pokedexes.push({
-            id: detailResponse.data.id,
+            id: detailResponse.id,
             name: englishName,
-            entriesNumber: detailResponse.data.pokemon_entries.length,
+            entriesNumber: detailResponse.pokemon_entries.length,
             description: englishDescription,
             region: regionName
           });
@@ -56,8 +57,7 @@ export class PokedexService {
   static async getPokedexById(id: number): Promise<EnhancedPokedexDetailResponse> {
     try {
       // First, get the pokedex data from PokeAPI
-      const response = await axios.get<PokedexDetailResponse>(`${this.BASE_URL}/pokedex/${id}`);
-      const pokedexData = response.data;
+      const pokedexData = await getPokedexById(id);
       
       // Create a list of all Pokemon names from the pokedex entries
       const pokemonNames = pokedexData.pokemon_entries.map(entry => 
@@ -145,5 +145,19 @@ export class PokedexService {
       });
       throw error;
     }
+  }
+
+  static async getEvolutionConditions(id: string): Promise<EvolutionCondition[]> {
+    const pokedex = await PokedexService.getPokedexById(Number(id));
+    const evolutionConditions: EvolutionCondition[] = [];
+  
+    for (const entry of pokedex.entries) {
+      const evolutionCondition = await PokemonService.getEvolutionCondition(entry.id.toString());
+      if(evolutionCondition) {
+        evolutionConditions.push(evolutionCondition);
+      }
+    }
+  
+    return evolutionConditions;
   }
 } 

@@ -1,5 +1,5 @@
 import {PokemonModel} from "./pokemon.model";
-import {EvolutionCondition, EvolutionConditionItemWithImage, EvolutionConditionType, Pokemon} from "./pokemon.interface";
+import {EvolutionCondition, EvolutionConditionItem, EvolutionConditionItemWithImage, EvolutionConditionType, Pokemon} from "./pokemon.interface";
 import {
     groupBy_idAggregation,
     groupByEvolutionChainIdAggregation,
@@ -421,11 +421,12 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
     const evolution = findEvolvesTo(evolutionChain?.chain, pokemon?.specieId);
     const evolutionDetails: EvolutionDetails = evolution?.evolution_details[0];
 
-    if (!evolutionDetails) {
+    if (!evolutionDetails || !pokemon) {
         return undefined;
     }
 
     const evolutionCondition: EvolutionCondition = {
+        pokemonId: pokemon?.id,
         type: evolutionDetails.trigger.name as EvolutionConditionType,
         item: await getItemDetails(evolutionDetails.item),
         heldItem: await getItemDetails(evolutionDetails.held_item),
@@ -436,23 +437,50 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
         beauty: evolutionDetails.min_beauty,
         turnUpsideDown: evolutionDetails.turn_upside_down,
         timeOfDay: evolutionDetails.time_of_day,
-        location: evolutionDetails.location,
+        location: await getLocationDetails(evolutionDetails.location),
         partySpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.party_species),
-        partyType: evolutionDetails.party_type,
+        partyType: await getTypeDetails(evolutionDetails.party_type),
         tradeSpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.trade_species),
         relativePhysicalStats: evolutionDetails.relative_physical_stats,
-        knowMove: evolutionDetails.known_move,
-        knowMoveType: evolutionDetails.known_move_type,
+        knowMove: await getMoveDetails(evolutionDetails.known_move),
+        knowMoveType: await getMoveDetails(evolutionDetails.known_move_type),
     }
     
     return evolutionCondition;
 }
 
+export const getLocationDetails = async (location: EvolutionDetailsItem): Promise<EvolutionConditionItem> => {
+    if(!location) {
+        return null;
+    }
+    const { data: locationData } = await axios.get(location.url);
+    return {
+        name: location.name,
+        displayName: getDisplayName(locationData),
+        url: location.url,
+    }
+}
+
+export const getTypeDetails = async (type: EvolutionDetailsItem): Promise<EvolutionConditionItem> => {
+    if(!type) {
+        return null;
+    }
+    const { data: typeData } = await axios.get(type.url);
+    return {
+        name: type.name,
+        displayName: getDisplayName(typeData),
+        url: type.url,
+    }
+}
+
 export const getMoveDetails = async (move: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
+    if(!move) {
+        return null;
+    }
     const { data: moveData } = await axios.get(move.url);
     return {
         name: move.name,
-        displayName: move.name,
+        displayName: getDisplayName(moveData),
         url: move.url,
         image: moveData.sprites?.default || ''
     }
@@ -473,6 +501,10 @@ export const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetai
     }
 }
 
+const getDisplayName = (element: {name: string, names: {language: {name: string}, name: string}[]}): string => {
+    return element.names?.find(name => name.language.name === 'en')?.name || element.name;
+}
+
 export const getItemDetails = async (item: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
     if (!item) {
         return null;
@@ -480,11 +512,9 @@ export const getItemDetails = async (item: EvolutionDetailsItem): Promise<Evolut
 
     try {
         const { data: itemData } = await axios.get(item.url);
-        const displayName = itemData.names?.find(name => name.language.name === 'en')?.name || item.name;
-        
         return {
             name: item.name,
-            displayName,
+            displayName: getDisplayName(itemData),
             url: item.url,
             image: itemData.sprites?.default || ''
         };
