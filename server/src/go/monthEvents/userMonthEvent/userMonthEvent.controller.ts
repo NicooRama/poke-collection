@@ -14,24 +14,24 @@ userMonthEventController.find = async (req: LoggedRequest & MongoRequest & UserR
     const userId = req.user._id;
     const {monthEventId} = req.params;
 
-    let userEventChecklist;
+    let userMonthEvent;
     try {
-        userEventChecklist = await UserMonthEventModel.findOne({userId, monthEventId});
+        userMonthEvent = await UserMonthEventModel.findOne({userId, monthEventId});
     } catch (error) {
         logging.find.error(req, error);
         throw error;
     }
 
-    if (!userEventChecklist) {
+    if (!userMonthEvent) {
         try {
-            userEventChecklist = await UserMonthEventModel.create({userId, monthEventId, pokemons: []});
+            userMonthEvent = await UserMonthEventModel.create({userId, monthEventId, pokemons: []});
         } catch (error) {
             logging.find.error(req, error);
             throw error;
         }
     }
 
-    res.json(userEventChecklist);
+    res.json(userMonthEvent);
     logging.find.finish(req);
 }
 
