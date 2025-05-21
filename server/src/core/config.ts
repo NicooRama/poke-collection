@@ -8,4 +8,9 @@ export const config = {
     apiKey: process.env.API_KEY,
     jwtSecret: process.env.JWT_SECRET,
     chromePath: process.env.CHROME_PATH,
+    redis: {
+        host: process.env.REDIS_HOST || 'localhost',
+        port: Number(process.env.REDIS_PORT) || 6379,
+        cacheEnabled: process.env.REDIS_CACHE_ENABLED === 'true'
+    }
 };

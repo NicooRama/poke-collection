@@ -1,27 +1,62 @@
 import {Pokemon, RegionType, regionTypes} from "../pokemon.interface";
 import axios from 'axios';
+import { getCache, setCache, generateCacheKey } from '../../config/redis.config';
 
 const api = axios.create({
     baseURL: 'https://pokeapi.co/api/v2',
 });
 
+const CACHE_EXPIRATION = 25200; // 1 hour in seconds
+
 export const getPokemon = async (idOrName: string | number): Promise<any> => {
+    const cacheKey = generateCacheKey('pokemon', { idOrName });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get(`/pokemon/${idOrName}`);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
     return response.data
 }
 
 export const getAllPokemons = async (): Promise<any> => {
+    const cacheKey = generateCacheKey('all-pokemons', {});
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get(`/pokemon?limit=-1`);
+    await setCache(cacheKey, response.data.results, CACHE_EXPIRATION);
     return response.data.results
 }
 
 export const getSpecie = async (idOrName: number): Promise<any> => {
+    const cacheKey = generateCacheKey('specie', { idOrName });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get(`/pokemon-species/${idOrName}`);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
     return response.data
 }
 
 export const getEvolutionChain = async (idOrName: number): Promise<any> => {
+    const cacheKey = generateCacheKey('evolution-chain', { idOrName });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get(`/evolution-chain/${idOrName}`);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
     return response.data
 }
 
@@ -135,12 +170,84 @@ const getIdFromUrl = (url: string): number => {
 }
 
 export const getPokedexList = async (): Promise<any> => {
+    const cacheKey = generateCacheKey('pokedex-list', {});
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get('/pokedex?limit=1000');
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
     return response.data;
 }
 
 export const getPokedexById = async (id: number): Promise<any> => {
+    const cacheKey = generateCacheKey('pokedex', { id });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
     const response = await api.get(`/pokedex/${id}`);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
     return response.data;
+}
+
+export const fetchLocationDetails = async (url: string): Promise<any> => {
+    const cacheKey = generateCacheKey('location', { url });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
+    const response = await api.get(url);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
+    return response.data;
+}
+
+export const fetchTypeDetails = async (url: string): Promise<any> => {
+    const cacheKey = generateCacheKey('type', { url });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
+    const response = await api.get(url);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
+    return response.data;
+}
+
+export const fetchMoveDetails = async (url: string): Promise<any> => {
+    const cacheKey = generateCacheKey('move', { url });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
+    const response = await api.get(url);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
+    return response.data;
+}
+
+export const fetchItemDetails = async (url: string): Promise<any> => {
+    const cacheKey = generateCacheKey('item', { url });
+    const cachedData = await getCache(cacheKey);
+    
+    if (cachedData) {
+        return cachedData;
+    }
+
+    try {
+        const response = await api.get(url);
+        await setCache(cacheKey, response.data, CACHE_EXPIRATION);
+        return response.data;
+    } catch (error) {
+        return null;
+    }
 }
 

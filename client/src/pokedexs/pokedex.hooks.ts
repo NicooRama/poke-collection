@@ -3,8 +3,10 @@ import { useQueryParams } from "@consus/react-ui";
 import { useQuery } from "react-query";
 import { EnhancedPokedexDetailResponse as EnhancedPokedexDetail, Pokedex, PokedexDetailResponse } from "./pokedex.interface";
 import { PokedexService } from "./pokedex.service";
+import { EvolutionCondition } from "../collections/collection.interface";
 
 const key = 'pokedexes';
+const evolutionConditionsKey = 'evolution-conditions';
 
 export const usePokedex = (id: string): [Pokedex, boolean] => {
     const {data, isLoading} = useQuery([key, id], () => {
@@ -27,8 +29,7 @@ export const usePokedexes = () => {
     })
 
     const {data, isLoading} = useQuery([key, {filters}], () => PokedexService.all(params));
-    const normalizedData = data?.reverse() || [];
-    return [normalizedData, isLoading]
+    return [data || [], isLoading]
 }
 
 export const useSelectedPokedex = (id: string): [EnhancedPokedexDetail, boolean] => {
@@ -37,4 +38,16 @@ export const useSelectedPokedex = (id: string): [EnhancedPokedexDetail, boolean]
         return PokedexService.find(id)
     });
     return [data, isLoading]
+}
+
+export const useEvolutionConditions = (id: string): [any, boolean] => {
+    const {data, isLoading} = useQuery([key, id, evolutionConditionsKey], () => {
+        if (!id) return Promise.resolve(null)
+        return PokedexService.evolutionConditions(id)
+    });
+    const map = new Map<number, EvolutionCondition>();
+    data?.forEach((condition) => {
+        map.set(condition.pokemonId, condition);
+    });
+    return [map, isLoading]
 }

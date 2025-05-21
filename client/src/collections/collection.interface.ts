@@ -60,3 +60,36 @@ export interface Collection {
     generation: number;
     variants: CollectionVariant[];
 }
+
+export interface EvolutionConditionItem {
+    name: string;
+    displayName?: string;
+    url: string;
+}
+
+export interface EvolutionConditionItemWithImage extends EvolutionConditionItem {
+    image: string;
+}
+
+export type EvolutionConditionType = 'level-up' | 'trade' | 'use-item' | 'shed' | 'spin' | 'tower-of-darkness' | 'tower-of-waters' | 'three-critical-hits' | 'take-damage' | 'other' | 'agile-style-move' | 'strong-style-move' | 'other-style-move' | 'recoil-damage';
+
+export interface EvolutionCondition {
+    pokemonId: number;
+    type: EvolutionConditionType;
+    item: EvolutionConditionItemWithImage,
+    heldItem: EvolutionConditionItemWithImage,
+    gender: number, //1 female, 2 male, 3 genderless
+    level: number, //level to evolve - min-level
+    happiness: number, //happiness to evolve - min-happiness
+    needsRain: boolean,
+    beauty: number, //beauty to evolve - min-beauty
+    turnUpsideDown: boolean,
+    timeOfDay: string, //day or night
+    location: EvolutionConditionItem,
+    partySpecies: EvolutionConditionItemWithImage, //it's a pokemon
+    partyType: EvolutionConditionItem, //it's a type (dark, fighting, etc)
+    tradeSpecies: EvolutionConditionItemWithImage, //it's a pokemon
+    relativePhysicalStats: number, //-1 less, 0 same, 1 more. Maybe
+    knowMove: EvolutionConditionItem,
+    knowMoveType: EvolutionConditionItem,
+}

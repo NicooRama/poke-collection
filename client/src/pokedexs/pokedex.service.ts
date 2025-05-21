@@ -11,4 +11,8 @@ export const PokedexService = {
         const response = await apiAxiosInstance.get(`${baseUrl}`, { params });
         return response.data || [];
     },
+    evolutionConditions: async (id: string) => {
+        const response = await apiAxiosInstance.get(`${baseUrl}/${id}/evolution-conditions`);
+        return response.data;
+    }
 }

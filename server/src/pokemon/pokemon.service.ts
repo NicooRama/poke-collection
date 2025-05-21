@@ -10,7 +10,12 @@ import {
 } from "./pokemon.aggregations";
 import { EvolutionChainModel } from "evolutionChain/evolutionChain.model";
 import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "evolutionChain/evolutionChain.interface";
-import axios from 'axios';
+import { 
+    fetchLocationDetails, 
+    fetchTypeDetails, 
+    fetchMoveDetails, 
+    fetchItemDetails 
+} from './api/pokemonApi.service';
 
 const save = async (pokemon: any) => {
     return new PokemonModel(pokemon).save();
@@ -453,7 +458,7 @@ export const getLocationDetails = async (location: EvolutionDetailsItem): Promis
     if(!location) {
         return null;
     }
-    const { data: locationData } = await axios.get(location.url);
+    const locationData = await fetchLocationDetails(location.url);
     return {
         name: location.name,
         displayName: getDisplayName(locationData),
@@ -465,7 +470,7 @@ export const getTypeDetails = async (type: EvolutionDetailsItem): Promise<Evolut
     if(!type) {
         return null;
     }
-    const { data: typeData } = await axios.get(type.url);
+    const typeData = await fetchTypeDetails(type.url);
     return {
         name: type.name,
         displayName: getDisplayName(typeData),
@@ -477,7 +482,7 @@ export const getMoveDetails = async (move: EvolutionDetailsItem): Promise<Evolut
     if(!move) {
         return null;
     }
-    const { data: moveData } = await axios.get(move.url);
+    const moveData = await fetchMoveDetails(move.url);
     return {
         name: move.name,
         displayName: getDisplayName(moveData),
@@ -511,7 +516,7 @@ export const getItemDetails = async (item: EvolutionDetailsItem): Promise<Evolut
     }
 
     try {
-        const { data: itemData } = await axios.get(item.url);
+        const itemData = await fetchItemDetails(item.url);
         return {
             name: item.name,
             displayName: getDisplayName(itemData),

@@ -1,7 +1,7 @@
 
 import styled from 'styled-components';
 import { useParams } from "react-router-dom";
-import { useSelectedPokedex } from "./pokedex.hooks";
+import { useEvolutionConditions, useSelectedPokedex } from "./pokedex.hooks";
 import { Container, Text } from "@consus/react-ui";
 import { Pokemons } from '../home/components/homePaye.layout';
 import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
@@ -25,6 +25,7 @@ export const PokedexDetailsPage = () => {
     const [pokedex] = useSelectedPokedex(id);
     const [filteredEntries, setFilteredEntries] = useState<PokemonEntry[]>([]);
     const [search, setSearch] = useState<string>('');
+    const [evolutionConditions] = useEvolutionConditions(id);
 
     useEffect(() => {
         if (pokedex?.entries) {
@@ -48,6 +49,12 @@ export const PokedexDetailsPage = () => {
 
     if (!pokedex) return <div></div>;
 
+console.log(evolutionConditions)
+
+    const findEvolutionCondition = (pokemon: PokemonEntry) => {
+        return evolutionConditions.get(pokemon.id);
+    }
+
     return (<Container>
         <Content>
             <Title size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Title>
@@ -55,7 +62,7 @@ export const PokedexDetailsPage = () => {
             <Pokemons>
                 {
                     filteredEntries.map((pokemon) => (
-                        <PokedexEntryCard key={pokemon.name} pokemon={pokemon} />
+                        <PokedexEntryCard key={pokemon.name} pokemon={pokemon} evolutionCondition={findEvolutionCondition(pokemon)} />
                     ))
                 }
             </Pokemons>

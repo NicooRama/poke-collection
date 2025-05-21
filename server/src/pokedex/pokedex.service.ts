@@ -41,7 +41,7 @@ export class PokedexService {
         }
       }
       
-      return pokedexes.sort((a, b) => a.id - b.id);
+      return pokedexes.sort((a, b) => b.id - a.id);
     } catch (error) {
       logger.error('Failed to fetch pokedexes list', {
         action: 'FETCH_POKEDEX_LIST',

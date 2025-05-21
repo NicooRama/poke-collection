@@ -45,7 +45,7 @@ export interface EvolutionConditionItemWithImage extends EvolutionConditionItem 
     image: string;
 }
 
-export type EvolutionConditionType = 'level' | 'trade' | 'use-item' | 'shed' | 'spin' | 'tower-of-darkness' | 'tower-of-waters' | 'three-critical-hits' | 'take-damage' | 'other' | 'agile-style-move' | 'strong-style-move' | 'other-style-move' | 'recoil-damage';
+export type EvolutionConditionType = 'level-up' | 'trade' | 'use-item' | 'shed' | 'spin' | 'tower-of-darkness' | 'tower-of-waters' | 'three-critical-hits' | 'take-damage' | 'other' | 'agile-style-move' | 'strong-style-move' | 'other-style-move' | 'recoil-damage';
 
 export interface EvolutionCondition {
     pokemonId: number;
