@@ -10,6 +10,7 @@ import {
 } from "./pokemon.aggregations";
 import { EvolutionChainModel } from "../evolutionChain/evolutionChain.model";
 import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "../evolutionChain/evolutionChain.interface";
+import { getPokemon, getPokemonFamilyInfo, getSpecie } from './api/pokemonApi.service';
 import { 
     fetchLocationDetails, 
     fetchTypeDetails, 
