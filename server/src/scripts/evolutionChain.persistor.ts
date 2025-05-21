@@ -5,7 +5,7 @@ import axios, {AxiosResponse} from 'axios';
 const main = async () => {
     await connectToMongo();
 
-    const ids = [...(Array(538)).keys()];
+    const ids = [...(Array(549)).keys()];
     ids.shift();
     console.log("Looking for chains data");
 
