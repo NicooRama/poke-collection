@@ -1,8 +1,6 @@
 import { PokemonEntry, EnhancedPokedexDetailResponse, PokedexDetailResponse, PokedexEntry, PokedexListResponse } from './pokedex.interface';
 import { logger } from '../core/logger';
-import { Result } from '@consus/node-core';
 import { PokemonModel } from '../pokemon/pokemon.model';
-import { EvolutionChain } from 'evolutionChain/evolutionChain.interface';
 import { PokemonService } from 'pokemon/pokemon.service';
 import { EvolutionCondition } from 'pokemon/pokemon.interface';
 import { getPokedexList, getPokedexById } from '../pokemon/api/pokemonApi.service';

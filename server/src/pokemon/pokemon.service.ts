@@ -8,8 +8,8 @@ import {
     projectBy_IdAggregation, sortBy_IdAggregation, sortBySpecieId,
     unwindPokemonsAggregation
 } from "./pokemon.aggregations";
-import { EvolutionChainModel } from "evolutionChain/evolutionChain.model";
-import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "evolutionChain/evolutionChain.interface";
+import { EvolutionChainModel } from "../evolutionChain/evolutionChain.model";
+import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "../evolutionChain/evolutionChain.interface";
 import { 
     fetchLocationDetails, 
     fetchTypeDetails, 
