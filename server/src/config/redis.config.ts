@@ -3,22 +3,26 @@ import Redis from 'ioredis';
 import { Result } from '@consus/node-core';
 import { config } from '../core/config';
 
-const redisClient = new Redis({
-    host: config.redis.host,
-    port: config.redis.port,
-    retryStrategy: (times) => {
-        const delay = Math.min(times * 50, 2000);
-        return delay;
-    }
-});
+let redisClient: Redis | null = null;
 
-redisClient.on('error', (err) => {
-    logger.error('Redis Client Error', { error: err });
-});
+if(config.redis.cacheEnabled) {
+    redisClient = new Redis({
+        host: config.redis.host,
+        port: config.redis.port,
+        retryStrategy: (times) => {
+            const delay = Math.min(times * 50, 2000);
+            return delay;
+        }
+    });
 
-redisClient.on('connect', () => {
-    logger.info('Redis Client Connected', { action: 'REDIS_CONNECT', result: Result.SUCCESS });
-});
+    redisClient.on('error', (err) => {
+        logger.error('Redis Client Error', { error: err });
+    });
+
+    redisClient.on('connect', () => {
+        logger.info('Redis Client Connected', { action: 'REDIS_CONNECT', result: Result.SUCCESS });
+    });
+}
 
 export const getCache = async (key: string): Promise<any> => {
     if (!config.redis.cacheEnabled) return null;

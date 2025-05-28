@@ -43,7 +43,9 @@ const pokeCollectedLookupAggregation = (variant: string,
     return {
         $lookup: {
             from: "pokesCollected",
-            let: {pokemonId: `$${prefix}id`},
+            let: {
+                pokemonId: { "$toDouble": `$${prefix}id` }
+            },
             pipeline: [
                 {
                     $match: {
@@ -72,7 +74,7 @@ const getFirstPokeCollectedElementAggregation = (prefix = '') => {
 }
 
 const addDefaultStatusAggregation = (status?: string, prefix = '') => {
-    // if (!status) return undefined;
+    if (!status) return undefined;
 
     return {
         $addFields: {
@@ -268,7 +270,7 @@ const groupByEvolutionBaseAggregation = (
             pokeCollectedLookupAggregation(query.variant, userId, collectionId, 'pokemons.'),
             getFirstPokeCollectedElementAggregation('pokemons.'),
             addDefaultStatusAggregation(query.status, 'pokemons.'),
-            // ...addDefaultVariantsStatusAggregation(pokeCollectedQuery, 'pokemons.'),
+            ...addDefaultVariantsStatusAggregation(pokeCollectedQuery, 'pokemons.'),
             groupBy_idAggregation(),
             matchObservationsAggregation(query.observations, 'pokemons.'),
             sortBy_IdAggregation(),
