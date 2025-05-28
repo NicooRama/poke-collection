@@ -3,7 +3,6 @@ import styled from 'styled-components';
 import { useParams } from "react-router-dom";
 import { useEvolutionConditions, useSelectedPokedex } from "./pokedex.hooks";
 import { Container, Text } from "@consus/react-ui";
-import { Pokemons } from '../home/components/homePaye.layout';
 import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
 import { StatusText } from '../home/components/StatusText';
 import { PokemonEntry } from './pokedex.interface';
@@ -14,6 +13,12 @@ const Content = styled.div`
     display: flex;
     flex-direction: column;
     gap: 16px;
+`
+
+export const Pokemons = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+  gap: 16px;
 `
 
 const Title = styled(Text)`
@@ -48,8 +53,6 @@ export const PokedexDetailsPage = () => {
     }, [search]);
 
     if (!pokedex) return <div></div>;
-
-console.log(evolutionConditions)
 
     const findEvolutionCondition = (pokemon: PokemonEntry) => {
         return evolutionConditions.get(pokemon.id);

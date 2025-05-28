@@ -3,6 +3,7 @@ import React from 'react';
 
 import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
+import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
 
 const Container = styled.div`
 display: flex;
@@ -19,8 +20,11 @@ export interface UseItemTriggerProps {
 }
 
 export const UseItemTrigger = ({evolutionCondition, ...props}:UseItemTriggerProps) => {
+    const tooltipId = `${evolutionCondition.pokemonId}-use-item-${evolutionCondition.item.name}`;
     return (<Container data-testid={"use-item-trigger"}
         {...props}>
-            <ItemImage src={evolutionCondition.item.image} alt={evolutionCondition.item.name} />
+            <WithTooltip tooltipId={tooltipId} content={evolutionCondition.item.displayName || evolutionCondition.item.name}>
+                <ItemImage src={evolutionCondition.item.image} alt={evolutionCondition.item.name} />
+            </WithTooltip>
     </Container>)
 };

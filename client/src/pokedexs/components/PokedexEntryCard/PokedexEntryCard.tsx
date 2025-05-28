@@ -18,13 +18,20 @@ import { UseItemTrigger } from '../UseItemTrigger/UseItemTrigger';
 import { ItemHeld } from '../ItemHeld/ItemHeld';
 import { KnowMove } from '../KnowMove/KnowMove';
 import { Happiness } from '../Happiness/Happiness';
+import { TimeOfDayCondition } from '../TimeOfDayCondition/TimeOfDayCondition';
+import { TurnUpsideDownCondition } from '../TurnUpsideDownCondition/TurnUpsideDownCondition';
+import { LocationCondition } from '../LocationCondition/LocationCondition';
+import { SpinTrigger } from '../SpinTrigger/SpinTrigger';
 
 
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     position: relative;
     background-color: white;
-    display: grid;
+    display: flex;   
     gap: ${({ theme }: any) => theme.spacing.xs}px;
+    width: -webkit-fill-available;
+    width: -moz-available;
+    justify-content: center;
 
     &:hover {
         background-color: white;
@@ -78,14 +85,26 @@ export const PokedexEntryCard = ({ pokemon, evolutionCondition, ...props }: Poke
                 {evolutionCondition?.type === 'trade' && <TradeTrigger evolutionCondition={evolutionCondition} />}
                 {evolutionCondition?.type === 'use-item' && <UseItemTrigger evolutionCondition={evolutionCondition} />}
                 {
+                    evolutionCondition?.type === 'spin' && <SpinTrigger evolutionCondition={evolutionCondition} />
+                }
+                {
                     evolutionCondition?.heldItem && <ItemHeld evolutionCondition={evolutionCondition} />
                 }
                 {
                     evolutionCondition?.happiness && <Happiness evolutionCondition={evolutionCondition} />
                 }
+                {
+                    evolutionCondition?.timeOfDay && <TimeOfDayCondition evolutionCondition={evolutionCondition} />
+                }
+                {
+                    evolutionCondition?.turnUpsideDown && <TurnUpsideDownCondition evolutionCondition={evolutionCondition} />
+                }
             </FlexContainer>
             <FlexContainer gap='xxs'>
                 {evolutionCondition?.knowMove && <KnowMove evolutionCondition={evolutionCondition} />}
+            </FlexContainer>
+            <FlexContainer gap='xxs'>
+                {evolutionCondition?.location && <LocationCondition evolutionCondition={evolutionCondition} />}
             </FlexContainer>
         </PokemonHeader>
     </StyledPokemonCardContainer>)
