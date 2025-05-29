@@ -1,7 +1,7 @@
 import {useQueryParams} from "@consus/react-ui";
 import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
 import {useQuery, useInfiniteQuery} from "react-query";
-import {getByPokedex, getGroupByEvolutionChain, getPokemons} from "./pokemon.service";
+import {getByPokedex, getGroupByEvolutionChain, getPokemons, getRegions} from "./pokemon.service";
 import {useCollection} from "../collections/collection.hooks";
 import {useParams} from "react-router-dom";
 import {Pokemon, PokemonGroup} from "../collections/collection.interface";
@@ -135,3 +135,9 @@ export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, b
         normalizedFetchNextPage,
     ]
 }
+
+export const useRegions = () => {
+    const {data, isLoading} = useQuery([key, 'regions'], () => getRegions());
+    return [data, isLoading]
+}
+

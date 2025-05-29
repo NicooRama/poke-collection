@@ -16,15 +16,11 @@ const Container = styled.div`
     border: 1px solid ${({theme}) => theme.colors.border};
     border-radius: ${({theme}: any) => theme.borderRadius}px;
     padding: ${({theme}: any) => theme.spacing.xs}px;
-    flex-grow: 1;
+    justify-content: center;
 
-    .status-tag-list {
+    /* .status-tag-list {
         flex-wrap: nowrap;
-    }
-
-    ${mobileMediaQuery} {
-        flex-grow: 0;
-    }
+    } */
 `
 
 export interface VariantFilterProps {

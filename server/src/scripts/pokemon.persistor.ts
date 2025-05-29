@@ -44,11 +44,11 @@ const persistPokemon = async (id: number) => {
 const main = async () => {
     await connectToMongo();
 
-    const ids = [...(Array(1310)).keys()];
+    const ids = [...(Array(1060)).keys()];
     ids.shift();
     console.log("Looking for pokemons data");
 
-    for(let i=1060; i<ids.length; i++) {
+    for(let i=0; i<ids.length; i++) {
         const id = ids[i];
         await persistPokemon(id);
         await sleep(0.5);
@@ -61,4 +61,4 @@ const persistOnlyOnePokemon = async (id: number) => {
 }
 
 main();
-// persistOnlyOnePokemon(201)
+// persistOnlyOnePokemon(19)

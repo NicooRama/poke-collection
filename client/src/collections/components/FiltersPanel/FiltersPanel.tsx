@@ -40,12 +40,12 @@ export const Container = styled.div`
 `
 
 export const VariantFilters = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-    ${cssHorizontalScroll};
+    display: grid;
+    gap: ${({theme}: any) => theme.spacing.sm}px;
+    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
 `
 
-export const FiltersPanel = ({collection, className = ''}) => {
+export const FiltersPanel = ({className = ''}) => {
     return (<Container className={className}>
         <Content>
             <FiltersHeader>
@@ -54,16 +54,5 @@ export const FiltersPanel = ({collection, className = ''}) => {
             </FiltersHeader>
             <StatusFilter/>
         </Content>
-        <Content>
-            <ObservationFilter/>
-            <GenderFilter/>
-        </Content>
-        <VariantFilters>
-            {
-                collection.variants.map((variant) => {
-                    return <VariantFilter variant={variant} key={variant.type} />
-                })
-            }
-        </VariantFilters>
     </Container>)
 };

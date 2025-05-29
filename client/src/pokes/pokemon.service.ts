@@ -96,3 +96,8 @@ export const getGroupByEvolutionChain = async (collectionId: string, generation:
         throw e;
     }
 }
+
+export const getRegions = async () => {
+    const response = await apiAxiosInstance.get('/pokes/regions');
+    return response.data;
+}

@@ -11,6 +11,14 @@ const StyledFlexContainer = styled(FlexContainer)`
   width: 100%;
 `
 
+const styles = {
+    content: {
+        width: 'auto',
+        maxWidth: '80%',
+        margin: '0 auto'
+    }
+}
+
 export interface CollectionUtilitiesModalProps {
     collectionId: string;
     isOpen: boolean,
@@ -39,7 +47,7 @@ export const CollectionUtilitiesModal = ({
     return (<Modal
         isOpen={isOpen}
         onRequestClose={onClose}
-        style={modalStyles}
+        style={styles}
         {...props}
     >
         <GridContainer columns={1}>

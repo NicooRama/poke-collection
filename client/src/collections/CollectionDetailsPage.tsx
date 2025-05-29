@@ -23,6 +23,7 @@ import {PokemonCardsSection} from "../pokes/components/PokemonCardsSection/Pokem
 import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
 import {useStickyActive} from "../shared/hooks/useStickyActive";
 import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPanel";
+import { FiltersModal } from './components/FiltersModal/FiltersModal';
 
 const Content = styled.div`
     display: flex;
@@ -97,6 +98,7 @@ export const CollectionDetailsPage = () => {
     const variant = variantParam || 'normal';
     const [isGroupView, setIsGroupView] = useState(true);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
+    const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
 
     const showUtilitiesButton = !!variant;
 
@@ -213,6 +215,9 @@ export const CollectionDetailsPage = () => {
         <CollectionUtilitiesModal isOpen={isUtilitiesModalOpen} onClose={turnUtilitiesModalOff}
                                   collectionId={id}
         />
+        <FiltersModal isOpen={isFiltersModalOpen} onClose={turnFiltersModalOff}
+                                  collection={collection}
+        />
         <PokemonFromCollectionModal pokemon={pokemon}
                                     pokemonCollected={findPokeCollected()}
                                     isOpen={isPokemonModalOpen}
@@ -231,10 +236,13 @@ export const CollectionDetailsPage = () => {
                     <Text size={'md'} tag={'span'}>Colección de </Text>
                     <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
                 </Text>
-                <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
-                    utilidades</StyledButton>
+                <FlexContainer>
+                    <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
+                        utilidades</StyledButton>
+                    <StyledButton variant={'secondary'} onClick={turnFiltersModalOn}>Filtros</StyledButton>
+                </FlexContainer>
             </GridContainer>
-            <StyledFiltersPanel collection={collection} isSticky={stickyActive}/>
+            <StyledFiltersPanel isSticky={stickyActive}/>
             <FlexContainer align={'center'}>
                 <Text size={'sm'}
                       weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>

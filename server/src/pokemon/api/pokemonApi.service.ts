@@ -90,7 +90,7 @@ const getPokemonsToPersist = (pokemon: any, specie: any, evolutionChainId: numbe
             normal: pokemon.sprites.other['official-artwork'].front_default,
             shiny: (pokemon.sprites.other['official-artwork'] as any).front_shiny,
         },
-        region: getRegionFromVariety(pokemon) || 'original', //TODO: ver bien
+        region: getRegionFromVariety(pokemon) || 'original', //TODO: NO ESTA FUNCIONANDO, CORREGIR PARA FILTRAR
         gender: 'male',
         hasFemaleVariant: !!pokemon.sprites.front_female,
         forms: pokemon.forms.map(parsePokemonForm),
@@ -148,9 +148,10 @@ const getRegionVarieties = (specie: any, region: string): any[] => {
     return specie.varieties.filter((variety) => variety.pokemon.name.includes(`-${region}`));
 }
 
+//TODO: NO ESTA FUNCIONANDO, CORREGIR
 const getRegionFromVariety = (variety: any): string => {
-    if(!variety || !variety.pokemon) return null;
-    return regionTypes.find((region) => variety.pokemon.name.includes(`-${region}`));
+    if(!variety || !variety.name) return null;
+    return regionTypes.find((region) => variety.name.includes(`-${region}`));
 }
 
 const hasOtherVarieties = (specie: any): boolean => {

@@ -2,6 +2,7 @@ import {apiLogging, LoggedRequest, MongoRequest, UserRequest} from "@consus/node
 import {logger} from "../core/logger";
 import {NextFunction, Response} from 'express';
 import {PokemonService} from "./pokemon.service";
+import { regionTypes } from "./pokemon.interface";
 
 const loggingPoke = apiLogging(logger, 'Pokemon');
 const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
@@ -101,10 +102,17 @@ const getEvolutionConditions = async (req: LoggedRequest & MongoRequest, res: Re
     res.json(evolutionConditions);
 }
 
+const getRegions = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingPoke.all.start(req);
+    res.json(regionTypes);
+    loggingPoke.all.finish(req);
+}
+
 export const pokemonController = {
     groupByEvolutionChain,
     getEvolutionChainIds,
     allByPokedex,
     getPokemons,
-    getEvolutionConditions
+    getEvolutionConditions,
+    getRegions
 }

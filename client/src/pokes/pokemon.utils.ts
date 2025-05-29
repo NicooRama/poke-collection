@@ -12,3 +12,15 @@ export const getPokemonImage = (pokemon: PokemonFigure | Pokemon, variant = 'nor
 export const formatName = (name: string) => {
     return StrUtils.firstCapitalize(name.replaceAll('-', ' '))
 }
+
+const mapRegionName = {
+    'alola': 'Alola',
+    'hisui': 'Hisui',
+    'paldea': 'Paldea',
+    'galar': 'Galar',
+    'original': 'Original',
+}
+
+export const renderRegion = (region: string) => {
+    return mapRegionName[region] || region;
+}

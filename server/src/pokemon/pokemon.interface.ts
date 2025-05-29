@@ -9,10 +9,11 @@ export enum RegionType {
 }
 
 export const regionTypes = [
-    'alola',
-    'galar',
-    'hisui',
-    'paldea',
+    RegionType.alola,
+    RegionType.galar,
+    RegionType.hisui,
+    RegionType.paldea,
+    RegionType.original,
 ];
 
 export interface Pokemon {

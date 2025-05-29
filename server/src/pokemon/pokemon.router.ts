@@ -13,4 +13,5 @@ pokemonRouter.get('/', [parseQueryParams], pokemonController.getPokemons);
 pokemonRouter.get('/evolution-chains/:generation/:collectionId', [parseQueryParams], pokemonController.groupByEvolutionChain);
 pokemonRouter.get('/evolution-chains/:generation/:collectionId/ids', [parseQueryParams], pokemonController.getEvolutionChainIds);
 pokemonRouter.get('/:generation/:collectionId', [parseQueryParams], pokemonController.allByPokedex);
+pokemonRouter.get('/regions', [parseQueryParams], pokemonController.getRegions);
 // pokemonRouter.get('/:id', [parseQueryParams, validatePokemonOwnership], pokemonController.find);
