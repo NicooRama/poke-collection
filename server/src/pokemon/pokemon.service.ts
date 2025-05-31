@@ -236,6 +236,14 @@ const getNormalizedQuery = (query) => {
         normalizedQuery.hasFemaleVariant = true;
     }
 
+    if(normalizedQuery.isMega) {
+        normalizedQuery.isMega = true;
+    }
+
+    if(normalizedQuery.isGigantamax) {
+        normalizedQuery.isGigantamax = true;
+    }
+
     return normalizedQuery;
 }
 

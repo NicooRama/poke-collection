@@ -115,7 +115,9 @@ export class PokedexService {
           hasFemaleVariant: false,
           region: null,
           gender: null,
-          forms: []
+          forms: [],
+          isMega: false,
+          isGigantamax: false
         });
       }
       

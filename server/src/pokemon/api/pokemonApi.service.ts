@@ -94,6 +94,8 @@ const getPokemonsToPersist = (pokemon: any, specie: any, evolutionChainId: numbe
         gender: 'male',
         hasFemaleVariant: !!pokemon.sprites.front_female,
         forms: pokemon.forms.map(parsePokemonForm),
+        isMega: pokemon.name.includes('-mega'),
+        isGigantamax: pokemon.name.includes('-gmax'),
     }
 
     return pokemonData;

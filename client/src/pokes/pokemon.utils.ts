@@ -24,3 +24,15 @@ const mapRegionName = {
 export const renderRegion = (region: string) => {
     return mapRegionName[region] || region;
 }
+
+
+export enum SpecialForm {
+    mega = 'mega',
+    gmax = 'gmax',
+}
+
+export const specialForms = [SpecialForm.mega, SpecialForm.gmax];
+
+export const renderForm = (form: string) => {
+    return form === SpecialForm.mega ? 'Megas' : form === SpecialForm.gmax ? 'Gigantamaxs' : form;
+}

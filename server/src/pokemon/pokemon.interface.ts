@@ -34,6 +34,8 @@ export interface Pokemon {
         name: string;
         url: string;
     }[];
+    isMega: boolean;
+    isGigantamax: boolean;
 }
 
 export interface EvolutionConditionItem {

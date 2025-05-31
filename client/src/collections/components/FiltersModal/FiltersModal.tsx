@@ -12,7 +12,8 @@ import Modal from "react-modal";
 import { FlexContainer, ModalHeader, Text, Button } from '@consus/react-ui';
 import { useHistory } from 'react-router-dom';
 import { useRegions } from '../../../pokes/pokemon.hooks';
-import { renderRegion } from '../../../pokes/pokemon.utils';
+import { renderForm, renderRegion, SpecialForm, specialForms } from '../../../pokes/pokemon.utils';
+import { useQueryParams } from '../../../core/router.hooks';
 
 export const Content = styled.div`
     display: grid;
@@ -44,12 +45,27 @@ export interface FiltersModalProps {
 export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersModalProps) => {
     const history = useHistory();
     const [regions, isLoadingRegions] = useRegions();
+    const { region, isMega, isGigantamax } = useQueryParams();
 
     const handleRegionChange = (region: string) => {
         console.log(region);
         history.replace({
             search: `region=${region}`
         });
+    }
+
+    const selectedForm = isMega ? SpecialForm.mega : isGigantamax ? SpecialForm.gmax : null;
+
+    const handleFormChange = (form: string) => {
+        if(form === SpecialForm.mega) {
+            history.replace({
+                search: `isMega=true`
+            });
+        } else if(form === SpecialForm.gmax) {
+            history.replace({
+                search: `isGigantamax=true`
+            });
+        }
     }
 
     const cleanFilters = () => {
@@ -78,6 +94,16 @@ export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersM
                     options={regions}
                     render={renderRegion}
                     onCheck={handleRegionChange}
+                    selected={region}
+                />
+            </FlexContainer>
+            <FlexContainer direction={'column'}>
+                <Text size={'sm'}>Mostrar solo</Text>
+                <RadioButtonGroup
+                    options={specialForms}
+                    render={renderForm}
+                    onCheck={handleFormChange}
+                    selected={selectedForm}
                 />
             </FlexContainer>
             <FlexContainer direction={'column'}>

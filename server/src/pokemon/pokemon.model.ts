@@ -15,6 +15,8 @@ export const PokemonSchema = new Schema({
     },
     region: String,
     gender: String,
+    isMega: Boolean,
+    isGigantamax: Boolean,
     form: {
         name: String,
         url: String,
