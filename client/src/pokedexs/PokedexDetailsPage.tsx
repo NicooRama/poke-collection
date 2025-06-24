@@ -8,6 +8,7 @@ import { StatusText } from '../home/components/StatusText';
 import { PokemonEntry } from './pokedex.interface';
 import { useEffect, useState } from 'react';
 import { Input, GridContainer, Button } from '@consus/react-ui';
+import { NotifierService } from '../shared/notifier.service';
 
 const Content = styled.div`
     display: flex;
@@ -61,6 +62,7 @@ export const PokedexDetailsPage = () => {
     const onCopyPokemons = () => {
         const pokemons = filteredEntries.map((pokemon) => pokemon.name);
         navigator.clipboard.writeText(pokemons.join('|'));
+        NotifierService.showSuccess('Pokemones copiados al portapapeles');
     }
 
     return (<Container>
