@@ -62,10 +62,11 @@ export const PokemonEntryNumber = styled(Text).attrs({ size: 'xs', weight: 'semi
 export interface PokedexEntryCardProps {
     pokemon: PokemonEntry;
     evolutionCondition: EvolutionCondition;
+    variant?: 'normal' | 'shiny';
     "data-testid"?: string;
 }
 
-export const PokedexEntryCard = ({ pokemon, evolutionCondition, ...props }: PokedexEntryCardProps) => {
+export const PokedexEntryCard = ({ pokemon, variant = 'normal', evolutionCondition, ...props }: PokedexEntryCardProps) => {
     return (<StyledPokemonCardContainer data-testid={"pokedex-entry-card"}
         position={'unique'}
         color={'gray.white'}
@@ -73,7 +74,7 @@ export const PokedexEntryCard = ({ pokemon, evolutionCondition, ...props }: Poke
         {...props}>
         <PokemonHeader>
             <PokemonEntryNumber>{pokemon.entryNumber}</PokemonEntryNumber>
-            <PokemonImage src={getPokemonImage(pokemon, 'normal')}
+            <PokemonImage src={getPokemonImage(pokemon, variant)}
                 alt={pokemon.name} />
             <PokemonId>{pokemon.specieId || pokemon.id}</PokemonId>
             <PokemonName>{formatName(pokemon.name)}</PokemonName>

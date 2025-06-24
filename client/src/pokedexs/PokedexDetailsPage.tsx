@@ -2,7 +2,7 @@
 import styled from 'styled-components';
 import { useParams } from "react-router-dom";
 import { useEvolutionConditions, useSelectedPokedex } from "./pokedex.hooks";
-import { Container, Text } from "@consus/react-ui";
+import { Container, Text, Switch } from "@consus/react-ui";
 import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
 import { StatusText } from '../home/components/StatusText';
 import { PokemonEntry } from './pokedex.interface';
@@ -32,6 +32,7 @@ export const PokedexDetailsPage = () => {
     const [filteredEntries, setFilteredEntries] = useState<PokemonEntry[]>([]);
     const [search, setSearch] = useState<string>('');
     const [evolutionConditions] = useEvolutionConditions(id);
+    const [variant, setVariant] = useState<'normal' | 'shiny'>('normal');
 
     useEffect(() => {
         if (pokedex?.entries) {
@@ -68,14 +69,15 @@ export const PokedexDetailsPage = () => {
     return (<Container>
         <Content>
             <Title size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Title>
-            <GridContainer columns={'1fr auto'} gap='sm'>
+            <GridContainer columns={'auto 1fr auto'} gap='sm'>
+                <Switch checked={variant === 'normal'} onChange={() => setVariant(variant === 'normal' ? 'shiny' : 'normal')} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
                 <Input placeholder="Buscar por nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
                 <Button variant='secondary' onClick={onCopyPokemons}>Copiar pokemones</Button>
             </GridContainer>
             <Pokemons>
                 {
                     filteredEntries.map((pokemon) => (
-                        <PokedexEntryCard key={pokemon.name} pokemon={pokemon} evolutionCondition={findEvolutionCondition(pokemon)} />
+                        <PokedexEntryCard key={pokemon.name} pokemon={pokemon} variant={variant} evolutionCondition={findEvolutionCondition(pokemon)} />
                     ))
                 }
             </Pokemons>
