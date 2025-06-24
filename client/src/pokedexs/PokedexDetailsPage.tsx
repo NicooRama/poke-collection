@@ -7,7 +7,7 @@ import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard
 import { StatusText } from '../home/components/StatusText';
 import { PokemonEntry } from './pokedex.interface';
 import { useEffect, useState } from 'react';
-import { Input } from '@consus/react-ui';
+import { Input, GridContainer, Button } from '@consus/react-ui';
 
 const Content = styled.div`
     display: flex;
@@ -58,10 +58,18 @@ export const PokedexDetailsPage = () => {
         return evolutionConditions.get(pokemon.id);
     }
 
+    const onCopyPokemons = () => {
+        const pokemons = filteredEntries.map((pokemon) => pokemon.name);
+        navigator.clipboard.writeText(pokemons.join('|'));
+    }
+
     return (<Container>
         <Content>
             <Title size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Title>
-            <Input placeholder="Buscar por nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
+            <GridContainer columns={'1fr auto'} gap='sm'>
+                <Input placeholder="Buscar por nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
+                <Button variant='secondary' onClick={onCopyPokemons}>Copiar pokemones</Button>
+            </GridContainer>
             <Pokemons>
                 {
                     filteredEntries.map((pokemon) => (
