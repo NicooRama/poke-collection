@@ -17,7 +17,7 @@ import {
     fetchMoveDetails, 
     fetchItemDetails 
 } from './api/pokemonApi.service';
-import { CollectionModel } from "collection/collection.model";
+import { CollectionModel } from "../collection/collection.model";
 import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
 
 const save = async (pokemon: any) => {
