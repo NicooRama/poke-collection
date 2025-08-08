@@ -26,5 +26,6 @@ export interface Collection {
     userId: string;
     description: string;
     generation: number;
+    type: 'normal' | 'dynamax';
     variants: CollectionVariant[];
 }

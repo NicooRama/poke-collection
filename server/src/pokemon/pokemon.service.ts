@@ -17,6 +17,8 @@ import {
     fetchMoveDetails, 
     fetchItemDetails 
 } from './api/pokemonApi.service';
+import { CollectionModel } from "collection/collection.model";
+import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
 
 const save = async (pokemon: any) => {
     return new PokemonModel(pokemon).save();
@@ -113,6 +115,35 @@ const addSortBySpecieIdAggregation = (prefix = '') => {
     return {
         $sort: {
             [`${prefix}specieId`]: 1
+        }
+    }
+}
+
+const dynamaxPokemonLookupAggregation = (prefix = '') => {
+    return {
+        $lookup: {
+            from: "dynamaxPokes",
+            let: {
+                pokemonId: { "$toString": `$${prefix}id` }
+            },
+            pipeline: [
+                {
+                    $match: {
+                        $expr: {
+                            $eq: ["$id", "$$pokemonId"]
+                        }
+                    }
+                }
+            ],
+            as: `${prefix}dynamaxInfo`
+        }
+    }
+}
+
+const matchExistsInDynamaxAggregation = (prefix = '') => {
+    return {
+        $match: {
+            [`${prefix}dynamaxInfo`]: { $ne: [] }
         }
     }
 }
@@ -262,7 +293,8 @@ const groupByEvolutionBaseAggregation = (
     userId: string,
     collectionId: string,
     generation = 9,
-    query
+    isDynamaxCollection: boolean,
+    query,
 ) => {
     const normalizedQuery = getNormalizedQuery(query);
     const pokeCollectedQuery = getPokeCollectedQuery(query);
@@ -275,6 +307,8 @@ const groupByEvolutionBaseAggregation = (
             matchPokemonsByQueryAggregation(normalizedQuery),
             sortBy_IdAggregation(),
             unwindPokemonsAggregation(),
+            isDynamaxCollection ? dynamaxPokemonLookupAggregation('pokemons.') : null,
+            isDynamaxCollection ? matchExistsInDynamaxAggregation('pokemons.') : null,
             pokeCollectedLookupAggregation(query.variant, userId, collectionId, 'pokemons.'),
             getFirstPokeCollectedElementAggregation('pokemons.'),
             addDefaultStatusAggregation(query.status, 'pokemons.'),
@@ -304,8 +338,9 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
 const countGroupByEvolutionChain = async (userId: string, collectionId: string, generation = 9, options = {
     query: {},
 }) => {
+    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
     const aggregation: any = [
-        ...groupByEvolutionBaseAggregation(userId, collectionId, generation, options.query),
+        ...groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query),
         projectBy_IdAggregation(),
     ];
 
@@ -355,7 +390,9 @@ const groupByEvolutionChain = async (
     }): Promise<{ pokemons: Pokemon[] }[]> => {
     let {query, sort, skip, limit} = options;
 
-    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, query)
+    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
+    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, query)
+    
 
     skip = !isNaN(skip) ? skip : 0;
     aggregations.push({$skip: skip})
@@ -376,7 +413,8 @@ const getEvolutionChainIds = async (
     options = {
         query: {},
     }): Promise<string[]> => {
-    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, options.query)
+    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
+    const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query)
     aggregations.push(
         {$limit: 5000},
         unwindPokemonsAggregation(),

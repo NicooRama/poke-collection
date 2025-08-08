@@ -114,6 +114,12 @@ export const PokeCollectionSidebar = () => {
                     label: "Eventos del mes siguiente",
                     icon: fontAwesomeToIcon(faList),
                 },
+                {
+                    id: 'go-dynamax',
+                    to: '/go/dynamax',
+                    label: 'Pokémon Dynamax',
+                    icon: fontAwesomeToIcon(faList),
+                }
             ]
         },
         //TODO: fixear y modularizar, no funciona bien

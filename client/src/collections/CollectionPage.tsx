@@ -82,7 +82,7 @@ export const CollectionPage = () => {
                             <StyledLink to={`/colecciones/${collection._id}`}>
                                 <Text size={'sm'} weight={'semiBold'}>{collection.name}</Text>
                                 <Text size={'xs'}>{collection.description}</Text>
-                                <Text size={'xs'}>{collection.generation}° Generación</Text>
+                                <Text size={'xs'}>{!collection.type || collection.type === 'normal' ? `${collection.generation}° Generación` : 'Dynamax'}</Text>
                             </StyledLink>
                         </CollectionCardContainer>
                     ))

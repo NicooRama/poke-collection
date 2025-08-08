@@ -11,7 +11,7 @@ const pokesByIdsKey = 'pokemons';
 
 export const useAllPokemons = () => {
     const {data, isLoading} = useQuery([pokesByIdsKey, 'all'], () => getPokemons());
-    return [data, isLoading]
+    return [data || [], isLoading]
 }
 
 export const usePokesByIds = (ids: string[]): [{[id: number]: Pokemon}, boolean] => {

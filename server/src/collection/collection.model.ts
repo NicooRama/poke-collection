@@ -15,6 +15,7 @@ export const CollectionSchema: Schema = new Schema(
         userId: String,
         description: String,
         generation: Number,
+        type: String,
         variants: [VariantSchema]
     }
 );

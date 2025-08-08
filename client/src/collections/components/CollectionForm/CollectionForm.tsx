@@ -7,19 +7,19 @@ import {
     NewEntityCard,
     Text
 } from "@consus/react-ui"
-import {FormArrayCards, FormContainer, FormInput, FormRadioGroup, SubmitButton} from "@consus/react-forms"
-import {FieldArray, Form, Formik, getIn} from "formik"
+import { FormArrayCards, FormContainer, FormInput, FormRadioGroup, SubmitButton } from "@consus/react-forms"
+import { FieldArray, Form, Formik, getIn } from "formik"
 import * as Yup from 'yup';
-import {Collection} from "../../collection.interface";
+import { Collection } from "../../collection.interface";
 import styled from "styled-components";
-import {numberToRoman} from "@consus/js-utils";
-import {collectionVariant} from "../../collection.utils";
+import { numberToRoman, StrUtils } from "@consus/js-utils";
+import { collectionVariant } from "../../collection.utils";
 
 
 const Container = styled.div`
   display: grid;
   grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
+  grid-gap: ${({ theme }: any) => theme.spacing.md}px;
 `
 
 const VariantCard = styled(Card)`
@@ -31,7 +31,7 @@ const StyledNewEntityCard = styled(NewEntityCard)`
     display: flex;
     place-items: center;
     place-content: center;
-    padding: ${({theme}: any) => theme.spacing.sm}px ${({theme}: any) => theme.spacing.xlg}px;
+    padding: ${({ theme }: any) => theme.spacing.sm}px ${({ theme }: any) => theme.spacing.xlg}px;
 `
 
 interface CollectionFormProps {
@@ -44,19 +44,28 @@ const initialValues = (collection?: Collection) => collection || ({
     name: '',
     description: '',
     generation: 9,
+    type: 'normal',
     variants: [],
 });
 
-const generations = [1,2,3,4,5,6,7,8,9]
+const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+const types = ['normal', 'dynamax'];
 
 export const CollectionForm = ({
-                                collection,
-                                onSubmit,
-                            }: CollectionFormProps) => {
-    const handleSubmit = async (values: any, {setSubmitting}: any) => {
+    collection,
+    onSubmit,
+}: CollectionFormProps) => {
+    const handleSubmit = async (values: any, { setSubmitting }: any) => {
         setSubmitting(true);
         try {
-            await onSubmit(values);
+            const valuesToSubmit = {
+                ...values,
+                type: values.type === 'normal' ? 'normal' : 'dynamax',
+                variants: values.type === 'normal' ? values.variants : [],
+                generation: values.type === 'normal' ? values.generation : 9,
+            }
+            await onSubmit(valuesToSubmit);
         } catch (e) {
             setSubmitting(false);
             console.error(e);
@@ -71,25 +80,33 @@ export const CollectionForm = ({
         onSubmit={handleSubmit}
     >
         {({
-          }) => (
+            values,
+        }) => (
             <Form>
                 <FormContainer>
                     <Text size={'xs'} weight={'semiBold'}>Nueva colección</Text>
-                    <FormInput name={'name'} label={'Nombre'}/>
-                    <FormInput name={'description'} label={'Descripción'}/>
-                    <FormRadioGroup name={'generation'} label={'Generación'} options={generations} render={numberToRoman}/>
-                    <FormArrayCards name={'variants'} title={'Variantes'} newItemText={"Nueva variante"} newItemFn={collectionVariant}>
-                        {
-                            ({index, name}) => (
-                                <>
-                                    <Text size={'sm'}>Variante {index + 1}</Text>
-                                    <FormInput name={`${name}.type`} placeholder={'Tipo'} />
-                                    <FormInput name={`${name}.name`} placeholder={'Nombre'} />
-                                    <FormInput name={`${name}.description`} placeholder={'Descripcion'} />
-                                </>
-                            )
-                        }
-                    </FormArrayCards>
+                    <FormInput name={'name'} label={'Nombre'} />
+                    <FormInput name={'description'} label={'Descripción'} />
+                    <FormRadioGroup name={'type'} label={'Tipo'} options={types} render={(value) => StrUtils.firstCapitalize(value)} />
+                    {
+                        values.type === 'normal' && (
+                            <>
+                                <FormRadioGroup name={'generation'} label={'Generación'} options={generations} render={numberToRoman} />
+                                <FormArrayCards name={'variants'} title={'Variantes'} newItemText={"Nueva variante"} newItemFn={collectionVariant}>
+                                    {
+                                        ({ index, name }) => (
+                                            <>
+                                                <Text size={'sm'}>Variante {index + 1}</Text>
+                                                <FormInput name={`${name}.type`} placeholder={'Tipo'} />
+                                                <FormInput name={`${name}.name`} placeholder={'Nombre'} />
+                                                <FormInput name={`${name}.description`} placeholder={'Descripcion'} />
+                                            </>
+                                        )
+                                    }
+                                </FormArrayCards>
+                            </>
+                        )
+                    }
                     <SubmitButton />
                 </FormContainer>
             </Form>

@@ -3,6 +3,7 @@ import {ThemeColorIndex} from "@consus/react-ui";
 import {Group, PokemonFigure, Status} from "../groups/group.interface";
 import {Pokemon, PokemonForm} from "../collections/collection.interface";
 import { config } from "../core/config";
+import { DynamaxPokemon } from "../pokemon-go/dynamax/dynamaxPokemon.interface";
 
 export const createProvider = () => ({
     name: '',
@@ -37,9 +38,12 @@ export const isOwned = (group: Group) => group.pokemons.every((pokemon) => pokem
 export const isShipped = (group: Group) => group.pokemons.every((pokemon) => pokemon.status === 'shipped');
 export const hasProviders = (entity: Group | PokemonFigure) => entity.providers.length > 0;
 
-export const displayPokemon = (pokemon: PokemonFigure | Pokemon | PokemonForm) => {
+export const displayPokemon = (pokemon: PokemonFigure | Pokemon | PokemonForm | DynamaxPokemon) => {
     const parts = StrUtils.firstCapitalize(pokemon.name.replace(/\-/g, ' ')).split(' ');
-    return parts.map((part) => part.length === 1 ? part.toUpperCase() : part).join(' ');
+    const normalizedName = parts.map((part) => part.length === 1 ? part.toUpperCase() : part).join(' ');
+    if(pokemon.name.includes('gmax')) return `${normalizedName.replace('gmax', '').trim()} Gigantamax`;
+    if(pokemon.name.includes('mega')) return `Mega ${normalizedName.replace('mega', '')}`;
+    return normalizedName;
 };
 
 export const statusColorMap: Map<string, ThemeColorIndex> = new Map([
