@@ -338,7 +338,7 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
 const countGroupByEvolutionChain = async (userId: string, collectionId: string, generation = 9, options = {
     query: {},
 }) => {
-    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const collection = await CollectionModel.findById(collectionId).lean();
     const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregation: any = [
         ...groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query),
@@ -391,7 +391,7 @@ const groupByEvolutionChain = async (
     }): Promise<{ pokemons: Pokemon[] }[]> => {
     let {query, sort, skip, limit} = options;
 
-    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const collection = await CollectionModel.findById(collectionId).lean();
     const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, query)
 
@@ -415,7 +415,7 @@ const getEvolutionChainIds = async (
     options = {
         query: {},
     }): Promise<string[]> => {
-    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const collection = await CollectionModel.findById(collectionId).lean();
     const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query)
     aggregations.push(
