@@ -11,11 +11,11 @@ import {
 import { EvolutionChainModel } from "../evolutionChain/evolutionChain.model";
 import { Evolution, EvolutionChain, EvolutionDetails, EvolutionDetailsItem } from "../evolutionChain/evolutionChain.interface";
 import { getPokemon, getPokemonFamilyInfo, getSpecie } from './api/pokemonApi.service';
-import { 
-    fetchLocationDetails, 
-    fetchTypeDetails, 
-    fetchMoveDetails, 
-    fetchItemDetails 
+import {
+    fetchLocationDetails,
+    fetchTypeDetails,
+    fetchMoveDetails,
+    fetchItemDetails
 } from './api/pokemonApi.service';
 import { CollectionModel } from "../collection/collection.model";
 import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
@@ -338,7 +338,8 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
 const countGroupByEvolutionChain = async (userId: string, collectionId: string, generation = 9, options = {
     query: {},
 }) => {
-    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
+    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregation: any = [
         ...groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query),
         projectBy_IdAggregation(),
@@ -390,9 +391,10 @@ const groupByEvolutionChain = async (
     }): Promise<{ pokemons: Pokemon[] }[]> => {
     let {query, sort, skip, limit} = options;
 
-    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
+    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, query)
-    
+
 
     skip = !isNaN(skip) ? skip : 0;
     aggregations.push({$skip: skip})
@@ -413,7 +415,8 @@ const getEvolutionChainIds = async (
     options = {
         query: {},
     }): Promise<string[]> => {
-    const isDynamaxCollection = await CollectionModel.findOne({id: collectionId, type: 'dynamax'}).lean();
+    const collection = await CollectionModel.findById({id: collectionId}).lean();
+    const isDynamaxCollection = collection?.type === 'dynamax';
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, options.query)
     aggregations.push(
         {$limit: 5000},
@@ -459,7 +462,7 @@ const findEvolvesTo = (evolutionChain: Evolution, specieId: number): Evolution |
         if(getPokemonIdFromUrl(evolution.species.url) === specieId) {
             return evolution;
         }
-        
+
         const result = findEvolvesTo(evolution, specieId);
         if (result) {
             return result;
@@ -499,7 +502,7 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
         knowMove: await getMoveDetails(evolutionDetails.known_move),
         knowMoveType: await getMoveDetails(evolutionDetails.known_move_type),
     }
-    
+
     return evolutionCondition;
 }
 
