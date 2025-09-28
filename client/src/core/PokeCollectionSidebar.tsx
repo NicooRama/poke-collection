@@ -119,6 +119,12 @@ export const PokeCollectionSidebar = () => {
                     to: '/go/dynamax',
                     label: 'Pokémon Dynamax',
                     icon: fontAwesomeToIcon(faList),
+                },
+                {
+                    id: 'go-shadow',
+                    to: '/go/shadow',
+                    label: 'Pokémon Shadow',
+                    icon: fontAwesomeToIcon(faList),
                 }
             ]
         },

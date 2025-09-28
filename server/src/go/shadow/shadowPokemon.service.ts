@@ -11,6 +11,12 @@ const save = async (shadowPokemon: ShadowPokemon): Promise<ShadowPokemon> => {
     }).lean();
 }
 
+
+const findAll = async (): Promise<ShadowPokemon[]> => {
+    return ShadowPokemonModel.find({}).sort({number: 1}).lean();
+}
+
 export const ShadowPokemonService = {
-    save
+    save,
+    findAll,
 }

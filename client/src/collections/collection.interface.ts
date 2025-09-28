@@ -58,7 +58,7 @@ export interface Collection {
     userId: string;
     description: string;
     generation: number;
-    type: 'normal' | 'dynamax';
+    type: 'normal' | 'dynamax' | 'shadow';
     variants: CollectionVariant[];
 }
 

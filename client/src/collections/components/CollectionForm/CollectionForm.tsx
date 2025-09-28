@@ -50,19 +50,40 @@ const initialValues = (collection?: Collection) => collection || ({
 
 const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-const types = ['normal', 'dynamax'];
+const types = ['normal', 'dynamax', 'shadow'];
 
 export const CollectionForm = ({
     collection,
     onSubmit,
 }: CollectionFormProps) => {
+    const variantsToSubmit = (values: any) => {
+        if (values.type === 'normal') {
+            return values.variants;
+        }
+        if (values.type === 'shadow') {
+            return [
+                {
+                    type: 'shadow',
+                    name: 'Shadow',
+                    description: 'Shadow',
+                },
+                {
+                    type: 'purified',
+                    name: 'Purified',
+                    description: 'Purified',
+                }
+            ]
+        }
+        return [];
+    }
+
     const handleSubmit = async (values: any, { setSubmitting }: any) => {
         setSubmitting(true);
         try {
             const valuesToSubmit = {
                 ...values,
-                type: values.type === 'normal' ? 'normal' : 'dynamax',
-                variants: values.type === 'normal' ? values.variants : [],
+                type: values.type === 'normal' ? 'normal' : values.type,
+                variants: variantsToSubmit(values),
                 generation: values.type === 'normal' ? values.generation : 9,
             }
             await onSubmit(valuesToSubmit);

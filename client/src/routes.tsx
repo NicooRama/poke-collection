@@ -21,6 +21,7 @@ import {eventChecklistRoutes} from "./pokemon-go/events/eventChecklists/eventChe
 import {monthEventRoutes} from "./pokemon-go/events/monthEvents/monthEvent.routes";
 import { pokedexRoutes } from './pokedexs/pokedex.routes';
 import { dynamaxPokemonRoutes } from './pokemon-go/dynamax/dynamaxPokemon.routes';
+import { shadowPokemonRoutes } from './pokemon-go/shadow/shadowPokemon.routes';
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -53,6 +54,7 @@ export const Routes = () => {
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
                 {dynamaxPokemonRoutes(isLoggedIn)}
+                {shadowPokemonRoutes(isLoggedIn)}
                 <Redirect to={go.pvpInfo} />
             </Switch>
         </main>
