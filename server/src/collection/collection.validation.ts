@@ -5,7 +5,8 @@ export const collectionValidationSchema = Joi.object({
     userId: Joi.string(),
     name: Joi.string().required(),
     description: Joi.string().allow(''),
-    generation: Joi.number().required(),
+    generation: Joi.number(),
+    pokedexId: Joi.number(),
     type: Joi.string().valid('normal', 'dynamax', 'shadow', '', null),
     pokemons: Joi.array(),
     variants: Joi.array().items(Joi.object({
@@ -16,4 +17,4 @@ export const collectionValidationSchema = Joi.object({
     })),
     ...metadataSchema,
     ...timemstampSchema,
-});
+}).or('generation', 'pokedexId');

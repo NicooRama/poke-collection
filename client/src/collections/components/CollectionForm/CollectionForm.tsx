@@ -7,13 +7,14 @@ import {
     NewEntityCard,
     Text
 } from "@consus/react-ui"
-import { FormArrayCards, FormContainer, FormInput, FormRadioGroup, SubmitButton } from "@consus/react-forms"
+import { FormArrayCards, FormContainer, FormInput, FormRadioGroup, FormSelect, SubmitButton } from "@consus/react-forms"
 import { FieldArray, Form, Formik, getIn } from "formik"
 import * as Yup from 'yup';
 import { Collection } from "../../collection.interface";
 import styled from "styled-components";
 import { numberToRoman, StrUtils } from "@consus/js-utils";
 import { collectionVariant } from "../../collection.utils";
+import { usePokedexes } from "../../../pokedexs/pokedex.hooks";
 
 
 const Container = styled.div`
@@ -40,15 +41,26 @@ interface CollectionFormProps {
 }
 
 const validationSchema = () => Yup.object().shape({});
-const initialValues = (collection?: Collection) => collection || ({
-    name: '',
-    description: '',
-    generation: 9,
-    type: 'normal',
-    variants: [],
-});
+const initialValues = (collection?: Collection) => {
+    if (collection) {
+        return {
+            ...collection,
+            selectionMode: collection.pokedexId ? 'pokedex' : 'generation',
+        };
+    }
+    return {
+        name: '',
+        description: '',
+        selectionMode: 'generation',
+        generation: 9,
+        pokedex: undefined,
+        type: 'normal',
+        variants: [],
+    };
+};
 
 const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const selectionModes = ['generation', 'pokedex'];
 
 const types = ['normal', 'dynamax', 'shadow'];
 
@@ -56,6 +68,7 @@ export const CollectionForm = ({
     collection,
     onSubmit,
 }: CollectionFormProps) => {
+    const [pokedexes, isLoadingPokedexes] = usePokedexes();
     const variantsToSubmit = (values: any) => {
         if (values.type === 'normal') {
             return values.variants;
@@ -84,8 +97,12 @@ export const CollectionForm = ({
                 ...values,
                 type: values.type === 'normal' ? 'normal' : values.type,
                 variants: variantsToSubmit(values),
-                generation: values.type === 'normal' ? values.generation : 9,
+                generation: values.type === 'normal' && values.selectionMode === 'generation' ? values.generation : undefined,
+                pokedexId: values.type === 'normal' && values.selectionMode === 'pokedex' ? values.pokedex?.id : undefined,
+                pokedex: undefined,
             }
+            // Remove selectionMode from the submitted values as it's only for UI control
+            delete valuesToSubmit.selectionMode;
             await onSubmit(valuesToSubmit);
         } catch (e) {
             setSubmitting(false);
@@ -112,7 +129,25 @@ export const CollectionForm = ({
                     {
                         values.type === 'normal' && (
                             <>
-                                <FormRadioGroup name={'generation'} label={'Generación'} options={generations} render={numberToRoman} />
+                                <FormRadioGroup 
+                                    name={'selectionMode'} 
+                                    label={'Seleccionar Pokémon por'} 
+                                    options={selectionModes} 
+                                    render={(value) => value === 'generation' ? 'Generación' : 'Pokédex'} 
+                                />
+                                {values.selectionMode === 'generation' && (
+                                    <FormRadioGroup name={'generation'} label={'Generación'} options={generations} render={numberToRoman} />
+                                )}
+                                {values.selectionMode === 'pokedex' && (
+                                    <FormSelect 
+                                        name={'pokedex'} 
+                                        label={'Pokédex'} 
+                                        options={pokedexes}
+                                        render='name'
+                                        isLoading={isLoadingPokedexes}
+                                        placeholder="Selecciona un Pokédex"
+                                    />
+                                )}
                                 <FormArrayCards name={'variants'} title={'Variantes'} newItemText={"Nueva variante"} newItemFn={collectionVariant}>
                                     {
                                         ({ index, name }) => (

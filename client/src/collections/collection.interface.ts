@@ -57,7 +57,8 @@ export interface Collection {
     name: string;
     userId: string;
     description: string;
-    generation: number;
+    generation?: number;
+    pokedexId?: number;
     type: 'normal' | 'dynamax' | 'shadow';
     variants: CollectionVariant[];
 }
