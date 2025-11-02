@@ -1,6 +1,7 @@
 import styled, {css} from 'styled-components';
 import {useParams} from "react-router-dom";
 import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from "./collection.hooks";
+import {CollectionService} from "./collection.service";
 import {
     Button,
     Container,
@@ -139,6 +140,14 @@ export const CollectionDetailsPage = () => {
         await savePokeCollected(updatedPokemon);
     }
 
+    const handleFromGoChange = async (pokemon: PokemonFromCollection) => {
+        const updatedPokemon = {
+            ...pokemon,
+            isFromGo: !pokemon.isFromGo
+        }
+        await savePokeCollected(updatedPokemon);
+    }
+
     const handlePokemonClick = (pokemon: Pokemon) => {
         setPokemon(pokemon);
         turnPokemonModalOn();
@@ -190,7 +199,8 @@ export const CollectionDetailsPage = () => {
             quantity: 0,
             observations: [],
             status: '' as Status,
-            gender: 'male'
+            gender: 'male',
+            isFromGo: false
         }
         const key = `${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}${foundPokemon.form ? `-${foundPokemon.form}` : ''}`;
         const pokeCollected = pokesCollected.get(key);
@@ -207,7 +217,8 @@ export const CollectionDetailsPage = () => {
             observations: [],
             status: '' as Status,
             gender: foundPokemon.gender,
-            form: foundPokemon.form
+            form: foundPokemon.form,
+            isFromGo: false
         }
     }
 
@@ -259,6 +270,7 @@ export const CollectionDetailsPage = () => {
                                                    variants={collection.variants}
                                                    fetching={fetchingEvolutionChains}
                                                    onVariantChange={handleVariantChange}
+                                                   onFromGoChange={handleFromGoChange}
                                                    loading={loadingEvolutionChains}/> :
                     <PokemonCardsSection groups={pokedexGroups}
                                          findPokeCollected={findPokeCollected}
@@ -269,6 +281,7 @@ export const CollectionDetailsPage = () => {
                                          variants={collection.variants}
                                          fetching={fetchingPokedex}
                                          onVariantChange={handleVariantChange}
+                                         onFromGoChange={handleFromGoChange}
                                          loading={loadingPokedex}/>
             }
             <div ref={loadMoreRef}/>

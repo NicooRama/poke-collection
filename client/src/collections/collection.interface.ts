@@ -14,6 +14,7 @@ export interface PokemonFromCollection {
     status: Status;
     gender: 'male' | 'female';
     form?: string;
+    isFromGo: boolean;
 }
 
 export interface PokemonGroup {
@@ -37,7 +38,6 @@ export interface Pokemon {
         shiny: string;
     },
     hasFemaleVariant: boolean;
-
     region: string;
     gender: 'male' | 'female';
     forms: PokemonForm[];

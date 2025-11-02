@@ -26,7 +26,8 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
         observations,
         status,
         gender,
-        form
+        form,
+        isFromGo,
     } = req.body as PokemonFromCollection;
 
     pokemonFromCollectionLogging.create.start(req);
@@ -51,7 +52,8 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
             observations,
             status,
             gender,
-            form
+            form,
+            isFromGo,
         }
     }
 

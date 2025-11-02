@@ -25,6 +25,7 @@ export interface PokemonCardsSectionProps {
     findPokeCollected: (pokemon: Pokemon) => PokemonFromCollection;
     onPokemonClick: (pokemon: Pokemon) => void;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
+    onFromGoChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     onPokemonRightClick: (pokemon: PokemonFromCollection) => Promise<void>;
     variant: string; //normal or shiny
     variantToShow?: CollectionVariant;
@@ -69,6 +70,7 @@ export const PokemonCardsSection = ({
     onPokemonClick,
     onPokemonRightClick,
     onVariantChange,
+    onFromGoChange,
     variant,
     variantToShow,
     variants,
@@ -100,6 +102,7 @@ export const PokemonCardsSection = ({
                                     }}
                                     onRightClick={onPokemonRightClick}
                                     onVariantChange={onVariantChange}
+                                    onFromGoChange={onFromGoChange}
                                     imageVariant={variant}
                                     variants={variants}
                                     variantToShow={variantToShow}
@@ -115,6 +118,7 @@ export const PokemonCardsSection = ({
                                             }}
                                             onRightClick={onPokemonRightClick}
                                             onVariantChange={onVariantChange}
+                                            onFromGoChange={onFromGoChange}
                                             imageVariant={variant}
                                             variants={variants}
                                             variantToShow={variantToShow} 
@@ -139,6 +143,7 @@ export const PokemonCardsSection = ({
                                                 }}
                                                 onRightClick={onPokemonRightClick}
                                                 onVariantChange={onVariantChange}
+                                                onFromGoChange={onFromGoChange}
                                                 imageVariant={variant}
                                                 variants={variants}
                                                 variantToShow={variantToShow}

@@ -14,6 +14,7 @@ export const PokemonFromCollectionSchema: Schema = new Schema(
         gender: String,
         form: String,
         variants: Schema.Types.Mixed,
+        isFromGo: Boolean,
     }
 );
 
