@@ -76,7 +76,7 @@ export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolea
     } = useInfiniteQuery(
         {
             queryKey: [key, id, 'pokes', {params}],
-            queryFn: ({pageParam = 1}) => getByPokedex(collection?._id, collection?.generation, pageParam, params),
+            queryFn: ({pageParam = 1}) => getByPokedex(collection?._id, collection?.generation!, pageParam, params),
             enabled: !!collection,
             getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
             getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
@@ -115,7 +115,7 @@ export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, b
     } = useInfiniteQuery(
         {
             queryKey: [key, id, 'pokes', 'chains', {params}],
-            queryFn: ({pageParam = 1}) => getGroupByEvolutionChain(collection?._id, collection?.generation, pageParam, params),
+            queryFn: ({pageParam = 1}) => getGroupByEvolutionChain(collection?._id, collection?.generation!, pageParam, params),
             enabled: !!collection,
             getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
             getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
