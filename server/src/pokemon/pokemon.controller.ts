@@ -3,6 +3,7 @@ import {logger} from "../core/logger";
 import {NextFunction, Response} from 'express';
 import {PokemonService} from "./pokemon.service";
 import { regionTypes } from "./pokemon.interface";
+import { CollectionModel } from "../collection/collection.model";
 
 const loggingPoke = apiLogging(logger, 'Pokemon');
 const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
@@ -12,9 +13,20 @@ const allByPokedex = async (req: LoggedRequest & MongoRequest & UserRequest, res
     loggingPoke.all.start(req);
     const {generation, collectionId} = req.params;
     const userId = req.user._id;
+    
+    // Get collection to determine if it's pokedex-based or generation-based
+    const collection = await CollectionModel.findById(collectionId).lean();
+    const isPokedexCollection = collection?.pokedexId !== undefined;
+    
     let pokemons;
     try {
-        pokemons = await PokemonService.allByPokedex(userId, collectionId, Number(generation), req.mongoParams)
+        if (isPokedexCollection) {
+            // Use pokedex-specific query for pokedex collections
+            pokemons = await PokemonService.allByPokedexCollection(userId, collectionId, collection.pokedexId, req.mongoParams)
+        } else {
+            // Use generation-based query for traditional collections
+            pokemons = await PokemonService.allByPokedex(userId, collectionId, collection?.generation || Number(generation), req.mongoParams)
+        }
     } catch (e) {
         loggingPoke.all.error(req, e);
         return next(e);
@@ -22,7 +34,11 @@ const allByPokedex = async (req: LoggedRequest & MongoRequest & UserRequest, res
 
     let count = 0;
     try {
-        count = await PokemonService.countAllByPokedex(userId, collectionId, Number(generation), req.mongoParams)
+        if (isPokedexCollection) {
+            count = await PokemonService.countAllByPokedexCollection(userId, collectionId, collection.pokedexId, req.mongoParams)
+        } else {
+            count = await PokemonService.countAllByPokedex(userId, collectionId, collection?.generation || Number(generation), req.mongoParams)
+        }
     } catch (error) {
         loggingPoke.all.countError(req,error);
         return next(error);

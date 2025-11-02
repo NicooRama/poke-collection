@@ -227,6 +227,26 @@ const matchGenerationAggregation = (generation?: number, query = {}) => {
     }
 }
 
+const matchPokedexAggregation = async (pokedexId?: number, query = {}) => {
+    if (!pokedexId) {
+        return {
+            $match: query
+        }
+    }
+    
+    // Import PokedexService to get Pokemon names from pokedex
+    const { PokedexService } = await import('../pokedex/pokedex.service');
+    const pokedex = await PokedexService.getPokedexById(pokedexId);
+    const pokemonNames = pokedex.entries.map(entry => entry.name.toLowerCase());
+    
+    return {
+        $match: {
+            name: { $in: pokemonNames },
+            ...query
+        }
+    }
+}
+
 const matchObservationsAggregation = (observations?: string, prefix = '') => {
     if (!observations) return undefined;
 
@@ -410,6 +430,77 @@ const allByPokedex = async (
     )
 
     return await PokemonModel.aggregate(aggregations).exec();
+};
+
+const allByPokedexCollection = async (
+    userId: string,
+    collectionId: string,
+    pokedexId: number,
+    options = {
+        query: {} as any,
+        sort: {},
+        skip: 0,
+        limit: 100,
+    }): Promise<{ pokemons: Pokemon[] }[]> => {
+    let {query, sort, skip, limit} = options;
+
+    const normalizedQuery = getNormalizedQuery(query);
+    const pokeCollectedQuery = getPokeCollectedQuery(query);
+
+    const matchAggregation = await matchPokedexAggregation(pokedexId, normalizedQuery);
+
+    const aggregations: any = [
+        matchAggregation,
+        addSortBySpecieIdAggregation(),
+        pokeCollectedLookupAggregation(query.variant || 'normal', userId, collectionId),
+        getFirstPokeCollectedElementAggregation(),
+        addDefaultStatusAggregation(query.status),
+        matchObservationsAggregation(query.observations),
+        matchVariantsAggregation(pokeCollectedQuery),
+        addSortBySpecieIdAggregation(),
+        matchStatusAggregation(query.status),
+        removeCollectedProjectionAggregation(),
+    ].filter(s => !!s);
+
+    skip = !isNaN(skip) ? skip : 0;
+    aggregations.push({$skip: skip})
+
+    if (!isNaN(limit)) {
+        aggregations.push({$limit: limit})
+    }
+
+    aggregations.push(
+        groupBySpecieIdAggregation(),
+        sortBy_IdAggregation(),
+    )
+
+    return await PokemonModel.aggregate(aggregations).exec();
+};
+
+const countAllByPokedexCollection = async (userId: string, collectionId: string, pokedexId: number, options = {
+    query: {} as any,
+}) => {
+    const normalizedQuery = getNormalizedQuery(options.query);
+    const pokeCollectedQuery = getPokeCollectedQuery(options.query);
+
+    const matchAggregation = await matchPokedexAggregation(pokedexId, normalizedQuery);
+
+    const aggregation: any = [
+        matchAggregation,
+        addSortBySpecieIdAggregation(),
+        pokeCollectedLookupAggregation(options.query.variant || 'normal', userId, collectionId),
+        getFirstPokeCollectedElementAggregation(),
+        addDefaultStatusAggregation(options.query.status),
+        matchObservationsAggregation(options.query.observations),
+        matchVariantsAggregation(pokeCollectedQuery),
+        addSortBySpecieIdAggregation(),
+        matchStatusAggregation(options.query.status),
+        removeCollectedProjectionAggregation(),
+        projectBy_IdAggregation(),
+    ].filter(s => !!s);
+
+    const result = await PokemonModel.aggregate(aggregation).exec();
+    return result.length;
 };
 
 const groupByEvolutionChain = async (
@@ -627,6 +718,8 @@ export const PokemonService = {
     exists,
     allByPokedex,
     countAllByPokedex,
+    allByPokedexCollection,
+    countAllByPokedexCollection,
     groupByEvolutionChain,
     countGroupByEvolutionChain,
     getEvolutionChainIds,

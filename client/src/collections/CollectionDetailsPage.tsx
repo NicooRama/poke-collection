@@ -97,7 +97,9 @@ export const CollectionDetailsPage = () => {
     const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
     const {variant: variantParam, status} = useQueryParams<{ variant: PokemonVariant }>();
     const variant = variantParam || 'normal';
-    const [isGroupView, setIsGroupView] = useState(true);
+    // For pokedex-based collections, always use pokedex view (not group view)
+    const isPokedexCollection = !!collection?.pokedexId;
+    const [isGroupView, setIsGroupView] = useState(!isPokedexCollection);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
 
@@ -181,6 +183,16 @@ export const CollectionDetailsPage = () => {
     useEffect(() => {
     }, [showVariantSelected]);
 
+    // Update isGroupView when collection changes (for pokedex collections)
+    useEffect(() => {
+        if (collection) {
+            const isPokedexColl = !!collection.pokedexId;
+            if (isPokedexColl) {
+                setIsGroupView(false); // Force pokedex view for pokedex collections
+            }
+        }
+    }, [collection]);
+
     if (!collection) return <div></div>;
 
     const handleChangeGroupsView = (value: boolean) => {
@@ -254,11 +266,18 @@ export const CollectionDetailsPage = () => {
                 </FlexContainer>
             </GridContainer>
             <StyledFiltersPanel isSticky={stickyActive}/>
-            <FlexContainer align={'center'}>
-                <Text size={'sm'}
-                      weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
-                <StyledOrderTypeButton onChange={handleChangeGroupsView}/>
-            </FlexContainer>
+            {!isPokedexCollection && (
+                <FlexContainer align={'center'}>
+                    <Text size={'sm'}
+                          weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
+                    <StyledOrderTypeButton onChange={handleChangeGroupsView}/>
+                </FlexContainer>
+            )}
+            {isPokedexCollection && (
+                <FlexContainer align={'center'}>
+                    <Text size={'sm'} weight={'semiBold'}>Vista por pokédex</Text>
+                </FlexContainer>
+            )}
 
             {
                 isGroupView ? <PokemonCardsSection groups={evolutionChainGroups}

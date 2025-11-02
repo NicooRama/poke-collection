@@ -92,7 +92,11 @@ export const CollectionPage = () => {
                             <StyledLink to={`/colecciones/${collection._id}`}>
                                 <Text size={'sm'} weight={'semiBold'}>{collection.name}</Text>
                                 <Text size={'xs'}>{collection.description}</Text>
-                                <Text size={'xs'}>{displayGeneration(collection)}</Text>
+                                {
+                                    !collection.pokedexId && (
+                                        <Text size={'xs'}>{displayGeneration(collection)}</Text>
+                                    )
+                                }
                             </StyledLink>
                         </CollectionCardContainer>
                     ))
