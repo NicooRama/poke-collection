@@ -247,6 +247,43 @@ const matchPokedexAggregation = async (pokedexId?: number, query = {}) => {
     }
 }
 
+const addPokedexEntryNumberAggregation = async (pokedexId: number) => {
+    // Import PokedexService to get Pokemon entry numbers
+    const { PokedexService } = await import('../pokedex/pokedex.service');
+    const pokedex = await PokedexService.getPokedexById(pokedexId);
+    
+    // Create a map of Pokemon name to entry number
+    const entryNumberMap = new Map();
+    pokedex.entries.forEach(entry => {
+        if (entry.entryNumber) {
+            entryNumberMap.set(entry.name.toLowerCase(), entry.entryNumber);
+        }
+    });
+
+    
+
+    return {
+        $addFields: {
+            entryNumber: {
+                $let: {
+                    vars: {
+                        pokemonName: { $toLower: "$name" }
+                    },
+                    in: {
+                        $switch: {
+                            branches: Array.from(entryNumberMap.entries()).map(([name, entryNumber]) => ({
+                                case: { $eq: ["$$pokemonName", name] },
+                                then: entryNumber
+                            })),
+                            default: 9999 // Put Pokemon without entry numbers at the end
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 const matchObservationsAggregation = (observations?: string, prefix = '') => {
     if (!observations) return undefined;
 
@@ -448,16 +485,23 @@ const allByPokedexCollection = async (
     const pokeCollectedQuery = getPokeCollectedQuery(query);
 
     const matchAggregation = await matchPokedexAggregation(pokedexId, normalizedQuery);
+    const addEntryNumberAggregation = await addPokedexEntryNumberAggregation(pokedexId);
 
     const aggregations: any = [
         matchAggregation,
-        addSortBySpecieIdAggregation(),
+        // Add entry number field for sorting
+        addEntryNumberAggregation,
+        // Sort by entry number first
+        {
+            $sort: {
+                entryNumber: 1
+            }
+        },
         pokeCollectedLookupAggregation(query.variant || 'normal', userId, collectionId),
         getFirstPokeCollectedElementAggregation(),
         addDefaultStatusAggregation(query.status),
         matchObservationsAggregation(query.observations),
         matchVariantsAggregation(pokeCollectedQuery),
-        addSortBySpecieIdAggregation(),
         matchStatusAggregation(query.status),
         removeCollectedProjectionAggregation(),
     ].filter(s => !!s);
@@ -471,7 +515,26 @@ const allByPokedexCollection = async (
 
     aggregations.push(
         groupBySpecieIdAggregation(),
-        sortBy_IdAggregation(),
+        // Sort groups by the first Pokemon's entry number (since they're already sorted)
+        {
+            $addFields: {
+                firstEntryNumber: {
+                    $arrayElemAt: ["$pokemons.entryNumber", 0]
+                }
+            }
+        },
+        {
+            $sort: {
+                firstEntryNumber: 1
+            }
+        },
+        // Clean up the helper fields
+        {
+            $project: {
+                firstEntryNumber: 0,
+                "pokemons.entryNumber": 0
+            }
+        }
     )
 
     return await PokemonModel.aggregate(aggregations).exec();
@@ -487,13 +550,11 @@ const countAllByPokedexCollection = async (userId: string, collectionId: string,
 
     const aggregation: any = [
         matchAggregation,
-        addSortBySpecieIdAggregation(),
         pokeCollectedLookupAggregation(options.query.variant || 'normal', userId, collectionId),
         getFirstPokeCollectedElementAggregation(),
         addDefaultStatusAggregation(options.query.status),
         matchObservationsAggregation(options.query.observations),
         matchVariantsAggregation(pokeCollectedQuery),
-        addSortBySpecieIdAggregation(),
         matchStatusAggregation(options.query.status),
         removeCollectedProjectionAggregation(),
         projectBy_IdAggregation(),
