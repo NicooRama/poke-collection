@@ -42,6 +42,28 @@ const VariantsContainer = styled.div`
     margin-right: auto;
 `
 
+const GamesContainer = styled.div`
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    gap: 2px;
+    flex-wrap: wrap;
+    max-width: 60px;
+    z-index: 2;
+`
+
+const GameBadge = styled.div`
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    font-size: 8px;
+    font-weight: bold;
+    padding: 1px 3px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    line-height: 1;
+`
+
 export interface PokemonFromCollectionCardProps {
     pokemon: Pokemon;
     pokemonCollected: PokemonFromCollection;
@@ -124,6 +146,22 @@ export const PokemonFromCollectionCard = ({
                 on={pokemonCollected.isFromGo}
                 onClick={handleFromGoClick}
             />
+        }
+        {
+            pokemon.games && pokemon.games.length > 0 && (
+                <GamesContainer>
+                    {pokemon.games.slice(0, 3).map((game, index) => (
+                        <GameBadge key={index} title={`${game.name} (${game.platform})`}>
+                            {game.abbreviation}
+                        </GameBadge>
+                    ))}
+                    {pokemon.games.length > 3 && (
+                        <GameBadge title={`+${pokemon.games.length - 3} more games`}>
+                            +{pokemon.games.length - 3}
+                        </GameBadge>
+                    )}
+                </GamesContainer>
+            )
         }
         {
             !variantToShow && <VariantsContainer>

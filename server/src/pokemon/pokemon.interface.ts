@@ -8,6 +8,14 @@ export enum RegionType {
     original = 'original'
 }
 
+export interface PokemonGame {
+    name: string;
+    generation: number;
+    platform: string;
+    releaseYear: number;
+    abbreviation: string;
+}
+
 export const regionTypes = [
     RegionType.alola,
     RegionType.galar,
@@ -36,6 +44,7 @@ export interface Pokemon {
     }[];
     isMega: boolean;
     isGigantamax: boolean;
+    games?: PokemonGame[];
 }
 
 export interface EvolutionConditionItem {
