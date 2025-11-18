@@ -26,12 +26,12 @@ export interface PokemonForm {
     url: string;
 }
 
-export interface PokemonGame {
-    name: string;
-    generation: number;
-    platform: string;
-    releaseYear: number;
-    abbreviation: string;
+export interface PokedexEntry {
+    entryNumber: number;
+    pokedex: {
+        name: string;
+        url: string;
+    };
 }
 
 export interface Pokemon {
@@ -52,7 +52,7 @@ export interface Pokemon {
     form?: string;
     position: Position;
     status: string;
-    games?: PokemonGame[];
+    pokedexNumbers?: PokedexEntry[];
 }
 
 export interface CollectionVariant {

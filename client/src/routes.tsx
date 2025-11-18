@@ -8,6 +8,7 @@ import {generationRoutes} from './generations/generation.routes';
 import {contactRoutes} from "./contact/contact.routes";
 import {useIsInitialized} from "./generations/generation.hooks";
 import {providerRoutes} from "./providers/provider.routes";
+import { pokeballRoutes } from './pokeballs/pokeball.routes';
 import {GuardedRoute} from '@consus/react-ui';
 import {collectionRoutes} from "./collections/collection.routes";
 import {RecommendedSitesPage} from "./pokemon-go/recommended-sites/RecommendedSitesPage";
@@ -53,6 +54,7 @@ export const Routes = () => {
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {providerRoutes(isLoggedIn, {initialized, loading})}
+                {pokeballRoutes(isLoggedIn, {initialized, loading})}
                 {dynamaxPokemonRoutes(isLoggedIn)}
                 {shadowPokemonRoutes(isLoggedIn)}
                 <Redirect to={go.pvpInfo} />

@@ -1,0 +1,82 @@
+import { useMutation, useQuery, useQueryClient } from 'react-query';
+import { AxiosResponse } from 'axios';
+import { useHistory } from 'react-router-dom';
+import { PokeballService } from './pokeball.service';
+import { Pokeball } from './pokeball.interface';
+import { PokeballMessages } from './pokeball.messages';
+import { NotifierService } from '../shared/notifier.service';
+
+const key = 'pokeballs';
+
+export const usePokeball = (id: string): [Pokeball, boolean, boolean] => {
+    const { data, isError, isLoading } = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(null);
+        return PokeballService.find(id);
+    });
+    return [data, isLoading, isError];
+};
+
+export const useSavePokeball = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const history = useHistory();
+    const mutation = useMutation(PokeballService.create, {
+        onSuccess: async (res) => {
+            const pokeball = res.data.data;
+            queryClient.invalidateQueries({ queryKey: [key] });
+            history.push(`/pokeballs/${pokeball._id}`);
+        },
+        onError: async () => {
+            NotifierService.showError(PokeballMessages.SAVE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const useRemovePokeball = (): [(id: string) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(PokeballService.delete, {
+        onSuccess: async (res, id) => {
+            await queryClient.invalidateQueries({
+                predicate: (query) => query.queryKey[0] === key && query.queryKey[1] !== id,
+            });
+            NotifierService.showSuccess(res.data.message);
+        },
+        onError: async () => {
+            NotifierService.showError(PokeballMessages.REMOVE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const useUpdatePokeball = (redirect = true): [(values: any) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const history = useHistory();
+    const mutation = useMutation(PokeballService.update, {
+        onSuccess: async (res) => {
+            const pokeball = res.data.data;
+            queryClient.invalidateQueries({ queryKey: [key] });
+            if (redirect) {
+                history.push(`/pokeballs/${pokeball._id}`);
+            } else {
+                NotifierService.showSuccess(res.data.message);
+            }
+        },
+        onError: async () => {
+            NotifierService.showError(PokeballMessages.UPDATE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const usePokeballs = () => {
+    const { data, isFetching } = useQuery([key], PokeballService.all);
+    return [data || [], isFetching];
+};
+
+export const useSelectedPokeball = (id: string) => {
+    const { data, isError, isFetching } = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(null);
+        return PokeballService.find(id);
+    });
+    return [data, isFetching, isError];
+};

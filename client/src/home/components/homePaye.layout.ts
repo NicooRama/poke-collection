@@ -1,5 +1,5 @@
 import { mobileMediaQuery } from "@consus/react-ui"
-import styled from "styled-components"
+import styled, { css } from "styled-components"
 
 export const Content = styled.div`
   display: flex;
@@ -42,9 +42,13 @@ export const SearchContainer = styled.div`
   }
 `
 
-export const Pokemons = styled.div`
+export const Pokemons = styled.div<{type: 'compact' | 'large'}>`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 16px;
+
+  ${({type}: any) => type === 'large' && css`
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  `}
 `
 

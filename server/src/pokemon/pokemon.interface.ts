@@ -8,12 +8,12 @@ export enum RegionType {
     original = 'original'
 }
 
-export interface PokemonGame {
-    name: string;
-    generation: number;
-    platform: string;
-    releaseYear: number;
-    abbreviation: string;
+export interface PokedexEntry {
+    entryNumber: number;
+    pokedex: {
+        name: string;
+        url: string;
+    };
 }
 
 export const regionTypes = [
@@ -44,7 +44,7 @@ export interface Pokemon {
     }[];
     isMega: boolean;
     isGigantamax: boolean;
-    games?: PokemonGame[];
+    pokedexNumbers?: PokedexEntry[];
 }
 
 export interface EvolutionConditionItem {

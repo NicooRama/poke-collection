@@ -11,6 +11,9 @@ import {
 import {
     PokemonFromCollectionCard
 } from "../../../collections/components/PokemonFromCollectionCard/PokemonFromCollectionCard";
+import {
+    PokemonFromCollectionLargeCard
+} from "../../../collections/components/PokemonFromCollectionCard/PokemonFromCollectionLargeCard";
 import { GroupSkeletons } from "../../../groups/components/GroupSkeletons";
 import { SkeletonLoader } from "@consus/react-ui";
 import { Status } from "../../../groups/group.interface";
@@ -32,6 +35,7 @@ export interface PokemonCardsSectionProps {
     variants: CollectionVariant[];
     fetching: boolean;
     loading: boolean;
+    cardType?: 'compact' | 'large';
     "data-testid"?: string;
 }
 
@@ -76,10 +80,13 @@ export const PokemonCardsSection = ({
     variants,
     fetching,
     loading,
+    cardType = 'compact',
     ...props
 }: PokemonCardsSectionProps) => {
+    const CardComponent = cardType === 'large' ? PokemonFromCollectionLargeCard : PokemonFromCollectionCard;
+    
     return (<SkeletonLoader loading={loading} skeleton={<HomePageSkeletons />}>
-        <Pokemons {...props}>
+        <Pokemons {...props} type={cardType}>
             {
                 groups.map((group) => (
                     group.pokemons.map((pokemon: Pokemon) => {
@@ -94,7 +101,7 @@ export const PokemonCardsSection = ({
 
                         return (
                             <>
-                                <PokemonFromCollectionCard pokemon={{...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms)}}
+                                <CardComponent pokemon={{...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms)}}
                                     pokemonCollected={findPokeCollected(pokemon)}
                                     key={`${pokemon.id}-${pokemon.gender}`}
                                     onClick={() => {
@@ -110,7 +117,7 @@ export const PokemonCardsSection = ({
                                 />
                                 {
                                     femalePokemon && (
-                                        <PokemonFromCollectionCard pokemon={femalePokemon}
+                                        <CardComponent pokemon={femalePokemon}
                                             pokemonCollected={findPokeCollected(femalePokemon)}
                                             key={femalePokemon.id}
                                             onClick={() => {
@@ -135,7 +142,7 @@ export const PokemonCardsSection = ({
                                         }
 
                                         return (
-                                            <PokemonFromCollectionCard pokemon={formPokemon}
+                                            <CardComponent pokemon={formPokemon}
                                                 pokemonCollected={findPokeCollected(formPokemon)}
                                                 key={`${pokemon.id}-${pokemon.gender}-${pokemon.form}`}
                                                 onClick={() => {

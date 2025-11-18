@@ -6,6 +6,7 @@ import styled, { css } from 'styled-components';
 import { VariantIcon } from "../VariantIcon/VariantIcon";
 import { Status } from "../../../groups/group.interface";
 import PokemonGoHomeIcon from '../../../../public/assets/go/others/homeIcon.png';
+import { usePokemonFromCollectionCard } from './pokemonFromCollectionCard.hook';
 
 const Container = styled.div`
     position: relative
@@ -42,27 +43,6 @@ const VariantsContainer = styled.div`
     margin-right: auto;
 `
 
-const GamesContainer = styled.div`
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    display: flex;
-    gap: 2px;
-    flex-wrap: wrap;
-    max-width: 60px;
-    z-index: 2;
-`
-
-const GameBadge = styled.div`
-    background-color: rgba(0, 0, 0, 0.7);
-    color: white;
-    font-size: 8px;
-    font-weight: bold;
-    padding: 1px 3px;
-    border-radius: 3px;
-    text-transform: uppercase;
-    line-height: 1;
-`
 
 export interface PokemonFromCollectionCardProps {
     pokemon: Pokemon;
@@ -70,6 +50,7 @@ export interface PokemonFromCollectionCardProps {
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     onFromGoChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     variantToShow?: CollectionVariant;
+    imageVariant?: 'normal' | 'shiny'
     variants?: CollectionVariant[];
     female?: boolean;
     "data-testid"?: string;
@@ -104,40 +85,23 @@ export const PokemonFromCollectionCard = ({
     onRightClick,
     variants = [],
     female = false,
+    imageVariant,
     ...props
 }: PokemonFromCollectionCardProps) => {
-    const handleRightClick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onRightClick(pokemonCollected);
-    }
-
-    const handleVariantClick = (status: Status, variant: CollectionVariant) => {
-        onVariantChange(pokemonCollected, status, variant);
-    }
-
-    const handleFromGoClick = (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (onFromGoChange) {
-            onFromGoChange(pokemonCollected);
-        }
-    }
-
-    const status = () => {
-        if (!variantToShow) {
-            return pokemonCollected?.status || 'pending';
-        }
-        if (pokemonCollected?.variants) {
-            return pokemonCollected.variants[variantToShow.type] || 'pending';
-        }
-        return 'pending';
-    }
+    
+    const { handleRightClick, handleVariantClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
+        pokemonCollected,
+        onRightClick,
+        onVariantChange,
+        onFromGoChange,
+        variantToShow,
+    });
 
     return (<Container onContextMenu={handleRightClick}>
         {pokemonCollected?.quantity > 0 && <QuantityText>{pokemonCollected?.quantity}</QuantityText>}
         <PokemonCard pokemon={{ ...pokemon, status: status() }}
             female={female}
+            imageVariant={imageVariant}
             {...props} />
         {
             <IsFromGoImg 
@@ -146,22 +110,6 @@ export const PokemonFromCollectionCard = ({
                 on={pokemonCollected.isFromGo}
                 onClick={handleFromGoClick}
             />
-        }
-        {
-            pokemon.games && pokemon.games.length > 0 && (
-                <GamesContainer>
-                    {pokemon.games.slice(0, 3).map((game, index) => (
-                        <GameBadge key={index} title={`${game.name} (${game.platform})`}>
-                            {game.abbreviation}
-                        </GameBadge>
-                    ))}
-                    {pokemon.games.length > 3 && (
-                        <GameBadge title={`+${pokemon.games.length - 3} more games`}>
-                            +{pokemon.games.length - 3}
-                        </GameBadge>
-                    )}
-                </GamesContainer>
-            )
         }
         {
             !variantToShow && <VariantsContainer>

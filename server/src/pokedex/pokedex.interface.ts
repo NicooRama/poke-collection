@@ -3,6 +3,7 @@ import { Pokemon } from "../pokemon/pokemon.interface";
 export interface PokedexEntry {
   id: number;
   name: string;
+  key: string;
   entriesNumber?: number;
   description?: string;
   region?: string;

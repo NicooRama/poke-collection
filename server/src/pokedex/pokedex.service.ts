@@ -26,6 +26,7 @@ export class PokedexService {
           pokedexes.push({
             id: detailResponse.id,
             name: englishName,
+            key: result.name,
             entriesNumber: detailResponse.pokemon_entries.length,
             description: englishDescription,
             region: regionName

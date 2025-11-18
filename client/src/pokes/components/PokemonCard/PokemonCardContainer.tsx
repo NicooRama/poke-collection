@@ -4,8 +4,8 @@ import {getIn} from "formik";
 import {ThemeColorIndex} from "@consus/react-ui";
 
 export const marginAndBorderFixCss = (position: string) => css`
-  margin-right: ${['first', 'middle'].includes(position) ? '-8px' : 'auto'};
-  margin-left: ${['last', 'middle'].includes(position) ? '-8px' : 'auto'};
+  margin-right: ${['first', 'middle'].includes(position) ? '-8px' : 'none'};
+  margin-left: ${['last', 'middle'].includes(position) ? '-8px' : 'none'};
 
   border-top-left-radius: ${['first'].includes(position) ? '4px' : '0'};
   border-bottom-left-radius: ${['first'].includes(position) ? '4px' : '0'};

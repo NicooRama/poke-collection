@@ -1,4 +1,4 @@
-import {Pokemon, RegionType, regionTypes, PokemonGame} from "../pokemon.interface";
+import {Pokemon, RegionType, regionTypes, PokedexEntry} from "../pokemon.interface";
 import axios from 'axios';
 import { getCache, setCache, generateCacheKey } from '../../config/redis.config';
 
@@ -78,67 +78,18 @@ const parsePokemonForm = (form: any) => {
     });
 }
 
-const gameMapping: { [key: string]: PokemonGame } = {
-    'red': { name: 'Pokémon Red', generation: 1, platform: 'Game Boy', releaseYear: 1996, abbreviation: 'RD' },
-    'blue': { name: 'Pokémon Blue', generation: 1, platform: 'Game Boy', releaseYear: 1996, abbreviation: 'BL' },
-    'yellow': { name: 'Pokémon Yellow', generation: 1, platform: 'Game Boy', releaseYear: 1998, abbreviation: 'YL' },
-    'gold': { name: 'Pokémon Gold', generation: 2, platform: 'Game Boy Color', releaseYear: 1999, abbreviation: 'GD' },
-    'silver': { name: 'Pokémon Silver', generation: 2, platform: 'Game Boy Color', releaseYear: 1999, abbreviation: 'SV' },
-    'crystal': { name: 'Pokémon Crystal', generation: 2, platform: 'Game Boy Color', releaseYear: 2000, abbreviation: 'CR' },
-    'ruby': { name: 'Pokémon Ruby', generation: 3, platform: 'Game Boy Advance', releaseYear: 2002, abbreviation: 'RB' },
-    'sapphire': { name: 'Pokémon Sapphire', generation: 3, platform: 'Game Boy Advance', releaseYear: 2002, abbreviation: 'SP' },
-    'emerald': { name: 'Pokémon Emerald', generation: 3, platform: 'Game Boy Advance', releaseYear: 2004, abbreviation: 'EM' },
-    'firered': { name: 'Pokémon FireRed', generation: 3, platform: 'Game Boy Advance', releaseYear: 2004, abbreviation: 'FR' },
-    'leafgreen': { name: 'Pokémon LeafGreen', generation: 3, platform: 'Game Boy Advance', releaseYear: 2004, abbreviation: 'LG' },
-    'diamond': { name: 'Pokémon Diamond', generation: 4, platform: 'Nintendo DS', releaseYear: 2006, abbreviation: 'DM' },
-    'pearl': { name: 'Pokémon Pearl', generation: 4, platform: 'Nintendo DS', releaseYear: 2006, abbreviation: 'PL' },
-    'platinum': { name: 'Pokémon Platinum', generation: 4, platform: 'Nintendo DS', releaseYear: 2008, abbreviation: 'PT' },
-    'heartgold': { name: 'Pokémon HeartGold', generation: 4, platform: 'Nintendo DS', releaseYear: 2009, abbreviation: 'HG' },
-    'soulsilver': { name: 'Pokémon SoulSilver', generation: 4, platform: 'Nintendo DS', releaseYear: 2009, abbreviation: 'SS' },
-    'black': { name: 'Pokémon Black', generation: 5, platform: 'Nintendo DS', releaseYear: 2010, abbreviation: 'BK' },
-    'white': { name: 'Pokémon White', generation: 5, platform: 'Nintendo DS', releaseYear: 2010, abbreviation: 'WH' },
-    'black-2': { name: 'Pokémon Black 2', generation: 5, platform: 'Nintendo DS', releaseYear: 2012, abbreviation: 'B2' },
-    'white-2': { name: 'Pokémon White 2', generation: 5, platform: 'Nintendo DS', releaseYear: 2012, abbreviation: 'W2' },
-    'x': { name: 'Pokémon X', generation: 6, platform: 'Nintendo 3DS', releaseYear: 2013, abbreviation: 'X' },
-    'y': { name: 'Pokémon Y', generation: 6, platform: 'Nintendo 3DS', releaseYear: 2013, abbreviation: 'Y' },
-    'omega-ruby': { name: 'Pokémon Omega Ruby', generation: 6, platform: 'Nintendo 3DS', releaseYear: 2014, abbreviation: 'OR' },
-    'alpha-sapphire': { name: 'Pokémon Alpha Sapphire', generation: 6, platform: 'Nintendo 3DS', releaseYear: 2014, abbreviation: 'AS' },
-    'sun': { name: 'Pokémon Sun', generation: 7, platform: 'Nintendo 3DS', releaseYear: 2016, abbreviation: 'SN' },
-    'moon': { name: 'Pokémon Moon', generation: 7, platform: 'Nintendo 3DS', releaseYear: 2016, abbreviation: 'MN' },
-    'ultra-sun': { name: 'Pokémon Ultra Sun', generation: 7, platform: 'Nintendo 3DS', releaseYear: 2017, abbreviation: 'US' },
-    'ultra-moon': { name: 'Pokémon Ultra Moon', generation: 7, platform: 'Nintendo 3DS', releaseYear: 2017, abbreviation: 'UM' },
-    'lets-go-pikachu': { name: 'Pokémon Let\'s Go, Pikachu!', generation: 7, platform: 'Nintendo Switch', releaseYear: 2018, abbreviation: 'LP' },
-    'lets-go-eevee': { name: 'Pokémon Let\'s Go, Eevee!', generation: 7, platform: 'Nintendo Switch', releaseYear: 2018, abbreviation: 'LE' },
-    'sword': { name: 'Pokémon Sword', generation: 8, platform: 'Nintendo Switch', releaseYear: 2019, abbreviation: 'SW' },
-    'shield': { name: 'Pokémon Shield', generation: 8, platform: 'Nintendo Switch', releaseYear: 2019, abbreviation: 'SH' },
-    'brilliant-diamond': { name: 'Pokémon Brilliant Diamond', generation: 8, platform: 'Nintendo Switch', releaseYear: 2021, abbreviation: 'BD' },
-    'shining-pearl': { name: 'Pokémon Shining Pearl', generation: 8, platform: 'Nintendo Switch', releaseYear: 2021, abbreviation: 'SP' },
-    'legends-arceus': { name: 'Pokémon Legends: Arceus', generation: 8, platform: 'Nintendo Switch', releaseYear: 2022, abbreviation: 'LA' },
-    'scarlet': { name: 'Pokémon Scarlet', generation: 9, platform: 'Nintendo Switch', releaseYear: 2022, abbreviation: 'SC' },
-    'violet': { name: 'Pokémon Violet', generation: 9, platform: 'Nintendo Switch', releaseYear: 2022, abbreviation: 'VT' }
-};
-
-const extractGamesFromSpecie = (specie: any): PokemonGame[] => {
-    if (!specie.game_indices || !Array.isArray(specie.game_indices)) {
+const extractPokedexNumbersFromSpecie = (specie: any): PokedexEntry[] => {
+    if (!specie.pokedex_numbers || !Array.isArray(specie.pokedex_numbers)) {
         return [];
     }
 
-    const games: PokemonGame[] = [];
-    const seenGames = new Set<string>();
-
-    specie.game_indices.forEach((gameIndex: any) => {
-        if (gameIndex.version && gameIndex.version.name) {
-            const gameName = gameIndex.version.name;
-            const gameData = gameMapping[gameName];
-            
-            if (gameData && !seenGames.has(gameName)) {
-                games.push(gameData);
-                seenGames.add(gameName);
-            }
+    return specie.pokedex_numbers.map((pokedexEntry: any) => ({
+        entryNumber: pokedexEntry.entry_number,
+        pokedex: {
+            name: pokedexEntry.pokedex.name,
+            url: pokedexEntry.pokedex.url,
         }
-    });
-
-    return games.sort((a, b) => a.generation - b.generation || a.releaseYear - b.releaseYear);
+    }));
 }
 
 const getPokemonsToPersist = (pokemon: any, specie: any, evolutionChainId: number): Pokemon => {
@@ -159,10 +110,8 @@ const getPokemonsToPersist = (pokemon: any, specie: any, evolutionChainId: numbe
         forms: pokemon.forms.map(parsePokemonForm),
         isMega: pokemon.name.includes('-mega'),
         isGigantamax: pokemon.name.includes('-gmax'),
-        games: extractGamesFromSpecie(pokemon),
+        pokedexNumbers: extractPokedexNumbersFromSpecie(specie),
     }
-
-    // console.log(JSON.stringify(pokemonData, null, 2));
 
     return pokemonData;
 }

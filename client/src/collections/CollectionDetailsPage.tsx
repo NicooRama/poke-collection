@@ -102,6 +102,7 @@ export const CollectionDetailsPage = () => {
     const [isGroupView, setIsGroupView] = useState(!isPokedexCollection);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
+    const [isLargeCardView, setIsLargeCardView] = useState(true);
 
     const showUtilitiesButton = !!variant;
 
@@ -199,6 +200,10 @@ export const CollectionDetailsPage = () => {
         setIsGroupView(value);
     }
 
+    const handleToggleCardView = () => {
+        setIsLargeCardView(!isLargeCardView);
+    }
+
     const findPokeCollected = (foundPokemon = pokemon): PokemonFromCollection => {
         if (!foundPokemon) return {
             _id: '',
@@ -263,6 +268,9 @@ export const CollectionDetailsPage = () => {
                     <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
                         utilidades</StyledButton>
                     <StyledButton variant={'secondary'} onClick={turnFiltersModalOn}>Filtros</StyledButton>
+                    <StyledButton variant={'secondary'} onClick={handleToggleCardView}>
+                        {isLargeCardView ? 'Vista compacta' : 'Vista amplia'}
+                    </StyledButton>
                 </FlexContainer>
             </GridContainer>
             <StyledFiltersPanel isSticky={stickyActive}/>
@@ -290,6 +298,7 @@ export const CollectionDetailsPage = () => {
                                                    fetching={fetchingEvolutionChains}
                                                    onVariantChange={handleVariantChange}
                                                    onFromGoChange={handleFromGoChange}
+                                                   cardType={isLargeCardView ? 'large' : 'compact'}
                                                    loading={loadingEvolutionChains}/> :
                     <PokemonCardsSection groups={pokedexGroups}
                                          findPokeCollected={findPokeCollected}
@@ -301,6 +310,7 @@ export const CollectionDetailsPage = () => {
                                          fetching={fetchingPokedex}
                                          onVariantChange={handleVariantChange}
                                          onFromGoChange={handleFromGoChange}
+                                         cardType={isLargeCardView ? 'large' : 'compact'}
                                          loading={loadingPokedex}/>
             }
             <div ref={loadMoreRef}/>

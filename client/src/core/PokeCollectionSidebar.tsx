@@ -55,6 +55,12 @@ export const PokeCollectionSidebar = () => {
                     label: 'Proveedores',
                     icon: fontAwesomeToIcon(faShoppingCart),
                 },
+                {
+                    id: 'pokeballs',
+                    to: '/pokeballs',
+                    label: 'Pokeballs',
+                    icon: fontAwesomeToIcon(faShoppingCart),
+                },
             ] : []
         },
         {

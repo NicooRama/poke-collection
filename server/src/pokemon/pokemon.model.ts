@@ -21,6 +21,13 @@ export const PokemonSchema = new Schema({
         name: String,
         url: String,
     },
+    pokedexNumbers: [{
+        entryNumber: Number,
+        pokedex: {
+            name: String,
+            url: String,
+        }
+    }],
 }, {strict: false});
 
 export const PokemonModel  = model<any & Document>('Pokemon', PokemonSchema, 'pokes');
