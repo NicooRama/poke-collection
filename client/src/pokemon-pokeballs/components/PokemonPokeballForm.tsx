@@ -1,0 +1,193 @@
+import { Button, Card, FlexContainer, LoaderWrapper, Text } from '@consus/react-ui';
+import { Form, Formik } from 'formik';
+import * as Yup from 'yup';
+import styled from 'styled-components';
+import { Pokeball } from '../../pokeballs/pokeball.interface';
+import { PokemonPokeballs, PokemonGender, PokemonVariant } from '../pokemonPokeballs.interface';
+import { PokeballCard } from '../../pokeballs/components/PokeballCard';
+import { PokeballImage } from '../../pokeballs/components/PokeballImage';
+import { Pokemon } from '../../collections/collection.interface';
+import { displayPokemon } from '../../home/pokemon.utils';
+import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
+
+const Container = styled.div`
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: ${({ theme }: any) => theme.spacing.md}px;
+`;
+
+const StyledPokemonImage = styled(PokemonImage)`
+    margin: 0;
+`;
+
+const FieldRow = styled(FlexContainer)`
+  align-items: center;
+`;
+
+const PokeballsGrid = styled.div`
+  display: flex;
+  gap: ${({ theme }: any) => theme.spacing.md}px;
+  flex-wrap: wrap;
+`;
+
+interface Props {
+  pokemon: Pokemon;
+  initialValues: PokemonPokeballs;
+  pokeballs: Pokeball[];
+  loading: boolean;
+  onSubmit: (values: PokemonPokeballs) => Promise<void>;
+  onDelete?: (doc: PokemonPokeballs) => Promise<void>;
+}
+
+const validationSchema = Yup.object().shape({
+  variant: Yup.mixed<PokemonVariant>().oneOf(['normal', 'shiny']).required(),
+  gender: Yup.mixed<PokemonGender>().nullable(),
+  formName: Yup.string().nullable(),
+  pokeballKeys: Yup.array().of(Yup.string().required()).min(1, 'Elegí al menos una pokeball'),
+});
+
+export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete }: Props) => {
+  const handleSubmit = async (values: PokemonPokeballs, { setSubmitting }: any) => {
+    setSubmitting(true);
+    try {
+      await onSubmit(values);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const togglePokeball = (values: PokemonPokeballs, pokeballKey: string): string[] => {
+    const set = new Set(values.pokeballKeys || []);
+    if (set.has(pokeballKey)) {
+      set.delete(pokeballKey);
+    } else {
+      set.add(pokeballKey);
+    }
+    return Array.from(set.values());
+  };
+
+  return (
+    <Card>
+      <Formik
+        enableReinitialize
+        initialValues={initialValues}
+        validationSchema={validationSchema}
+        onSubmit={handleSubmit}
+      >
+        {({ values, setFieldValue, handleSubmit, isSubmitting, errors }) => (
+          <Form>
+            <FlexContainer direction="row" gap="xs" align='center'>
+              <StyledPokemonImage src={pokemon.image[values.variant]} alt={pokemon.name} size='small' />
+              <Text size="md" weight="semiBold">
+                Asociación para {displayPokemon(pokemon)}
+              </Text>
+            </FlexContainer>
+            <Container>
+              <FieldRow direction="row" gap="md">
+                <FlexContainer direction="column" gap="xxs">
+                  <Text size="sm" weight="semiBold">
+                    Género
+                  </Text>
+                  <FlexContainer direction="row" gap="xs">
+                    <Button
+                      type="button"
+                      variant={values.gender == null ? 'primary' : 'secondary'}
+                      onClick={() => setFieldValue('gender', null)}
+                    >
+                      Sin género
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={values.gender === 'male' ? 'primary' : 'secondary'}
+                      onClick={() => setFieldValue('gender', 'male')}
+                    >
+                      Macho
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={values.gender === 'female' ? 'primary' : 'secondary'}
+                      onClick={() => setFieldValue('gender', 'female')}
+                    >
+                      Hembra
+                    </Button>
+                  </FlexContainer>
+                </FlexContainer>
+              </FieldRow>
+              <FieldRow direction="row" gap="md">
+                <FlexContainer direction="column" gap="xxs">
+                  <Text size="sm" weight="semiBold">
+                    Variante
+                  </Text>
+                  <FlexContainer direction="row" gap="xs">
+                    <Button
+                      type="button"
+                      variant={values.variant === 'normal' ? 'primary' : 'secondary'}
+                      onClick={() => setFieldValue('variant', 'normal')}
+                    >
+                      Normal
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={values.variant === 'shiny' ? 'primary' : 'secondary'}
+                      onClick={() => setFieldValue('variant', 'shiny')}
+                    >
+                      Shiny
+                    </Button>
+                  </FlexContainer>
+                </FlexContainer>
+              </FieldRow>
+              <FieldRow direction="row" gap="md">
+                <FlexContainer direction="column" gap="xxs">
+                  <Text size="sm" weight="semiBold">
+                    Forma
+                  </Text>
+                  <input
+                    type="text"
+                    value={values.formName || ''}
+                    onChange={(e) => setFieldValue('formName', e.target.value || null)}
+                  />
+                </FlexContainer>
+              </FieldRow>
+
+              <FlexContainer direction="column" gap="xxs">
+                <Text size="sm" weight="semiBold">
+                  Pokeballs
+                </Text>
+                <PokeballsGrid>
+                  {pokeballs.map((pokeball) => {
+                    const index = values.pokeballKeys.findIndex((key) => key === pokeball.key);
+                    const onClick = () => {
+                      setFieldValue('pokeballKeys', togglePokeball(values, pokeball.key));
+                    };
+                    return (
+                      <PokeballImage pokeball={pokeball} onClick={onClick} active={index !== -1} order={index + 1} />
+                    );
+                  })}
+                </PokeballsGrid>
+              </FlexContainer>
+
+              <FlexContainer direction="row" justify="space-between" gap="md">
+                {onDelete && values._id && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={async () => {
+                      await onDelete(values);
+                    }}
+                  >
+                    Eliminar asociación
+                  </Button>
+                )}
+                <LoaderWrapper loading={isSubmitting || loading} center>
+                  <Button type="submit" onClick={handleSubmit}>
+                    Guardar asociación
+                  </Button>
+                </LoaderWrapper>
+              </FlexContainer>
+            </Container>
+          </Form>
+        )}
+      </Formik>
+    </Card>
+  );
+};
