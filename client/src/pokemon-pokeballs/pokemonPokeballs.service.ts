@@ -13,7 +13,7 @@ export const PokemonPokeballsService = {
 
   all: async (params: any = {}) => {
     const response = await apiAxiosInstance.get('/pokemon-pokeballs', { params });
-    return response.data;
+    return response.data || [];
   },
 
   find: async (id: string, params: any = {}) => {

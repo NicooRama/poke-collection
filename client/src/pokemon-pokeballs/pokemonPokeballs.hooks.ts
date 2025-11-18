@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { AxiosResponse } from 'axios';
+import { deleteUndefinedProps, objectToQueryParam, ObjectUtils } from '@consus/js-utils';
 import { PokemonPokeballs, PokemonGender, PokemonVariant } from './pokemonPokeballs.interface';
 import { PokemonPokeballsService } from './pokemonPokeballs.service';
 import { NotifierService } from '../shared/notifier.service';
@@ -12,11 +13,22 @@ export const usePokemonPokeballsFor = (
   variant: PokemonVariant,
   formName: string | null,
 ): [PokemonPokeballs | null, boolean, boolean] => {
+  const filters: any = deleteUndefinedProps({
+    pokemonId: pokemonId || undefined,
+    gender: gender || undefined,
+    variant: variant || undefined,
+    formName: formName || undefined,
+  });
+
+  const params: any = deleteUndefinedProps({
+    filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
+  });
+
   const { data, isError, isLoading } = useQuery(
     [key, pokemonId, gender, variant, formName],
     async () => {
       if (!pokemonId) return null;
-      const result = await PokemonPokeballsService.all({ pokemonId, gender, variant, formName });
+      const result = await PokemonPokeballsService.all(params);
       const docs = result?.data || result;
       return docs?.[0] || null;
     },
@@ -24,6 +36,15 @@ export const usePokemonPokeballsFor = (
   );
 
   return [data || null, isLoading, isError];
+};
+
+export const usePokemonBalls = (): [PokemonPokeballs[], boolean, boolean] => {
+  const { data, isError, isLoading } = useQuery(
+    [key],
+    PokemonPokeballsService.all,
+  );
+
+  return [data || [], isLoading, isError];
 };
 
 export const useSavePokemonPokeballs = (): [
