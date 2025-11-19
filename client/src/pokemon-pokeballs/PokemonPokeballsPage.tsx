@@ -1,4 +1,4 @@
-import { Card, Container, FlexContainer, Loader, SkeletonLoader, Text } from '@consus/react-ui';
+import { Card, Container, FlexContainer, Loader, SkeletonLoader, Text, Input } from '@consus/react-ui';
 import { useEffect, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { Pokemon } from '../collections/collection.interface';
@@ -12,6 +12,9 @@ import { usePokemonBalls, usePokemonPokeballsFor, useRemovePokemonPokeballs, use
 import { PokemonGender, PokemonPokeballs, PokemonVariant } from './pokemonPokeballs.interface';
 import { findPokemonPokeballs } from './pokemonPokeballs.utils';
 import { PokemonPokeballsList } from './components/PokemonPokeballsList';
+import { displayPokemon } from '../home/pokemon.utils';
+import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
+import { getPokemonImage } from '../pokes/pokemon.utils';
 
 const PageContainer = styled.div`
   display: grid;
@@ -25,30 +28,51 @@ const PokemonList = styled.div`
   gap: ${({ theme }: any) => theme.spacing.sm}px;
 `;
 
+const PokemonId = styled(Text)`
+    position: absolute;
+    top: 4px;
+    left: 4px;
+`;
+
+const Generation = styled(Text)`
+    position: absolute;
+    top: 4px;
+    right: 4px;
+`;
+
+const EvolutionChainId = styled(Text)`
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+`;
+
 const StickyFlexContainer = styled(FlexContainer)`
     position: sticky;
     top: 80px;
 `;
 
 const StyledCard = styled(Card)`
-    padding: 0;
-`;
-
-const StyledPokemonCard = styled(PokemonCard)`
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: ${({ theme }: any) => theme.spacing.xs}px;
+    height: auto;
+
+    &:hover {
+        cursor: pointer;
+        opacity: 0.8;
+    }
 `;
 
-const StyledPokemonPokeballsList = styled(PokemonPokeballsList)`
-    position: absolute;
-    bottom: 8px;
-    left: 0;
-    right: 0;
+const PokemonName = styled(Text)`
+    margin-top: ${({ theme }: any) => theme.spacing.xxs}px;
 `;
 
 export const PokemonPokeballsPage = () => {
     const [pokemons, setPokemons] = useState<Pokemon[]>([]);
     const [loadingPokemons, setLoadingPokemons] = useState<boolean>(true);
     const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null);
+    const [search, setSearch] = useState<string>('');
 
     const [pokeballs, loadingPokeballs] = usePokeballs();
     const [saveAssociation, saving] = useSavePokemonPokeballs();
@@ -63,7 +87,8 @@ export const PokemonPokeballsPage = () => {
             setLoadingPokemons(true);
             try {
                 const data = await getPokemons();
-                setPokemons(data);
+                const sorted = [...data].sort((a, b) => a.specieId - b.specieId);
+                setPokemons(sorted);
             } finally {
                 setLoadingPokemons(false);
             }
@@ -102,6 +127,16 @@ export const PokemonPokeballsPage = () => {
         };
     }, [selectedPokemon, currentAssociation, gender, variant, formName]);
 
+    const filteredPokemons = useMemo(() => {
+        const term = search.toLowerCase();
+        return pokemons.filter((pokemon) => {
+            const matchesName = pokemon.name.toLowerCase().includes(term);
+            const matchesId = pokemon.id.toString() === search;
+            const matchesEvolutionChain = pokemon.evolutionChainId?.toString() === search;
+            return matchesName || matchesId || matchesEvolutionChain;
+        });
+    }, [pokemons, search]);
+
     const handleSubmit = async (values: PokemonPokeballs) => {
         await saveAssociation(values);
     };
@@ -121,18 +156,25 @@ export const PokemonPokeballsPage = () => {
                 </Text>
                 <PageContainer>
                     <FlexContainer direction="column" gap="md">
+                        <Input
+                            placeholder="Buscar por nombre o ID"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
                         <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
                             <PokemonList>
-                                {pokemons.map((pokemon) => (
-                                    <StyledCard>
-                                        <StyledPokemonCard
-                                            key={`${pokemon.id}-${pokemon.gender || 'none'}-${pokemon.form || 'base'}`}
-                                            pokemon={pokemon}
-                                            onClick={() => setSelectedPokemon(pokemon)}
-                                            active={selectedPokemon?.id === pokemon.id && selectedPokemon?.form === pokemon.form}
-                                            imageVariant={variant}
+                                {filteredPokemons.map((pokemon) => (
+                                    <StyledCard onClick={() => setSelectedPokemon(pokemon)} key={pokemon.id}>
+                                        <PokemonId size="xxs" color='gray.darkest'>{pokemon.id}</PokemonId>
+                                        <Generation size="xxs" color='gray.darkest'>{pokemon.generation}</Generation>
+                                        <PokemonName size='xs' textAlign='center'>{displayPokemon(pokemon)}</PokemonName>
+                                        <PokemonImage src={getPokemonImage(pokemon, variant)}
+                                            alt={pokemon.name}
                                         />
-                                        <StyledPokemonPokeballsList pokemon={pokemon} variant={variant} />
+                                        <PokemonPokeballsList pokemon={pokemon} variant={variant} />
+                                        <EvolutionChainId size="xxs" color='gray.darkest'>
+                                            {pokemon.evolutionChainId}
+                                        </EvolutionChainId>
                                     </StyledCard>
                                 ))}
                             </PokemonList>
