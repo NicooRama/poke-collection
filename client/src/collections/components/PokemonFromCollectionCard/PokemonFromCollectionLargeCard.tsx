@@ -8,6 +8,10 @@ import { usePokemonFromCollectionCard } from "./pokemonFromCollectionCard.hook";
 import { ThemeColorIndex, Text } from "@consus/react-ui";
 import styled from "styled-components";
 import { FlexContainer } from "@consus/react-ui";
+import { usePokemonBalls } from "../../../pokemon-pokeballs/pokemonPokeballs.hooks";
+import { usePokeballs, usePokeballsMap } from "../../../pokeballs/pokeball.hooks";
+import { PokemonPokeballsList } from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
+import { PokemonVariant } from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 
 const GameImage = styled.img`
     width: 25px;
@@ -17,7 +21,7 @@ const GameImage = styled.img`
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: flex;
     flex-direction: column;
-    gap: ${({ theme }: any) => theme.spacing.xxs}px;
+    gap: ${({ theme }: any) => theme.spacing.md}px;
 `
 
 const GamesContainer = styled(FlexContainer)`
@@ -36,6 +40,8 @@ export const PokemonFromCollectionLargeCard = ({
     imageVariant,
     ...props
 }: PokemonFromCollectionCardProps) => {
+    const [pokemonPokeballs, loadingPokemonPokeballs] = usePokemonBalls();
+    const [pokeballsMap] = usePokeballsMap();
     const { handleRightClick, handleVariantClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
@@ -52,15 +58,18 @@ export const PokemonFromCollectionLargeCard = ({
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                 alt={pokemon.name}
             />
-            <GamesContainer direction='row' gap='xxs'> 
-                {/** number <= 493 and region === original => bdsp game **/}
-                {/** change pokemon.pokedexNumber to pokemon, to find games **/}
-                {
-                    pokedexsToGames(pokemon.pokedexNumbers?.map((pokedexNumber) => pokedexNumber.pokedex) || []).map((game) => {
-                        return <GameImage src={gameToIcon(game)} alt={game} />
-                    }).reverse()
-                }
-            </GamesContainer>
+            <FlexContainer direction='column' gap='xs'>
+                <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />
+                <GamesContainer direction='row' gap='xs'>
+                    {/** number <= 493 and region === original => bdsp game **/}
+                    {/** change pokemon.pokedexNumber to pokemon, to find games **/}
+                    {
+                        pokedexsToGames(pokemon.pokedexNumbers?.map((pokedexNumber) => pokedexNumber.pokedex) || []).map((game) => {
+                            return <GameImage src={gameToIcon(game)} alt={game} />
+                        }).reverse()
+                    }
+                </GamesContainer>
+            </FlexContainer>
         </StyledPokemonCardContainer>
     )
 }

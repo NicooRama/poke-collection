@@ -25,6 +25,8 @@ import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
 import {useStickyActive} from "../shared/hooks/useStickyActive";
 import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPanel";
 import { FiltersModal } from './components/FiltersModal/FiltersModal';
+import { usePokemonBalls } from '../pokemon-pokeballs/pokemonPokeballs.hooks';
+import { usePokeballs } from '../pokeballs/pokeball.hooks';
 
 const Content = styled.div`
     display: flex;

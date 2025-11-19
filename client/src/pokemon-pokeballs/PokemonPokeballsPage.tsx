@@ -1,17 +1,17 @@
+import { Card, Container, FlexContainer, Loader, SkeletonLoader, Text } from '@consus/react-ui';
 import { useEffect, useMemo, useState } from 'react';
-import { Container, FlexContainer, SkeletonLoader, Text, Card, Loader } from '@consus/react-ui';
 import styled from 'styled-components';
 import { Pokemon } from '../collections/collection.interface';
-import { getPokemons } from '../pokes/pokemon.service';
+import { PokeballImage } from '../pokeballs/components/PokeballImage';
+import { usePokeballs, usePokeballsMap } from '../pokeballs/pokeball.hooks';
+import { Pokeball } from '../pokeballs/pokeball.interface';
 import { PokemonCard } from '../pokes/components/PokemonCard/PokemonCard';
-import { PokemonPokeballs, PokemonGender, PokemonVariant } from './pokemonPokeballs.interface';
-import { usePokeballs } from '../pokeballs/pokeball.hooks';
+import { getPokemons } from '../pokes/pokemon.service';
 import { PokemonPokeballForm } from './components/PokemonPokeballForm';
 import { usePokemonBalls, usePokemonPokeballsFor, useRemovePokemonPokeballs, useSavePokemonPokeballs } from './pokemonPokeballs.hooks';
-import { displayPokemon } from '../home/pokemon.utils';
-import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
-import { Pokeball } from '../pokeballs/pokeball.interface';
-import { PokeballImage } from '../pokeballs/components/PokeballImage';
+import { PokemonGender, PokemonPokeballs, PokemonVariant } from './pokemonPokeballs.interface';
+import { findPokemonPokeballs } from './pokemonPokeballs.utils';
+import { PokemonPokeballsList } from './components/PokemonPokeballsList';
 
 const PageContainer = styled.div`
   display: grid;
@@ -25,6 +25,10 @@ const PokemonList = styled.div`
   gap: ${({ theme }: any) => theme.spacing.sm}px;
 `;
 
+const StickyFlexContainer = styled(FlexContainer)`
+    position: sticky;
+    top: 80px;
+`;
 
 const StyledCard = styled(Card)`
     padding: 0;
@@ -32,15 +36,10 @@ const StyledCard = styled(Card)`
 
 const StyledPokemonCard = styled(PokemonCard)`
     position: relative;
-    /* background-color: white;
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.black};
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-    margin: 0; */
 `;
 
-const PokeballsContainer = styled(FlexContainer)`
+const StyledPokemonPokeballsList = styled(PokemonPokeballsList)`
     position: absolute;
-    justify-content: center;
     bottom: 8px;
     left: 0;
     right: 0;
@@ -74,7 +73,6 @@ export const PokemonPokeballsPage = () => {
     }, []);
 
 
-    console.log(selectedPokemon)
     const [currentAssociation, loadingAssociation] = usePokemonPokeballsFor(
         selectedPokemon?.id || null,
         gender,
@@ -113,67 +111,55 @@ export const PokemonPokeballsPage = () => {
         await removeAssociation(doc._id);
     };
 
-    const pokeballsMap = useMemo(() => {
-        const map = new Map<string, Pokeball>();
-        pokemonPokeballs.forEach((pokemonPokeball) => {
-            pokemonPokeball.pokeballKeys.forEach((pokeballKey) => {
-                map.set(pokeballKey, pokeballs.find((pokeball) => pokeball.key === pokeballKey)!);
-            });
-        });
-        return map;
-    }, [pokemonPokeballs, pokeballs]);
+    const [pokeballsMap] = usePokeballsMap();
 
     return (
         <Container>
             <FlexContainer direction='column' gap='md'>
-            <Text size="lg" weight="semiBold">
-                Selecciona un Pokémon
-            </Text>
-            <PageContainer>
-                <FlexContainer direction="column" gap="md">
-                    <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
-                        <PokemonList>
-                            {pokemons.map((pokemon) => (
-                                <StyledCard>
-                                    <StyledPokemonCard
-                                        key={`${pokemon.id}-${pokemon.gender || 'none'}-${pokemon.form || 'base'}`}
-                                        pokemon={pokemon}
-                                        onClick={() => setSelectedPokemon(pokemon)}
-                                        active={selectedPokemon?.id === pokemon.id && selectedPokemon?.form === pokemon.form}
-                                        imageVariant={variant}
-                                    />
-                                    <PokeballsContainer direction="row" gap="xs">
-                                        {pokemonPokeballs.find(pokemonPokeball => pokemonPokeball.pokemonId == pokemon.id)?.pokeballKeys.map((pokemonPokeball) => (
-                                            <PokeballImage pokeball={pokeballsMap.get(pokemonPokeball)!} />
-                                        ))}
-                                    </PokeballsContainer>
-                                </StyledCard>
-                            ))}
-                        </PokemonList>
-                    </SkeletonLoader>
-                </FlexContainer>
+                <Text size="lg" weight="semiBold">
+                    Selecciona un Pokémon
+                </Text>
+                <PageContainer>
+                    <FlexContainer direction="column" gap="md">
+                        <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
+                            <PokemonList>
+                                {pokemons.map((pokemon) => (
+                                    <StyledCard>
+                                        <StyledPokemonCard
+                                            key={`${pokemon.id}-${pokemon.gender || 'none'}-${pokemon.form || 'base'}`}
+                                            pokemon={pokemon}
+                                            onClick={() => setSelectedPokemon(pokemon)}
+                                            active={selectedPokemon?.id === pokemon.id && selectedPokemon?.form === pokemon.form}
+                                            imageVariant={variant}
+                                        />
+                                        <StyledPokemonPokeballsList pokemon={pokemon} variant={variant} />
+                                    </StyledCard>
+                                ))}
+                            </PokemonList>
+                        </SkeletonLoader>
+                    </FlexContainer>
 
-                <div>
-                    {!selectedPokemon && (
-                        <Text size="sm" color="fade">
-                            Seleccioná un Pokémon para configurar sus pokeballs.
-                        </Text>
-                    )}
-                    {(selectedPokemon && initialValues) ? (
-                        <FlexContainer direction="column" gap="md">
-                            <PokemonPokeballForm
-                                pokemon={selectedPokemon}
-                                initialValues={initialValues}
-                                pokeballs={pokeballs}
-                                loading={loadingAssociation || saving || removing || loadingPokeballs}
-                                onSubmit={handleSubmit}
-                                onDelete={currentAssociation ? handleDelete : undefined}
-                            />
-                        </FlexContainer>
-                    ) : <Loader loading={true} />}
-                </div>
-            </PageContainer>
-        </FlexContainer>
+                    <div>
+                        {!selectedPokemon && (
+                            <Text size="sm" color="fade" textAlign='center'>
+                                Seleccioná un Pokémon para configurar sus pokeballs.
+                            </Text>
+                        )}
+                        {(selectedPokemon && initialValues) && (
+                            <StickyFlexContainer direction="column" gap="md">
+                                <PokemonPokeballForm
+                                    pokemon={selectedPokemon}
+                                    initialValues={initialValues}
+                                    pokeballs={pokeballs}
+                                    loading={loadingAssociation || saving || removing || loadingPokeballs}
+                                    onSubmit={handleSubmit}
+                                    onDelete={currentAssociation ? handleDelete : undefined}
+                                />
+                            </StickyFlexContainer>
+                        )}
+                    </div>
+                </PageContainer>
+            </FlexContainer>
         </Container>
 
     );

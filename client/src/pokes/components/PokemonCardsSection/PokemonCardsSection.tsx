@@ -19,6 +19,8 @@ import { SkeletonLoader } from "@consus/react-ui";
 import { Status } from "../../../groups/group.interface";
 import { displayPokemon } from '../../../home/pokemon.utils';
 import { isLastElement } from '@consus/js-utils';
+import { usePokemonBalls } from '../../../pokemon-pokeballs/pokemonPokeballs.hooks';
+import { usePokeballs } from '../../../pokeballs/pokeball.hooks';
 
 const Container = styled.div`
 `
@@ -40,29 +42,29 @@ export interface PokemonCardsSectionProps {
 }
 
 const calculateFemalePosition = (pokemon: Pokemon) => {
-    if(pokemon.position === 'first') {
+    if (pokemon.position === 'first') {
         return 'middle';
     }
-    if(pokemon.position === 'unique' || pokemon.position === 'last') {
+    if (pokemon.position === 'unique' || pokemon.position === 'last') {
         return 'last';
     }
     return 'middle';
 }
 
 const getMalePosition = (malePokemon: Pokemon, femalePokemon: Pokemon | null, hasAdditionalForms: boolean) => {
-    if(hasAdditionalForms && malePokemon.position === 'unique') {
+    if (hasAdditionalForms && malePokemon.position === 'unique') {
         return 'first';
     }
-    if(hasAdditionalForms && malePokemon.position === 'last') {
+    if (hasAdditionalForms && malePokemon.position === 'last') {
         return 'middle';
     }
-    if(!femalePokemon) {
+    if (!femalePokemon) {
         return malePokemon.position;
     }
-    if(malePokemon.position === 'last') {
+    if (malePokemon.position === 'last') {
         return 'middle';
     }
-    if(malePokemon.position === 'unique') {
+    if (malePokemon.position === 'unique') {
         return 'first';
     }
     return malePokemon.position;
@@ -84,7 +86,7 @@ export const PokemonCardsSection = ({
     ...props
 }: PokemonCardsSectionProps) => {
     const CardComponent = cardType === 'large' ? PokemonFromCollectionLargeCard : PokemonFromCollectionCard;
-    
+
     return (<SkeletonLoader loading={loading} skeleton={<HomePageSkeletons />}>
         <Pokemons {...props} type={cardType}>
             {
@@ -101,7 +103,7 @@ export const PokemonCardsSection = ({
 
                         return (
                             <>
-                                <CardComponent pokemon={{...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms)}}
+                                <CardComponent pokemon={{ ...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms) }}
                                     pokemonCollected={findPokeCollected(pokemon)}
                                     key={`${pokemon.id}-${pokemon.gender}`}
                                     onClick={() => {
@@ -128,9 +130,9 @@ export const PokemonCardsSection = ({
                                             onFromGoChange={onFromGoChange}
                                             imageVariant={variant}
                                             variants={variants}
-                                            variantToShow={variantToShow} 
+                                            variantToShow={variantToShow}
                                             female={true}
-                                            />
+                                        />
                                     )
                                 }
                                 {

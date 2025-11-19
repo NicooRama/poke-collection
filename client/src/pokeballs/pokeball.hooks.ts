@@ -5,6 +5,7 @@ import { PokeballService } from './pokeball.service';
 import { Pokeball } from './pokeball.interface';
 import { PokeballMessages } from './pokeball.messages';
 import { NotifierService } from '../shared/notifier.service';
+import { useMemo } from 'react';
 
 const key = 'pokeballs';
 
@@ -71,6 +72,18 @@ export const useUpdatePokeball = (redirect = true): [(values: any) => Promise<Ax
 export const usePokeballs = () => {
     const { data, isFetching } = useQuery([key], PokeballService.all);
     return [data || [], isFetching];
+};
+
+export const usePokeballsMap = () => {
+    const [pokeballs, isFetching] = usePokeballs();
+    const map = useMemo(() => {
+        const map = new Map<string, Pokeball>();
+        pokeballs.forEach((pokeball) => {
+            map.set(pokeball.key, pokeball);
+        });
+        return map;
+    }, [pokeballs]);
+    return [map, isFetching];
 };
 
 export const useSelectedPokeball = (id: string) => {
