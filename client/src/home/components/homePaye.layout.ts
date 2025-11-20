@@ -48,7 +48,7 @@ export const Pokemons = styled.div<{type: 'compact' | 'large'}>`
   gap: 16px;
 
   ${({type}: any) => type === 'large' && css`
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   `}
 `
 

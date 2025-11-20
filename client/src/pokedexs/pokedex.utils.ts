@@ -30,6 +30,23 @@ export const gameToIcon = (game: keyof typeof gameKeyToIcon) => {
 }
 
 
-export const pokedexsToGames = (pokedexs: {name: string, url: string}[]) => {
-    return [...new Set(pokedexs.map(pokedex => pokedexToGame[pokedex.name]).filter(s => !!s))];
+export const pokedexEntriesToGames = (pokedexEntry: {
+    entryNumber: number,
+    pokedex: {
+        name: string,
+        url: string
+    }
+}[]) => {
+    const games: { entryNumber: number, game: keyof typeof gameKeyToIcon }[] = [];
+
+    for(const entry of pokedexEntry) {
+        const game = pokedexToGame[entry.pokedex.name];
+        if (!game || games.some((g) => g.game === game)) continue;
+        games.push({
+            entryNumber: entry.entryNumber,
+            game,
+        })
+    }
+
+    return games;
 }

@@ -171,7 +171,7 @@ export const PokemonPokeballsPage = () => {
                                         <PokemonImage src={getPokemonImage(pokemon, variant)}
                                             alt={pokemon.name}
                                         />
-                                        <PokemonPokeballsList pokemon={pokemon} variant={variant} />
+                                        <PokemonPokeballsList pokemon={pokemon} variant={variant} withBorder={false}/>
                                         <EvolutionChainId size="xxs" color='gray.darkest'>
                                             {pokemon.evolutionChainId}
                                         </EvolutionChainId>

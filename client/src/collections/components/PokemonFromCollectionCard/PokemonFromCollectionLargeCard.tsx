@@ -1,22 +1,17 @@
-import { statusColorMap } from "../../../home/pokemon.utils";
-import { gameToIcon, pokedexsToGames } from "../../../pokedexs/pokedex.utils";
+import { FlexContainer, GridContainer, Text, ThemeColorIndex } from "@consus/react-ui";
+import styled from "styled-components";
+import { displayPokemon, statusColorMap } from "../../../home/pokemon.utils";
+import { usePokeballsMap } from "../../../pokeballs/pokeball.hooks";
+import { PokemonPokeballsList } from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
+import { usePokemonBalls } from "../../../pokemon-pokeballs/pokemonPokeballs.hooks";
+import { PokemonVariant } from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 import { PokemonCardContainer } from "../../../pokes/components/PokemonCard/PokemonCardContainer";
 import { PokemonImage } from "../../../pokes/components/PokemonImage/PokemonImage";
 import { getPokemonImage } from "../../../pokes/pokemon.utils";
+import { GamesList } from "../GamesList/GamesList";
 import { PokemonFromCollectionCardProps } from "./PokemonFromCollectionCard";
 import { usePokemonFromCollectionCard } from "./pokemonFromCollectionCard.hook";
-import { ThemeColorIndex, Text } from "@consus/react-ui";
-import styled from "styled-components";
-import { FlexContainer } from "@consus/react-ui";
-import { usePokemonBalls } from "../../../pokemon-pokeballs/pokemonPokeballs.hooks";
-import { usePokeballs, usePokeballsMap } from "../../../pokeballs/pokeball.hooks";
-import { PokemonPokeballsList } from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
-import { PokemonVariant } from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 
-const GameImage = styled.img`
-    width: 25px;
-    height: 25px;
-`
 
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: flex;
@@ -24,9 +19,14 @@ const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     gap: ${({ theme }: any) => theme.spacing.md}px;
 `
 
-const GamesContainer = styled(FlexContainer)`
+const InformationSquare = styled(FlexContainer)`
+    border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
+    border-radius: ${({ theme }: any) => theme.spacing.xxs}px;
+    padding: ${({ theme }: any) => theme.spacing.xxs}px;
     justify-content: center;
+
 `
+
 
 export const PokemonFromCollectionLargeCard = ({
     pokemon,
@@ -55,20 +55,34 @@ export const PokemonFromCollectionLargeCard = ({
             position={pokemon.position}
             color={statusColorMap.get(status()) as ThemeColorIndex}
             {...props}>
+            <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                 alt={pokemon.name}
             />
             <FlexContainer direction='column' gap='xs'>
+                <Text size='xs' textAlign='center'>Best pokeballs</Text>
                 <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />
-                <GamesContainer direction='row' gap='xs'>
-                    {/** number <= 493 and region === original => bdsp game **/}
-                    {/** change pokemon.pokedexNumber to pokemon, to find games **/}
-                    {
-                        pokedexsToGames(pokemon.pokedexNumbers?.map((pokedexNumber) => pokedexNumber.pokedex) || []).map((game) => {
-                            return <GameImage src={gameToIcon(game)} alt={game} />
-                        }).reverse()
-                    }
-                </GamesContainer>
+                <Text size='xs' textAlign='center'>Games</Text>
+                <GamesList pokemon={pokemon} />
+                <Text size='xs' textAlign='center'>Information</Text>
+                <GridContainer columns={4}>
+                    <InformationSquare direction='column' gap='xs'>
+                        <Text size='xxs' textAlign='center'>ID</Text>
+                        <Text size='xs' textAlign='center'>{pokemon.id}</Text>
+                    </InformationSquare>
+                    <InformationSquare direction='column' gap='xs'>
+                        <Text size='xxs' textAlign='center'>Specie ID</Text>
+                        <Text size='xs' textAlign='center'>{pokemon.specieId}</Text>
+                    </InformationSquare>
+                    <InformationSquare direction='column' gap='xs'>
+                        <Text size='xxs' textAlign='center'>Ev. Chain ID</Text>
+                        <Text size='xs' textAlign='center'>{pokemon.evolutionChainId}</Text>
+                    </InformationSquare>
+                    <InformationSquare direction='column' gap='xs'>
+                        <Text size='xxs' textAlign='center'>Gen</Text>
+                        <Text size='xs' textAlign='center'>{pokemon.generation}</Text>
+                    </InformationSquare>
+                </GridContainer>
             </FlexContainer>
         </StyledPokemonCardContainer>
     )
