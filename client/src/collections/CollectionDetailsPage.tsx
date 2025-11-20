@@ -104,7 +104,7 @@ export const CollectionDetailsPage = () => {
     const [isGroupView, setIsGroupView] = useState(!isPokedexCollection);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
-    const [isLargeCardView, setIsLargeCardView] = useState(true);
+    const [isLargeCardView, setIsLargeCardView] = useState(false);
 
     const showUtilitiesButton = !!variant;
 
