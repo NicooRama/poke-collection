@@ -42,7 +42,7 @@ export const SearchContainer = styled.div`
   }
 `
 
-export const Pokemons = styled.div<{type: 'compact' | 'large'}>`
+export const Pokemons = styled.div<{type?: 'compact' | 'large'}>`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
   gap: 16px;

@@ -60,7 +60,7 @@ export const useSavePokemonPokeballs = (): [
       return PokemonPokeballsService.create(doc);
     },
     {
-      onSuccess: async (res, doc) => {
+      onSuccess: async (res) => {
         await queryClient.invalidateQueries({ queryKey: [key] });
         NotifierService.showSuccess(res.data.message || 'Asociación guardada');
       },
@@ -79,7 +79,7 @@ export const useRemovePokemonPokeballs = (): [
 ] => {
   const queryClient = useQueryClient();
   const mutation = useMutation(PokemonPokeballsService.delete, {
-    onSuccess: async (res, id) => {
+    onSuccess: async (res) => {
       await queryClient.invalidateQueries({
         predicate: (query) => query.queryKey[0] === key,
       });

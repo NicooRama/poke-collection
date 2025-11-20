@@ -79,7 +79,7 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, setFieldValue, handleSubmit, isSubmitting, errors }) => (
+        {({ values, setFieldValue, handleSubmit, isSubmitting }) => (
           <Form>
             <FlexContainer direction='column' gap='xs'>
               <FlexContainer direction="row" gap="xs" align='center'>
