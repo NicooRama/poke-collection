@@ -11,7 +11,18 @@ import { getPokemonImage } from "../../../pokes/pokemon.utils";
 import { GamesList } from "../GamesList/GamesList";
 import { PokemonFromCollectionCardProps } from "./PokemonFromCollectionCard";
 import { usePokemonFromCollectionCard } from "./pokemonFromCollectionCard.hook";
-
+import { LevelUpTrigger } from "../../../pokedexs/components/LevelUpTrigger/LevelUpTrigger";
+import { TradeTrigger } from "../../../pokedexs/components/TradeTrigger/TradeTrigger";
+import { UseItemTrigger } from "../../../pokedexs/components/UseItemTrigger/UseItemTrigger";
+import { ItemHeld } from "../../../pokedexs/components/ItemHeld/ItemHeld";
+import { KnowMove } from "../../../pokedexs/components/KnowMove/KnowMove";
+import { Happiness } from "../../../pokedexs/components/Happiness/Happiness";
+import { TimeOfDayCondition } from "../../../pokedexs/components/TimeOfDayCondition/TimeOfDayCondition";
+import { TurnUpsideDownCondition } from "../../../pokedexs/components/TurnUpsideDownCondition/TurnUpsideDownCondition";
+import { LocationCondition } from "../../../pokedexs/components/LocationCondition/LocationCondition";
+import { SpinTrigger } from "../../../pokedexs/components/SpinTrigger/SpinTrigger";
+import { EvolutionDetails } from "../../../pokedexs/components/EvolutionDetails/EvolutionDetails";
+import { Pokemon } from "../../collection.interface";
 
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: flex;
@@ -21,12 +32,17 @@ const StyledPokemonCardContainer = styled(PokemonCardContainer)`
 
 const InformationSquare = styled(FlexContainer)`
     border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-    border-radius: ${({ theme }: any) => theme.spacing.xxs}px;
+    border-radius: ${({ theme }: any) => theme.borderRadius}px;
     padding: ${({ theme }: any) => theme.spacing.xxs}px;
     justify-content: center;
 
 `
 
+const EvolutionInformationSquare = styled(InformationSquare)`
+    width: fit-content;
+    align-self: center;
+    padding: ${({ theme }: any) => theme.spacing.xxs}px ${({ theme }: any) => theme.spacing.xs}px;
+`
 
 export const PokemonFromCollectionLargeCard = ({
     pokemon,
@@ -38,6 +54,7 @@ export const PokemonFromCollectionLargeCard = ({
     variants = [],
     female = false,
     imageVariant,
+    evolutionCondition,
     ...props
 }: PokemonFromCollectionCardProps) => {
     const [pokemonPokeballs, loadingPokemonPokeballs] = usePokemonBalls();
@@ -64,6 +81,12 @@ export const PokemonFromCollectionLargeCard = ({
                 <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />
                 <Text size='xs' textAlign='center'>Games</Text>
                 <GamesList pokemon={pokemon} />
+
+                <Text size='xs' textAlign='center'>{evolutionCondition?.ancestorPokemonName ? `Evoluciona de ${displayPokemon({name: evolutionCondition?.ancestorPokemonName} as Pokemon)} al` : 'Evolución'}</Text>
+                <EvolutionInformationSquare>
+                    <EvolutionDetails evolutionCondition={evolutionCondition!} />
+                </EvolutionInformationSquare>
+
                 <Text size='xs' textAlign='center'>Information</Text>
                 <GridContainer columns={4}>
                     <InformationSquare direction='column' gap='xs'>
@@ -75,7 +98,7 @@ export const PokemonFromCollectionLargeCard = ({
                         <Text size='xs' textAlign='center'>{pokemon.specieId}</Text>
                     </InformationSquare>
                     <InformationSquare direction='column' gap='xs'>
-                        <Text size='xxs' textAlign='center'>Ev. Chain ID</Text>
+                        <Text size='xxs' textAlign='center'>Ev. ID</Text>
                         <Text size='xs' textAlign='center'>{pokemon.evolutionChainId}</Text>
                     </InformationSquare>
                     <InformationSquare direction='column' gap='xs'>

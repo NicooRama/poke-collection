@@ -61,6 +61,7 @@ export type EvolutionConditionType = 'level-up' | 'trade' | 'use-item' | 'shed' 
 
 export interface EvolutionCondition {
     pokemonId: number;
+    ancestorPokemonName: string;
     type: EvolutionConditionType;
     item: EvolutionConditionItemWithImage,
     heldItem: EvolutionConditionItemWithImage,

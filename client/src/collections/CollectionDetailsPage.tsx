@@ -27,6 +27,7 @@ import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPane
 import { FiltersModal } from './components/FiltersModal/FiltersModal';
 import { usePokemonBalls } from '../pokemon-pokeballs/pokemonPokeballs.hooks';
 import { usePokeballs } from '../pokeballs/pokeball.hooks';
+import { useEvolutionConditions } from "../pokedexs/pokedex.hooks";
 
 const Content = styled.div`
     display: flex;
@@ -105,6 +106,7 @@ export const CollectionDetailsPage = () => {
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
     const [isLargeCardView, setIsLargeCardView] = useState(false);
+    const [evolutionConditions] = useEvolutionConditions("1");
 
     const showUtilitiesButton = !!variant;
 
@@ -246,7 +248,7 @@ export const CollectionDetailsPage = () => {
                                   collectionId={id}
         />
         <FiltersModal isOpen={isFiltersModalOpen} onClose={turnFiltersModalOff}
-                                  collection={collection}
+                      collection={collection}
         />
         <PokemonFromCollectionModal pokemon={pokemon}
                                     pokemonCollected={findPokeCollected()}
@@ -290,32 +292,43 @@ export const CollectionDetailsPage = () => {
             )}
 
             {
-                isGroupView ? <PokemonCardsSection groups={evolutionChainGroups}
-                                                   findPokeCollected={findPokeCollected}
-                                                   onPokemonClick={handlePokemonClick}
-                                                   onPokemonRightClick={handlePokemonRightClick}
-                                                   variant={variant}
-                                                   variantToShow={showVariantSelected}
-                                                   variants={collection.variants}
-                                                   fetching={fetchingEvolutionChains}
-                                                   onVariantChange={handleVariantChange}
-                                                   onFromGoChange={handleFromGoChange}
-                                                   cardType={isLargeCardView ? 'large' : 'compact'}
-                                                   loading={loadingEvolutionChains}/> :
-                    <PokemonCardsSection groups={pokedexGroups}
-                                         findPokeCollected={findPokeCollected}
-                                         onPokemonClick={handlePokemonClick}
-                                         onPokemonRightClick={handlePokemonRightClick}
-                                         variant={variant}
-                                         variantToShow={showVariantSelected}
-                                         variants={collection.variants}
-                                         fetching={fetchingPokedex}
-                                         onVariantChange={handleVariantChange}
-                                         onFromGoChange={handleFromGoChange}
-                                         cardType={isLargeCardView ? 'large' : 'compact'}
-                                         loading={loadingPokedex}/>
+                isGroupView ? (
+                    <PokemonCardsSection
+                        groups={evolutionChainGroups}
+                        findPokeCollected={findPokeCollected}
+                        onPokemonClick={handlePokemonClick}
+                        onPokemonRightClick={handlePokemonRightClick}
+                        onVariantChange={handleVariantChange}
+                        onFromGoChange={handleFromGoChange}
+                        variant={variant}
+                        variantToShow={showVariantSelected}
+                        variants={collection.variants}
+                        fetching={fetchingEvolutionChains}
+                        loading={loadingEvolutionChains}
+                        cardType={isLargeCardView ? 'large' : 'compact'}
+                        evolutionConditions={evolutionConditions}
+                    />
+                ) : (
+                    <PokemonCardsSection
+                        groups={pokedexGroups}
+                        findPokeCollected={findPokeCollected}
+                        onPokemonClick={handlePokemonClick}
+                        onPokemonRightClick={handlePokemonRightClick}
+                        onVariantChange={handleVariantChange}
+                        onFromGoChange={handleFromGoChange}
+                        variant={variant}
+                        variantToShow={showVariantSelected}
+                        variants={collection.variants}
+                        fetching={fetchingPokedex}
+                        loading={loadingPokedex}
+                        cardType={isLargeCardView ? 'large' : 'compact'}
+                        evolutionConditions={evolutionConditions}
+                    />
+                )
             }
+
             <div ref={loadMoreRef}/>
+
         </Content>
-    </Container>)
+    </Container>);
 };

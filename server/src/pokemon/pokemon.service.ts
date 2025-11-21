@@ -1,5 +1,5 @@
-import {PokemonModel} from "./pokemon.model";
-import {EvolutionCondition, EvolutionConditionItem, EvolutionConditionItemWithImage, EvolutionConditionType, Pokemon} from "./pokemon.interface";
+import { PokemonModel } from "./pokemon.model";
+import { EvolutionCondition, EvolutionConditionItem, EvolutionConditionItemWithImage, EvolutionConditionType, Pokemon } from "./pokemon.interface";
 import {
     groupBy_idAggregation,
     groupByEvolutionChainIdAggregation,
@@ -25,23 +25,23 @@ const save = async (pokemon: any) => {
 };
 
 const exists = async (id: string | number) => {
-    return await PokemonModel.exists({id});
+    return await PokemonModel.exists({ id });
 }
 
 const find = async (name: string) => {
-    return await PokemonModel.findOne({name});
+    return await PokemonModel.findOne({ name });
 };
 
 const all = async (generation = 9) => {
-    return await PokemonModel.find({generation: {$lte: generation}}).lean().exec();
+    return await PokemonModel.find({ generation: { $lte: generation } }).lean().exec();
 }
 
 // Reutilizar statements, antes hacer tests unitarios
 
 const pokeCollectedLookupAggregation = (variant: string,
-                                        userId: string,
-                                        collectionId: string,
-                                        prefix = '') => {
+    userId: string,
+    collectionId: string,
+    prefix = '') => {
     return {
         $lookup: {
             from: "pokesCollected",
@@ -108,7 +108,7 @@ const addDefaultVariantsStatusAggregation = (pokeCollectedQuery: any, prefix = '
         //         [`${prefix}collected.variants.ssss`]: 'foo',
         //     },
         // }
-        ]
+    ]
 }
 
 const addSortBySpecieIdAggregation = (prefix = '') => {
@@ -199,8 +199,8 @@ const matchVariantsAggregation = (query: any, prefix = '') => {
         if (status === 'pending') {
             const clause = {
                 '$or': [
-                    {[`${prefix}collected.${key}`]: status},
-                    {[`${prefix}collected.${key}`]: {$exists: false}},
+                    { [`${prefix}collected.${key}`]: status },
+                    { [`${prefix}collected.${key}`]: { $exists: false } },
                 ]
             }
             return clause;
@@ -221,7 +221,7 @@ const matchVariantsAggregation = (query: any, prefix = '') => {
 const matchGenerationAggregation = (generation?: number, query = {}) => {
     return {
         $match: {
-            generation: {$lte: generation},
+            generation: { $lte: generation },
             ...query
         }
     }
@@ -233,12 +233,12 @@ const matchPokedexAggregation = async (pokedexId?: number, query = {}) => {
             $match: query
         }
     }
-    
+
     // Import PokedexService to get Pokemon names from pokedex
     const { PokedexService } = await import('../pokedex/pokedex.service');
     const pokedex = await PokedexService.getPokedexById(pokedexId);
     const pokemonNames = pokedex.entries.map(entry => entry.name.toLowerCase());
-    
+
     return {
         $match: {
             name: { $in: pokemonNames },
@@ -251,7 +251,7 @@ const addPokedexEntryNumberAggregation = async (pokedexId: number) => {
     // Import PokedexService to get Pokemon entry numbers
     const { PokedexService } = await import('../pokedex/pokedex.service');
     const pokedex = await PokedexService.getPokedexById(pokedexId);
-    
+
     // Create a map of Pokemon name to entry number
     const entryNumberMap = new Map();
     pokedex.entries.forEach(entry => {
@@ -260,7 +260,7 @@ const addPokedexEntryNumberAggregation = async (pokedexId: number) => {
         }
     });
 
-    
+
 
     return {
         $addFields: {
@@ -338,7 +338,7 @@ const allWithStatusBaseAggregation = (
 }
 
 const getNormalizedQuery = (query) => {
-    const normalizedQuery = {...query};
+    const normalizedQuery = { ...query };
     const keysToDelete = ['status', 'variant', 'observations', 'variants'];
 
     Object.keys(query).forEach(key => {
@@ -349,15 +349,15 @@ const getNormalizedQuery = (query) => {
         })
     });
 
-    if(normalizedQuery.hasFemaleVariant) {
+    if (normalizedQuery.hasFemaleVariant) {
         normalizedQuery.hasFemaleVariant = true;
     }
 
-    if(normalizedQuery.isMega) {
+    if (normalizedQuery.isMega) {
         normalizedQuery.isMega = true;
     }
 
-    if(normalizedQuery.isGigantamax) {
+    if (normalizedQuery.isGigantamax) {
         normalizedQuery.isGigantamax = true;
     }
 
@@ -449,15 +449,15 @@ const allByPokedex = async (
         skip: 0,
         limit: 100,
     }): Promise<{ pokemons: Pokemon[] }[]> => {
-    let {query, sort, skip, limit} = options;
+    let { query, sort, skip, limit } = options;
 
     const aggregations: any = allWithStatusBaseAggregation(userId, collectionId, generation, query)
 
     skip = !isNaN(skip) ? skip : 0;
-    aggregations.push({$skip: skip})
+    aggregations.push({ $skip: skip })
 
     if (!isNaN(limit)) {
-        aggregations.push({$limit: limit})
+        aggregations.push({ $limit: limit })
     }
 
     aggregations.push(
@@ -479,7 +479,7 @@ const allByPokedexCollection = async (
         skip: 0,
         limit: 100,
     }): Promise<{ pokemons: Pokemon[] }[]> => {
-    let {query, sort, skip, limit} = options;
+    let { query, sort, skip, limit } = options;
 
     const normalizedQuery = getNormalizedQuery(query);
     const pokeCollectedQuery = getPokeCollectedQuery(query);
@@ -507,10 +507,10 @@ const allByPokedexCollection = async (
     ].filter(s => !!s);
 
     skip = !isNaN(skip) ? skip : 0;
-    aggregations.push({$skip: skip})
+    aggregations.push({ $skip: skip })
 
     if (!isNaN(limit)) {
-        aggregations.push({$limit: limit})
+        aggregations.push({ $limit: limit })
     }
 
     aggregations.push(
@@ -574,7 +574,7 @@ const groupByEvolutionChain = async (
         skip: 0,
         limit: 100,
     }): Promise<{ pokemons: Pokemon[] }[]> => {
-    let {query, sort, skip, limit} = options;
+    let { query, sort, skip, limit } = options;
 
     const collection = await CollectionModel.findById(collectionId).lean();
     const isDynamaxCollection = collection?.type === 'dynamax';
@@ -583,10 +583,10 @@ const groupByEvolutionChain = async (
 
 
     skip = !isNaN(skip) ? skip : 0;
-    aggregations.push({$skip: skip})
+    aggregations.push({ $skip: skip })
 
     if (!isNaN(limit)) {
-        aggregations.push({$limit: limit})
+        aggregations.push({ $limit: limit })
     }
 
     aggregations.push(onlyProjectPokemonsAggregation())
@@ -606,7 +606,7 @@ const getEvolutionChainIds = async (
     const isShadowCollection = collection?.type === 'shadow';
     const aggregations: any = groupByEvolutionBaseAggregation(userId, collectionId, generation, !!isDynamaxCollection, !!isShadowCollection, options.query)
     aggregations.push(
-        {$limit: 5000},
+        { $limit: 5000 },
         unwindPokemonsAggregation(),
         groupByIdsBySpecieId(),
         onlyProjectIdsAggregation(),
@@ -622,12 +622,12 @@ const getPokemons = async (
         skip: 0,
         limit: 100,
     }): Promise<Pokemon[]> => {
-    let {query, sort, skip, limit} = options;
-    const pokemons: Pokemon[] = await PokemonModel.find(query, null, {skip, limit, sort}).lean();
+    let { query, sort, skip, limit } = options;
+    const pokemons: Pokemon[] = await PokemonModel.find(query, null, { skip, limit, sort }).lean();
     return pokemons;
 }
 
-const getPokemonIdFromUrl = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2,-1)[0]) : null;
+const getPokemonIdFromUrl = (speciesUrl) => speciesUrl ? Number(speciesUrl.split('/').slice(-2, -1)[0]) : null;
 
 const findEvolvesTo = (evolutionChain: Evolution, specieId: number): Evolution | undefined => {
     if (!evolutionChain) {
@@ -644,9 +644,9 @@ const findEvolvesTo = (evolutionChain: Evolution, specieId: number): Evolution |
         return undefined;
     }
 
-    for(let i=0; i< evolutionChain.evolves_to.length; i++) {
+    for (let i = 0; i < evolutionChain.evolves_to.length; i++) {
         const evolution = evolutionChain.evolves_to[i];
-        if(getPokemonIdFromUrl(evolution.species.url) === specieId) {
+        if (getPokemonIdFromUrl(evolution.species.url) === specieId) {
             return evolution;
         }
 
@@ -659,9 +659,83 @@ const findEvolvesTo = (evolutionChain: Evolution, specieId: number): Evolution |
     return undefined;
 }
 
+const findAncestorPokemon = (evolutionChain: Evolution, specieId: number): Evolution | undefined => {
+    if (!evolutionChain) {
+        return undefined;
+    }
+
+    // Check if any direct evolution matches our target species
+    if (evolutionChain.evolves_to?.length) {
+        for (const evolution of evolutionChain.evolves_to) {
+            if (getPokemonIdFromUrl(evolution.species.url) === specieId) {
+                return evolutionChain; // Return the parent/ancestor
+            }
+            
+            // Recursively check deeper evolutions
+            const ancestorResult = findAncestorPokemon(evolution, specieId);
+            if (ancestorResult) {
+                return ancestorResult;
+            }
+        }
+    }
+
+    return undefined;
+}
+
+const getPokemonsByIds = async (ids: string[]) => {
+    const pokemons = await PokemonModel.find({ id: { $in: ids } }).lean();
+    return pokemons;
+}
+
+const getEvolutionConditions = async (pokemonIds: string[]) => {
+    const pokemons = await getPokemonsByIds(pokemonIds);
+    const evolutionConditionsInformation = await EvolutionChainModel.find().lean();
+
+    const evolutionConditions: EvolutionCondition[] = [];
+
+    for (const pokemon of pokemons) {
+        const evolutionChain = evolutionConditionsInformation.find(evolutionChain => evolutionChain.id === pokemon?.evolutionChainId);
+        const evolution = findEvolvesTo(evolutionChain?.chain, pokemon?.specieId);
+        const evolutionDetails: EvolutionDetails = evolution?.evolution_details[0];
+
+        if (!evolutionDetails || !pokemon) {
+            continue;
+        }
+
+        const ancestorPokemon = findAncestorPokemon(evolutionChain?.chain, pokemon?.specieId);
+        const ancestorPokemonName = ancestorPokemon?.species?.name || '';
+
+        const evolutionCondition: EvolutionCondition = {
+            pokemonId: pokemon?.id,
+            ancestorPokemonName,
+            type: evolutionDetails.trigger.name as EvolutionConditionType,
+            item: await getItemDetails(evolutionDetails.item),
+            heldItem: await getItemDetails(evolutionDetails.held_item),
+            gender: evolutionDetails.gender,
+            level: evolutionDetails.min_level,
+            happiness: evolutionDetails.min_happiness,
+            needsRain: evolutionDetails.needs_overworld_rain,
+            beauty: evolutionDetails.min_beauty,
+            turnUpsideDown: evolutionDetails.turn_upside_down,
+            timeOfDay: evolutionDetails.time_of_day,
+            location: await getLocationDetails(evolutionDetails.location),
+            partySpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.party_species),
+            partyType: await getTypeDetails(evolutionDetails.party_type),
+            tradeSpecies: await getPokemonDetailsToEvolutionCondition(evolutionDetails.trade_species),
+            relativePhysicalStats: evolutionDetails.relative_physical_stats,
+            knowMove: await getMoveDetails(evolutionDetails.known_move),
+            knowMoveType: await getMoveDetails(evolutionDetails.known_move_type),
+        }
+
+        evolutionConditions.push(evolutionCondition);
+    }
+
+    return evolutionConditions;
+}
+
 const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | undefined> => {
-    const pokemon: Pokemon | null = await PokemonModel.findOne({id}).lean();
-    const evolutionChain = await EvolutionChainModel.findOne({id: pokemon?.evolutionChainId}).lean();
+    const pokemon: Pokemon | null = await PokemonModel.findOne({ id }).lean();
+    const evolutionChain = await EvolutionChainModel.findOne({ id: pokemon?.evolutionChainId }).lean();
     const evolution = findEvolvesTo(evolutionChain?.chain, pokemon?.specieId);
     const evolutionDetails: EvolutionDetails = evolution?.evolution_details[0];
 
@@ -669,8 +743,12 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
         return undefined;
     }
 
+    const ancestorPokemon = findAncestorPokemon(evolutionChain?.chain, pokemon?.specieId);
+    const ancestorPokemonName = ancestorPokemon?.species?.name || '';
+
     const evolutionCondition: EvolutionCondition = {
         pokemonId: pokemon?.id,
+        ancestorPokemonName,
         type: evolutionDetails.trigger.name as EvolutionConditionType,
         item: await getItemDetails(evolutionDetails.item),
         heldItem: await getItemDetails(evolutionDetails.held_item),
@@ -694,49 +772,97 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
 }
 
 export const getLocationDetails = async (location: EvolutionDetailsItem): Promise<EvolutionConditionItem> => {
-    if(!location) {
+    if (!location) {
         return null;
     }
-    const locationData = await fetchLocationDetails(location.url);
-    return {
-        name: location.name,
-        displayName: getDisplayName(locationData),
-        url: location.url,
+    try {
+        const locationData = await fetchLocationDetails(location.url);
+        return {
+            name: location.name,
+            displayName: getDisplayName(locationData),
+            url: location.url,
+        }
+    } catch (error) {
+        console.error('Failed to fetch location details', {
+            action: 'FETCH_LOCATION_DETAILS',
+            params: { locationId: location.name },
+            error
+        });
+        return {
+            name: location.name,
+            displayName: location.name,
+            url: location.url,
+        }
     }
+
 }
 
 export const getTypeDetails = async (type: EvolutionDetailsItem): Promise<EvolutionConditionItem> => {
-    if(!type) {
+    if (!type) {
         return null;
     }
-    const typeData = await fetchTypeDetails(type.url);
-    return {
-        name: type.name,
-        displayName: getDisplayName(typeData),
-        url: type.url,
+    try {
+        const typeData = await fetchTypeDetails(type.url);
+        return {
+            name: type.name,
+            displayName: getDisplayName(typeData),
+            url: type.url,
+        }
+    } catch (error) {
+        console.error('Failed to fetch type details', {
+            action: 'FETCH_TYPE_DETAILS',
+            params: { typeId: type.name },
+            error
+        });
+        return {
+            name: type.name,
+            displayName: type.name,
+            url: type.url,
+        };
     }
+
 }
 
 export const getMoveDetails = async (move: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
-    if(!move) {
+    if (!move) {
         return null;
     }
-    const moveData = await fetchMoveDetails(move.url);
-    return {
-        name: move.name,
-        displayName: getDisplayName(moveData),
-        url: move.url,
-        image: moveData.sprites?.default || ''
+    try {
+        const moveData = await fetchMoveDetails(move.url);
+        return {
+            name: move.name,
+            displayName: getDisplayName(moveData),
+            url: move.url,
+            image: moveData.sprites?.default || ''
+        }
+    } catch (error) {
+        console.error('Failed to fetch move details', {
+            action: 'FETCH_MOVE_DETAILS',
+            params: { moveId: move.name },
+            error
+        });
+        return {
+            name: move.name,
+            displayName: move.name,
+            url: move.url,
+            image: ''
+        };
     }
 }
 
-export const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetailsItem): Promise<EvolutionConditionItemWithImage> => {
+export const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetailsItem, pokemons?: Pokemon[]): Promise<EvolutionConditionItemWithImage> => {
     if (!item) {
         return null;
     }
-
-    const pokemonDetails: Pokemon | null = await PokemonModel.findOne({specieId: getPokemonIdFromUrl(item.url)}).lean();
-
+    let pokemonDetails;
+    if (pokemons?.length > 0) {
+        pokemonDetails = pokemons.find(pokemon => pokemon.specieId === getPokemonIdFromUrl(item.url));
+    } else {
+        pokemonDetails = await PokemonModel.findOne({ specieId: getPokemonIdFromUrl(item.url) }).lean();
+    }
+    if (!pokemonDetails) {
+        return null;
+    }
     return {
         name: pokemonDetails.name,
         displayName: pokemonDetails.name,
@@ -745,7 +871,7 @@ export const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetai
     }
 }
 
-const getDisplayName = (element: {name: string, names: {language: {name: string}, name: string}[]}): string => {
+const getDisplayName = (element: { name: string, names: { language: { name: string }, name: string }[] }): string => {
     return element.names?.find(name => name.language.name === 'en')?.name || element.name;
 }
 
@@ -763,6 +889,11 @@ export const getItemDetails = async (item: EvolutionDetailsItem): Promise<Evolut
             image: itemData.sprites?.default || ''
         };
     } catch (error) {
+        console.error('Failed to fetch item details', {
+            action: 'FETCH_ITEM_DETAILS',
+            params: { itemId: item.name },
+            error
+        });
         return {
             name: item.name,
             displayName: item.name,
@@ -786,4 +917,5 @@ export const PokemonService = {
     getEvolutionChainIds,
     getPokemons,
     getEvolutionCondition,
+    getEvolutionConditions,
 }

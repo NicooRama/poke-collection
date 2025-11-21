@@ -24,7 +24,7 @@ const GamesContainer = styled(FlexContainer)`
     flex-wrap: wrap;
     min-height: 30px;
     border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-    border-radius: ${({ theme }: any) => theme.spacing.xxs}px;
+    border-radius: ${({ theme }: any) => theme.borderRadius}px;
     padding: ${({ theme }: any) => theme.spacing.xs}px;
     min-width: 30px;
 
@@ -36,7 +36,6 @@ const GamesContainer = styled(FlexContainer)`
 `
 
 export const GamesList = ({ pokemon }: { pokemon: Pokemon }) => {
-    console.log(pokemon.pokedexNumbers)
     const games = pokedexEntriesToGames(pokemon.pokedexNumbers || []).reverse();
 
     if(games.length === 0) return <GamesContainer direction='row' gap='xs'>

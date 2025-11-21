@@ -1,5 +1,5 @@
 import React from 'react';
-import { CollectionVariant, Pokemon, PokemonFromCollection } from "../../collection.interface";
+import { CollectionVariant, Pokemon, PokemonFromCollection, EvolutionCondition } from "../../collection.interface";
 import { PokemonCard } from "../../../pokes/components/PokemonCard/PokemonCard";
 import { Text } from "@consus/react-ui";
 import styled, { css } from 'styled-components';
@@ -55,6 +55,7 @@ export interface PokemonFromCollectionCardProps {
     female?: boolean;
     "data-testid"?: string;
     [props: string]: any;
+    evolutionCondition?: EvolutionCondition;
 }
 
 const IsFromGoImg = styled.img<{ on: boolean }>`

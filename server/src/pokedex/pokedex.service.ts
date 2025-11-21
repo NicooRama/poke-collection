@@ -150,15 +150,20 @@ export class PokedexService {
 
   static async getEvolutionConditions(id: string): Promise<EvolutionCondition[]> {
     const pokedex = await PokedexService.getPokedexById(Number(id));
-    const evolutionConditions: EvolutionCondition[] = [];
+    // const evolutionConditions: EvolutionCondition[] = [];
   
-    for (const entry of pokedex.entries) {
-      const evolutionCondition = await PokemonService.getEvolutionCondition(entry.id.toString());
-      if(evolutionCondition) {
-        evolutionConditions.push(evolutionCondition);
-      }
-    }
+    // for (const entry of pokedex.entries) {
+    //   const evolutionCondition = await PokemonService.getEvolutionCondition(entry.id.toString());
+    //   if(evolutionCondition) {
+    //     evolutionConditions.push(evolutionCondition);
+    //   }
+    // }
   
+    // return evolutionConditions;
+
+    const pokemonIds = pokedex.entries.map(entry => entry.id.toString());
+    console.log(pokemonIds);
+    const evolutionConditions = await PokemonService.getEvolutionConditions(pokemonIds);
     return evolutionConditions;
   }
 } 

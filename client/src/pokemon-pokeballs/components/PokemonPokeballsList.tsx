@@ -17,7 +17,7 @@ const Container = styled(FlexContainer) <{ withBorder?: boolean }>`
 
     ${({ withBorder }: any) => withBorder && css`
         border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-        border-radius: ${({ theme }: any) => theme.spacing.xxs}px;
+        border-radius: ${({ theme }: any) => theme.borderRadius}px;
         padding: ${({ theme }: any) => theme.spacing.xs}px;
         min-height: 30px;
     min-width: 30px;

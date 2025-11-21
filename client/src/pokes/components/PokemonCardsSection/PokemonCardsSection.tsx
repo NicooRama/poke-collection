@@ -6,7 +6,8 @@ import {
     CollectionVariant,
     Pokemon,
     PokemonFromCollection,
-    PokemonGroup
+    PokemonGroup,
+    EvolutionCondition
 } from "../../../collections/collection.interface";
 import {
     PokemonFromCollectionCard
@@ -39,6 +40,7 @@ export interface PokemonCardsSectionProps {
     loading: boolean;
     cardType?: 'compact' | 'large';
     "data-testid"?: string;
+    evolutionConditions?: Map<number, EvolutionCondition>;
 }
 
 const calculateFemalePosition = (pokemon: Pokemon) => {
@@ -83,6 +85,7 @@ export const PokemonCardsSection = ({
     fetching,
     loading,
     cardType = 'compact',
+    evolutionConditions,
     ...props
 }: PokemonCardsSectionProps) => {
     const CardComponent = cardType === 'large' ? PokemonFromCollectionLargeCard : PokemonFromCollectionCard;
@@ -101,6 +104,8 @@ export const PokemonCardsSection = ({
                         const forms = pokemon.forms.slice(1);
                         const hasAdditionalForms = forms.length > 0;
 
+                        const evolutionCondition = evolutionConditions?.get(pokemon.id);
+
                         return (
                             <>
                                 <CardComponent pokemon={{ ...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms) }}
@@ -116,6 +121,7 @@ export const PokemonCardsSection = ({
                                     variants={variants}
                                     variantToShow={variantToShow}
                                     description={hasAdditionalForms ? displayPokemon(pokemon.forms[0]) : undefined}
+                                    evolutionCondition={evolutionCondition}
                                 />
                                 {
                                     femalePokemon && (
@@ -132,6 +138,7 @@ export const PokemonCardsSection = ({
                                             variants={variants}
                                             variantToShow={variantToShow}
                                             female={true}
+                                            evolutionCondition={evolutionConditions?.get(femalePokemon.id)}
                                         />
                                     )
                                 }
@@ -157,6 +164,7 @@ export const PokemonCardsSection = ({
                                                 variants={variants}
                                                 variantToShow={variantToShow}
                                                 description={displayPokemon(form)}
+                                                evolutionCondition={evolutionConditions?.get(formPokemon.id)}
                                             />
                                         )
                                     })
