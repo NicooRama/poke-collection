@@ -84,7 +84,7 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
   }, []);
 
   const saveToRecents = (pokeballKeys: string[]) => {
-    const newRecents = [pokeballKeys, ...recents.filter(r => JSON.stringify(r) !== JSON.stringify(pokeballKeys))].slice(0, 3);
+    const newRecents = [pokeballKeys, ...recents.filter(r => JSON.stringify(r) !== JSON.stringify(pokeballKeys))].slice(0, 5);
     setRecents(newRecents);
     localStorage.setItem('recent-pokeball-keys', JSON.stringify(newRecents));
   };
