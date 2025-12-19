@@ -2,9 +2,9 @@ import { Button, Card, FlexContainer, LoaderWrapper, Text, Divider } from '@cons
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import styled from 'styled-components';
+import { useState, useEffect } from 'react';
 import { Pokeball } from '../../pokeballs/pokeball.interface';
 import { PokemonPokeballs, PokemonGender, PokemonVariant } from '../pokemonPokeballs.interface';
-import { PokeballCard } from '../../pokeballs/components/PokeballCard';
 import { PokeballImage } from '../../pokeballs/components/PokeballImage';
 import { Pokemon } from '../../collections/collection.interface';
 import { displayPokemon } from '../../home/pokemon.utils';
@@ -35,6 +35,28 @@ const StyledFormSelect = styled(FormSelect)`
     width: 100%;
 `;
 
+const RecentPokeballsContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({ theme }: any) => theme.spacing.xs}px;
+`;
+
+const RecentPokeballRow = styled.div`
+  display: flex;
+  align-items: center;
+    justify-content: center;
+  gap: ${({ theme }: any) => theme.spacing.xs}px;
+  padding: ${({ theme }: any) => theme.spacing.xs}px;
+  border: 1px solid ${({ theme }: any) => theme.colors.border};
+  border-radius: ${({ theme }: any) => theme.borderRadius}px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+      background-color: ${({ theme }: any) => theme.colors.primary.normal};
+  }
+`;
+
 interface Props {
   pokemon: Pokemon;
   initialValues: PokemonPokeballs;
@@ -52,10 +74,26 @@ const validationSchema = Yup.object().shape({
 });
 
 export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete }: Props) => {
+  const [recents, setRecents] = useState<string[][]>([]);
+
+  useEffect(() => {
+    const storedRecents = localStorage.getItem('recent-pokeball-keys');
+    if (storedRecents) {
+      setRecents(JSON.parse(storedRecents));
+    }
+  }, []);
+
+  const saveToRecents = (pokeballKeys: string[]) => {
+    const newRecents = [pokeballKeys, ...recents.filter(r => JSON.stringify(r) !== JSON.stringify(pokeballKeys))].slice(0, 3);
+    setRecents(newRecents);
+    localStorage.setItem('recent-pokeball-keys', JSON.stringify(newRecents));
+  };
+
   const handleSubmit = async (values: PokemonPokeballs, { setSubmitting }: any) => {
     setSubmitting(true);
     try {
       await onSubmit(values);
+      saveToRecents(values.pokeballKeys);
     } finally {
       setSubmitting(false);
     }
@@ -167,6 +205,37 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                     })}
                   </PokeballsGrid>
                 </FlexContainer>
+
+                {recents.length > 0 && (
+                  <FlexContainer direction="column" gap="xxs">
+                    <Text size="xs" weight="semiBold">
+                      Recientes
+                    </Text>
+                    <RecentPokeballsContainer>
+                      {recents.map((recentPokeballKeys, index) => {
+                        const onClick = () => {
+                          setFieldValue('pokeballKeys', recentPokeballKeys);
+                        };
+                        return (
+                          <RecentPokeballRow key={index} onClick={onClick}>
+                            {recentPokeballKeys.map((pokeballKey) => {
+                              const pokeball = pokeballs.find(p => p.key === pokeballKey);
+                              return pokeball ? (
+                                <PokeballImage
+                                  key={pokeballKey}
+                                  pokeball={pokeball}
+                                  onClick={() => {}}
+                                  active={false}
+                                  order={0}
+                                />
+                              ) : null;
+                            })}
+                          </RecentPokeballRow>
+                        );
+                      })}
+                    </RecentPokeballsContainer>
+                  </FlexContainer>
+                )}
 
                 <FlexContainer direction="row" justify="space-between" gap="md">
                   {onDelete && values._id && (

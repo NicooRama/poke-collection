@@ -81,7 +81,7 @@ export const PokemonPokeballsPage = () => {
     const [removeAssociation, removing] = useRemovePokemonPokeballs();
 
     const [gender, setGender] = useState<PokemonGender | null>(null);
-    const {variant} = useQueryParams();
+    const {variant = 'normal'} = useQueryParams();
     const [formName, setFormName] = useState<string | null>(null);
 
     useEffect(() => {
@@ -147,8 +147,6 @@ export const PokemonPokeballsPage = () => {
         if (!doc._id) return;
         await removeAssociation(doc._id);
     };
-
-    const [pokeballsMap] = usePokeballsMap();
 
     return (
         <Container>
