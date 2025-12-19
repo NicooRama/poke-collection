@@ -1,4 +1,4 @@
-import { Card, Container, FlexContainer, Loader, SkeletonLoader, Text, Input } from '@consus/react-ui';
+import { Card, Container, FlexContainer, GridContainer, Loader, SkeletonLoader, Text, Input } from '@consus/react-ui';
 import { useEffect, useMemo, useState } from 'react';
 import styled from 'styled-components';
 import { Pokemon } from '../collections/collection.interface';
@@ -15,6 +15,8 @@ import { PokemonPokeballsList } from './components/PokemonPokeballsList';
 import { displayPokemon } from '../home/pokemon.utils';
 import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
 import { getPokemonImage } from '../pokes/pokemon.utils';
+import {VariantSwitch} from "../collections/components/VariantSwitch/VariantSwitch";
+import {useQueryParams} from "../core/router.hooks";
 
 const PageContainer = styled.div`
   display: grid;
@@ -79,7 +81,7 @@ export const PokemonPokeballsPage = () => {
     const [removeAssociation, removing] = useRemovePokemonPokeballs();
 
     const [gender, setGender] = useState<PokemonGender | null>(null);
-    const [variant, setVariant] = useState<PokemonVariant>('shiny');
+    const {variant} = useQueryParams();
     const [formName, setFormName] = useState<string | null>(null);
 
     useEffect(() => {
@@ -156,11 +158,15 @@ export const PokemonPokeballsPage = () => {
                 </Text>
                 <PageContainer>
                     <FlexContainer direction="column" gap="md">
-                        <Input
-                            placeholder="Buscar por nombre o ID"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                        />
+                        <GridContainer columns={'auto 1fr'}>
+                            <VariantSwitch />
+                            <Input
+                                placeholder="Buscar por nombre o ID"
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </GridContainer>
+
                         <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
                             <PokemonList>
                                 {filteredPokemons.map((pokemon) => (
