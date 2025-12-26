@@ -27,7 +27,7 @@ export const TotalChart = ({summary, className}: Props) => {
         return getIn(theme.colors, statusNormalColorMap.get(status) as ThemeColorIndex)
     }
 
-    const {total, owned, shipped, pending} = {...summary};
+    const {total, owned, shipped, pending, perfect} = {...summary};
 
     const data = [
         {
@@ -41,6 +41,10 @@ export const TotalChart = ({summary, className}: Props) => {
         {
             value: pending,
             status: 'pending'
+        },
+        {
+            value: perfect,
+            status: 'perfect'
         }
     ]
 
@@ -69,6 +73,7 @@ export const TotalChart = ({summary, className}: Props) => {
             <StyledText size={'xs'} color={statusStrongestColorMap.get('owned') as any}>{owned} conseguidos</StyledText>
             <StyledText size={'xs'} color={statusStrongestColorMap.get('shipped') as any}>{shipped} en camino</StyledText>
             <StyledText size={'xs'} color={statusStrongestColorMap.get('pending') as any}>{pending} faltantes</StyledText>
+            <StyledText size={'xs'} color={statusStrongestColorMap.get('perfect') as any}>{perfect} perfectos</StyledText>
         </div>
     </Container>)
 };

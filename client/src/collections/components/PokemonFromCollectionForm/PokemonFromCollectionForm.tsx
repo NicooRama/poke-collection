@@ -47,7 +47,7 @@ export const PokemonFromCollectionForm = ({
                     <FormRadioGroup
                         label={'Estado'}
                         name={'status'}
-                        options={['pending', 'shipped', 'owned']}
+                        options={['pending', 'shipped', 'owned', 'perfect']}
                         render={statusToDisplay}
                     />
                     <FormInput label={'Cantidad'} name={'quantity'} type={'number'}/>

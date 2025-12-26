@@ -1,8 +1,8 @@
 import {Provider} from "../providers/provider.interface";
 
 export type Position = 'unique' | 'first' | 'last' | 'middle';
-export type Status = 'owned' | 'shipped' | 'pending';
-export const statusList = ['owned', 'shipped', 'pending'];
+export type Status = 'owned' | 'shipped' | 'pending' | 'perfect';
+export const statusList = ['owned', 'shipped', 'pending', 'perfect'];
 export const typeList = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
 
 export interface PokemonFigure {
@@ -14,7 +14,7 @@ export interface PokemonFigure {
     isOriginal: boolean;
     isVintage: boolean;
     withBox: boolean;
-    status: 'owned' | 'shipped' | 'pending'
+    status: 'owned' | 'shipped' | 'pending' | 'perfect'
     providers: Provider[];
 }
 
@@ -23,6 +23,7 @@ export interface Summary {
     owned: number;
     shipped: number;
     pending: number;
+    perfect: number;
     isBootLeg: number;
     isOriginal: number;
     isVintage: number;

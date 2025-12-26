@@ -4,6 +4,7 @@ export enum Status {
     owned = 'owned',
     shipped = 'shipped',
     pending = 'pending',
+    perfect = 'perfect',
 }
 export interface Group {
     order: number,

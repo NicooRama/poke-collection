@@ -72,6 +72,20 @@ const StyledTagList = styled(TagList)`
       box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('pending') as ThemeColorIndex)};,
     }
   }
+
+  .perfect-tag {
+    flex-grow: 1;
+    background-color: ${({theme}: any) => getIn(theme.colors, statusColorMap.get('perfect') as ThemeColorIndex)};
+    border: ${({theme}: any) => `1px solid ${getIn(theme.colors, statusStrongestColorMap.get('perfect') as ThemeColorIndex)}`};
+
+    &:hover, &.active {
+      background-color: ${({theme}: any) => getIn(theme.colors, statusStrongColorMap.get('perfect') as ThemeColorIndex)};
+    }
+
+    &:focus {
+      box-shadow: 0 0 0 0.15rem ${({theme}: any) => getIn(theme.colors, statusColorMap.get('perfect') as ThemeColorIndex)};
+    }
+  }
 `
 
 const objectStatusList = statusList.map((status: any) => ({value: status, label: statusToDisplay(status)}));

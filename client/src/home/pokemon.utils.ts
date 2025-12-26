@@ -24,6 +24,7 @@ export const createOption = () => ({
 export const statusToDisplay = (status: Status) => {
     if (status === 'owned') return 'Conseguido';
     if (status === 'shipped') return 'En camino';
+    if (status === 'perfect') return 'Perfecto';
     return 'Faltante';
 }
 
@@ -51,24 +52,28 @@ export const statusColorMap: Map<string, ThemeColorIndex> = new Map([
     ['owned', 'success.lighten'],
     ['shipped', 'warn.lighten'],
     ['pending', 'error.lighten'],
+    ['perfect', 'primary.lighten'],
 ]);
 
 export const statusNormalColorMap: Map<string, ThemeColorIndex> = new Map([
     ['owned', 'success.normal'],
     ['shipped', 'warn.normal'],
     ['pending', 'error.normal'],
+    ['perfect', 'primary.normal'],
 ]);
 
 export const statusStrongColorMap: Map<string, ThemeColorIndex> = new Map([
     ['owned', 'success.darken'],
     ['shipped', 'warn.darken'],
     ['pending', 'error.darken'],
+    ['perfect', 'primary.darken'],
 ]);
 
 export const statusStrongestColorMap: Map<string, ThemeColorIndex> = new Map([
     ['owned', 'success.dark'],
     ['shipped', 'warn.dark'],
     ['pending', 'error.dark'],
+    ['perfect', 'primary.dark'],
 ]);
 
 export const getPokemonImageUrl = (id: string | number) => {
