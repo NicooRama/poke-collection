@@ -48,7 +48,6 @@ export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersM
     const { region, isMega, isGigantamax } = useQueryParams();
 
     const handleRegionChange = (region: string) => {
-        console.log(region);
         history.replace({
             search: `region=${region}`
         });

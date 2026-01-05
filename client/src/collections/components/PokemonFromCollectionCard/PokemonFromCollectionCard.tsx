@@ -7,6 +7,7 @@ import { VariantIcon } from "../VariantIcon/VariantIcon";
 import { Status } from "../../../groups/group.interface";
 import PokemonGoHomeIcon from '../../../../public/assets/go/others/homeIcon.png';
 import { usePokemonFromCollectionCard } from './pokemonFromCollectionCard.hook';
+import {IsFromGoImg} from "./IsFromGoImg";
 
 const Container = styled.div`
     position: relative
@@ -58,25 +59,6 @@ export interface PokemonFromCollectionCardProps {
     evolutionCondition?: EvolutionCondition;
 }
 
-const IsFromGoImg = styled.img<{ on: boolean }>`
-    width: 25px;
-    height: 25px;
-    position: absolute;
-    top: 10px;
-    left: 10px;
-    opacity: 0.2;
-    ${({on}: any) => on && css`
-        opacity: 1;
-    `}
-
-    cursor: pointer;
-    transition-duration: 0.3s;
-
-    &:hover {
-        opacity: 1;
-    }
-`;
-
 export const PokemonFromCollectionCard = ({
     pokemon,
     pokemonCollected,
@@ -89,7 +71,7 @@ export const PokemonFromCollectionCard = ({
     imageVariant,
     ...props
 }: PokemonFromCollectionCardProps) => {
-    
+
     const { handleRightClick, handleVariantClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
@@ -105,9 +87,9 @@ export const PokemonFromCollectionCard = ({
             imageVariant={imageVariant}
             {...props} />
         {
-            <IsFromGoImg 
-                src={PokemonGoHomeIcon} 
-                alt="Pokemon Go" 
+            <IsFromGoImg
+                src={PokemonGoHomeIcon}
+                alt="Pokemon Go"
                 on={pokemonCollected.isFromGo}
                 onClick={handleFromGoClick}
             />

@@ -11,18 +11,11 @@ import { getPokemonImage } from "../../../pokes/pokemon.utils";
 import { GamesList } from "../GamesList/GamesList";
 import { PokemonFromCollectionCardProps } from "./PokemonFromCollectionCard";
 import { usePokemonFromCollectionCard } from "./pokemonFromCollectionCard.hook";
-import { LevelUpTrigger } from "../../../pokedexs/components/LevelUpTrigger/LevelUpTrigger";
-import { TradeTrigger } from "../../../pokedexs/components/TradeTrigger/TradeTrigger";
-import { UseItemTrigger } from "../../../pokedexs/components/UseItemTrigger/UseItemTrigger";
-import { ItemHeld } from "../../../pokedexs/components/ItemHeld/ItemHeld";
-import { KnowMove } from "../../../pokedexs/components/KnowMove/KnowMove";
-import { Happiness } from "../../../pokedexs/components/Happiness/Happiness";
-import { TimeOfDayCondition } from "../../../pokedexs/components/TimeOfDayCondition/TimeOfDayCondition";
-import { TurnUpsideDownCondition } from "../../../pokedexs/components/TurnUpsideDownCondition/TurnUpsideDownCondition";
-import { LocationCondition } from "../../../pokedexs/components/LocationCondition/LocationCondition";
-import { SpinTrigger } from "../../../pokedexs/components/SpinTrigger/SpinTrigger";
 import { EvolutionDetails } from "../../../pokedexs/components/EvolutionDetails/EvolutionDetails";
 import { Pokemon } from "../../collection.interface";
+import {IsFromGoImg} from "./IsFromGoImg";
+import PokemonGoHomeIcon from "../../../../public/assets/go/others/homeIcon.png";
+import FemaleIcon from '../../../../public/assets/go/variants/female.png';
 
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: flex;
@@ -35,8 +28,16 @@ const InformationSquare = styled(FlexContainer)`
     border-radius: ${({ theme }: any) => theme.borderRadius}px;
     padding: ${({ theme }: any) => theme.spacing.xxs}px;
     justify-content: center;
-
 `
+
+const FemaleImg = styled.img`
+    width: 25px;
+    height: 25px;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+`;
+
 
 const EvolutionInformationSquare = styled(InformationSquare)`
     width: fit-content;
@@ -76,6 +77,13 @@ export const PokemonFromCollectionLargeCard = ({
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                 alt={pokemon.name}
             />
+            <IsFromGoImg
+                src={PokemonGoHomeIcon}
+                alt="Pokemon Go"
+                on={pokemonCollected.isFromGo}
+                onClick={handleFromGoClick}
+            />
+            {female && <FemaleImg src={FemaleIcon} alt="Female" />}
             <FlexContainer direction='column' gap='xs'>
                 <Text size='xs' textAlign='center'>Best pokeballs</Text>
                 <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />
