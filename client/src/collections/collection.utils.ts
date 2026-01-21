@@ -29,7 +29,8 @@ export const variantIconMap = {
 export const getNextStatus = (status: Status) => {
     let updatedStatus: Status = 'pending';
     if(!status || status === 'pending') updatedStatus = 'owned';
-    if(status === 'owned') updatedStatus = 'shipped';
-    if(status === 'shipped') updatedStatus = 'pending';
+    if(status === 'owned') updatedStatus = 'perfect';
+    if(status === 'perfect') updatedStatus = 'shipped';
+    if(status === 'shipped') updatedStatus = 'owned';
     return updatedStatus;
 }
