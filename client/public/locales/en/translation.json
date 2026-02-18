@@ -43,6 +43,24 @@
         "copy": {
           "error": "An error occurred while copying the filter to the clipboard",
           "success": "Filter copied to the clipboard"
+        },
+        "save": {
+          "empty": "Cannot save an empty filter",
+          "error": "An error occurred while saving the filter",
+          "success": "Filter saved successfully",
+          "notLoggedIn": "You must be logged in to save filters"
+        },
+        "saved": {
+          "title": "Saved Filters",
+          "loading": "Loading filters...",
+          "empty": "No saved filters yet. Save a filter to see it here.",
+          "load": {
+            "error": "An error occurred while loading saved filters"
+          },
+          "delete": {
+            "error": "An error occurred while deleting the filter",
+            "success": "Filter deleted successfully"
+          }
         }
       },
       "connectors": {

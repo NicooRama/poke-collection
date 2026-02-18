@@ -28,6 +28,7 @@ import {monthEventRouter} from "./go/monthEvents/monthEvent.router";
 import {userMonthEventRouter} from './go/monthEvents/userMonthEvent/userMonthEvent.router';
 import { dynamaxPokemonRouter } from './go/dynamax/dynamaxPokemon.router';
 import { shadowPokemonRouter } from './go/shadow/shadowPokemon.router';
+import { userFilterRouter } from './go/userFilter/userFilter.router';
 
 const app = express();
 connectToMongo();
@@ -54,6 +55,7 @@ app.use(`${apiBaseUrl}/go/user/month-events`, userMonthEventRouter);
 app.use(`${apiBaseUrl}/go/battle`, goBattleRouter);
 app.use(`${apiBaseUrl}/go/dynamax`, dynamaxPokemonRouter);
 app.use(`${apiBaseUrl}/go/shadow`, shadowPokemonRouter);
+app.use(`${apiBaseUrl}/go/user/filters`, userFilterRouter);
 app.use(`${apiBaseUrl}/collections`, collectionRouter);
 app.use(`${apiBaseUrl}/providers`, providerRouter);
 app.use(`${apiBaseUrl}/groups`, groupRouter);

@@ -41,6 +41,24 @@
         "copy": {
           "error": "Ocurrió un error al copiar el filtro al portapapeles",
           "success": "Filtro copiado al portapapeles"
+        },
+        "save": {
+          "empty": "No se puede guardar un filtro vacío",
+          "error": "Ocurrió un error al guardar el filtro",
+          "success": "Filtro guardado exitosamente",
+          "notLoggedIn": "Debes iniciar sesión para guardar filtros"
+        },
+        "saved": {
+          "title": "Filtros Guardados",
+          "loading": "Cargando filtros...",
+          "empty": "No hay filtros guardados aún. Guarda un filtro para verlo aquí.",
+          "load": {
+            "error": "Ocurrió un error al cargar los filtros guardados"
+          },
+          "delete": {
+            "error": "Ocurrió un error al eliminar el filtro",
+            "success": "Filtro eliminado exitosamente"
+          }
         }
       },
       "connectors": {
