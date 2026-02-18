@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState, useEffect} from 'react';
 
 
 import styled, {css} from 'styled-components';
@@ -47,12 +47,18 @@ const InputContainer = styled.div`
 
 export interface FilterPreviewProps {
     filter: string;
+    onFilterChange?: (filter: string) => void;
     "data-testid"?: string;
 }
 
-export const FilterPreview = ({filter, ...props}: FilterPreviewProps) => {
+export const FilterPreview = ({filter, onFilterChange, ...props}: FilterPreviewProps) => {
     const {t} = useTranslation();
     const stickyActive = useStickyActive(previewHeight);
+    const [inputValue, setInputValue] = useState(filter);
+
+    useEffect(() => {
+        setInputValue(filter);
+    }, [filter]);
 
     const copyFilter = async () => {
         if (!navigator.clipboard) {
@@ -61,11 +67,16 @@ export const FilterPreview = ({filter, ...props}: FilterPreviewProps) => {
         }
 
         try {
-            await navigator.clipboard.writeText(filter);
+            await navigator.clipboard.writeText(inputValue);
             toast.success(t('go.filter.page.copy.success'));
         } catch (e) {
             toast.error(t('go.filter.page.copy.error'));
         }
+    }
+
+    const handleInputChange = (value: string) => {
+        setInputValue(value);
+        onFilterChange?.(value);
     }
 
     return (<PreviewContainer isSticky={stickyActive} {...props}>
@@ -73,7 +84,7 @@ export const FilterPreview = ({filter, ...props}: FilterPreviewProps) => {
             <Preview isSticky={stickyActive}>
                 <Text size={'sm'} weight={'semiBold'}>{t('go.filter.page.build')}</Text>
                 <InputContainer>
-                    <Input value={filter}/>
+                    <Input value={inputValue} onTextChange={handleInputChange}/>
                     <IconButton icon={faCopy} onClick={copyFilter}/>
                 </InputContainer>
             </Preview>
