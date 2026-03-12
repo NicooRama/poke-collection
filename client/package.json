@@ -48,7 +48,8 @@
     "styled-components": "^5.3.1",
     "typescript": "^5.0.2",
     "web-vitals": "^2.1.2",
-    "yup": "^0.32.11"
+    "yup": "^0.32.11",
+    "rc-slider": "^10.6.2"
   },
   "devDependencies": {
     "@types/convert-units": "^2.3.5",

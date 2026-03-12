@@ -15,6 +15,7 @@ const gameKeyToIcon = {
 
 const pokedexToGame: Record<string, keyof typeof gameKeyToIcon> = {
     'lumiose-city': 'za',
+    'hyperspace': 'za',
     'blueberry': 'scarlet-violet',
     'kitakami': 'scarlet-violet',
     'paldea': 'scarlet-violet',

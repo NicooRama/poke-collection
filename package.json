@@ -12,7 +12,10 @@
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
     "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
     "deploy:local": "git pull origin master --no-ff && npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart poke-collection",
-    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../"
+    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../",
+    "docker:up": "docker compose --env-file .env.production up -d",
+    "deploy:docker": "docker compose --env-file .env.production build --no-cache && npm run docker:up",
+    "deploy:docker:cached": "docker compose --env-file .env.production build && npm run docker:up"
   },
   "repository": {
     "type": "git",
