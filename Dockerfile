@@ -24,7 +24,8 @@ RUN npm run build
 # Build server
 WORKDIR /app/server
 
-RUN npm ci
+RUN npm config set strict-ssl false
+RUN npm ci --force --loglevel verbose
 
 RUN npm run build
 
