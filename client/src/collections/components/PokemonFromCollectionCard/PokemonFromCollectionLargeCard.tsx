@@ -71,8 +71,9 @@ export const PokemonFromCollectionLargeCard = ({
     return (
         <StyledPokemonCardContainer data-testid={'pokemon-card'}
             position={pokemon.position}
-            color={statusColorMap.get(status()) as ThemeColorIndex}
-            {...props}>
+            color={statusColorMap.get(status()) as ThemeColorIndex} onContextMenu={handleRightClick}
+            {...props}
+        >
             <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                 alt={pokemon.name}
