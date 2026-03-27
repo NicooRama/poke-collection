@@ -58,7 +58,13 @@ const filterByQuery = (pokemons: any[], query: any): any[] => {
     if (!query || Object.keys(query).length === 0) return pokemons;
     return pokemons.filter(p => {
         for (const [key, value] of Object.entries(query)) {
-            if (p[key] !== value) return false;
+            const strValue = String(value);
+            if (strValue.startsWith('contains:')) {
+                const search = strValue.slice('contains:'.length).toLowerCase();
+                if (!String(p[key] ?? '').toLowerCase().includes(search)) return false;
+            } else {
+                if (p[key] !== value) return false;
+            }
         }
         return true;
     });
