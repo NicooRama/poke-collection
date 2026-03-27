@@ -1,9 +1,8 @@
 import { PokemonEntry, EnhancedPokedexDetailResponse, PokedexDetailResponse, PokedexEntry, PokedexListResponse } from './pokedex.interface';
 import { logger } from '../core/logger';
-import { PokemonModel } from '../pokemon/pokemon.model';
 import { PokemonService } from '../pokemon/pokemon.service';
 import { EvolutionCondition } from '../pokemon/pokemon.interface';
-import { getPokedexList, getPokedexById } from '../pokemon/api/pokemonApi.service';
+import { getPokedexList, getPokedexById, getAllPokemonData } from '../pokemon/api/pokemonApi.service';
 
 export class PokedexService {
   /**
@@ -69,18 +68,18 @@ export class PokedexService {
         entryNumberMap.set(entry.pokemon_species.name.toLowerCase(), entry.entry_number);
       });
 
-      // Fetch all Pokemon from our database that match the names in the pokedex
-      const dbPokemons = await PokemonModel.find(
-        { name: { $in: pokemonNames } }
-      ).lean();
+      // Fetch all Pokemon from PokeAPI cache that match the names in the pokedex
+      const allPokemon = await getAllPokemonData();
+      const nameSet = new Set(pokemonNames);
+      const dbPokemons = allPokemon.filter(p => nameSet.has(p.name.toLowerCase()));
 
-      // Keep track of which Pokémon we found in the database
+      // Keep track of which Pokémon we found
       const foundPokemonNames = new Set(dbPokemons.map(pokemon => pokemon.name.toLowerCase()));
 
       // Create an enhanced entry for each Pokemon that includes our database data
       const enhancedPokemonEntries: PokemonEntry[] = [];
 
-      // Add database Pokemon to the entries
+      // Add Pokemon to the entries
       for (const dbPokemon of dbPokemons) {
         const pokemonName = dbPokemon.name.toLowerCase();
         const entryNumber = entryNumberMap.get(pokemonName);
@@ -91,7 +90,7 @@ export class PokedexService {
         });
       }
 
-      // Add entries for Pokemon that are in the PokeAPI but not in our database
+      // Add entries for Pokemon that are in the pokedex but not in our cached data
       for (const entry of pokedexData.pokemon_entries) {
         const pokemonName = entry.pokemon_species.name.toLowerCase();
 
@@ -100,7 +99,7 @@ export class PokedexService {
           continue;
         }
 
-        // Add a placeholder entry with basic info from PokeAPI
+        // Add a placeholder entry with basic info
         enhancedPokemonEntries.push({
           id: -1, // Placeholder ID for Pokemon not in our database
           number: -1, // Placeholder number

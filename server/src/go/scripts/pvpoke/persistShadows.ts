@@ -1,7 +1,7 @@
 import {ApiLogger, Result} from "@consus/node-core";
 import data from './gamemaster.json';
 import {PvpokeAdapter} from "../../providers/pvpoke/pvpoke.adapter";
-import {PokemonModel} from "../../../pokemon/pokemon.model";
+import {findPokemonByName} from "../../../pokemon/api/pokemonApi.service";
 import {ShadowPokemonService} from "../../shadow/shadowPokemon.service";
 import {connectToMongo} from "../../../core/mongo";
 
@@ -19,7 +19,7 @@ export const main = async () => {
         }
         let pokemon;
         try {
-            pokemon = await PokemonModel.findOne({name: shadowPokemon});
+            pokemon = await findPokemonByName(shadowPokemon);
         } catch(e) {
             logger.error(`Error found looking for ${pvpokeShadow} pokemon`, {action: 'PERSIST_SHADOWS', error: e});
             continue;

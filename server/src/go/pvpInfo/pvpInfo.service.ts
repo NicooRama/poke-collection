@@ -1,6 +1,6 @@
 import {League, PokemonPvpLeagueRanking} from "./pvpInfo.interface";
 import {PokemonPvpInfoModel} from "./pvpInfo.model";
-import {PokemonModel} from "../../pokemon/pokemon.model";
+import {findPokemonById} from "../../pokemon/api/pokemonApi.service";
 import {leagues} from "./pvpInfo.constants";
 
 /**
@@ -10,10 +10,9 @@ import {leagues} from "./pvpInfo.constants";
  * @param leagueRanking
  */
 const save = async (pokemonId: number, shadow: boolean, leagueRanking: PokemonPvpLeagueRanking) => {
-    const filter = {id: pokemonId};
-    let pvpInfoSaved = await PokemonPvpInfoModel.findOne({...filter, shadow});
+    let pvpInfoSaved = await PokemonPvpInfoModel.findOne({id: pokemonId, shadow});
     if(!pvpInfoSaved) {
-        const pokemon = await PokemonModel.findOne(filter);
+        const pokemon = await findPokemonById(pokemonId);
         pvpInfoSaved = await new PokemonPvpInfoModel({id: pokemonId,
             number: pokemon.number,
             name: pokemon.name,

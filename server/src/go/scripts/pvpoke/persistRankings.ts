@@ -5,7 +5,7 @@ import {League} from "../../pvpInfo/pvpInfo.interface";
 import {PvpokeAdapter} from "../../providers/pvpoke/pvpoke.adapter";
 import axios from "axios";
 import {PvpokePokemon} from "../../providers/pvpoke/pvpoke.interface";
-import {PokemonModel} from "../../../pokemon/pokemon.model";
+import {findPokemonByName} from "../../../pokemon/api/pokemonApi.service";
 import {PvpInfoService} from "../../pvpInfo/pvpInfo.service";
 import {Pokemon} from "../../../pokemon/pokemon.interface";
 import {connectToMongo, disconnectFromMongo} from "../../../core/mongo";
@@ -43,7 +43,7 @@ export const main = async () => {
             let savedPokemon: Pokemon;
             try {
                 logger.info(`Looking for [${pokemon.speciesId}] pokemon`, {action, result: Result.IN_PROGRESS});
-                savedPokemon = await PokemonModel.findOne({name: pokemonName});
+                savedPokemon = await findPokemonByName(pokemonName);
             } catch(e) {
                 logger.error(`Error found looking for [${pokemon.speciesId}] pokemon`, {action: action, error: e});
                 continue;

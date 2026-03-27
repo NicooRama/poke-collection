@@ -2,7 +2,7 @@
 # Stage 1: Build
 FROM node:18-alpine AS builder
 
-RUN apk add --no-cache git
+RUN apk add --no-cache git python3 make g++
 
 WORKDIR /app
 
@@ -25,12 +25,16 @@ RUN npm run build
 WORKDIR /app/server
 
 RUN npm config set strict-ssl false
-RUN npm ci --force --loglevel verbose
+ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV MONGOMS_DISABLE_POSTINSTALL=1
+RUN npm ci --force
 
 RUN npm run build
 
 # Stage 2: Production
 FROM node:18-alpine AS production
+
+RUN apk add --no-cache python3 make g++
 
 WORKDIR /app
 

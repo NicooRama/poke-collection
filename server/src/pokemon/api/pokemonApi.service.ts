@@ -255,7 +255,7 @@ export const fetchMoveDetails = async (url: string): Promise<any> => {
 export const fetchItemDetails = async (url: string): Promise<any> => {
     const cacheKey = generateCacheKey('item', { url });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -267,5 +267,69 @@ export const fetchItemDetails = async (url: string): Promise<any> => {
     } catch (error) {
         return null;
     }
+}
+
+const FULL_DATASET_CACHE_EXPIRATION = 86400; // 24 hours
+
+const getAllSpecies = async (): Promise<any[]> => {
+    const cacheKey = generateCacheKey('all-species-list', {});
+    const cachedData = await getCache(cacheKey);
+    if (cachedData) return cachedData;
+
+    const response = await api.get('/pokemon-species?limit=2000');
+    const results = response.data.results;
+    await setCache(cacheKey, results, CACHE_EXPIRATION);
+    return results;
+}
+
+export const getAllPokemonData = async (): Promise<Pokemon[]> => {
+    const cacheKey = generateCacheKey('all-pokemon-data', {});
+    const cachedData = await getCache(cacheKey);
+    if (cachedData) return cachedData;
+
+    const speciesList = await getAllSpecies();
+    const allPokemon: Pokemon[] = [];
+
+    const BATCH_SIZE = 20;
+    for (let i = 0; i < speciesList.length; i += BATCH_SIZE) {
+        const batch = speciesList.slice(i, i + BATCH_SIZE);
+        const batchResults = await Promise.all(batch.map(async (entry) => {
+            const specieId = getIdFromUrl(entry.url);
+            const pokemons: Pokemon[] = [];
+            try {
+                const specie = await getSpecie(specieId);
+                const evolutionChainId = specie.evolution_chain
+                    ? getIdFromUrl(specie.evolution_chain.url)
+                    : null;
+
+                for (const variety of specie.varieties) {
+                    try {
+                        const pokemonId = getIdFromUrl(variety.pokemon.url);
+                        const pokemon = await getPokemon(pokemonId);
+                        pokemons.push(getPokemonsToPersist(pokemon, specie, evolutionChainId));
+                    } catch (e) {
+                        // Skip varieties that fail to fetch
+                    }
+                }
+            } catch (e) {
+                // Skip species that fail to fetch
+            }
+            return pokemons;
+        }));
+        allPokemon.push(...batchResults.flat());
+    }
+
+    await setCache(cacheKey, allPokemon, FULL_DATASET_CACHE_EXPIRATION);
+    return allPokemon;
+}
+
+export const findPokemonById = async (id: number): Promise<Pokemon | undefined> => {
+    const allPokemon = await getAllPokemonData();
+    return allPokemon.find(p => p.id === id);
+}
+
+export const findPokemonByName = async (name: string): Promise<Pokemon | undefined> => {
+    const allPokemon = await getAllPokemonData();
+    return allPokemon.find(p => p.name === name);
 }
 
