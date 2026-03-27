@@ -26,6 +26,7 @@ WORKDIR /app/server
 
 RUN npm config set strict-ssl false
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV MONGOMS_DISABLE_POSTINSTALL=1
 RUN npm ci --force
 
@@ -40,7 +41,11 @@ WORKDIR /app
 
 # Install server production dependencies only
 COPY --from=builder /app/server/package.json /app/server/package-lock.json ./server/
-RUN cd server && npm ci --omit=dev
+RUN cd server && npm config set strict-ssl false && \
+    PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
+    PUPPETEER_SKIP_DOWNLOAD=true \
+    MONGOMS_DISABLE_POSTINSTALL=1 \
+    npm ci --omit=dev
 
 # Copy compiled server
 COPY --from=builder /app/server/dist ./server/dist
