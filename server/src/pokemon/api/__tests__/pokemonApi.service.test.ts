@@ -12,7 +12,6 @@ describe('pokemonApi.service', () => {
         it('should return a specie', async () => {
             //meowth: 52
             const pokemon = await getSpecie(52);
-            console.log(pokemon);
         });
     });
 

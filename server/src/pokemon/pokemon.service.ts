@@ -169,7 +169,6 @@ const applyCollectionFilters = (pokemons: any[], query: any) => {
 
 const applyGroupCollectionFilters = (groups: any[], query: any) => {
     let result = [...groups];
-    console.log(query, groups)
     const pokeCollectedQuery = getPokeCollectedQuery(query);
     const variantKeys = Object.keys(pokeCollectedQuery);
 
@@ -429,8 +428,6 @@ const buildEvolutionGroups = async (
             return true;
         }));
     }
-
-    console.log(JSON.stringify(groups[0], null, 2))
 
     groups.sort((a, b) => (a._id ?? 0) - (b._id ?? 0));
 
