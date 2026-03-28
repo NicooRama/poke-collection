@@ -41,6 +41,19 @@ export const getPokemon = async (idOrName: string | number): Promise<any> => {
     return response.data
 }
 
+export const getPokemonForm = async (id: number): Promise<any> => {
+    const cacheKey = generateCacheKey('pokemon-form', { id });
+    const cachedData = await getCache(cacheKey);
+
+    if (cachedData) {
+        return cachedData;
+    }
+
+    const response = await api.get(`/pokemon-form/${id}`);
+    await setCache(cacheKey, response.data, CACHE_EXPIRATION);
+    return response.data;
+}
+
 export const getAllPokemons = async (): Promise<any> => {
     const cacheKey = generateCacheKey('all-pokemons', {});
     const cachedData = await getCache(cacheKey);

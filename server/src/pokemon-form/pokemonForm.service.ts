@@ -1,7 +1,7 @@
 import { Result } from '@consus/node-core';
 import { logger } from '../core/logger';
 import { PokemonFormModel } from './pokemonForm.model';
-import { getAllPokemonData } from '../pokemon/api/pokemonApi.service';
+import { getAllPokemonData, getPokemonForm } from '../pokemon/api/pokemonApi.service';
 
 const ACTION = 'POKEMON_FORM_SYNC';
 
@@ -14,21 +14,34 @@ export const syncPokemonForms = async (): Promise<{ synced: number }> => {
 
     const allPokemon = await getAllPokemonData();
 
-    const forms = allPokemon
+    const rawForms = allPokemon
         .filter(pokemon => pokemon.forms.length > 1)
         .flatMap(pokemon =>
-            pokemon.forms.map(form => ({
-                id: getIdFromUrl(form.url),
-                name: form.name,
-            }))
+            pokemon.forms
+                .filter(form => form.name !== pokemon.name)
+                .map(form => ({
+                    id: getIdFromUrl(form.url),
+                    name: form.name,
+                    pokemonId: pokemon.id,
+                    pokemonName: pokemon.name,
+                }))
         );
 
-    logger.info(`[PokemonForm] Found ${forms.length} forms from ${allPokemon.filter(p => p.forms.length > 1).length} pokemon`, { action: ACTION, result: Result.IN_PROGRESS });
+    logger.info(`[PokemonForm] Found ${rawForms.length} forms, fetching form_order from PokeAPI...`, { action: ACTION, result: Result.IN_PROGRESS });
+
+    const forms = await Promise.all(rawForms.map(async (form) => {
+        try {
+            const formData = await getPokemonForm(form.id);
+            return { ...form, order: formData.form_order };
+        } catch (e) {
+            return { ...form, order: null };
+        }
+    }));
 
     const bulkOps = forms.map(form => ({
         updateOne: {
             filter: { id: form.id },
-            update: { $set: { id: form.id, name: form.name } },
+            update: { $set: { id: form.id, name: form.name, pokemonId: form.pokemonId, pokemonName: form.pokemonName, order: form.order } },
             upsert: true,
         },
     }));
