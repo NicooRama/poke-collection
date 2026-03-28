@@ -1,9 +1,28 @@
 import {Pokemon, RegionType, regionTypes, PokedexEntry} from "../pokemon.interface";
 import axios from 'axios';
 import { getCache, setCache, generateCacheKey } from '../../config/redis.config';
+import { logger } from '../../core/logger';
+
+const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 const api = axios.create({
     baseURL: 'https://pokeapi.co/api/v2',
+    timeout: 30000,
+});
+
+api.interceptors.response.use(undefined, async (error) => {
+    const config = error.config;
+    if (!config || config.__retryCount >= 3) return Promise.reject(error);
+
+    const status = error.response?.status;
+    if (status === 429 || status >= 500 || error.code === 'ECONNABORTED') {
+        config.__retryCount = (config.__retryCount || 0) + 1;
+        const backoff = config.__retryCount * 2000;
+        logger.warn(`[PokeAPI] Retry ${config.__retryCount}/3 for ${config.url} (${status || error.code}) — waiting ${backoff}ms`);
+        await delay(backoff);
+        return api(config);
+    }
+    return Promise.reject(error);
 });
 
 const CACHE_EXPIRATION = 25200; // 1 hour in seconds
@@ -11,7 +30,7 @@ const CACHE_EXPIRATION = 25200; // 1 hour in seconds
 export const getPokemon = async (idOrName: string | number): Promise<any> => {
     const cacheKey = generateCacheKey('pokemon', { idOrName });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -24,7 +43,7 @@ export const getPokemon = async (idOrName: string | number): Promise<any> => {
 export const getAllPokemons = async (): Promise<any> => {
     const cacheKey = generateCacheKey('all-pokemons', {});
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -37,7 +56,7 @@ export const getAllPokemons = async (): Promise<any> => {
 export const getSpecie = async (idOrName: number): Promise<any> => {
     const cacheKey = generateCacheKey('specie', { idOrName });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -50,7 +69,7 @@ export const getSpecie = async (idOrName: number): Promise<any> => {
 export const getEvolutionChain = async (idOrName: number): Promise<any> => {
     const cacheKey = generateCacheKey('evolution-chain', { idOrName });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -190,7 +209,7 @@ const getIdFromUrl = (url: string): number => {
 export const getPokedexList = async (): Promise<any> => {
     const cacheKey = generateCacheKey('pokedex-list', {});
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -203,7 +222,7 @@ export const getPokedexList = async (): Promise<any> => {
 export const getPokedexById = async (id: number): Promise<any> => {
     const cacheKey = generateCacheKey('pokedex', { id });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -216,7 +235,7 @@ export const getPokedexById = async (id: number): Promise<any> => {
 export const fetchLocationDetails = async (url: string): Promise<any> => {
     const cacheKey = generateCacheKey('location', { url });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -229,7 +248,7 @@ export const fetchLocationDetails = async (url: string): Promise<any> => {
 export const fetchTypeDetails = async (url: string): Promise<any> => {
     const cacheKey = generateCacheKey('type', { url });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -242,7 +261,7 @@ export const fetchTypeDetails = async (url: string): Promise<any> => {
 export const fetchMoveDetails = async (url: string): Promise<any> => {
     const cacheKey = generateCacheKey('move', { url });
     const cachedData = await getCache(cacheKey);
-    
+
     if (cachedData) {
         return cachedData;
     }
@@ -270,6 +289,8 @@ export const fetchItemDetails = async (url: string): Promise<any> => {
 }
 
 const FULL_DATASET_CACHE_EXPIRATION = 86400; // 24 hours
+const BATCH_SIZE = 10;
+const BATCH_DELAY_MS = 1500;
 
 const getAllSpecies = async (): Promise<any[]> => {
     const cacheKey = generateCacheKey('all-species-list', {});
@@ -289,9 +310,12 @@ export const getAllPokemonData = async (): Promise<Pokemon[]> => {
 
     const speciesList = await getAllSpecies();
     const allPokemon: Pokemon[] = [];
+    const totalBatches = Math.ceil(speciesList.length / BATCH_SIZE);
 
-    const BATCH_SIZE = 20;
+    logger.info(`[getAllPokemonData] Starting fetch of ${speciesList.length} species in ${totalBatches} batches`);
+
     for (let i = 0; i < speciesList.length; i += BATCH_SIZE) {
+        const batchNum = Math.floor(i / BATCH_SIZE) + 1;
         const batch = speciesList.slice(i, i + BATCH_SIZE);
         const batchResults = await Promise.all(batch.map(async (entry) => {
             const specieId = getIdFromUrl(entry.url);
@@ -308,17 +332,23 @@ export const getAllPokemonData = async (): Promise<Pokemon[]> => {
                         const pokemon = await getPokemon(pokemonId);
                         pokemons.push(getPokemonsToPersist(pokemon, specie, evolutionChainId));
                     } catch (e) {
-                        // Skip varieties that fail to fetch
+                        logger.error(`[getAllPokemonData] Failed to fetch variety ${variety.pokemon.name}`, {error: e});
                     }
                 }
             } catch (e) {
-                // Skip species that fail to fetch
+                logger.error(`[getAllPokemonData] Failed to fetch species ${specieId}`, {error: e});
             }
             return pokemons;
         }));
         allPokemon.push(...batchResults.flat());
+        logger.info(`[getAllPokemonData] Batch ${batchNum}/${totalBatches} done — ${allPokemon.length} pokemon so far`);
+
+        if (i + BATCH_SIZE < speciesList.length) {
+            await delay(BATCH_DELAY_MS);
+        }
     }
 
+    logger.info(`[getAllPokemonData] Completed. Total: ${allPokemon.length} pokemon`);
     await setCache(cacheKey, allPokemon, FULL_DATASET_CACHE_EXPIRATION);
     return allPokemon;
 }
