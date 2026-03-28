@@ -1,7 +1,8 @@
-import {Pokemon, RegionType, regionTypes, PokedexEntry} from "../pokemon.interface";
+import {PokedexEntry, Pokemon, regionTypes} from "../pokemon.interface";
 import axios from 'axios';
-import { getCache, setCache, generateCacheKey } from '../../config/redis.config';
-import { logger } from '../../core/logger';
+import {generateCacheKey, getCache, setCache} from '../../config/redis.config';
+import {logger} from '../../core/logger';
+import {Result} from "@consus/node-core";
 
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -18,7 +19,7 @@ api.interceptors.response.use(undefined, async (error) => {
     if (status === 429 || status >= 500 || error.code === 'ECONNABORTED') {
         config.__retryCount = (config.__retryCount || 0) + 1;
         const backoff = config.__retryCount * 2000;
-        logger.warn(`[PokeAPI] Retry ${config.__retryCount}/3 for ${config.url} (${status || error.code}) — waiting ${backoff}ms`);
+        logger.error(`[PokeAPI] Retry ${config.__retryCount}/3 for ${config.url} (${status || error.code}) — waiting ${backoff}ms`, {error,});
         await delay(backoff);
         return api(config);
     }
@@ -312,7 +313,7 @@ export const getAllPokemonData = async (): Promise<Pokemon[]> => {
     const allPokemon: Pokemon[] = [];
     const totalBatches = Math.ceil(speciesList.length / BATCH_SIZE);
 
-    logger.info(`[getAllPokemonData] Starting fetch of ${speciesList.length} species in ${totalBatches} batches`);
+    logger.info(`[getAllPokemonData] Starting fetch of ${speciesList.length} species in ${totalBatches} batches`, {result: Result.IN_PROGRESS});
 
     for (let i = 0; i < speciesList.length; i += BATCH_SIZE) {
         const batchNum = Math.floor(i / BATCH_SIZE) + 1;
@@ -341,14 +342,14 @@ export const getAllPokemonData = async (): Promise<Pokemon[]> => {
             return pokemons;
         }));
         allPokemon.push(...batchResults.flat());
-        logger.info(`[getAllPokemonData] Batch ${batchNum}/${totalBatches} done — ${allPokemon.length} pokemon so far`);
+        logger.info(`[getAllPokemonData] Batch ${batchNum}/${totalBatches} done — ${allPokemon.length} pokemon so far`, {result: Result.SUCCESS});
 
         if (i + BATCH_SIZE < speciesList.length) {
             await delay(BATCH_DELAY_MS);
         }
     }
 
-    logger.info(`[getAllPokemonData] Completed. Total: ${allPokemon.length} pokemon`);
+    logger.info(`[getAllPokemonData] Completed. Total: ${allPokemon.length} pokemon`, {result: Result.SUCCESS});
     await setCache(cacheKey, allPokemon, FULL_DATASET_CACHE_EXPIRATION);
     return allPokemon;
 }
