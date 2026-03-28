@@ -1,18 +1,16 @@
-import { FlexContainer, GridContainer, Text, ThemeColorIndex } from "@consus/react-ui";
+import {FlexContainer, GridContainer, Text, ThemeColorIndex} from "@consus/react-ui";
 import styled from "styled-components";
-import { displayPokemon, statusColorMap } from "../../../home/pokemon.utils";
-import { usePokeballsMap } from "../../../pokeballs/pokeball.hooks";
-import { PokemonPokeballsList } from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
-import { usePokemonBalls } from "../../../pokemon-pokeballs/pokemonPokeballs.hooks";
-import { PokemonVariant } from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
-import { PokemonCardContainer } from "../../../pokes/components/PokemonCard/PokemonCardContainer";
-import { PokemonImage } from "../../../pokes/components/PokemonImage/PokemonImage";
-import { getPokemonImage } from "../../../pokes/pokemon.utils";
-import { GamesList } from "../GamesList/GamesList";
-import { PokemonFromCollectionCardProps } from "./PokemonFromCollectionCard";
-import { usePokemonFromCollectionCard } from "./pokemonFromCollectionCard.hook";
-import { EvolutionDetails } from "../../../pokedexs/components/EvolutionDetails/EvolutionDetails";
-import { Pokemon } from "../../collection.interface";
+import {displayPokemon, statusColorMap} from "../../../home/pokemon.utils";
+import {PokemonPokeballsList} from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
+import {PokemonVariant} from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
+import {PokemonCardContainer} from "../../../pokes/components/PokemonCard/PokemonCardContainer";
+import {PokemonImage} from "../../../pokes/components/PokemonImage/PokemonImage";
+import {getPokemonImage} from "../../../pokes/pokemon.utils";
+import {GamesList} from "../GamesList/GamesList";
+import {PokemonFromCollectionCardProps} from "./PokemonFromCollectionCard";
+import {usePokemonFromCollectionCard} from "./pokemonFromCollectionCard.hook";
+import {EvolutionDetails} from "../../../pokedexs/components/EvolutionDetails/EvolutionDetails";
+import {Pokemon} from "../../collection.interface";
 import {IsFromGoImg} from "./IsFromGoImg";
 import PokemonGoHomeIcon from "../../../../public/assets/go/others/homeIcon.png";
 import FemaleIcon from '../../../../public/assets/go/variants/female.png';
@@ -38,6 +36,19 @@ const FemaleImg = styled.img`
     right: 15px;
 `;
 
+const PokemonDescription = styled(Text)`
+    position: absolute;
+    width: 40%;
+    text-align: center;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid ${({ theme }: any) => theme.colors.gray.dark};
+    border-radius: ${({ theme }: any) => theme.borderRadius}px;
+    background-color: ${({ theme }: any) => theme.colors.gray.light};
+    padding: 2px 6px;
+`
+
 
 const EvolutionInformationSquare = styled(InformationSquare)`
     width: fit-content;
@@ -54,13 +65,12 @@ export const PokemonFromCollectionLargeCard = ({
     onRightClick,
     variants = [],
     female = false,
+    description,
     imageVariant,
     evolutionCondition,
     ...props
 }: PokemonFromCollectionCardProps) => {
-    const [pokemonPokeballs, loadingPokemonPokeballs] = usePokemonBalls();
-    const [pokeballsMap] = usePokeballsMap();
-    const { handleRightClick, handleVariantClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
+    const { handleRightClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
         onVariantChange,
@@ -85,6 +95,9 @@ export const PokemonFromCollectionLargeCard = ({
                 onClick={handleFromGoClick}
             />
             {female && <FemaleImg src={FemaleIcon} alt="Female" />}
+            {
+                description && <PokemonDescription size={'xs'}>{description}</PokemonDescription>
+            }
             <FlexContainer direction='column' gap='xs'>
                 <Text size='xs' textAlign='center'>Best pokeballs</Text>
                 <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />

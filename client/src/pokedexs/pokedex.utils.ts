@@ -1,5 +1,6 @@
 import ArceusIcon from "../../public/assets/games/arceus.png";
 import ZAIcon from "../../public/assets/games/za.png";
+import ZADlcIcon from "../../public/assets/games/zadlc.png";
 // import BDSPIcon from "../../public/assets/games/bdsp.png";
 import SWSHIcon from "../../public/assets/games/swsh.png";
 import SVIcon from "../../public/assets/games/sv.png";
@@ -11,11 +12,12 @@ const gameKeyToIcon = {
     'scarlet-violet': SVIcon,
     'za': ZAIcon,
     'letsgo': LetsgoIcon,
+    'za-dlc': ZADlcIcon,
 }
 
 const pokedexToGame: Record<string, keyof typeof gameKeyToIcon> = {
     'lumiose-city': 'za',
-    'hyperspace': 'za',
+    'hyperspace': 'za-dlc',
     'blueberry': 'scarlet-violet',
     'kitakami': 'scarlet-violet',
     'paldea': 'scarlet-violet',

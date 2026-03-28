@@ -42,6 +42,32 @@ const getNormalizedQuery = (query) => {
     return normalizedQuery;
 };
 
+const getPokemonsQueryNormalized = (query) => {
+    const pokemonsQuery = {
+        ...query,
+    }
+
+    delete pokemonsQuery.variant;
+
+    if(pokemonsQuery.name) {
+        pokemonsQuery.name = query.name?.source;
+    }
+
+    if (pokemonsQuery.hasFemaleVariant) {
+        pokemonsQuery.hasFemaleVariant = true;
+    }
+
+    if (pokemonsQuery.isMega) {
+        pokemonsQuery.isMega = true;
+    }
+
+    if (pokemonsQuery.isGigantamax) {
+        pokemonsQuery.isGigantamax = true;
+    }
+
+    return pokemonsQuery;
+}
+
 const getPokeCollectedQuery = (query) => {
     const pokeCollectedQuery: any = {};
     Object.keys(query).forEach(key => {
@@ -143,6 +169,7 @@ const applyCollectionFilters = (pokemons: any[], query: any) => {
 
 const applyGroupCollectionFilters = (groups: any[], query: any) => {
     let result = [...groups];
+    console.log(query, groups)
     const pokeCollectedQuery = getPokeCollectedQuery(query);
     const variantKeys = Object.keys(pokeCollectedQuery);
 
@@ -210,28 +237,6 @@ const getPokemons = async (
     let { query, sort, skip, limit } = options;
     let pokemons: Pokemon[] = await getAllPokemonData();
 
-    if (query && Object.keys(query).length > 0) {
-        pokemons = pokemons.filter(p => {
-            for (const [key, value] of Object.entries(query as any)) {
-                if (value && typeof value === 'object' && !Array.isArray(value)) {
-                    for (const [op, opValue] of Object.entries(value as object)) {
-                        switch (op) {
-                            case '$lte': if (!(p[key] <= (opValue as any))) return false; break;
-                            case '$gte': if (!(p[key] >= (opValue as any))) return false; break;
-                            case '$lt': if (!(p[key] < (opValue as any))) return false; break;
-                            case '$gt': if (!(p[key] > (opValue as any))) return false; break;
-                            case '$in': if (!Array.isArray(opValue) || !opValue.includes(p[key])) return false; break;
-                            case '$ne': if (p[key] === opValue) return false; break;
-                            default: break;
-                        }
-                    }
-                } else {
-                    if (p[key] !== value) return false;
-                }
-            }
-            return true;
-        });
-    }
 
     if (sort && Object.keys(sort).length > 0) {
         const [sortKey, sortDir] = Object.entries(sort)[0];
@@ -411,15 +416,21 @@ const buildEvolutionGroups = async (
 
     let groups = groupByField(pokemons, 'evolutionChainId');
 
-    // Filter groups by query (at least one pokemon matches)
-    if (Object.keys(normalizedQuery).length > 0) {
+    const pokemonsQuery = getPokemonsQueryNormalized(query);
+
+    if (Object.keys(pokemonsQuery).length > 0) {
         groups = groups.filter(g => g.pokemons.some(p => {
-            for (const [key, value] of Object.entries(normalizedQuery)) {
+            for (const [key, value] of Object.entries(pokemonsQuery).filter(([_, value]) => value !== undefined)) {
+                if(key === 'name') {
+                    return p.name.toLowerCase().startsWith((value as string).toLowerCase())
+                };
                 if (p[key] !== value) return false;
             }
             return true;
         }));
     }
+
+    console.log(JSON.stringify(groups[0], null, 2))
 
     groups.sort((a, b) => (a._id ?? 0) - (b._id ?? 0));
 

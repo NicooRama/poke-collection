@@ -5,7 +5,6 @@ describe('pokemonApi.service', () => {
         it('should return a pokemon', async () => {
             //meowth: 52
             const pokemon = await getPokemon(52);
-            console.log(pokemon);
         });
     });
 
