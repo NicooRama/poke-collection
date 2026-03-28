@@ -1,4 +1,4 @@
-import { Container, GridContainer, NewEntityCard, SkeletonLoader, Text, Input, Button } from '@consus/react-ui';
+import { Container, FlexContainer, GridContainer, NewEntityCard, SkeletonLoader, Text, Input, Button } from '@consus/react-ui';
 import { PokemonForm } from './pokemonForm.interface';
 import { usePokemonForms, useRemovePokemonForm, useSyncPokemonForms } from './pokemonForm.hooks';
 import { PokemonFormCard } from './components/PokemonFormCard';
@@ -6,6 +6,7 @@ import { history } from '../shared/history';
 import styled from 'styled-components';
 import { useState } from 'react';
 import { useIsAdmin } from '../authentication/role/role.hooks';
+import { PokemonVariant } from '../collections/collection.interface';
 
 const Content = styled.div`
     display: flex;
@@ -33,6 +34,7 @@ export const PokemonFormListPage = () => {
     const [syncPokemonForms, syncing] = useSyncPokemonForms();
     const [isAdmin] = useIsAdmin();
     const [search, setSearch] = useState('');
+    const [variant, setVariant] = useState<PokemonVariant>('normal');
 
     const filteredPokemonForms = pokemonForms.filter((form: PokemonForm) => form.name.toLowerCase().includes(search.toLowerCase()));
 
@@ -47,17 +49,22 @@ export const PokemonFormListPage = () => {
                         </Button>
                     )}
                 </Header>
-                <Input
-                    placeholder={'Buscar Forma'}
-                    onChange={(e) => setSearch(e.target.value)}
-                    value={search}
-                />
+                <FlexContainer gap={'sm'} alignItems={'center'}>
+                    <Input
+                        placeholder={'Buscar Forma'}
+                        onChange={(e) => setSearch(e.target.value)}
+                        value={search}
+                    />
+                    <Button variant={variant === 'normal' ? 'primary' : 'secondary'} onClick={() => setVariant('normal')}>Normal</Button>
+                    <Button variant={variant === 'shiny' ? 'primary' : 'secondary'} onClick={() => setVariant('shiny')}>Shiny</Button>
+                </FlexContainer>
                 <GridContainer columns={4}>
                     <SkeletonLoader loading={loading} skeleton={<div/>}>
                     {filteredPokemonForms.map((form: PokemonForm) => (
                         <PokemonFormCard
                             key={form._id}
                             pokemonForm={form}
+                            variant={variant}
                             editUrl={`/pokemon-forms/${form._id}/editar`}
                             onRemove={removePokemonForm}
                         />

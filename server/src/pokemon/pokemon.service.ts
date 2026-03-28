@@ -12,6 +12,49 @@ import { CollectionModel } from "../collection/collection.model";
 import { PokemonFromCollectionModel } from "../collection/pokemon/pokemonFromCollection.model";
 import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
 import { ShadowPokemonModel } from "../go/shadow/shadowPokemon.model";
+import { PokemonFormModel } from "../pokemon-form/pokemonForm.model";
+
+// ---- Form image merging ----
+
+const mergeFormImages = async (pokemons: any[]): Promise<any[]> => {
+    const formDocs = await PokemonFormModel.find({
+        $or: [
+            { 'image.normal': { $exists: true, $ne: '' } },
+            { 'image.shiny': { $exists: true, $ne: '' } },
+        ]
+    }).lean();
+
+    if (formDocs.length === 0) return pokemons;
+
+    const formsByName = new Map(formDocs.map((f: any) => [f.name, f]));
+
+    return pokemons.map(pokemon => {
+        if (!pokemon.forms || pokemon.forms.length <= 1) return pokemon;
+
+        const enrichedForms = pokemon.forms.map(form => {
+            const isDefault = form.name === pokemon.name;
+            if (isDefault) return form;
+
+            const formDoc = formsByName.get(form.name);
+            if (!formDoc?.image) return form;
+
+            return {
+                ...form,
+                image: {
+                    normal: formDoc.image.normal || undefined,
+                    shiny: formDoc.image.shiny || undefined,
+                },
+            };
+        });
+
+        return { ...pokemon, forms: enrichedForms };
+    });
+};
+
+const getAllPokemonDataWithForms = async (): Promise<Pokemon[]> => {
+    const pokemons = await getAllPokemonData();
+    return mergeFormImages(pokemons);
+};
 
 // ---- Query parsing helpers ----
 
@@ -217,12 +260,12 @@ const groupByField = (items: any[], field: string): { _id: any, pokemons: any[] 
 // ---- Main service functions ----
 
 const find = async (name: string) => {
-    const allPokemon = await getAllPokemonData();
+    const allPokemon = await getAllPokemonDataWithForms();
     return allPokemon.find(p => p.name === name) || null;
 };
 
 const all = async (generation = 9) => {
-    const allPokemon = await getAllPokemonData();
+    const allPokemon = await getAllPokemonDataWithForms();
     return allPokemon.filter(p => p.generation <= generation);
 };
 
@@ -234,7 +277,7 @@ const getPokemons = async (
         limit: 100,
     }): Promise<Pokemon[]> => {
     let { query, sort, skip, limit } = options;
-    let pokemons: Pokemon[] = await getAllPokemonData();
+    let pokemons: Pokemon[] = await getAllPokemonDataWithForms();
 
 
     if (sort && Object.keys(sort).length > 0) {
@@ -261,7 +304,7 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
 }) => {
     const normalizedQuery = getNormalizedQuery(options.query);
 
-    let pokemons: any[] = await getAllPokemonData();
+    let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
 
@@ -285,7 +328,7 @@ const allByPokedex = async (
     let { query = {}, skip = 0, limit = 100 } = options;
     const normalizedQuery = getNormalizedQuery(query);
 
-    let pokemons: any[] = await getAllPokemonData();
+    let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
     pokemons.sort((a, b) => a.specieId - b.specieId);
@@ -325,7 +368,7 @@ const allByPokedexCollection = async (
     const entryNumberMap = new Map(pokedex.entries.map((e: any) => [e.name.toLowerCase(), e.entryNumber]));
     const pokemonNames = new Set(pokedex.entries.map((e: any) => e.name.toLowerCase()));
 
-    let pokemons: any[] = await getAllPokemonData();
+    let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
 
@@ -374,7 +417,7 @@ const countAllByPokedexCollection = async (userId: string, collectionId: string,
     const pokedex = await PokedexService.getPokedexById(pokedexId);
     const pokemonNames = new Set(pokedex.entries.map((e: any) => e.name.toLowerCase()));
 
-    let pokemons: any[] = await getAllPokemonData();
+    let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
 
@@ -398,7 +441,7 @@ const buildEvolutionGroups = async (
     const isDynamaxCollection = (collection as any)?.type === 'dynamax';
     const isShadowCollection = (collection as any)?.type === 'shadow';
 
-    let pokemons: any[] = await getAllPokemonData();
+    let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons.sort((a, b) => a.specieId - b.specieId);
 
@@ -631,7 +674,7 @@ const getPokemonDetailsToEvolutionCondition = async (item: EvolutionDetailsItem,
     if (pokemons?.length > 0) {
         pokemonDetails = pokemons.find(pokemon => pokemon.specieId === getPokemonIdFromUrl(item.url));
     } else {
-        const allPokemon = await getAllPokemonData();
+        const allPokemon = await getAllPokemonDataWithForms();
         pokemonDetails = allPokemon.find(p => p.specieId === getPokemonIdFromUrl(item.url));
     }
     if (!pokemonDetails) {
@@ -704,7 +747,7 @@ const buildEvolutionCondition = async (
 };
 
 const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | undefined> => {
-    const allPokemon = await getAllPokemonData();
+    const allPokemon = await getAllPokemonDataWithForms();
     const pokemon = allPokemon.find(p => String(p.id) === id);
     if (!pokemon || !pokemon.evolutionChainId) return undefined;
 
@@ -713,7 +756,7 @@ const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | u
 };
 
 const getEvolutionConditions = async (pokemonIds: string[]) => {
-    const allPokemon = await getAllPokemonData();
+    const allPokemon = await getAllPokemonDataWithForms();
     const idSet = new Set(pokemonIds);
     const pokemons = allPokemon.filter(p => idSet.has(String(p.id)));
 

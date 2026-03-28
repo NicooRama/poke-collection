@@ -1,99 +1,101 @@
-import React from 'react';
-import { Container, FlexContainer, GridContainer, Text, Button, TrashButton, Divider } from '@consus/react-ui';
+import { Container, FlexContainer, Text, Button } from '@consus/react-ui';
 import { useAllPokemons } from '../pokes/pokemon.hooks';
 import { Pokemon } from '../collections/collection.interface';
 import { PokemonsTypehead } from '../core/components/PokemonsTypehead/PokemonsTypehead';
-import { FieldArray, Form, Formik } from 'formik';
+import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { PokemonForm } from './pokemonForm.interface';
 import { PokemonFormService } from './pokemonForm.service';
-import { FormContainer } from '@consus/react-forms';
+import { FormContainer, FormInput } from '@consus/react-forms';
 import { NotifierService } from '../shared/notifier.service';
 import { history } from '../shared/history';
-import { displayPokemon } from '../home/pokemon.utils';
 import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
-import styled from 'styled-components';
+import { useParams } from 'react-router-dom';
+import { usePokemonForm } from './pokemonForm.hooks';
 
-interface FormValues {
-    pokemons: PokemonForm[];
-}
-
-const validationSchema = () => Yup.object().shape({
-    pokemons: Yup.array().of(
-        Yup.object().shape({
-            id: Yup.number().required(),
-            name: Yup.string().required(),
-        })
-    ),
+const validationSchema = Yup.object().shape({
+    id: Yup.number().required('El id es requerido'),
+    name: Yup.string().required('El nombre es requerido'),
+    pokemonId: Yup.number(),
+    pokemonName: Yup.string(),
+    order: Yup.number(),
+    image: Yup.object().shape({
+        normal: Yup.string().nullable(),
+        shiny: Yup.string().nullable(),
+    }),
 });
 
-const FormGrid = styled(GridContainer)`
-    align-items: center;
-`
-
 export const PokemonFormFormPage = () => {
-    const [pokemons, loading] = useAllPokemons();
+    const { id } = useParams<{ id?: string }>();
+    const isEditing = !!id;
+    const [existingForm, loadingForm] = usePokemonForm(id);
+    const [pokemons] = useAllPokemons();
 
-    const initialValues: FormValues = {
-        pokemons: [],
+    const initialValues: PokemonForm = isEditing && existingForm ? {
+        ...existingForm,
+    } : {
+        id: 0,
+        name: '',
+        pokemonId: 0,
+        pokemonName: '',
+        order: 0,
+        image: { normal: '', shiny: '' },
     };
 
-    const handleSubmit = async (values: FormValues, { setSubmitting }) => {
+    const handleSubmit = async (values: PokemonForm, { setSubmitting }) => {
         setSubmitting(true);
         try {
-            await Promise.all(values.pokemons.map((form) => PokemonFormService.create(form)));
-            NotifierService.showSuccess('Formas de Pokémon guardadas correctamente');
+            if (isEditing) {
+                await PokemonFormService.update(values);
+                NotifierService.showSuccess('Forma de Pokémon actualizada correctamente');
+            } else {
+                await PokemonFormService.create(values);
+                NotifierService.showSuccess('Forma de Pokémon guardada correctamente');
+            }
             history.push('/pokemon-forms');
         } catch (e) {
             console.error(e);
-            NotifierService.showError('Ocurrió un error al guardar las formas de Pokémon');
+            NotifierService.showError('Ocurrió un error al guardar la forma de Pokémon');
         }
         setSubmitting(false);
     };
 
-    const pokemonToForm = (pokemon: Pokemon): PokemonForm => {
-        return ({
-            id: pokemon.id,
-            name: pokemon.name,
-            pokemonId: pokemon.id,
-            pokemonName: pokemon.name,
-        });
-    }
+    const handleSelectPokemon = (pokemon: Pokemon, setFieldValue: any) => {
+        setFieldValue('pokemonId', pokemon.id);
+        setFieldValue('pokemonName', pokemon.name);
+    };
+
+    if (isEditing && loadingForm) return null;
 
     return (
         <Container>
             <FormContainer>
-                <Text size={'xlg'} weight={'semiBold'}>Agregar formas de pokémon</Text>
-                <Formik initialValues={initialValues} validationSchema={validationSchema()} onSubmit={handleSubmit}>
-                    {({ values, isSubmitting }) => (
+                <Text size={'xlg'} weight={'semiBold'}>
+                    {isEditing ? 'Editar forma de pokémon' : 'Agregar forma de pokémon'}
+                </Text>
+                <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit} enableReinitialize>
+                    {({ values, isSubmitting, setFieldValue }) => (
                         <Form>
-                            <FieldArray name="pokemons">
-                                {({ push, remove }) => (
-                                    <FlexContainer direction={'column'} gap={'md'}>
-                                        <PokemonsTypehead
-                                            pokemons={pokemons}
-                                            onSelectPokemon={(pokemon: Pokemon) => {
-                                                const exists = values.pokemons.find(p => p.id === pokemon.id);
-                                                if (!exists) push(pokemonToForm(pokemon));
-                                            }}
-                                        />
-                                        <Divider />
-                                        {values.pokemons.length > 0 && (
-                                            <FormGrid columns={'auto 50px 1fr auto'} gap={'sm'}>
-                                                {values.pokemons.map((form, index) => (
-                                                    <React.Fragment key={form.id + '-' + index}>
-                                                        <Text size={'sm'}>#{form.id}</Text>
-                                                        <PokemonImage size={50} src={form.image?.normal} alt={form.name} />
-                                                        <Text size={'sm'}>{displayPokemon(form)}</Text>
-                                                        <TrashButton type="button" mini onClick={() => remove(index)} />
-                                                    </React.Fragment>
-                                                ))}
-                                            </FormGrid>
-                                        )}
-                                        <Button type="submit" disabled={values.pokemons.length === 0 || isSubmitting}>Guardar</Button>
-                                    </FlexContainer>
+                            <FlexContainer direction={'column'} gap={'md'}>
+                                <PokemonsTypehead
+                                    pokemons={pokemons}
+                                    onSelectPokemon={(pokemon: Pokemon) => handleSelectPokemon(pokemon, setFieldValue)}
+                                />
+                                {values.pokemonName && (
+                                    <Text size={'sm'}>Pokémon seleccionado: {values.pokemonName} (#{values.pokemonId})</Text>
                                 )}
-                            </FieldArray>
+                                <FormInput name="id" label="ID" type="number" />
+                                <FormInput name="name" label="Nombre" />
+                                <FormInput name="order" label="Orden" type="number" />
+                                <FormInput name="image.normal" label="Imagen Normal (URL)" />
+                                <FormInput name="image.shiny" label="Imagen Shiny (URL)" />
+                                {values.image?.normal && (
+                                    <PokemonImage size={100} src={values.image.normal} alt={values.name} />
+                                )}
+                                <Button type="submit" disabled={isSubmitting}>
+                                    {isEditing ? 'Actualizar' : 'Guardar'}
+                                </Button>
+                            </FlexContainer>
                         </Form>
                     )}
                 </Formik>

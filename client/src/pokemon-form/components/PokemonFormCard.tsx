@@ -5,6 +5,7 @@ import { PokemonForm } from '../pokemonForm.interface';
 import { useIsAdmin } from '../../authentication/role/role.hooks';
 import { displayPokemon } from '../../home/pokemon.utils';
 import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
+import { PokemonVariant } from '../../collections/collection.interface';
 
 const StyledCard = styled(Card)`
     display: flex;
@@ -49,12 +50,13 @@ const StyledLink = styled(Link)`
 
 export interface PokemonFormCardProps {
     pokemonForm: PokemonForm;
+    variant: PokemonVariant;
     editUrl: string;
     onRemove: (id: string) => Promise<any>;
     'data-testid'?: string;
 }
 
-export const PokemonFormCard = ({ pokemonForm, editUrl, onRemove, ...props }: PokemonFormCardProps) => {
+export const PokemonFormCard = ({ pokemonForm, variant, editUrl, onRemove, ...props }: PokemonFormCardProps) => {
     const [isAdmin] = useIsAdmin();
 
     return (
@@ -62,7 +64,7 @@ export const PokemonFormCard = ({ pokemonForm, editUrl, onRemove, ...props }: Po
             <Text size={'md'} weight='semiBold' textAlign={'center'}>
                 #{pokemonForm.pokemonId} ({pokemonForm.order}) - {displayPokemon(pokemonForm)}
             </Text>
-            <PokemonImage src={pokemonForm.image?.normal} alt={pokemonForm.name} />
+            <PokemonImage src={pokemonForm.image?.[variant]} alt={pokemonForm.name} />
             {isAdmin && (
                 <ButtonsPanel className='interactive-buttons-panel'>
                     <StyledLink to={editUrl}>
