@@ -9,7 +9,7 @@ import { PokeballImage } from '../../pokeballs/components/PokeballImage';
 import { Pokemon } from '../../collections/collection.interface';
 import { displayPokemon } from '../../home/pokemon.utils';
 import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
-import { FormSelect } from '@consus/react-forms';
+import { PokemonForm } from '../../collections/collection.interface';
 
 const Container = styled.div`
   display: grid;
@@ -31,8 +31,27 @@ const PokeballsGrid = styled.div`
   flex-wrap: wrap;
 `;
 
-const StyledFormSelect = styled(FormSelect)`
-    width: 100%;
+const FormOption = styled.div<{ active: boolean }>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: ${({ theme }: any) => theme.spacing.xxs}px;
+  padding: ${({ theme }: any) => theme.spacing.xs}px;
+  border: 2px solid ${({ active, theme }: any) => active ? theme.colors.primary.normal : theme.colors.border};
+  border-radius: ${({ theme }: any) => theme.borderRadius}px;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+  background-color: ${({ active, theme }: any) => active ? theme.colors.primary.lighten : 'transparent'};
+
+  &:hover {
+    border-color: ${({ theme }: any) => theme.colors.primary.normal};
+  }
+`;
+
+const FormImageContainer = styled(PokemonImage)`
+  margin: 0;
+  width: 48px;
+  height: 48px;
 `;
 
 const RecentPokeballsContainer = styled.div`
@@ -65,6 +84,7 @@ interface Props {
   onSubmit: (values: PokemonPokeballs) => Promise<void>;
   onDelete?: (doc: PokemonPokeballs) => Promise<void>;
   onFormChange?: (formName: string | null) => void;
+  onVariantChange?: (variant: string) => void;
 }
 
 const validationSchema = Yup.object().shape({
@@ -74,7 +94,7 @@ const validationSchema = Yup.object().shape({
   pokeballKeys: Yup.array().of(Yup.string().required()).min(1, 'Elegí al menos una pokeball'),
 });
 
-export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete, onFormChange }: Props) => {
+export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete, onFormChange, onVariantChange }: Props) => {
   const [recents, setRecents] = useState<string[][]>([]);
 
   useEffect(() => {
@@ -123,11 +143,18 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
             onFormChange?.(values.formName || null);
           }, [values.formName]);
 
+          useEffect(() => {
+            onVariantChange?.(values.variant);
+          }, [values.variant]);
+
           return (
           <Form>
             <FlexContainer direction='column' gap='xs'>
               <FlexContainer direction="row" gap="xs" align='center'>
-                <StyledPokemonImage src={pokemon.image[values.variant]} alt={pokemon.name} size='small' />
+                <StyledPokemonImage src={
+                  pokemon.forms?.find(f => f.name === values.formName)?.image?.[values.variant]
+                  || pokemon.image[values.variant]
+                } alt={pokemon.name} size='small' />
                 <Text size="md" weight="semiBold">
                   Asociación para {displayPokemon(pokemon)}
                 </Text>
@@ -187,13 +214,27 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                     </FlexContainer>
                   </FlexContainer>
                 </FieldRow>
-                <FlexContainer direction="row" gap="md">
-                  <StyledFormSelect
-                    name="formName"
-                    label="Forma"
-                    options={pokemon.forms?.map((form) => form.name) || []}
-                  />
-                </FlexContainer>
+                {pokemon.forms?.length > 1 && (
+                  <FlexContainer direction="column" gap="xxs">
+                    <Text size="sm">Forma</Text>
+                    <FlexContainer direction="row" gap="xs" wrap="wrap">
+                      {pokemon.forms.map((form: PokemonForm) => {
+                        const formImage = form.image?.[values.variant] || pokemon.image[values.variant];
+                        const isActive = values.formName === form.name;
+                        return (
+                          <FormOption
+                            key={form.name}
+                            active={isActive}
+                            onClick={() => setFieldValue('formName', form.name)}
+                          >
+                            <FormImageContainer src={formImage} alt={form.name} size='small' />
+                            <Text size="xxs" textAlign="center">{displayPokemon(form)}</Text>
+                          </FormOption>
+                        );
+                      })}
+                    </FlexContainer>
+                  </FlexContainer>
+                )}
 
                 <FlexContainer direction="column" gap="xxs">
                   <Text size="sm" weight="semiBold">

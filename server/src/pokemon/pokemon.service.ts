@@ -91,6 +91,14 @@ const getPokemonsQueryNormalized = (query) => {
     }
 
     delete pokemonsQuery.variant;
+    delete pokemonsQuery.status;
+    delete pokemonsQuery.observations;
+
+    Object.keys(pokemonsQuery).forEach(key => {
+        if (key.startsWith('variants')) {
+            delete pokemonsQuery[key];
+        }
+    });
 
     if(pokemonsQuery.name) {
         pokemonsQuery.name = query.name?.source;

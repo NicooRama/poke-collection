@@ -258,6 +258,7 @@ export const CollectionDetailsPage = () => {
                                     isFormView={isFormView}
                                     onChangeFormView={handleChangeFormView}
                                     variant={variant}
+                                    evolutionCondition={pokemon ? evolutionConditions?.get(pokemon.id) : undefined}
         />
         <Content>
             <StyledViewVariantsPanel variants={collection.variants} onVariantChange={setShowVariantSelected}/>

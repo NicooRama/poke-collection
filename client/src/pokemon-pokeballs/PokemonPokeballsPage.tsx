@@ -81,7 +81,9 @@ export const PokemonPokeballsPage = () => {
     const [removeAssociation, removing] = useRemovePokemonPokeballs();
 
     const [gender, setGender] = useState<PokemonGender | null>(null);
-    const {variant = 'normal'} = useQueryParams();
+    const {variant: urlVariant = 'normal'} = useQueryParams();
+    const [variantOverride, setVariantOverride] = useState<string | null>(null);
+    const variant = variantOverride || urlVariant;
     const [formName, setFormName] = useState<string | null>(null);
 
     useEffect(() => {
@@ -113,8 +115,13 @@ export const PokemonPokeballsPage = () => {
         if (selectedPokemon) {
             setGender((selectedPokemon as any).gender || null);
             setFormName(selectedPokemon.form || null);
+            setVariantOverride(null);
         }
     }, [selectedPokemon]);
+
+    useEffect(() => {
+        setVariantOverride(null);
+    }, [urlVariant]);
 
     const initialValues: PokemonPokeballs | null = useMemo(() => {
         if (!selectedPokemon) return null;
@@ -201,6 +208,7 @@ export const PokemonPokeballsPage = () => {
                                     onSubmit={handleSubmit}
                                     onDelete={currentAssociation ? handleDelete : undefined}
                                     onFormChange={setFormName}
+                                    onVariantChange={setVariantOverride}
                                 />
                             </StickyFlexContainer>
                         )}

@@ -30,21 +30,30 @@ export interface PokemonPokeballsListProps {
     formName?: string | null;
     withBorder?: boolean;
     className?: string;
+    onlyBest?: boolean;
 }
 
-export const PokemonPokeballsList = ({ pokemon, variant, formName, withBorder = true, className }: PokemonPokeballsListProps) => {
+export const PokemonPokeballsList = ({ pokemon, variant, formName, withBorder = true, className, onlyBest }: PokemonPokeballsListProps) => {
     const [pokemonPokeballs] = usePokemonBalls();
     const [pokeballsMap] = usePokeballsMap();
 
     const foundPokeballs = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant, formName);
 
-    if (!foundPokeballs) return <Container direction="row" gap="xs" withBorder={withBorder}>
-        <FontAwesomeIcon icon={faQuestion} />
-    </Container>;
+    if (!foundPokeballs) {
+        if(onlyBest) {
+            return undefined;
+        }
+
+        return <Container direction="row" gap="xs" withBorder={withBorder} className={className}>
+            <FontAwesomeIcon icon={faQuestion} />
+        </Container>
+    };
+
+    const pokeballKeys = onlyBest ? foundPokeballs.pokeballKeys.slice(0, 1) : foundPokeballs.pokeballKeys;
 
     return (
         <Container direction="row" gap="xs" className={className} withBorder={withBorder}>
-            {foundPokeballs?.pokeballKeys.map((pokemonPokeball) => (
+            {pokeballKeys.map((pokemonPokeball) => (
                 <PokeballImage pokeball={pokeballsMap.get(pokemonPokeball)!} />
             ))}
         </Container>
