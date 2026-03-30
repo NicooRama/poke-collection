@@ -1,5 +1,4 @@
 
-import { mobileMediaQuery } from '@consus/react-ui';
 import { css } from 'styled-components';
 import styled from 'styled-components';
 import { useState } from 'react';
@@ -8,7 +7,7 @@ import loadingImg from './defaultPokemon.png';
 type Size = 'small' | 'medium';
 
 interface Props {
-    src: string;
+    src: string | undefined;
     alt: string;
     size?: Size | number;
 }

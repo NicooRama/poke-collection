@@ -62,7 +62,7 @@ export const PokemonFormCard = ({ pokemonForm, variant, editUrl, onRemove, ...pr
     return (
         <StyledCard {...props}>
             <Text size={'md'} weight='semiBold' textAlign={'center'}>
-                #{pokemonForm.pokemonId} ({pokemonForm.order}) - {displayPokemon(pokemonForm)}
+                #{pokemonForm.pokemonId} ({pokemonForm.order}) - {displayPokemon(pokemonForm as any)}
             </Text>
             <PokemonImage src={pokemonForm.image?.[variant]} alt={pokemonForm.name} />
             {isAdmin && (

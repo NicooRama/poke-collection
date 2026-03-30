@@ -28,7 +28,7 @@ const validationSchema = Yup.object().shape({
 export const PokemonFormFormPage = () => {
     const { id } = useParams<{ id?: string }>();
     const isEditing = !!id;
-    const [existingForm, loadingForm] = usePokemonForm(id);
+    const [existingForm, loadingForm] = usePokemonForm(id as string);
     const [pokemons] = useAllPokemons();
 
     const initialValues: PokemonForm = isEditing && existingForm ? {
