@@ -2,7 +2,7 @@ import { Button, Card, FlexContainer, LoaderWrapper, Text, Divider } from '@cons
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import styled from 'styled-components';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Pokeball } from '../../pokeballs/pokeball.interface';
 import { PokemonPokeballs, PokemonGender, PokemonVariant } from '../pokemonPokeballs.interface';
 import { PokeballImage } from '../../pokeballs/components/PokeballImage';
@@ -64,6 +64,7 @@ interface Props {
   loading: boolean;
   onSubmit: (values: PokemonPokeballs) => Promise<void>;
   onDelete?: (doc: PokemonPokeballs) => Promise<void>;
+  onFormChange?: (formName: string | null) => void;
 }
 
 const validationSchema = Yup.object().shape({
@@ -73,7 +74,7 @@ const validationSchema = Yup.object().shape({
   pokeballKeys: Yup.array().of(Yup.string().required()).min(1, 'Elegí al menos una pokeball'),
 });
 
-export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete }: Props) => {
+export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading, onSubmit, onDelete, onFormChange }: Props) => {
   const [recents, setRecents] = useState<string[][]>([]);
 
   useEffect(() => {
@@ -117,7 +118,12 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, setFieldValue, handleSubmit, isSubmitting }) => (
+        {({ values, setFieldValue, handleSubmit, isSubmitting }) => {
+          useEffect(() => {
+            onFormChange?.(values.formName || null);
+          }, [values.formName]);
+
+          return (
           <Form>
             <FlexContainer direction='column' gap='xs'>
               <FlexContainer direction="row" gap="xs" align='center'>
@@ -258,7 +264,7 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
               </Container>
             </FlexContainer>
           </Form>
-        )}
+        )}}
       </Formik>
     </Card>
   );

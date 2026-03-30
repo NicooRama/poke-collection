@@ -94,7 +94,7 @@ export const PokemonFromCollectionLargeCard = ({
             {female && <FemaleImg src={FemaleIcon} alt="Female"/>}
             <FlexContainer direction='column' gap='xs'>
                 <Text size='xs' textAlign='center'>Best pokeballs</Text>
-                <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant}/>
+                <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} formName={pokemon.form || pokemon.forms?.[0]?.name}/>
                 <Text size='xs' textAlign='center'>Games</Text>
                 <GamesList pokemon={pokemon}/>
 

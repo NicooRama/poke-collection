@@ -124,7 +124,7 @@ export const PokemonPokeballsPage = () => {
             pokemonId: selectedPokemon.id,
             gender,
             variant,
-            formName: currentAssociation?.formName || selectedPokemon.forms?.[0].name || null,
+            formName: formName || currentAssociation?.formName || selectedPokemon.forms?.[0]?.name || null,
             pokeballKeys: currentAssociation?.pokeballKeys || [],
         };
     }, [selectedPokemon, currentAssociation, gender, variant, formName]);
@@ -200,6 +200,7 @@ export const PokemonPokeballsPage = () => {
                                     loading={loadingAssociation || saving || removing || loadingPokeballs}
                                     onSubmit={handleSubmit}
                                     onDelete={currentAssociation ? handleDelete : undefined}
+                                    onFormChange={setFormName}
                                 />
                             </StickyFlexContainer>
                         )}

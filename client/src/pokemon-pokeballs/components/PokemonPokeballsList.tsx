@@ -27,15 +27,16 @@ const Container = styled(FlexContainer) <{ withBorder?: boolean }>`
 export interface PokemonPokeballsListProps {
     pokemon: Pokemon;
     variant: PokemonVariant;
+    formName?: string | null;
     withBorder?: boolean;
     className?: string;
 }
 
-export const PokemonPokeballsList = ({ pokemon, variant, withBorder = true, className }: PokemonPokeballsListProps) => {
+export const PokemonPokeballsList = ({ pokemon, variant, formName, withBorder = true, className }: PokemonPokeballsListProps) => {
     const [pokemonPokeballs] = usePokemonBalls();
     const [pokeballsMap] = usePokeballsMap();
 
-    const foundPokeballs = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant);
+    const foundPokeballs = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant, formName);
 
     if (!foundPokeballs) return <Container direction="row" gap="xs" withBorder={withBorder}>
         <FontAwesomeIcon icon={faQuestion} />
