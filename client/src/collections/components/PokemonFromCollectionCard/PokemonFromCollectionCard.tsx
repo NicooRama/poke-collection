@@ -47,7 +47,7 @@ const VariantsContainer = styled.div`
 
 const StyledPokemonPokeballsList = styled(PokemonPokeballsList)`
     position: absolute;
-    top: 20%;
+    top: 32%;
     right: ${({theme}: any) => theme.spacing.xxs}px;
 `
 

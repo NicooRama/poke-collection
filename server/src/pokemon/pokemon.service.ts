@@ -70,6 +70,10 @@ const getNormalizedQuery = (query) => {
         });
     });
 
+    if (normalizedQuery.name) {
+        normalizedQuery.name = query.name?.source;
+    }
+
     if (normalizedQuery.hasFemaleVariant) {
         normalizedQuery.hasFemaleVariant = true;
     }
@@ -136,7 +140,9 @@ const filterByQuery = (pokemons: any[], query: any): any[] => {
     return pokemons.filter(p => {
         for (const [key, value] of Object.entries(query)) {
             const strValue = String(value);
-            if (strValue.startsWith('contains:')) {
+            if (key === 'name') {
+                if (!String(p[key] ?? '').toLowerCase().startsWith(strValue.toLowerCase())) return false;
+            } else if (strValue.startsWith('contains:')) {
                 const search = strValue.slice('contains:'.length).toLowerCase();
                 if (!String(p[key] ?? '').toLowerCase().includes(search)) return false;
             } else {
