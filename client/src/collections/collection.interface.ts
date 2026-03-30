@@ -24,6 +24,10 @@ export interface PokemonGroup {
 export interface PokemonForm {
     name: string;
     url: string;
+    image?: {
+        normal: string;
+        shiny: string;
+    };
 }
 
 export interface PokedexEntry {

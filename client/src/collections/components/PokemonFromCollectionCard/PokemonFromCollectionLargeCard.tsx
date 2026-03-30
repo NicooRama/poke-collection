@@ -18,13 +18,13 @@ import FemaleIcon from '../../../../public/assets/go/variants/female.png';
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
     display: flex;
     flex-direction: column;
-    gap: ${({ theme }: any) => theme.spacing.md}px;
+    gap: ${({theme}: any) => theme.spacing.md}px;
 `
 
 const InformationSquare = styled(FlexContainer)`
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-    padding: ${({ theme }: any) => theme.spacing.xxs}px;
+    border: 1px solid ${({theme}: any) => theme.colors.gray.darkest};
+    border-radius: ${({theme}: any) => theme.borderRadius}px;
+    padding: ${({theme}: any) => theme.spacing.xxs}px;
     justify-content: center;
 `
 
@@ -36,41 +36,34 @@ const FemaleImg = styled.img`
     right: 15px;
 `;
 
-const PokemonDescription = styled(Text)`
-    position: absolute;
-    width: 40%;
-    text-align: center;
-    top: 100px;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.dark};
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-    background-color: ${({ theme }: any) => theme.colors.gray.light};
-    padding: 2px 6px;
-`
-
+const NameContainer = styled(FlexContainer)`
+    flex: 1;
+    justify-content: center;
+`;
 
 const EvolutionInformationSquare = styled(InformationSquare)`
     width: fit-content;
     align-self: center;
-    padding: ${({ theme }: any) => theme.spacing.xxs}px ${({ theme }: any) => theme.spacing.xs}px;
+    padding: ${({theme}: any) => theme.spacing.xxs}px ${({theme}: any) => theme.spacing.xs}px;
+    min-height: 19px;
+    align-items: center;
 `
 
 export const PokemonFromCollectionLargeCard = ({
-    pokemon,
-    pokemonCollected,
-    onVariantChange,
-    onFromGoChange,
-    variantToShow,
-    onRightClick,
-    variants = [],
-    female = false,
-    description,
-    imageVariant,
-    evolutionCondition,
-    ...props
-}: PokemonFromCollectionCardProps) => {
-    const { handleRightClick, handleFromGoClick, status } = usePokemonFromCollectionCard({
+                                                   pokemon,
+                                                   pokemonCollected,
+                                                   onVariantChange,
+                                                   onFromGoChange,
+                                                   variantToShow,
+                                                   onRightClick,
+                                                   variants = [],
+                                                   female = false,
+                                                   description,
+                                                   imageVariant,
+                                                   evolutionCondition,
+                                                   ...props
+                                               }: PokemonFromCollectionCardProps) => {
+    const {handleRightClick, handleFromGoClick, status} = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
         onVariantChange,
@@ -80,13 +73,17 @@ export const PokemonFromCollectionLargeCard = ({
 
     return (
         <StyledPokemonCardContainer data-testid={'pokemon-card'}
-            position={pokemon.position}
-            color={statusColorMap.get(status()) as ThemeColorIndex} onContextMenu={handleRightClick}
-            {...props}
+                                    position={pokemon.position}
+                                    color={statusColorMap.get(status()) as ThemeColorIndex}
+                                    onContextMenu={handleRightClick}
+                                    {...props}
         >
-            <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
+            <NameContainer direction={'column'} gap={'none'}>
+                <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
+                 <Text size='sm' textAlign='center'>{description}</Text>
+            </NameContainer>
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
-                alt={pokemon.name}
+                          alt={pokemon.name}
             />
             <IsFromGoImg
                 src={PokemonGoHomeIcon}
@@ -94,19 +91,17 @@ export const PokemonFromCollectionLargeCard = ({
                 on={pokemonCollected.isFromGo}
                 onClick={handleFromGoClick}
             />
-            {female && <FemaleImg src={FemaleIcon} alt="Female" />}
-            {
-                description && <PokemonDescription size={'xs'}>{description}</PokemonDescription>
-            }
+            {female && <FemaleImg src={FemaleIcon} alt="Female"/>}
             <FlexContainer direction='column' gap='xs'>
                 <Text size='xs' textAlign='center'>Best pokeballs</Text>
-                <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant} />
+                <PokemonPokeballsList pokemon={pokemon} variant={imageVariant as PokemonVariant}/>
                 <Text size='xs' textAlign='center'>Games</Text>
-                <GamesList pokemon={pokemon} />
+                <GamesList pokemon={pokemon}/>
 
-                <Text size='xs' textAlign='center'>{evolutionCondition?.ancestorPokemonName ? `Evoluciona de ${displayPokemon({name: evolutionCondition?.ancestorPokemonName} as Pokemon)} al` : 'Evolución'}</Text>
+                <Text size='xs'
+                      textAlign='center'>{evolutionCondition?.ancestorPokemonName ? `Evoluciona de ${displayPokemon({name: evolutionCondition?.ancestorPokemonName} as Pokemon)} al` : 'Evolución'}</Text>
                 <EvolutionInformationSquare>
-                    <EvolutionDetails evolutionCondition={evolutionCondition!} />
+                    <EvolutionDetails evolutionCondition={evolutionCondition!}/>
                 </EvolutionInformationSquare>
 
                 <Text size='xs' textAlign='center'>Information</Text>

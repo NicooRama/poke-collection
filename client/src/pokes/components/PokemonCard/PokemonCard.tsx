@@ -68,9 +68,9 @@ export const PokemonCard = ({ children,
                 <FemaleImg src={FemaleIcon} alt="Female" />
             )
         }
-        {
-            description && <Description size={'xs'}>{description}</Description>
-        }
+        {/*{*/}
+        {/*    description && <Description size={'xs'}>{description}</Description>*/}
+        {/*}*/}
         {
             showId && !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }

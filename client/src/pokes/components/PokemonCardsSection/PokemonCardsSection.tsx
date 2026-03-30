@@ -144,9 +144,15 @@ export const PokemonCardsSection = ({
                                 }
                                 {
                                     forms.map((form, index) => {
+                                        const formImage = form.image ? {
+                                            normal: form.image.normal || pokemon.image.normal,
+                                            shiny: form.image.shiny || pokemon.image.shiny,
+                                        } : pokemon.image;
+
                                         const formPokemon: Pokemon = {
                                             ...pokemon,
                                             form: form.name,
+                                            image: formImage,
                                             position: isLastElement(forms, index) ? 'last' : 'middle'
                                         }
 
