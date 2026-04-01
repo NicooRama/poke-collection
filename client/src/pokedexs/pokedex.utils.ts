@@ -28,7 +28,9 @@ const pokedexToGame: Record<string, keyof typeof gameKeyToIcon> = {
     'letsgo-kanto': 'letsgo',
 }
 
-export const gameToIcon = (game: keyof typeof gameKeyToIcon) => {
+export type GameKey = keyof typeof gameKeyToIcon;
+
+export const gameToIcon = (game: GameKey) => {
     return gameKeyToIcon[game];
 }
 

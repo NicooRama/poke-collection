@@ -58,9 +58,27 @@ const getAllPokemonDataWithForms = async (): Promise<Pokemon[]> => {
 
 // ---- Query parsing helpers ----
 
+const gameToPokedexNames: Record<string, string[]> = {
+    'za': ['lumiose-city'],
+    'za-dlc': ['hyperspace'],
+    'scarlet-violet': ['blueberry', 'kitakami', 'paldea'],
+    'arceus': ['hisui'],
+    'sword-shield': ['crown-tundra', 'isle-of-armor', 'galar'],
+    'letsgo': ['letsgo-kanto'],
+};
+
+const filterByGame = (pokemons: any[], game: string): any[] => {
+    const pokedexNames = gameToPokedexNames[game];
+    if (!pokedexNames) return pokemons;
+    return pokemons.filter(p => {
+        if (!p.pokedexNumbers || p.pokedexNumbers.length === 0) return false;
+        return p.pokedexNumbers.some((entry: any) => pokedexNames.includes(entry.pokedex.name));
+    });
+};
+
 const getNormalizedQuery = (query) => {
     const normalizedQuery = { ...query };
-    const keysToDelete = ['status', 'variant', 'observations', 'variants'];
+    const keysToDelete = ['status', 'variant', 'observations', 'variants', 'game'];
 
     Object.keys(query).forEach(key => {
         keysToDelete.forEach(keyToDelete => {
@@ -97,6 +115,7 @@ const getPokemonsQueryNormalized = (query) => {
     delete pokemonsQuery.variant;
     delete pokemonsQuery.status;
     delete pokemonsQuery.observations;
+    delete pokemonsQuery.game;
 
     Object.keys(pokemonsQuery).forEach(key => {
         if (key.startsWith('variants')) {
@@ -321,6 +340,7 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
+    if (options.query.game) pokemons = filterByGame(pokemons, options.query.game);
 
     const collectedMap = await getCollectedMap(options.query.variant, userId, collectionId);
     let enriched = enrichWithCollected(pokemons, collectedMap, options.query);
@@ -345,6 +365,7 @@ const allByPokedex = async (
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
+    if (query.game) pokemons = filterByGame(pokemons, query.game);
     pokemons.sort((a, b) => a.specieId - b.specieId);
 
     const collectedMap = await getCollectedMap(query.variant, userId, collectionId);
@@ -385,6 +406,7 @@ const allByPokedexCollection = async (
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
+    if (query.game) pokemons = filterByGame(pokemons, query.game);
 
     // Add entry numbers and sort
     let withEntryNumbers = pokemons.map(p => ({
@@ -434,6 +456,7 @@ const countAllByPokedexCollection = async (userId: string, collectionId: string,
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
+    if (options.query.game) pokemons = filterByGame(pokemons, options.query.game);
 
     const collectedMap = await getCollectedMap(options.query.variant || 'normal', userId, collectionId);
     let enriched = enrichWithCollected(pokemons, collectedMap, options.query);
@@ -457,6 +480,7 @@ const buildEvolutionGroups = async (
 
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
+    if (query.game) pokemons = filterByGame(pokemons, query.game);
     pokemons.sort((a, b) => a.specieId - b.specieId);
 
     if (isDynamaxCollection) {

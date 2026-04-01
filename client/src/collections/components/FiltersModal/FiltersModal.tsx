@@ -6,6 +6,7 @@ import { ObservationFilter } from '../ObservationFilter/ObservationFilter';
 import { GenderFilter } from '../GenderFilter/GenderFilter';
 import { VariantFilters } from '../FiltersPanel/FiltersPanel';
 import { VariantFilter } from '../VariantFilter/VariantFilter';
+import { GameFilter } from '../GameFilter/GameFilter';
 import { mobileMediaQuery, RadioButtonGroup } from '@consus/react-ui'
 import { Collection } from '../../collection.interface';
 import Modal from "react-modal";
@@ -104,6 +105,10 @@ export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersM
                     onCheck={handleFormChange}
                     selected={selectedForm}
                 />
+            </FlexContainer>
+            <FlexContainer direction={'column'}>
+                <Text size={'sm'}>Juego</Text>
+                <GameFilter />
             </FlexContainer>
             <FlexContainer direction={'column'}>
                 <Text size={'sm'}>Variantes</Text>
