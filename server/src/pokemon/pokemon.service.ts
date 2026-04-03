@@ -67,9 +67,12 @@ const gameToPokedexNames: Record<string, string[]> = {
     'letsgo': ['letsgo-kanto'],
 };
 
-const filterByGame = (pokemons: any[], game: string): any[] => {
-    const pokedexNames = gameToPokedexNames[game];
-    if (!pokedexNames) return pokemons;
+const filterByGame = (pokemons: any[], game: string | { $in: string[] }): any[] => {
+    const gameKeys = Array.isArray((game as any)?.$in)
+        ? (game as any).$in
+        : String(game).split('|').filter(Boolean);
+    const pokedexNames = gameKeys.flatMap(key => gameToPokedexNames[key] || []);
+    if (pokedexNames.length === 0) return pokemons;
     return pokemons.filter(p => {
         if (!p.pokedexNumbers || p.pokedexNumbers.length === 0) return false;
         return p.pokedexNumbers.some((entry: any) => pokedexNames.includes(entry.pokedex.name));

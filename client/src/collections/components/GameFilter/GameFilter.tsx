@@ -45,14 +45,19 @@ const GamesGrid = styled.div`
 export const GameFilter = () => {
     const queryParams = useQueryParams();
     const history = useHistory();
-    const selectedGame = queryParams.game as string | undefined;
+    const selectedGames = queryParams.game ? (queryParams.game as string).split('|') : [];
 
     const handleGameChange = (gameKey: string) => {
         const updatedQueryParams = { ...queryParams };
-        if (selectedGame === gameKey) {
+        const isSelected = selectedGames.includes(gameKey);
+        const newGames = isSelected
+            ? selectedGames.filter((g) => g !== gameKey)
+            : [...selectedGames, gameKey];
+
+        if (newGames.length === 0) {
             delete updatedQueryParams.game;
         } else {
-            updatedQueryParams.game = gameKey;
+            updatedQueryParams.game = newGames.join('|');
         }
         history.replace({
             search: queryParamsObjectToString(updatedQueryParams),
@@ -64,7 +69,7 @@ export const GameFilter = () => {
             {games.map((game) => (
                 <GameOption
                     key={game.key}
-                    selected={selectedGame === game.key}
+                    selected={selectedGames.includes(game.key)}
                     onClick={() => handleGameChange(game.key)}
                 >
                     <GameIcon src={gameToIcon(game.key)} alt={game.label} />
