@@ -163,7 +163,9 @@ const filterByQuery = (pokemons: any[], query: any): any[] => {
         for (const [key, value] of Object.entries(query)) {
             const strValue = String(value);
             if (key === 'name') {
-                if (!String(p[key] ?? '').toLowerCase().startsWith(strValue.toLowerCase())) return false;
+                const names = strValue.split('|').map(n => n.trim().toLowerCase()).filter(Boolean);
+                const pokeName = String(p[key] ?? '').toLowerCase();
+                if (!names.some(n => pokeName.startsWith(n))) return false;
             } else if (strValue.startsWith('contains:')) {
                 const search = strValue.slice('contains:'.length).toLowerCase();
                 if (!String(p[key] ?? '').toLowerCase().includes(search)) return false;
@@ -505,7 +507,8 @@ const buildEvolutionGroups = async (
         groups = groups.filter(g => g.pokemons.some(p => {
             for (const [key, value] of Object.entries(pokemonsQuery).filter(([_, value]) => value !== undefined)) {
                 if(key === 'name') {
-                    return p.name.toLowerCase().startsWith((value as string).toLowerCase())
+                    const names = (value as string).split('|').map(n => n.trim().toLowerCase()).filter(Boolean);
+                    return names.some(n => p.name.toLowerCase().startsWith(n));
                 };
                 if (p[key] !== value) return false;
             }
