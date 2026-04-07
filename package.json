@@ -4,7 +4,7 @@
   "description": "",
   "main": "server/dist/app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "echo \"Error: no test specifieed\" && exit 1",
     "fast-deploy:vercel": "npm run build:vercel && npm run deploy:vercel",
     "deploy:vercel": "git add . && git commit -m \"fast deploy\" && git push origin master",
     "start": "node server/dist/app.js",
