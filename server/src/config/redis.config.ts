@@ -2,6 +2,7 @@ import { logger } from '../core/logger';
 import Redis from 'ioredis';
 import { Result } from '@consus/node-core';
 import { config } from '../core/config';
+import { getMongoCacheValue, setMongoCacheValue, deleteMongoCacheValue } from './mongoCache.config';
 
 let redisClient: Redis | null = null;
 
@@ -25,35 +26,40 @@ if(config.redis.cacheEnabled) {
 }
 
 export const getCache = async (key: string): Promise<any> => {
-    if (!config.redis.cacheEnabled) return null;
-    
-    try {
-        const data = await redisClient.get(key);
-        return data ? JSON.parse(data) : null;
-    } catch (error) {
-        logger.error('Redis Get Error:', error);
-        return null;
+    if (config.redis.cacheEnabled) {
+        try {
+            const data = await redisClient.get(key);
+            if (data) return JSON.parse(data);
+        } catch (error) {
+            logger.error('Redis Get Error:', error);
+        }
     }
+
+    return getMongoCacheValue(key);
 };
 
 export const setCache = async (key: string, value: any, expireTime: number = 3600): Promise<void> => {
-    if (!config.redis.cacheEnabled) return;
-    
-    try {
-        await redisClient.set(key, JSON.stringify(value), 'EX', expireTime);
-    } catch (error) {
-        logger.error('Redis Set Error:', error);
+    if (config.redis.cacheEnabled) {
+        try {
+            await redisClient.set(key, JSON.stringify(value), 'EX', expireTime);
+        } catch (error) {
+            logger.error('Redis Set Error:', error);
+        }
     }
+
+    await setMongoCacheValue(key, value);
 };
 
 export const deleteCache = async (key: string): Promise<void> => {
-    if (!config.redis.cacheEnabled) return;
-    
-    try {
-        await redisClient.del(key);
-    } catch (error) {
-        logger.error('Redis Delete Error:', error);
+    if (config.redis.cacheEnabled) {
+        try {
+            await redisClient.del(key);
+        } catch (error) {
+            logger.error('Redis Delete Error:', error);
+        }
     }
+
+    await deleteMongoCacheValue(key);
 };
 
 export const generateCacheKey = (prefix: string, params: any): string => {

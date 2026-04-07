@@ -81,7 +81,7 @@ export const filterEventChecklist = (eventChecklist: EventChecklist, userPokes: 
 
 const filterPokemons = (pokemons: EventPokemon[], userPokes: UserEventPokemon[], pokes: { [id: number]: Pokemon; }, filters: {name?: string, status?: string}) => {
     const {status} = filters;
-    const name = filters?.name?.replace('contains:', '');
+    const name = filters?.name;
     const filtersStrategies: ((poke: EventPokemon) => boolean)[] = [];
     if(status) {
         filtersStrategies.push(poke => {

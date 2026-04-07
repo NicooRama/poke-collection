@@ -91,10 +91,6 @@ const getNormalizedQuery = (query) => {
         });
     });
 
-    if (normalizedQuery.name) {
-        normalizedQuery.name = query.name?.source;
-    }
-
     if (normalizedQuery.hasFemaleVariant) {
         normalizedQuery.hasFemaleVariant = true;
     }
@@ -125,10 +121,6 @@ const getPokemonsQueryNormalized = (query) => {
             delete pokemonsQuery[key];
         }
     });
-
-    if(pokemonsQuery.name) {
-        pokemonsQuery.name = query.name?.source;
-    }
 
     if (pokemonsQuery.hasFemaleVariant) {
         pokemonsQuery.hasFemaleVariant = true;
@@ -163,9 +155,11 @@ const filterByQuery = (pokemons: any[], query: any): any[] => {
         for (const [key, value] of Object.entries(query)) {
             const strValue = String(value);
             if (key === 'name') {
-                const names = strValue.split('|').map(n => n.trim().toLowerCase()).filter(Boolean);
+                const names = Array.isArray((value as any)?.$in)
+                    ? (value as any).$in
+                    : [strValue];
                 const pokeName = String(p[key] ?? '').toLowerCase();
-                if (!names.some(n => pokeName.startsWith(n))) return false;
+                if (!names.some(n => pokeName.startsWith(n.trim().toLowerCase()))) return false;
             } else if (strValue.startsWith('contains:')) {
                 const search = strValue.slice('contains:'.length).toLowerCase();
                 if (!String(p[key] ?? '').toLowerCase().includes(search)) return false;
@@ -507,8 +501,10 @@ const buildEvolutionGroups = async (
         groups = groups.filter(g => g.pokemons.some(p => {
             for (const [key, value] of Object.entries(pokemonsQuery).filter(([_, value]) => value !== undefined)) {
                 if(key === 'name') {
-                    const names = (value as string).split('|').map(n => n.trim().toLowerCase()).filter(Boolean);
-                    return names.some(n => p.name.toLowerCase().startsWith(n));
+                    const names = Array.isArray((value as any)?.$in)
+                        ? (value as any).$in
+                        : [value as string];
+                    return names.some(n => p.name.toLowerCase().startsWith(n.trim().toLowerCase()));
                 };
                 if (p[key] !== value) return false;
             }

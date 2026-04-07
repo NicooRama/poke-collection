@@ -79,13 +79,17 @@ app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);
 
-app.listen(config.port, () => {
-    logger.info(`App listening in port: ${config.port}`, {
-        action: 'SERVER_START',
-        result: Result.SUCCESS,
-        params: {
-            mode: process.env.NODE_ENV || 'development',
-        }
+if (!process.env.VERCEL) {
+    app.listen(config.port, () => {
+        logger.info(`App listening in port: ${config.port}`, {
+            action: 'SERVER_START',
+            result: Result.SUCCESS,
+            params: {
+                mode: process.env.NODE_ENV || 'development',
+            }
+        });
     });
-});
+}
+
+export default app;
 

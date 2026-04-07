@@ -17,7 +17,7 @@ export const useDebounceFilterName = (
         const updatedQueryParams = {...queryParams};
         if (updatedQueryParams[key] !== debounceName &&
             debounceName === name && debounceName) {
-            updatedQueryParams[key] = `contains:${debounceName.split(',').map(n => n.trim()).filter(Boolean).join('|')}`;
+            updatedQueryParams[key] = debounceName.split(',').map(n => n.trim()).filter(Boolean).join('|');
         } else {
             delete updatedQueryParams[key];
         }

@@ -152,7 +152,8 @@ export const useUpdatePokemon = (): [(values: any) => Promise<AxiosResponse>, bo
 };
 
 export const useSearchedName = () => {
-    return (useQueryParamValue('name') as string)?.replace('contains:', '') || '';
+    const name = (useQueryParamValue('name') as string) || '';
+    return name.split('|').join(',');
 }
 
 export const useSearchedObservation = () => {
