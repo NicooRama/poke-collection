@@ -6,12 +6,14 @@ export const usePokemonFromCollectionCard = ({
     onRightClick,
     onVariantChange,
     onFromGoChange,
+    onAlphaChange,
     variantToShow,
 }: {
     pokemonCollected: PokemonFromCollection;
     onRightClick: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     onFromGoChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
+    onAlphaChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     variantToShow?: CollectionVariant;
 }) => {
 
@@ -33,6 +35,14 @@ export const usePokemonFromCollectionCard = ({
         }
     }
 
+    const handleAlphaClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (onAlphaChange) {
+            onAlphaChange(pokemonCollected);
+        }
+    }
+
     const status = () => {
         if (!variantToShow) {
             return pokemonCollected?.status || 'pending';
@@ -47,6 +57,7 @@ export const usePokemonFromCollectionCard = ({
         handleRightClick,
         handleVariantClick,
         handleFromGoClick,
+        handleAlphaClick,
         status
     }
 }

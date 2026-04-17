@@ -155,6 +155,14 @@ export const CollectionDetailsPage = () => {
         await savePokeCollected(updatedPokemon);
     }
 
+    const handleAlphaChange = async (pokemon: PokemonFromCollection) => {
+        const updatedPokemon = {
+            ...pokemon,
+            alpha: !pokemon.alpha
+        }
+        await savePokeCollected(updatedPokemon);
+    }
+
     const handlePokemonClick = (pokemon: Pokemon) => {
         setPokemon(pokemon);
         turnPokemonModalOn();
@@ -221,7 +229,8 @@ export const CollectionDetailsPage = () => {
             observations: [],
             status: '' as Status,
             gender: 'male',
-            isFromGo: false
+            isFromGo: false,
+            alpha: false
         }
         const key = `${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}${foundPokemon.form ? `-${foundPokemon.form}` : ''}`;
         const pokeCollected = pokesCollected.get(key);
@@ -239,7 +248,8 @@ export const CollectionDetailsPage = () => {
             status: '' as Status,
             gender: foundPokemon.gender,
             form: foundPokemon.form,
-            isFromGo: false
+            isFromGo: false,
+            alpha: false
         }
     }
 
@@ -301,6 +311,7 @@ export const CollectionDetailsPage = () => {
                         onPokemonRightClick={handlePokemonRightClick}
                         onVariantChange={handleVariantChange}
                         onFromGoChange={handleFromGoChange}
+                        onAlphaChange={handleAlphaChange}
                         variant={variant}
                         variantToShow={showVariantSelected}
                         variants={collection.variants}
@@ -317,6 +328,7 @@ export const CollectionDetailsPage = () => {
                         onPokemonRightClick={handlePokemonRightClick}
                         onVariantChange={handleVariantChange}
                         onFromGoChange={handleFromGoChange}
+                        onAlphaChange={handleAlphaChange}
                         variant={variant}
                         variantToShow={showVariantSelected}
                         variants={collection.variants}

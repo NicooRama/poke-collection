@@ -6,8 +6,9 @@ import styled, {css} from 'styled-components';
 import {VariantIcon} from "../VariantIcon/VariantIcon";
 import {Status} from "../../../groups/group.interface";
 import PokemonGoHomeIcon from '../../../../public/assets/go/others/homeIcon.png';
+import AlphaIcon from '../../../../public/assets/home/alpha.png';
 import {usePokemonFromCollectionCard} from './pokemonFromCollectionCard.hook';
-import {IsFromGoImg} from "./IsFromGoImg";
+import {IsAlphaImage, IsFromGoImage, SpecialVariantImage} from "./SpecialVariantImage";
 import {PokemonPokeballsList} from "../../../pokemon-pokeballs/components/PokemonPokeballsList";
 
 const Container = styled.div`
@@ -57,6 +58,7 @@ export interface PokemonFromCollectionCardProps {
     pokemonCollected: PokemonFromCollection;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     onFromGoChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
+    onAlphaChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     variantToShow?: CollectionVariant;
     imageVariant?: 'normal' | 'shiny'
     variants?: CollectionVariant[];
@@ -73,6 +75,7 @@ export const PokemonFromCollectionCard = ({
                                               pokemonCollected,
                                               onVariantChange,
                                               onFromGoChange,
+                                              onAlphaChange,
                                               variantToShow,
                                               onRightClick,
                                               variants = [],
@@ -81,11 +84,12 @@ export const PokemonFromCollectionCard = ({
                                               ...props
                                           }: PokemonFromCollectionCardProps) => {
 
-    const {handleRightClick, handleVariantClick, handleFromGoClick, status} = usePokemonFromCollectionCard({
+    const {handleRightClick, handleVariantClick, handleFromGoClick, handleAlphaClick, status} = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
         onVariantChange,
         onFromGoChange,
+        onAlphaChange,
         variantToShow,
     });
 
@@ -95,11 +99,17 @@ export const PokemonFromCollectionCard = ({
                      female={female}
                      imageVariant={imageVariant}
                      {...props} />
-        <IsFromGoImg
+        <IsFromGoImage
             src={PokemonGoHomeIcon}
             alt="Pokemon Go"
             on={pokemonCollected.isFromGo}
             onClick={handleFromGoClick}
+        />
+        <IsAlphaImage
+            src={AlphaIcon}
+            alt="Alfa"
+            on={pokemonCollected.alpha}
+            onClick={handleAlphaClick}
         />
         <StyledPokemonPokeballsList pokemon={pokemon} variant={imageVariant || 'normal'}
                                     formName={pokemon.form || pokemon.forms?.[0]?.name} withBorder={false}

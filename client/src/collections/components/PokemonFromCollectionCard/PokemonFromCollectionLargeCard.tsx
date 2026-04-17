@@ -7,9 +7,10 @@ import {PokemonImage} from "../../../pokes/components/PokemonImage/PokemonImage"
 import {getPokemonImage} from "../../../pokes/pokemon.utils";
 import {PokemonFromCollectionCardProps} from "./PokemonFromCollectionCard";
 import {usePokemonFromCollectionCard} from "./pokemonFromCollectionCard.hook";
-import {IsFromGoImg} from "./IsFromGoImg";
+import {IsAlphaImage, IsFromGoImage} from "./SpecialVariantImage";
 import {PokemonDetailsInfo} from "../PokemonDetailsInfo/PokemonDetailsInfo";
 import PokemonGoHomeIcon from "../../../../public/assets/go/others/homeIcon.png";
+import AlphaIcon from '../../../../public/assets/home/alpha.png';
 import FemaleIcon from '../../../../public/assets/go/variants/female.png';
 
 const StyledPokemonCardContainer = styled(PokemonCardContainer)`
@@ -36,6 +37,7 @@ export const PokemonFromCollectionLargeCard = ({
                                                    pokemonCollected,
                                                    onVariantChange,
                                                    onFromGoChange,
+                                                   onAlphaChange,
                                                    variantToShow,
                                                    onRightClick,
                                                    variants = [],
@@ -45,11 +47,12 @@ export const PokemonFromCollectionLargeCard = ({
                                                    evolutionCondition,
                                                    ...props
                                                }: PokemonFromCollectionCardProps) => {
-    const {handleRightClick, handleFromGoClick, status} = usePokemonFromCollectionCard({
+    const {handleRightClick, handleFromGoClick, handleAlphaClick, status} = usePokemonFromCollectionCard({
         pokemonCollected,
         onRightClick,
         onVariantChange,
         onFromGoChange,
+        onAlphaChange,
         variantToShow,
     });
 
@@ -67,11 +70,17 @@ export const PokemonFromCollectionLargeCard = ({
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                           alt={pokemon.name}
             />
-            <IsFromGoImg
+            <IsFromGoImage
                 src={PokemonGoHomeIcon}
                 alt="Pokemon Go"
                 on={pokemonCollected.isFromGo}
                 onClick={handleFromGoClick}
+            />
+            <IsAlphaImage
+                src={AlphaIcon}
+                alt="Alfa"
+                on={pokemonCollected.alpha}
+                onClick={handleAlphaClick}
             />
             {female && <FemaleImg src={FemaleIcon} alt="Female"/>}
             <PokemonDetailsInfo pokemon={pokemon} variant={imageVariant as PokemonVariant} evolutionCondition={evolutionCondition} />

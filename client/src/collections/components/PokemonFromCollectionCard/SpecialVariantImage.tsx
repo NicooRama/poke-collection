@@ -1,11 +1,9 @@
 import styled, {css} from "styled-components";
 
-export const IsFromGoImg = styled.img<{ on: boolean }>`
+export const SpecialVariantImage = styled.img<{ on: boolean }>`
     width: 25px;
     height: 25px;
     position: absolute;
-    top: 10px;
-    left: 10px;
     opacity: 0.2;
     ${({on}: any) => on && css`
         opacity: 1;
@@ -18,3 +16,13 @@ export const IsFromGoImg = styled.img<{ on: boolean }>`
         opacity: 1;
     }
 `;
+
+export const IsFromGoImage = styled(SpecialVariantImage)`
+    top: 10px;
+    left: 10px;
+`
+
+export const IsAlphaImage = styled(SpecialVariantImage)`
+    top: 35px;
+    left: 10px;
+`

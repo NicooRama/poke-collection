@@ -14,6 +14,7 @@ export const pokemonFromCollectionValidationSchema = Joi.object({
     gender: Joi.string(),
     form: Joi.string().allow('', null),
     isFromGo: Joi.boolean(),
+    alpha: Joi.boolean(),
     ...metadataSchema,
     ...timemstampSchema,
 });

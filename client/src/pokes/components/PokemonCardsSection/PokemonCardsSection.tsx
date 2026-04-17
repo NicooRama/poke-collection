@@ -32,6 +32,7 @@ export interface PokemonCardsSectionProps {
     onPokemonClick: (pokemon: Pokemon) => void;
     onVariantChange: (pokemonCollected: PokemonFromCollection, status: Status, variant: CollectionVariant) => void | Promise<void>;
     onFromGoChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
+    onAlphaChange?: (pokemonCollected: PokemonFromCollection) => void | Promise<void>;
     onPokemonRightClick: (pokemon: PokemonFromCollection) => Promise<void>;
     variant: string; //normal or shiny
     variantToShow?: CollectionVariant;
@@ -79,6 +80,7 @@ export const PokemonCardsSection = ({
     onPokemonRightClick,
     onVariantChange,
     onFromGoChange,
+    onAlphaChange,
     variant,
     variantToShow,
     variants,
@@ -117,6 +119,7 @@ export const PokemonCardsSection = ({
                                     onRightClick={onPokemonRightClick}
                                     onVariantChange={onVariantChange}
                                     onFromGoChange={onFromGoChange}
+                                    onAlphaChange={onAlphaChange}
                                     imageVariant={variant as 'normal' | 'shiny'}
                                     variants={variants}
                                     variantToShow={variantToShow}
@@ -134,6 +137,7 @@ export const PokemonCardsSection = ({
                                             onRightClick={onPokemonRightClick}
                                             onVariantChange={onVariantChange}
                                             onFromGoChange={onFromGoChange}
+                                            onAlphaChange={onAlphaChange}
                                             imageVariant={variant as 'normal' | 'shiny'}
                                             variants={variants}
                                             variantToShow={variantToShow}
@@ -166,6 +170,7 @@ export const PokemonCardsSection = ({
                                                 onRightClick={onPokemonRightClick}
                                                 onVariantChange={onVariantChange}
                                                 onFromGoChange={onFromGoChange}
+                                                onAlphaChange={onAlphaChange}
                                                 imageVariant={variant as 'normal' | 'shiny'}
                                                 variants={variants}
                                                 variantToShow={variantToShow}

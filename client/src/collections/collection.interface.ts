@@ -15,6 +15,7 @@ export interface PokemonFromCollection {
     gender: 'male' | 'female';
     form?: string;
     isFromGo: boolean;
+    alpha: boolean;
 }
 
 export interface PokemonGroup {
