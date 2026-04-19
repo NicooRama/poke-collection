@@ -2,10 +2,25 @@ import ExcelJS from 'exceljs';
 import axios from 'axios';
 import {PokemonPokeballs} from "../pokemon-pokeballs/pokemonPokeballs.interface";
 import {Pokeball} from "../pokeball/pokeball.interface";
+import {logger} from "../core/logger";
+import {Result} from "@consus/node-core";
 
-const IMAGE_COL_INDEX = 4;
-const IMAGE_COL_WIDTH = 9;
-const IMAGE_ROW_HEIGHT = 60;
+const POKEMON_IMAGE_COL_INDEX = 4;
+const START_POKEMON_BALL_IMAGE_COL_INDEX = 6;
+const POKEMON_IMAGE_COL_WIDTH = 9;
+const IMAGE_ROW_HEIGHT = 50;
+
+const ROW_HEIGHT_PX = Math.floor(IMAGE_ROW_HEIGHT * 96 / 72);
+const COL_UNIT_PX = 7; // approx px per Excel column-width unit (Calibri 11)
+const POKEMON_IMAGE_SIZE_PX = Math.floor(ROW_HEIGHT_PX * 0.85);
+const POKEBALL_IMAGE_SIZE_PX = Math.floor(POKEMON_IMAGE_SIZE_PX * 0.5);
+
+const centerOffsetCols = (imageSizePx: number, colWidth: number) => {
+    const cellWidthPx = colWidth * COL_UNIT_PX;
+    return Math.max(0, (cellWidthPx - imageSizePx) / 2) / cellWidthPx;
+};
+const centerOffsetRows = (imageSizePx: number) =>
+    Math.max(0, (ROW_HEIGHT_PX - imageSizePx) / 2) / ROW_HEIGHT_PX;
 
 const STATUS_COLORS: Record<string, string> = {
     owned:   'FFAAEEC2',
@@ -159,20 +174,60 @@ export const formatAsCsv = (data: any): string => {
     return lines.join('\n');
 };
 
-const fetchImageBuffer = async (url: string): Promise<Buffer | null> => {
-    if (!url) return null;
+type ExcelImageExtension = 'png' | 'jpeg' | 'gif';
+
+const detectImageExtension = (contentType: string, url: string): ExcelImageExtension | null => {
+    const ct = (contentType || '').toLowerCase();
+    if (ct.includes('png')) return 'png';
+    if (ct.includes('jpeg') || ct.includes('jpg')) return 'jpeg';
+    if (ct.includes('gif')) return 'gif';
+    const u = (url || '').toLowerCase().split('?')[0];
+    if (u.endsWith('.png')) return 'png';
+    if (u.endsWith('.jpg') || u.endsWith('.jpeg')) return 'jpeg';
+    if (u.endsWith('.gif')) return 'gif';
+    return null; // unsupported (e.g. svg, webp)
+};
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+const BROWSER_IMAGE_HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+    'Accept': 'image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8',
+    'Accept-Language': 'en-US,en;q=0.9',
+};
+
+const getRefererForUrl = (url: string): string | undefined => {
     try {
-        const response = await axios.get(url, { responseType: 'arraybuffer', timeout: 8000 });
-        return Buffer.from(response.data);
+        const { origin, hostname } = new URL(url);
+        if (hostname.includes('imgur.com')) return 'https://imgur.com/';
+        return `${origin}/`;
     } catch {
+        return undefined;
+    }
+};
+
+const fetchImage = async (url: string, maxRetries = 5): Promise<{ buffer: Buffer; extension: ExcelImageExtension } | null> => {
+    if (!url) return null;
+    const referer = getRefererForUrl(url);
+    const headers = { ...BROWSER_IMAGE_HEADERS, ...(referer ? { Referer: referer } : {}) };
+    try {
+        const response = await axios.get(url, { responseType: 'arraybuffer', timeout: 8000, headers });
+        const extension = detectImageExtension(String(response.headers['content-type'] || ''), url);
+        if (!extension) return null;
+        return { buffer: Buffer.from(response.data), extension };
+    } catch (e: any) {
+        logger.error('Failed to fetch image', {action: 'FETCHING_IMAGE', error: e?.message});
         return null;
     }
 };
 
-const fetchInBatches = async <T, R>(items: T[], fn: (item: T) => Promise<R>, batchSize = 20): Promise<R[]> => {
+const fetchInBatches = async <T, R>(items: T[], fn: (item: T) => Promise<R>, batchSize = 20, delayBetweenBatchesMs = 0): Promise<R[]> => {
     const results: R[] = [];
     for (let i = 0; i < items.length; i += batchSize) {
         results.push(...await Promise.all(items.slice(i, i + batchSize).map(fn)));
+        if (delayBetweenBatchesMs > 0 && i + batchSize < items.length) {
+            await sleep(delayBetweenBatchesMs);
+        }
     }
     return results;
 };
@@ -182,11 +237,11 @@ const buildColumns = (variantTypes: string[]) => [
     { header: 'ID',              key: 'pokemonId',      width: 12 },
     { header: 'NAME',            key: 'pokemonName',    width: 20 },
     { header: 'FORM',            key: 'pokemonForm',    width: 15 },
-    { header: 'IMAGE',           key: 'image',          width: IMAGE_COL_WIDTH },
+    { header: 'IMAGE',           key: 'image',          width: POKEMON_IMAGE_COL_WIDTH },
     { header: 'GENDER',          key: 'gender',         width: 10 },
-    { header: 'POKEBALL KEY (1)', key: 'pokeballKey1',  width: 15 },
-    { header: 'POKEBALL KEY (2)', key: 'pokeballKey2',  width: 15 },
-    { header: 'POKEBALL KEY (3)', key: 'pokeballKey3',  width: 15 },
+    { header: 'POKEBALL 1', key: 'pokeballKey1',  width: POKEMON_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 2', key: 'pokeballKey2',  width: POKEMON_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 3', key: 'pokeballKey3',  width: POKEMON_IMAGE_COL_WIDTH },
     { header: 'ALPHA',           key: 'alpha',          width: 15  },
     { header: 'IS FROM GO',      key: 'isFromGo',       width: 15 },
     { header: 'STATUS',          key: 'status',         width: 15 },
@@ -226,11 +281,21 @@ const addSheet = async (
     headerRow.height = 20;
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const pokemonImageBuffers = await fetchInBatches(rows, row => fetchImageBuffer(row.imageUrl));
-    const pokeballImages = {};
+    const pokemonImages = await fetchInBatches(rows, row => fetchImage(row.imageUrl));
+    const pokeballImageIds: Record<string, number> = {};
 
-    for(let pokeball of pokeballs) {
-        pokeballImages[pokeball.key] = await fetchImageBuffer(pokeball.image);
+    try {
+        logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.IN_PROGRESS});
+        const pokeballImages = await fetchInBatches(pokeballs, pb => fetchImage(pb.image), 3, 250);
+        pokeballs.forEach((pokeball, i) => {
+            const img = pokeballImages[i];
+            if (img) {
+                pokeballImageIds[pokeball.key] = workbook.addImage({ buffer: img.buffer, extension: img.extension });
+            }
+        });
+        logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.SUCCESS});
+    } catch (e) {
+        logger.error('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', error: e});
     }
 
     rows.forEach((row, idx) => {
@@ -242,8 +307,8 @@ const addSheet = async (
             image:         '',
             gender:        row.gender,
             pokeballKey1:  row.pokeballKey1,
-            pokeballKey2:  row.pokeballKey2,
-            pokeballKey3:  row.pokeballKey3,
+            pokeballKey2:  '',
+            pokeballKey3:  '',
             status:        row.status,
             alpha:         row.alpha,
             isFromGo:      row.isFromGo,
@@ -261,16 +326,40 @@ const addSheet = async (
             applyStatusStyle(excelRow.getCell(vt), row[vt]);
         }
 
-        const imageBuffer = pokemonImageBuffers[idx];
-        if (imageBuffer) {
-            const imageId = workbook.addImage({ buffer: imageBuffer, extension: 'png' });
-            const rowIdx = idx + 1; // header is at 0-based index 0, data starts at 1
-            worksheet.addImage(imageId, {
-                tl: { col: IMAGE_COL_INDEX + 0.1, row: rowIdx + 0.1 } as any,
-                br: { col: IMAGE_COL_INDEX + 0.9, row: rowIdx + 0.9 } as any,
-                editAs: 'oneCell',
-            });
+        const rowIdx = idx + 1; // header is at 0-based index 0, data starts at 1
+
+        const pokemonImage = pokemonImages[idx];
+        if (pokemonImage) {
+            try {
+                const imageId = workbook.addImage({ buffer: pokemonImage.buffer, extension: pokemonImage.extension });
+                const colOffset = centerOffsetCols(POKEMON_IMAGE_SIZE_PX, POKEMON_IMAGE_COL_WIDTH);
+                const rowOffset = centerOffsetRows(POKEMON_IMAGE_SIZE_PX);
+                worksheet.addImage(imageId, {
+                    tl: { col: POKEMON_IMAGE_COL_INDEX + colOffset, row: rowIdx + rowOffset } as any,
+                    ext: { width: POKEMON_IMAGE_SIZE_PX, height: POKEMON_IMAGE_SIZE_PX },
+                    editAs: 'oneCell',
+                });
+            } catch (e) {
+                logger.error('Placing pokemon image', { action: 'PLACE_POKEMON_IMAGE', error: e });
+            }
         }
+
+        const pokeballKeys = [row.pokeballKey1, row.pokeballKey2, row.pokeballKey3].filter(p => !!p);
+        pokeballKeys.forEach((pokeballKey, i) => {
+            const imageId = pokeballImageIds[pokeballKey];
+            if (imageId === undefined) return;
+            try {
+                const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEMON_IMAGE_COL_WIDTH);
+                const rowOffset = centerOffsetRows(POKEBALL_IMAGE_SIZE_PX);
+                worksheet.addImage(imageId, {
+                    tl: { col: START_POKEMON_BALL_IMAGE_COL_INDEX + i + colOffset, row: rowIdx + rowOffset } as any,
+                    ext: { width: POKEBALL_IMAGE_SIZE_PX, height: POKEBALL_IMAGE_SIZE_PX },
+                    editAs: 'oneCell',
+                });
+            } catch (e) {
+                logger.error('Placing pokeball image', { action: 'PLACE_POKEBALL_IMAGE', error: e });
+            }
+        });
     });
 };
 
@@ -283,7 +372,7 @@ export const formatAsXlsx = async (data: any): Promise<Buffer> => {
 
     const workbook = new ExcelJS.Workbook();
     await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs);
-    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
+    // await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
 
     return workbook.xlsx.writeBuffer() as Promise<Buffer>;
 };
