@@ -283,7 +283,9 @@ const addSheet = async (
     rows: ExportRow[],
     variantTypes: string[],
     pokeballs: Pokeball[],
+    options: { includePokemonImages?: boolean } = {},
 ) => {
+    const { includePokemonImages = true } = options;
     const worksheet = workbook.addWorksheet(sheetName);
     worksheet.columns = buildColumns(variantTypes);
 
@@ -293,7 +295,9 @@ const addSheet = async (
     headerRow.height = 20;
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const pokemonImages = await fetchInBatches(rows, row => fetchImage(row.imageUrl));
+    const pokemonImages = includePokemonImages
+        ? await fetchInBatches(rows, row => fetchImage(row.imageUrl))
+        : [];
     const pokeballImageKeys: Record<string, Buffer> = {};
 
     try {
@@ -344,19 +348,21 @@ const addSheet = async (
 
         const rowIdx = idx + 1; // header is at 0-based index 0, data starts at 1
 
-        const pokemonImage = pokemonImages[idx];
-        if (pokemonImage) {
-            try {
-                const imageId = workbook.addImage({ buffer: pokemonImage.buffer, extension: pokemonImage.extension });
-                const colOffset = centerOffsetCols(POKEMON_IMAGE_SIZE_PX, POKEMON_IMAGE_COL_WIDTH);
-                const rowOffset = centerOffsetRows(POKEMON_IMAGE_SIZE_PX);
-                worksheet.addImage(imageId, {
-                    tl: { col: POKEMON_IMAGE_COL_INDEX + colOffset, row: rowIdx + rowOffset } as any,
-                    ext: { width: POKEMON_IMAGE_SIZE_PX, height: POKEMON_IMAGE_SIZE_PX },
-                    editAs: 'oneCell',
-                });
-            } catch (e) {
-                logger.error('Placing pokemon image', { action: 'PLACE_POKEMON_IMAGE', error: e });
+        if (includePokemonImages) {
+            const pokemonImage = pokemonImages[idx];
+            if (pokemonImage) {
+                try {
+                    const imageId = workbook.addImage({ buffer: pokemonImage.buffer, extension: pokemonImage.extension });
+                    const colOffset = centerOffsetCols(POKEMON_IMAGE_SIZE_PX, POKEMON_IMAGE_COL_WIDTH);
+                    const rowOffset = centerOffsetRows(POKEMON_IMAGE_SIZE_PX);
+                    worksheet.addImage(imageId, {
+                        tl: { col: POKEMON_IMAGE_COL_INDEX + colOffset, row: rowIdx + rowOffset } as any,
+                        ext: { width: POKEMON_IMAGE_SIZE_PX, height: POKEMON_IMAGE_SIZE_PX },
+                        editAs: 'oneCell',
+                    });
+                } catch (e) {
+                    logger.error('Placing pokemon image', { action: 'PLACE_POKEMON_IMAGE', error: e });
+                }
             }
         }
 
@@ -390,6 +396,17 @@ export const formatAsXlsx = async (data: any): Promise<Buffer> => {
     const workbook = new ExcelJS.Workbook();
     await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs);
     await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
+
+    return workbook.xlsx.writeBuffer() as Promise<Buffer>;
+};
+
+export const formatAsGsheet = async (data: any): Promise<Buffer> => {
+    const { normalRows, shinyRows, variantTypes, pokeballs } = buildRowsByVariant(data);
+    const baseName = sanitizeSheetName(data.collection.name);
+
+    const workbook = new ExcelJS.Workbook();
+    await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs, { includePokemonImages: false });
+    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs, { includePokemonImages: false });
 
     return workbook.xlsx.writeBuffer() as Promise<Buffer>;
 };

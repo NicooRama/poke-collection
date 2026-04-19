@@ -27,11 +27,18 @@ export const CollectionService = {
         }
         return [];
     },
-    exportCollection: async (id: string, collectionName: string, format: 'json' | 'csv' | 'xlsx'): Promise<void> => {
+    exportCollection: async (id: string, collectionName: string, format: 'json' | 'csv' | 'xlsx' | 'gsheet'): Promise<void> => {
         const mimeTypes = {
             json: 'application/json',
             csv: 'text/csv',
             xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            gsheet: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        };
+        const fileExtensions = {
+            json: 'json',
+            csv: 'csv',
+            xlsx: 'xlsx',
+            gsheet: 'xlsx',
         };
         const response = await apiAxiosInstance.get(`${baseUrl}/${id}/export`, {
             params: { format },
@@ -40,7 +47,7 @@ export const CollectionService = {
         const url = URL.createObjectURL(new Blob([response.data], { type: mimeTypes[format] }));
         const link = document.createElement('a');
         link.href = url;
-        link.download = `${collectionName}.${format}`;
+        link.download = `${collectionName}.${fileExtensions[format]}`;
         link.click();
         URL.revokeObjectURL(url);
     },

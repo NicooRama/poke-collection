@@ -50,7 +50,7 @@ export const CollectionUtilitiesModal = ({
                                              ...props
                                          }: CollectionUtilitiesModalProps) => {
     const [ids, setIds] = useState('');
-    const [exportFormat, setExportFormat] = useState<'json' | 'csv' | 'xlsx'>('json');
+    const [exportFormat, setExportFormat] = useState<'json' | 'csv' | 'xlsx' | 'gsheet'>('json');
     const [isExporting, setIsExporting] = useState(false);
     const getEvolutionChainIds = useGetEvolutionChainIds(collectionId);
 
@@ -101,12 +101,13 @@ export const CollectionUtilitiesModal = ({
                         <FlexContainer>
                             <ExportSelect
                                 value={exportFormat}
-                                onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx')}
+                                onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx' | 'gsheet')}
                                 disabled={isExporting}
                             >
                                 <option value="json">JSON</option>
                                 <option value="csv">CSV</option>
                                 <option value="xlsx">Excel</option>
+                                <option value="gsheet">Google Sheets</option>
                             </ExportSelect>
                             <Button variant={'secondary'} onClick={handleExport} disabled={isExporting}>
                                 {isExporting ? 'Exportando...' : 'Exportar'}

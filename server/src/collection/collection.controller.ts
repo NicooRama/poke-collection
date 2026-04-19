@@ -7,7 +7,7 @@ import {PokemonFromCollection} from "./collection.interface";
 import {PokemonFromCollectionModel} from "./pokemon/pokemonFromCollection.model";
 import {pokemonFromCollectionMessages} from "./pokemon/pokemonFromCollection.messages";
 import {buildCollectionExport} from "./collection.export.service";
-import {formatAsCsv, formatAsXlsx} from "./collection.export.formatter";
+import {formatAsCsv, formatAsGsheet, formatAsXlsx} from "./collection.export.formatter";
 
 export const collectionController: any = ApiController(CollectionModel, {
     created: collectionMessages.SAVE_SUCCESSFULLY,
@@ -92,6 +92,14 @@ collectionController.exportCollection = async (req: LoggedRequest & UserRequest,
 
     if (format === 'xlsx') {
         const buffer = await formatAsXlsx(data);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeName}.xlsx"`);
+        res.send(buffer);
+        return;
+    }
+
+    if (format === 'gsheet') {
+        const buffer = await formatAsGsheet(data);
         res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         res.setHeader('Content-Disposition', `attachment; filename="${safeName}.xlsx"`);
         res.send(buffer);
