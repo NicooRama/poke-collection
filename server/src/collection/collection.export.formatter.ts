@@ -209,7 +209,7 @@ const getRefererForUrl = (url: string): string | undefined => {
     }
 };
 
-const fetchImage = async (url: string, maxRetries = 5): Promise<{ buffer: Buffer; extension: ExcelImageExtension } | null> => {
+const fetchImage = async (url: string): Promise<{ buffer: Buffer; extension: ExcelImageExtension } | null> => {
     if (!url) return null;
     const referer = getRefererForUrl(url);
     const headers = { ...BROWSER_IMAGE_HEADERS, ...(referer ? { Referer: referer } : {}) };
@@ -294,15 +294,15 @@ const addSheet = async (
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
     const pokemonImages = await fetchInBatches(rows, row => fetchImage(row.imageUrl));
-    const pokeballImageIds: Record<string, number> = {};
+    const pokeballImageKeys: Record<string, Buffer> = {};
 
     try {
         logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.IN_PROGRESS});
-        const pokeballImages = await fetchInBatches(pokeballs, pb => fetchImage(pb.image), 3, 250);
+        const pokeballImages = await fetchInBatches(pokeballs, pb => fetchImage(pb.image));
         pokeballs.forEach((pokeball, i) => {
             const img = pokeballImages[i];
             if (img) {
-                pokeballImageIds[pokeball.key] = workbook.addImage({ buffer: img.buffer, extension: img.extension });
+                pokeballImageKeys[pokeball.key] = img.buffer;
             }
         });
         logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.SUCCESS});
@@ -362,11 +362,12 @@ const addSheet = async (
 
         const pokeballKeys = [row.pokeballKey1, row.pokeballKey2, row.pokeballKey3].filter(p => !!p);
         pokeballKeys.forEach((pokeballKey, i) => {
-            const imageId = pokeballImageIds[pokeballKey];
-            if (imageId === undefined) return;
+            const imageBuffer = pokeballImageKeys[pokeballKey];
+            if (imageBuffer === undefined) return;
             try {
                 const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEBALL_IMAGE_COL_WIDTH);
                 const rowOffset = centerOffsetRows(POKEBALL_IMAGE_SIZE_PX);
+                const imageId = workbook.addImage({ buffer: imageBuffer, extension: 'png' })
                 worksheet.addImage(imageId, {
                     tl: { col: START_POKEMON_BALL_IMAGE_COL_INDEX + i + colOffset, row: rowIdx + rowOffset } as any,
                     ext: { width: POKEBALL_IMAGE_SIZE_PX, height: POKEBALL_IMAGE_SIZE_PX },
