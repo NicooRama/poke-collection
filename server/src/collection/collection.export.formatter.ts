@@ -277,15 +277,17 @@ const formatPokemonName = (name: string) => {
     return '-'
 }
 
+type PokemonImageMode = 'embed' | 'formula' | 'none';
+
 const addSheet = async (
     workbook: ExcelJS.Workbook,
     sheetName: string,
     rows: ExportRow[],
     variantTypes: string[],
     pokeballs: Pokeball[],
-    options: { includePokemonImages?: boolean } = {},
+    options: { pokemonImageMode?: PokemonImageMode; pokeballImageMode?: PokemonImageMode } = {},
 ) => {
-    const { includePokemonImages = true } = options;
+    const { pokemonImageMode = 'embed', pokeballImageMode = 'embed' } = options;
     const worksheet = workbook.addWorksheet(sheetName);
     worksheet.columns = buildColumns(variantTypes);
 
@@ -295,23 +297,27 @@ const addSheet = async (
     headerRow.height = 20;
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const pokemonImages = includePokemonImages
+    const pokemonImages = pokemonImageMode === 'embed'
         ? await fetchInBatches(rows, row => fetchImage(row.imageUrl))
         : [];
     const pokeballImageKeys: Record<string, Buffer> = {};
+    const pokeballUrls: Record<string, string> = {};
+    pokeballs.forEach(pb => { if (pb.image) pokeballUrls[pb.key] = pb.image; });
 
-    try {
-        logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.IN_PROGRESS});
-        const pokeballImages = await fetchInBatches(pokeballs, pb => fetchImage(pb.image));
-        pokeballs.forEach((pokeball, i) => {
-            const img = pokeballImages[i];
-            if (img) {
-                pokeballImageKeys[pokeball.key] = img.buffer;
-            }
-        });
-        logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.SUCCESS});
-    } catch (e) {
-        logger.error('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', error: e});
+    if (pokeballImageMode === 'embed') {
+        try {
+            logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.IN_PROGRESS});
+            const pokeballImages = await fetchInBatches(pokeballs, pb => fetchImage(pb.image));
+            pokeballs.forEach((pokeball, i) => {
+                const img = pokeballImages[i];
+                if (img) {
+                    pokeballImageKeys[pokeball.key] = img.buffer;
+                }
+            });
+            logger.info('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', result: Result.SUCCESS});
+        } catch (e) {
+            logger.error('Fetching pokeballs images', {action: 'FETCHING_POKEBALLS', error: e});
+        }
     }
 
     rows.forEach((row, idx) => {
@@ -348,7 +354,7 @@ const addSheet = async (
 
         const rowIdx = idx + 1; // header is at 0-based index 0, data starts at 1
 
-        if (includePokemonImages) {
+        if (pokemonImageMode === 'embed') {
             const pokemonImage = pokemonImages[idx];
             if (pokemonImage) {
                 try {
@@ -364,23 +370,40 @@ const addSheet = async (
                     logger.error('Placing pokemon image', { action: 'PLACE_POKEMON_IMAGE', error: e });
                 }
             }
+        } else if (pokemonImageMode === 'formula' && row.imageUrl) {
+            excelRow.getCell('image').value = {
+                formula: `IMAGE("${row.imageUrl.replace(/"/g, '""')}")`,
+            } as any;
         }
 
-        const pokeballKeys = [row.pokeballKey1, row.pokeballKey2, row.pokeballKey3].filter(p => !!p);
-        pokeballKeys.forEach((pokeballKey, i) => {
-            const imageBuffer = pokeballImageKeys[pokeballKey];
-            if (imageBuffer === undefined) return;
-            try {
-                const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEBALL_IMAGE_COL_WIDTH);
-                const rowOffset = centerOffsetRows(POKEBALL_IMAGE_SIZE_PX);
-                const imageId = workbook.addImage({ buffer: imageBuffer, extension: 'png' })
-                worksheet.addImage(imageId, {
-                    tl: { col: START_POKEMON_BALL_IMAGE_COL_INDEX + i + colOffset, row: rowIdx + rowOffset } as any,
-                    ext: { width: POKEBALL_IMAGE_SIZE_PX, height: POKEBALL_IMAGE_SIZE_PX },
-                    editAs: 'oneCell',
-                });
-            } catch (e) {
-                logger.error('Placing pokeball image', { action: 'PLACE_POKEBALL_IMAGE', error: e });
+        const pokeballKeysForRow: [string, 'pokeballKey1' | 'pokeballKey2' | 'pokeballKey3'][] = [
+            [row.pokeballKey1, 'pokeballKey1'],
+            [row.pokeballKey2, 'pokeballKey2'],
+            [row.pokeballKey3, 'pokeballKey3'],
+        ];
+        const pokeballKeys = pokeballKeysForRow.filter(([k]) => !!k);
+        pokeballKeys.forEach(([pokeballKey, cellKey], i) => {
+            if (pokeballImageMode === 'embed') {
+                const imageBuffer = pokeballImageKeys[pokeballKey];
+                if (imageBuffer === undefined) return;
+                try {
+                    const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEBALL_IMAGE_COL_WIDTH);
+                    const rowOffset = centerOffsetRows(POKEBALL_IMAGE_SIZE_PX);
+                    const imageId = workbook.addImage({ buffer: imageBuffer, extension: 'png' })
+                    worksheet.addImage(imageId, {
+                        tl: { col: START_POKEMON_BALL_IMAGE_COL_INDEX + i + colOffset, row: rowIdx + rowOffset } as any,
+                        ext: { width: POKEBALL_IMAGE_SIZE_PX, height: POKEBALL_IMAGE_SIZE_PX },
+                        editAs: 'oneCell',
+                    });
+                } catch (e) {
+                    logger.error('Placing pokeball image', { action: 'PLACE_POKEBALL_IMAGE', error: e });
+                }
+            } else if (pokeballImageMode === 'formula') {
+                const url = pokeballUrls[pokeballKey];
+                if (!url) return;
+                excelRow.getCell(cellKey).value = {
+                    formula: `IMAGE("${url.replace(/"/g, '""')}")`,
+                } as any;
             }
         });
     });
@@ -405,8 +428,8 @@ export const formatAsGsheet = async (data: any): Promise<Buffer> => {
     const baseName = sanitizeSheetName(data.collection.name);
 
     const workbook = new ExcelJS.Workbook();
-    await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs, { includePokemonImages: false });
-    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs, { includePokemonImages: false });
+    await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs, { pokemonImageMode: 'formula', pokeballImageMode: 'embed' });
+    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs, { pokemonImageMode: 'formula', pokeballImageMode: 'embed' });
 
     return workbook.xlsx.writeBuffer() as Promise<Buffer>;
 };
