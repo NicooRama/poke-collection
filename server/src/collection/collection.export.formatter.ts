@@ -8,6 +8,7 @@ import {Result} from "@consus/node-core";
 const POKEMON_IMAGE_COL_INDEX = 4;
 const START_POKEMON_BALL_IMAGE_COL_INDEX = 6;
 const POKEMON_IMAGE_COL_WIDTH = 9;
+const POKEBALL_IMAGE_COL_WIDTH = 12;
 const IMAGE_ROW_HEIGHT = 50;
 
 const ROW_HEIGHT_PX = Math.floor(IMAGE_ROW_HEIGHT * 96 / 72);
@@ -239,9 +240,9 @@ const buildColumns = (variantTypes: string[]) => [
     { header: 'FORM',            key: 'pokemonForm',    width: 15 },
     { header: 'IMAGE',           key: 'image',          width: POKEMON_IMAGE_COL_WIDTH },
     { header: 'GENDER',          key: 'gender',         width: 10 },
-    { header: 'POKEBALL 1', key: 'pokeballKey1',  width: POKEMON_IMAGE_COL_WIDTH },
-    { header: 'POKEBALL 2', key: 'pokeballKey2',  width: POKEMON_IMAGE_COL_WIDTH },
-    { header: 'POKEBALL 3', key: 'pokeballKey3',  width: POKEMON_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 1', key: 'pokeballKey1',  width: POKEBALL_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 2', key: 'pokeballKey2',  width: POKEBALL_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 3', key: 'pokeballKey3',  width: POKEBALL_IMAGE_COL_WIDTH },
     { header: 'ALPHA',           key: 'alpha',          width: 15  },
     { header: 'IS FROM GO',      key: 'isFromGo',       width: 15 },
     { header: 'STATUS',          key: 'status',         width: 15 },
@@ -307,8 +308,8 @@ const addSheet = async (
             image:         '',
             gender:        row.gender,
             pokeballKey1:  row.pokeballKey1,
-            pokeballKey2:  '',
-            pokeballKey3:  '',
+            pokeballKey2:  row.pokeballKey2,
+            pokeballKey3:  row.pokeballKey3,
             status:        row.status,
             alpha:         row.alpha,
             isFromGo:      row.isFromGo,
@@ -316,6 +317,10 @@ const addSheet = async (
         });
         excelRow.height = IMAGE_ROW_HEIGHT;
         excelRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        for (const key of ['pokeballKey1', 'pokeballKey2', 'pokeballKey3']) {
+            excelRow.getCell(key).alignment = { vertical: 'bottom', horizontal: 'center' };
+        }
 
         applyStatusStyle(excelRow.getCell('status'), row.status);
 
@@ -349,7 +354,7 @@ const addSheet = async (
             const imageId = pokeballImageIds[pokeballKey];
             if (imageId === undefined) return;
             try {
-                const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEMON_IMAGE_COL_WIDTH);
+                const colOffset = centerOffsetCols(POKEBALL_IMAGE_SIZE_PX, POKEBALL_IMAGE_COL_WIDTH);
                 const rowOffset = centerOffsetRows(POKEBALL_IMAGE_SIZE_PX);
                 worksheet.addImage(imageId, {
                     tl: { col: START_POKEMON_BALL_IMAGE_COL_INDEX + i + colOffset, row: rowIdx + rowOffset } as any,
