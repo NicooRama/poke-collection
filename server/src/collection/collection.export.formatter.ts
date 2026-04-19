@@ -1,17 +1,24 @@
 import ExcelJS from 'exceljs';
 import axios from 'axios';
 
-const IMAGE_COL_INDEX = 6;
+const IMAGE_COL_INDEX = 4;
 const IMAGE_COL_WIDTH = 9;
 const IMAGE_ROW_HEIGHT = 60;
+
+const STATUS_COLORS: Record<string, string> = {
+    owned:   'FFAAEEC2',
+    shipped: 'FFFDF3D8',
+    perfect: 'FFFFC16B',
+};
+const PENDING_COLOR  = 'FFF5A8A8';
+const BOOL_TRUE_COLOR  = 'FFAAEEC2';
+const BOOL_FALSE_COLOR = 'FFF5A8A8';
 
 interface ExportRow {
     pokemonNumber: any;
     pokemonId: any;
     pokemonName: string;
     pokemonForm: string;
-    region: string;
-    variant: string;
     imageUrl: string;
     gender: string;
     pokeballKey1: string;
@@ -20,7 +27,7 @@ interface ExportRow {
     status: string;
     alpha: any;
     isFromGo: any;
-    isFemale: any;
+    _hasEntry: boolean;
     [key: string]: any;
 }
 
@@ -33,35 +40,59 @@ const buildRowsByVariant = (data: any): {
     const normalRows: ExportRow[] = [];
     const shinyRows: ExportRow[] = [];
 
-    const makeRow = (pokemon: any, collectionEntry: any | null, pokeballKeys: string[], forShiny: boolean): ExportRow => ({
+    const makeRow = (
+        pokemon: any,
+        collectionEntry: any | null,
+        pokeballKeys: string[],
+        imageUrl: string,
+        rowGender: string | null,
+        rowForm: string | null,
+    ): ExportRow => ({
         pokemonNumber: pokemon.number,
         pokemonId: pokemon.id,
         pokemonName: pokemon.name,
-        pokemonForm: collectionEntry?.form || '',
-        region: collectionEntry?.region || '',
-        variant: collectionEntry?.variant || '',
-        imageUrl: forShiny
-            ? (pokemon.image?.shiny || pokemon.image?.normal || '')
-            : (pokemon.image?.normal || ''),
-        gender: collectionEntry?.gender || '',
+        pokemonForm: collectionEntry?.form || rowForm || '-',
+        imageUrl,
+        gender: collectionEntry?.gender || rowGender || 'male',
         pokeballKey1: pokeballKeys[0] || '',
         pokeballKey2: pokeballKeys[1] || '',
         pokeballKey3: pokeballKeys[2] || '',
         status: collectionEntry?.status || '',
         alpha: collectionEntry?.alpha ?? '',
         isFromGo: collectionEntry?.isFromGo ?? '',
-        isFemale: collectionEntry?.gender === 'female',
+        _hasEntry: collectionEntry !== null,
         ...Object.fromEntries(variantTypes.map(vt => [vt, collectionEntry?.variants?.[vt] || ''])),
     });
 
     for (const entry of data.pokemon) {
         const { pokemon, collectionEntries } = entry;
 
-        const normalEntry = collectionEntries.find((e: any) => e.collectionEntry?.variant !== 'shiny');
-        const shinyEntry = collectionEntries.find((e: any) => e.collectionEntry?.variant === 'shiny');
+        const genders: (string | null)[] = pokemon.hasFemaleVariant ? ['male', 'female'] : [null];
+        const forms: any[] = pokemon.forms?.length > 1 ? pokemon.forms : [null];
 
-        normalRows.push(makeRow(pokemon, normalEntry?.collectionEntry ?? null, normalEntry?.pokeballKeys ?? [], false));
-        shinyRows.push(makeRow(pokemon, shinyEntry?.collectionEntry ?? null, shinyEntry?.pokeballKeys ?? [], true));
+        for (const gender of genders) {
+            for (const form of forms) {
+                const isDefaultForm = form === null || form.name === pokemon.name;
+                const formName: string | null = isDefaultForm ? null : form.name;
+
+                const matchesGender = (e: any) =>
+                    gender === null || (e.collectionEntry?.gender || null) === gender;
+
+                const matchesForm = (e: any) => {
+                    const ef = e.collectionEntry?.form || null;
+                    return isDefaultForm ? !ef || ef === pokemon.name : ef === formName;
+                };
+
+                const normalEntry = collectionEntries.find((e: any) => e.collectionEntry?.variant !== 'shiny' && matchesGender(e) && matchesForm(e));
+                const shinyEntry  = collectionEntries.find((e: any) => e.collectionEntry?.variant === 'shiny'  && matchesGender(e) && matchesForm(e));
+
+                const normalImage = (isDefaultForm ? null : form.image?.normal) || pokemon.image?.normal || '';
+                const shinyImage  = (isDefaultForm ? null : form.image?.shiny)  || pokemon.image?.shiny  || pokemon.image?.normal || '';
+
+                normalRows.push(makeRow(pokemon, normalEntry?.collectionEntry ?? null, normalEntry?.pokeballKeys ?? [], normalImage, gender, formName));
+                shinyRows.push(makeRow(pokemon, shinyEntry?.collectionEntry ?? null, shinyEntry?.pokeballKeys ?? [], shinyImage, gender, formName));
+            }
+        }
     }
 
     return { normalRows, shinyRows, variantTypes };
@@ -78,9 +109,9 @@ const escapeCsvValue = (value: any): string => {
 
 const rowToArray = (row: ExportRow, variantTypes: string[]): any[] => [
     row.pokemonNumber, row.pokemonId, row.pokemonName, row.pokemonForm,
-    row.region, row.variant, row.imageUrl, row.gender,
+    row.imageUrl, row.gender,
     row.pokeballKey1, row.pokeballKey2, row.pokeballKey3,
-    row.status, row.alpha, row.isFromGo, row.isFemale,
+    row.status, row.alpha, row.isFromGo,
     ...variantTypes.map(vt => row[vt]),
 ];
 
@@ -89,14 +120,13 @@ export const formatAsCsv = (data: any): string => {
 
     const headers = [
         'pokemonNumber', 'pokemonId', 'pokemonName', 'pokemonForm',
-        'region', 'variant', 'image', 'gender',
+        'image', 'gender',
         'pokeballKey (1)', 'pokeballKey (2)', 'pokeballKey (3)',
-        'status', 'alpha', 'isFromGo', 'isFemale',
+        'status', 'alpha', 'isFromGo',
         ...variantTypes,
     ];
 
-    // For CSV: deduplicate — if a shiny row has no collection entry, skip it (already covered by normal row)
-    const shinyOnlyRows = shinyRows.filter(r => r.variant === 'shiny');
+    const shinyOnlyRows = shinyRows.filter(r => r._hasEntry);
     const allRows = [...normalRows, ...shinyOnlyRows];
 
     const lines = [
@@ -130,8 +160,6 @@ const buildColumns = (variantTypes: string[]) => [
     { header: 'pokemonId',       key: 'pokemonId',      width: 12 },
     { header: 'pokemonName',     key: 'pokemonName',    width: 20 },
     { header: 'pokemonForm',     key: 'pokemonForm',    width: 15 },
-    { header: 'region',          key: 'region',         width: 12 },
-    { header: 'variant',         key: 'variant',        width: 10 },
     { header: 'image',           key: 'image',          width: IMAGE_COL_WIDTH },
     { header: 'gender',          key: 'gender',         width: 10 },
     { header: 'pokeballKey (1)', key: 'pokeballKey1',   width: 15 },
@@ -140,9 +168,25 @@ const buildColumns = (variantTypes: string[]) => [
     { header: 'status',          key: 'status',         width: 12 },
     { header: 'alpha',           key: 'alpha',          width: 8  },
     { header: 'isFromGo',        key: 'isFromGo',       width: 10 },
-    { header: 'isFemale',        key: 'isFemale',       width: 10 },
     ...variantTypes.map(vt => ({ header: vt, key: vt, width: 12 })),
 ];
+
+const applyFill = (cell: ExcelJS.Cell, argb: string) => {
+    cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb } } as ExcelJS.FillPattern;
+};
+
+const applyStatusStyle = (cell: ExcelJS.Cell, value: string) => {
+    const argb = STATUS_COLORS[value] || PENDING_COLOR;
+    applyFill(cell, argb);
+    cell.value = '';
+};
+
+const applyBoolStyle = (cell: ExcelJS.Cell, value: any) => {
+    const isEmpty = value === '' || value === null || value === undefined;
+    const argb = isEmpty ? PENDING_COLOR : (value === true || value === 'true') ? BOOL_TRUE_COLOR : BOOL_FALSE_COLOR;
+    applyFill(cell, argb);
+    cell.value = '';
+};
 
 const addSheet = async (
     workbook: ExcelJS.Workbook,
@@ -157,6 +201,7 @@ const addSheet = async (
     headerRow.font = { bold: true };
     headerRow.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD3D3D3' } } as ExcelJS.FillPattern;
     headerRow.height = 20;
+    headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
     const imageBuffers = await fetchInBatches(rows, row => fetchImageBuffer(row.imageUrl));
 
@@ -166,8 +211,6 @@ const addSheet = async (
             pokemonId:     row.pokemonId,
             pokemonName:   row.pokemonName,
             pokemonForm:   row.pokemonForm,
-            region:        row.region,
-            variant:       row.variant,
             image:         '',
             gender:        row.gender,
             pokeballKey1:  row.pokeballKey1,
@@ -176,10 +219,19 @@ const addSheet = async (
             status:        row.status,
             alpha:         row.alpha,
             isFromGo:      row.isFromGo,
-            isFemale:      row.isFemale,
             ...Object.fromEntries(variantTypes.map(vt => [vt, row[vt]])),
         });
         excelRow.height = IMAGE_ROW_HEIGHT;
+        excelRow.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        applyStatusStyle(excelRow.getCell('status'), row.status);
+
+        applyBoolStyle(excelRow.getCell('alpha'), row.alpha);
+        applyBoolStyle(excelRow.getCell('isFromGo'), row.isFromGo);
+
+        for (const vt of variantTypes) {
+            applyStatusStyle(excelRow.getCell(vt), row[vt]);
+        }
 
         const imageBuffer = imageBuffers[idx];
         if (imageBuffer) {
