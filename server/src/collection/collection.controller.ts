@@ -6,6 +6,8 @@ import {NextFunction, Response} from "express";
 import {PokemonFromCollection} from "./collection.interface";
 import {PokemonFromCollectionModel} from "./pokemon/pokemonFromCollection.model";
 import {pokemonFromCollectionMessages} from "./pokemon/pokemonFromCollection.messages";
+import {buildCollectionExport} from "./collection.export.service";
+import {formatAsCsv, formatAsXlsx} from "./collection.export.formatter";
 
 export const collectionController: any = ApiController(CollectionModel, {
     created: collectionMessages.SAVE_SUCCESSFULLY,
@@ -65,5 +67,39 @@ collectionController.updatePokemon = async (req: LoggedRequest & MongoRequest & 
     }).lean();
 
     res.json(success(pokemonFromCollectionMessages.UPDATED_SUCCESSFULLY, updatedPokemon));
+}
+
+collectionController.exportCollection = async (req: LoggedRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    const { id: collectionId } = req.params;
+    const format = (req.query.format as string) || 'json';
+    const userId = req.user._id;
+
+    const data = await buildCollectionExport(collectionId, String(userId));
+
+    if (!data) {
+        res.status(404).json({ message: collectionMessages.NOT_FOUND });
+        return;
+    }
+
+    const safeName = (data.collection as any).name?.replace(/[^a-z0-9_\-]/gi, '_') || collectionId;
+
+    if (format === 'csv') {
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeName}.csv"`);
+        res.send(formatAsCsv(data));
+        return;
+    }
+
+    if (format === 'xlsx') {
+        const buffer = await formatAsXlsx(data);
+        res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        res.setHeader('Content-Disposition', `attachment; filename="${safeName}.xlsx"`);
+        res.send(buffer);
+        return;
+    }
+
+    res.setHeader('Content-Type', 'application/json');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}.json"`);
+    res.send(JSON.stringify(data, null, 2));
 }
 

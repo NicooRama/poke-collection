@@ -27,6 +27,23 @@ export const CollectionService = {
         }
         return [];
     },
+    exportCollection: async (id: string, collectionName: string, format: 'json' | 'csv' | 'xlsx'): Promise<void> => {
+        const mimeTypes = {
+            json: 'application/json',
+            csv: 'text/csv',
+            xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        };
+        const response = await apiAxiosInstance.get(`${baseUrl}/${id}/export`, {
+            params: { format },
+            responseType: 'blob',
+        });
+        const url = URL.createObjectURL(new Blob([response.data], { type: mimeTypes[format] }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${collectionName}.${format}`;
+        link.click();
+        URL.revokeObjectURL(url);
+    },
     allPaginated: async (pageNumber: number, queryParams: any = {}): Promise<{items: Collection[], prevPage?: number, nextPage?: number}> => {
         const limit = 12;
         const offset = (pageNumber - 1) * limit;

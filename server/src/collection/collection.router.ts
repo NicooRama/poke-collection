@@ -22,6 +22,7 @@ collectionRouter.delete('/:id', [validateOwnership(CollectionModel)], collection
 
 collectionRouter.patch('/:id', [validateBody(collectionValidationSchema), validateOwnership(CollectionModel), addUserToBody], collectionController.update);
 
+collectionRouter.get('/:id/export', collectionController.exportCollection);
 collectionRouter.get('/:id/pokemons', [parseQueryParams, addUserIdToQuery, addCollectionIdToQuery], pokemonFromCollectionController.all);
 
 collectionRouter.patch('/:collectionId/pokemons/:id', [
