@@ -84,21 +84,6 @@ const StyledButton = styled(Button)<{ hidden: boolean }>`
             `}
 `
 
-const ExportSelect = styled.select`
-    height: 36px;
-    padding: 0 8px;
-    border: 1px solid ${({theme}: any) => theme.colors.gray.darkest};
-    border-radius: ${({theme}: any) => theme.borderRadius}px;
-    background: transparent;
-    // font-size: ${({theme}: any) => theme.font.size.sm}px;
-    // color: ${({theme}: any) => theme.colors.text};
-    cursor: pointer;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-`
 
 export const CollectionDetailsPage = () => {
     const {id} = useParams<{ id: string }>();
@@ -122,8 +107,6 @@ export const CollectionDetailsPage = () => {
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
     const [isLargeCardView, setIsLargeCardView] = useState(false);
-    const [exportFormat, setExportFormat] = useState<'json' | 'csv' | 'xlsx'>('json');
-    const [isExporting, setIsExporting] = useState(false);
     const [evolutionConditions] = useEvolutionConditions("1");
 
     const showUtilitiesButton = !!variant;
@@ -234,15 +217,6 @@ export const CollectionDetailsPage = () => {
         setIsLargeCardView(!isLargeCardView);
     }
 
-    const handleExport = async () => {
-        setIsExporting(true);
-        try {
-            await CollectionService.exportCollection(id, collection.name, exportFormat);
-        } finally {
-            setIsExporting(false);
-        }
-    }
-
     const findPokeCollected = (foundPokemon = pokemon): PokemonFromCollection => {
         if (!foundPokemon) return {
             _id: '',
@@ -282,7 +256,7 @@ export const CollectionDetailsPage = () => {
 
     return (<Container>
         <CollectionUtilitiesModal isOpen={isUtilitiesModalOpen} onClose={turnUtilitiesModalOff}
-                                  collectionId={id}
+                                  collectionId={id} collectionName={collection.name}
         />
         <FiltersModal isOpen={isFiltersModalOpen} onClose={turnFiltersModalOff}
                       collection={collection}
@@ -309,18 +283,6 @@ export const CollectionDetailsPage = () => {
                 <FlexContainer>
                     <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
                         utilidades</StyledButton>
-                    <ExportSelect
-                        value={exportFormat}
-                        onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx')}
-                        disabled={isExporting}
-                    >
-                        <option value="json">JSON</option>
-                        <option value="csv">CSV</option>
-                        <option value="xlsx">Excel</option>
-                    </ExportSelect>
-                    <StyledButton variant={'secondary'} onClick={handleExport} disabled={isExporting} hidden={false}>
-                        {isExporting ? 'Exportando...' : 'Exportar'}
-                    </StyledButton>
                     <StyledButton variant={'secondary'} onClick={turnFiltersModalOn}>Filtros</StyledButton>
                     <StyledButton variant={'secondary'} onClick={handleToggleCardView}>
                         {isLargeCardView ? 'Vista compacta' : 'Vista amplia'}

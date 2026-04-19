@@ -5,10 +5,25 @@ import Modal from 'react-modal';
 import {Button, Card, Divider, FlexContainer, GridContainer, Input, ModalHeader} from "@consus/react-ui";
 import {Text} from "@consus/react-ui";
 import {useGetEvolutionChainIds} from "../../collection.hooks";
+import {CollectionService} from "../../collection.service";
 
 const StyledFlexContainer = styled(FlexContainer)`
   justify-content: space-between;
   width: 100%;
+`
+
+const ExportSelect = styled.select`
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid ${({theme}: any) => theme.colors.gray.darkest};
+    border-radius: ${({theme}: any) => theme.borderRadius}px;
+    background: transparent;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
 `
 
 const styles = {
@@ -21,6 +36,7 @@ const styles = {
 
 export interface CollectionUtilitiesModalProps {
     collectionId: string;
+    collectionName: string;
     isOpen: boolean,
     onClose: () => void,
     "data-testid"?: string;
@@ -30,9 +46,12 @@ export const CollectionUtilitiesModal = ({
                                              isOpen,
                                              onClose,
                                              collectionId,
+                                             collectionName,
                                              ...props
                                          }: CollectionUtilitiesModalProps) => {
     const [ids, setIds] = useState('');
+    const [exportFormat, setExportFormat] = useState<'json' | 'csv' | 'xlsx'>('json');
+    const [isExporting, setIsExporting] = useState(false);
     const getEvolutionChainIds = useGetEvolutionChainIds(collectionId);
 
     const searchIds = async () => {
@@ -42,6 +61,15 @@ export const CollectionUtilitiesModal = ({
 
     const copyToClipboard = () => {
         navigator?.clipboard?.writeText(ids);
+    };
+
+    const handleExport = async () => {
+        setIsExporting(true);
+        try {
+            await CollectionService.exportCollection(collectionId, collectionName, exportFormat);
+        } finally {
+            setIsExporting(false);
+        }
     };
 
     return (<Modal
@@ -64,6 +92,26 @@ export const CollectionUtilitiesModal = ({
                             }
                         </StyledFlexContainer>
                         <Input tag={'textarea'} rows={12} value={ids}/>
+                    </FlexContainer>
+                </Card>
+                <Card>
+                    <FlexContainer direction={'column'} align={'start'}>
+                        <Text size={'xs'} weight={'semiBold'}>Exportar colección</Text>
+                        <Divider/>
+                        <FlexContainer>
+                            <ExportSelect
+                                value={exportFormat}
+                                onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx')}
+                                disabled={isExporting}
+                            >
+                                <option value="json">JSON</option>
+                                <option value="csv">CSV</option>
+                                <option value="xlsx">Excel</option>
+                            </ExportSelect>
+                            <Button variant={'secondary'} onClick={handleExport} disabled={isExporting}>
+                                {isExporting ? 'Exportando...' : 'Exportar'}
+                            </Button>
+                        </FlexContainer>
                     </FlexContainer>
                 </Card>
             </ModalContainer>

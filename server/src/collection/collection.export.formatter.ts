@@ -33,45 +33,35 @@ const buildRowsByVariant = (data: any): {
     const normalRows: ExportRow[] = [];
     const shinyRows: ExportRow[] = [];
 
-    const makeRow = (pokemon: any, collectionEntry: any | null, pokeballKeys: string[]): ExportRow => {
-        const isShiny = collectionEntry?.variant === 'shiny';
-        return {
-            pokemonNumber: pokemon.number,
-            pokemonId: pokemon.id,
-            pokemonName: pokemon.name,
-            pokemonForm: collectionEntry?.form || '',
-            region: collectionEntry?.region || '',
-            variant: collectionEntry?.variant || '',
-            imageUrl: isShiny
-                ? (pokemon.image?.shiny || pokemon.image?.normal || '')
-                : (pokemon.image?.normal || ''),
-            gender: collectionEntry?.gender || '',
-            pokeballKey1: pokeballKeys[0] || '',
-            pokeballKey2: pokeballKeys[1] || '',
-            pokeballKey3: pokeballKeys[2] || '',
-            status: collectionEntry?.status || '',
-            alpha: collectionEntry?.alpha ?? '',
-            isFromGo: collectionEntry?.isFromGo ?? '',
-            isFemale: collectionEntry?.gender === 'female',
-            ...Object.fromEntries(variantTypes.map(vt => [vt, collectionEntry?.variants?.[vt] || ''])),
-        };
-    };
+    const makeRow = (pokemon: any, collectionEntry: any | null, pokeballKeys: string[], forShiny: boolean): ExportRow => ({
+        pokemonNumber: pokemon.number,
+        pokemonId: pokemon.id,
+        pokemonName: pokemon.name,
+        pokemonForm: collectionEntry?.form || '',
+        region: collectionEntry?.region || '',
+        variant: collectionEntry?.variant || '',
+        imageUrl: forShiny
+            ? (pokemon.image?.shiny || pokemon.image?.normal || '')
+            : (pokemon.image?.normal || ''),
+        gender: collectionEntry?.gender || '',
+        pokeballKey1: pokeballKeys[0] || '',
+        pokeballKey2: pokeballKeys[1] || '',
+        pokeballKey3: pokeballKeys[2] || '',
+        status: collectionEntry?.status || '',
+        alpha: collectionEntry?.alpha ?? '',
+        isFromGo: collectionEntry?.isFromGo ?? '',
+        isFemale: collectionEntry?.gender === 'female',
+        ...Object.fromEntries(variantTypes.map(vt => [vt, collectionEntry?.variants?.[vt] || ''])),
+    });
 
     for (const entry of data.pokemon) {
         const { pokemon, collectionEntries } = entry;
 
-        if (collectionEntries.length === 0) {
-            normalRows.push(makeRow(pokemon, null, []));
-        } else {
-            for (const { collectionEntry, pokeballKeys } of collectionEntries) {
-                const row = makeRow(pokemon, collectionEntry, pokeballKeys);
-                if (collectionEntry.variant === 'shiny') {
-                    shinyRows.push(row);
-                } else {
-                    normalRows.push(row);
-                }
-            }
-        }
+        const normalEntry = collectionEntries.find((e: any) => e.collectionEntry?.variant !== 'shiny');
+        const shinyEntry = collectionEntries.find((e: any) => e.collectionEntry?.variant === 'shiny');
+
+        normalRows.push(makeRow(pokemon, normalEntry?.collectionEntry ?? null, normalEntry?.pokeballKeys ?? [], false));
+        shinyRows.push(makeRow(pokemon, shinyEntry?.collectionEntry ?? null, shinyEntry?.pokeballKeys ?? [], true));
     }
 
     return { normalRows, shinyRows, variantTypes };
@@ -105,7 +95,9 @@ export const formatAsCsv = (data: any): string => {
         ...variantTypes,
     ];
 
-    const allRows = [...normalRows, ...shinyRows];
+    // For CSV: deduplicate — if a shiny row has no collection entry, skip it (already covered by normal row)
+    const shinyOnlyRows = shinyRows.filter(r => r.variant === 'shiny');
+    const allRows = [...normalRows, ...shinyOnlyRows];
 
     const lines = [
         headers.map(escapeCsvValue).join(','),
@@ -202,10 +194,8 @@ const addSheet = async (
     });
 };
 
-const sanitizeSheetName = (name: string, suffix: string): string => {
-    const clean = name.replace(/[\\/?*[\]:]/g, '');
-    return (clean.slice(0, 31 - suffix.length) + suffix) || suffix;
-};
+const sanitizeSheetName = (name: string): string =>
+    name.replace(/[\\/?*[\]:]/g, '').slice(0, 28) || 'Collection';
 
 export const formatAsXlsx = async (data: any): Promise<Buffer> => {
     const { normalRows, shinyRows, variantTypes } = buildRowsByVariant(data);
