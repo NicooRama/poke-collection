@@ -98,6 +98,8 @@ collectionController.exportCollection = async (req: LoggedRequest & UserRequest,
         return;
     }
 
+    console.log(data.pokemonPokeballs)
+
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="${safeName}.json"`);
     res.send(JSON.stringify(data, null, 2));

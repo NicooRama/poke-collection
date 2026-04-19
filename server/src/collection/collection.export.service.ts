@@ -4,6 +4,7 @@ import { PokemonPokeballsModel } from '../pokemon-pokeballs/pokemonPokeballs.mod
 import { PokemonService } from '../pokemon/pokemon.service';
 import { DynamaxPokemonModel } from '../go/dynamax/dynamaxPokemon.model';
 import { ShadowPokemonModel } from '../go/shadow/shadowPokemon.model';
+import {PokeballModel} from "../pokeball/pokeball.model";
 
 const getCollectionPokemon = async (collection: any) => {
     let pokemons = await PokemonService.all(collection.generation || 9);
@@ -42,30 +43,16 @@ export const buildCollectionExport = async (collectionId: string, userId: string
         collectedByPokemonId.get(id)!.push(entry);
     }
 
-    const collectedPokemonIds = [...new Set(pokesCollected.map(e => Number(e.id)))];
+    const pokemonIds = [...new Set(pokemons.map(p => Number(p.id)))];
     const pokemonPokeballsDocs = await PokemonPokeballsModel.find({
-        pokemonId: { $in: collectedPokemonIds },
+        pokemonId: { $in: pokemonIds },
     }).lean();
-
-    const findPokeballKeys = (id: any, variant: string, gender: any, form: any): string[] => {
-        const numId = Number(id);
-        const g = gender || null;
-        const f = form || null;
-
-        const doc =
-            pokemonPokeballsDocs.find(pb => Number(pb.pokemonId) === numId && pb.variant === variant && (pb.gender || null) === g && (pb.formName || null) === f) ||
-            pokemonPokeballsDocs.find(pb => Number(pb.pokemonId) === numId && pb.variant === variant && pb.gender == null && (pb.formName || null) === f) ||
-            pokemonPokeballsDocs.find(pb => Number(pb.pokemonId) === numId && pb.variant === variant && (pb.gender || null) === g && pb.formName == null) ||
-            pokemonPokeballsDocs.find(pb => Number(pb.pokemonId) === numId && pb.variant === variant && pb.gender == null && pb.formName == null);
-
-        return doc?.pokeballKeys || [];
-    };
+    const pokeballs = await PokeballModel.find({}).lean();
 
     const pokemonEntries = pokemons.map(pokemon => {
         const entries = collectedByPokemonId.get(pokemon.id) || [];
         const collectionEntries = entries.map(entry => ({
             collectionEntry: entry,
-            pokeballKeys: findPokeballKeys(entry.id, entry.variant, (entry as any).gender, (entry as any).form),
         }));
 
         return {
@@ -77,6 +64,8 @@ export const buildCollectionExport = async (collectionId: string, userId: string
     return {
         collection,
         pokemon: pokemonEntries,
+        pokeballs,
+        pokemonPokeballs: pokemonPokeballsDocs,
         exportedAt: new Date().toISOString(),
     };
 };

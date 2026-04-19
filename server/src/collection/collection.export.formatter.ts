@@ -1,5 +1,7 @@
 import ExcelJS from 'exceljs';
 import axios from 'axios';
+import {PokemonPokeballs} from "../pokemon-pokeballs/pokemonPokeballs.interface";
+import {Pokeball} from "../pokeball/pokeball.interface";
 
 const IMAGE_COL_INDEX = 4;
 const IMAGE_COL_WIDTH = 9;
@@ -31,12 +33,29 @@ interface ExportRow {
     [key: string]: any;
 }
 
+const findPokeballKeysForRow = (
+    docs: PokemonPokeballs[],
+    pokemonId: number,
+    pokemonName: string,
+    variant: 'normal' | 'shiny',
+    gender: string | null,
+    formName: string | null,
+): string[] => {
+  return docs.find(pokemonPokeball =>
+      pokemonPokeball.pokemonId === pokemonId && pokemonPokeball.variant === variant &&
+      pokemonPokeball.gender === (gender ?? 'male') && pokemonPokeball.formName === (formName ?? pokemonName)
+  )?.pokeballKeys ?? [];
+};
+
 const buildRowsByVariant = (data: any): {
     normalRows: ExportRow[];
     shinyRows: ExportRow[];
     variantTypes: string[];
+    pokeballs: Pokeball[];
 } => {
     const variantTypes: string[] = (data.collection.variants || []).map((v: any) => v.type);
+    const pokeballDocs: any[] = data.pokemonPokeballs || [];
+    const pokeballs: Pokeball[] = data.pokeballs || [];
     const normalRows: ExportRow[] = [];
     const shinyRows: ExportRow[] = [];
 
@@ -89,13 +108,16 @@ const buildRowsByVariant = (data: any): {
                 const normalImage = (isDefaultForm ? null : form.image?.normal) || pokemon.image?.normal || '';
                 const shinyImage  = (isDefaultForm ? null : form.image?.shiny)  || pokemon.image?.shiny  || pokemon.image?.normal || '';
 
-                normalRows.push(makeRow(pokemon, normalEntry?.collectionEntry ?? null, normalEntry?.pokeballKeys ?? [], normalImage, gender, formName));
-                shinyRows.push(makeRow(pokemon, shinyEntry?.collectionEntry ?? null, shinyEntry?.pokeballKeys ?? [], shinyImage, gender, formName));
+                const normalPokeballKeys = findPokeballKeysForRow(pokeballDocs, pokemon.id, pokemon.name, 'normal', gender, formName);
+                const shinyPokeballKeys  = findPokeballKeysForRow(pokeballDocs, pokemon.id, pokemon.name,'shiny',  gender, formName);
+
+                normalRows.push(makeRow(pokemon, normalEntry?.collectionEntry ?? null, normalPokeballKeys, normalImage, gender, formName));
+                shinyRows.push(makeRow(pokemon, shinyEntry?.collectionEntry ?? null, shinyPokeballKeys, shinyImage, gender, formName));
             }
         }
     }
 
-    return { normalRows, shinyRows, variantTypes };
+    return { normalRows, shinyRows, variantTypes, pokeballs };
 };
 
 const escapeCsvValue = (value: any): string => {
@@ -156,19 +178,19 @@ const fetchInBatches = async <T, R>(items: T[], fn: (item: T) => Promise<R>, bat
 };
 
 const buildColumns = (variantTypes: string[]) => [
-    { header: 'pokemonNumber',   key: 'pokemonNumber',  width: 15 },
-    { header: 'pokemonId',       key: 'pokemonId',      width: 12 },
-    { header: 'pokemonName',     key: 'pokemonName',    width: 20 },
-    { header: 'pokemonForm',     key: 'pokemonForm',    width: 15 },
-    { header: 'image',           key: 'image',          width: IMAGE_COL_WIDTH },
-    { header: 'gender',          key: 'gender',         width: 10 },
-    { header: 'pokeballKey (1)', key: 'pokeballKey1',   width: 15 },
-    { header: 'pokeballKey (2)', key: 'pokeballKey2',   width: 15 },
-    { header: 'pokeballKey (3)', key: 'pokeballKey3',   width: 15 },
-    { header: 'status',          key: 'status',         width: 12 },
-    { header: 'alpha',           key: 'alpha',          width: 8  },
-    { header: 'isFromGo',        key: 'isFromGo',       width: 10 },
-    ...variantTypes.map(vt => ({ header: vt, key: vt, width: 12 })),
+    { header: 'NUMBER',          key: 'pokemonNumber',  width: 12 },
+    { header: 'ID',              key: 'pokemonId',      width: 12 },
+    { header: 'NAME',            key: 'pokemonName',    width: 20 },
+    { header: 'FORM',            key: 'pokemonForm',    width: 15 },
+    { header: 'IMAGE',           key: 'image',          width: IMAGE_COL_WIDTH },
+    { header: 'GENDER',          key: 'gender',         width: 10 },
+    { header: 'POKEBALL KEY (1)', key: 'pokeballKey1',  width: 15 },
+    { header: 'POKEBALL KEY (2)', key: 'pokeballKey2',  width: 15 },
+    { header: 'POKEBALL KEY (3)', key: 'pokeballKey3',  width: 15 },
+    { header: 'ALPHA',           key: 'alpha',          width: 15  },
+    { header: 'IS FROM GO',      key: 'isFromGo',       width: 15 },
+    { header: 'STATUS',          key: 'status',         width: 15 },
+    ...variantTypes.map(vt => ({ header: vt.toUpperCase(), key: vt, width: 12 })),
 ];
 
 const applyFill = (cell: ExcelJS.Cell, argb: string) => {
@@ -193,6 +215,7 @@ const addSheet = async (
     sheetName: string,
     rows: ExportRow[],
     variantTypes: string[],
+    pokeballs: Pokeball[],
 ) => {
     const worksheet = workbook.addWorksheet(sheetName);
     worksheet.columns = buildColumns(variantTypes);
@@ -203,7 +226,12 @@ const addSheet = async (
     headerRow.height = 20;
     headerRow.alignment = { vertical: 'middle', horizontal: 'center' };
 
-    const imageBuffers = await fetchInBatches(rows, row => fetchImageBuffer(row.imageUrl));
+    const pokemonImageBuffers = await fetchInBatches(rows, row => fetchImageBuffer(row.imageUrl));
+    const pokeballImages = {};
+
+    for(let pokeball of pokeballs) {
+        pokeballImages[pokeball.key] = await fetchImageBuffer(pokeball.image);
+    }
 
     rows.forEach((row, idx) => {
         const excelRow = worksheet.addRow({
@@ -233,7 +261,7 @@ const addSheet = async (
             applyStatusStyle(excelRow.getCell(vt), row[vt]);
         }
 
-        const imageBuffer = imageBuffers[idx];
+        const imageBuffer = pokemonImageBuffers[idx];
         if (imageBuffer) {
             const imageId = workbook.addImage({ buffer: imageBuffer, extension: 'png' });
             const rowIdx = idx + 1; // header is at 0-based index 0, data starts at 1
@@ -250,12 +278,12 @@ const sanitizeSheetName = (name: string): string =>
     name.replace(/[\\/?*[\]:]/g, '').slice(0, 28) || 'Collection';
 
 export const formatAsXlsx = async (data: any): Promise<Buffer> => {
-    const { normalRows, shinyRows, variantTypes } = buildRowsByVariant(data);
+    const { normalRows, shinyRows, variantTypes, pokeballs } = buildRowsByVariant(data);
     const baseName = sanitizeSheetName(data.collection.name);
 
     const workbook = new ExcelJS.Workbook();
-    await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes);
-    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes);
+    await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs);
+    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
 
     return workbook.xlsx.writeBuffer() as Promise<Buffer>;
 };
