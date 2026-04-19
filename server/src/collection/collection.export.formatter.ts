@@ -5,19 +5,21 @@ import {Pokeball} from "../pokeball/pokeball.interface";
 import {logger} from "../core/logger";
 import {Result} from "@consus/node-core";
 
-const POKEMON_IMAGE_COL_INDEX = 4;
+const POKEMON_IMAGE_COL_INDEX = 0;
 const START_POKEMON_BALL_IMAGE_COL_INDEX = 6;
 const POKEMON_IMAGE_COL_WIDTH = 9;
 const POKEBALL_IMAGE_COL_WIDTH = 12;
 const IMAGE_ROW_HEIGHT = 50;
 
 const ROW_HEIGHT_PX = Math.floor(IMAGE_ROW_HEIGHT * 96 / 72);
-const COL_UNIT_PX = 7; // approx px per Excel column-width unit (Calibri 11)
 const POKEMON_IMAGE_SIZE_PX = Math.floor(ROW_HEIGHT_PX * 0.85);
 const POKEBALL_IMAGE_SIZE_PX = Math.floor(POKEMON_IMAGE_SIZE_PX * 0.5);
 
+// Excel Calibri 11 column width → px: charWidth * 7 + 5 (the +5 is per-column padding)
+const colWidthToPx = (colWidth: number) => colWidth * 7 + 5;
+
 const centerOffsetCols = (imageSizePx: number, colWidth: number) => {
-    const cellWidthPx = colWidth * COL_UNIT_PX;
+    const cellWidthPx = colWidthToPx(colWidth);
     return Math.max(0, (cellWidthPx - imageSizePx) / 2) / cellWidthPx;
 };
 const centerOffsetRows = (imageSizePx: number) =>
@@ -234,15 +236,15 @@ const fetchInBatches = async <T, R>(items: T[], fn: (item: T) => Promise<R>, bat
 };
 
 const buildColumns = (variantTypes: string[]) => [
+    { header: 'IMAGE',           key: 'image',          width: POKEMON_IMAGE_COL_WIDTH },
     { header: 'NUMBER',          key: 'pokemonNumber',  width: 12 },
     { header: 'ID',              key: 'pokemonId',      width: 12 },
     { header: 'NAME',            key: 'pokemonName',    width: 20 },
     { header: 'FORM',            key: 'pokemonForm',    width: 15 },
-    { header: 'IMAGE',           key: 'image',          width: POKEMON_IMAGE_COL_WIDTH },
     { header: 'GENDER',          key: 'gender',         width: 10 },
-    { header: 'POKEBALL 1', key: 'pokeballKey1',  width: POKEBALL_IMAGE_COL_WIDTH },
-    { header: 'POKEBALL 2', key: 'pokeballKey2',  width: POKEBALL_IMAGE_COL_WIDTH },
-    { header: 'POKEBALL 3', key: 'pokeballKey3',  width: POKEBALL_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 1',      key: 'pokeballKey1',   width: POKEBALL_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 2',      key: 'pokeballKey2',   width: POKEBALL_IMAGE_COL_WIDTH },
+    { header: 'POKEBALL 3',      key: 'pokeballKey3',   width: POKEBALL_IMAGE_COL_WIDTH },
     { header: 'ALPHA',           key: 'alpha',          width: 15  },
     { header: 'IS FROM GO',      key: 'isFromGo',       width: 15 },
     { header: 'STATUS',          key: 'status',         width: 15 },
@@ -265,6 +267,15 @@ const applyBoolStyle = (cell: ExcelJS.Cell, value: any) => {
     applyFill(cell, argb);
     cell.value = '';
 };
+
+const formatPokemonName = (name: string) => {
+    if(!name) return '-';
+    const result = (name.charAt(0).toUpperCase() + name.slice(1)).replaceAll('-', ' ');
+    if(result.trim()) {
+        return result
+    }
+    return '-'
+}
 
 const addSheet = async (
     workbook: ExcelJS.Workbook,
@@ -301,15 +312,15 @@ const addSheet = async (
 
     rows.forEach((row, idx) => {
         const excelRow = worksheet.addRow({
+            image:         '',
             pokemonNumber: row.pokemonNumber,
             pokemonId:     row.pokemonId,
-            pokemonName:   row.pokemonName,
-            pokemonForm:   row.pokemonForm,
-            image:         '',
-            gender:        row.gender,
-            pokeballKey1:  row.pokeballKey1,
-            pokeballKey2:  row.pokeballKey2,
-            pokeballKey3:  row.pokeballKey3,
+            pokemonName:   formatPokemonName(row.pokemonName),
+            pokemonForm:   formatPokemonName(row.pokemonForm),
+            gender:        row.gender.toUpperCase().charAt(0),
+            pokeballKey1:  formatPokemonName(row.pokeballKey1),
+            pokeballKey2:  formatPokemonName(row.pokeballKey2),
+            pokeballKey3:  formatPokemonName(row.pokeballKey3),
             status:        row.status,
             alpha:         row.alpha,
             isFromGo:      row.isFromGo,
@@ -377,7 +388,7 @@ export const formatAsXlsx = async (data: any): Promise<Buffer> => {
 
     const workbook = new ExcelJS.Workbook();
     await addSheet(workbook, `${baseName} - Normal`, normalRows, variantTypes, pokeballs);
-    // await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
+    await addSheet(workbook, `${baseName} - Shiny`, shinyRows, variantTypes, pokeballs);
 
     return workbook.xlsx.writeBuffer() as Promise<Buffer>;
 };
