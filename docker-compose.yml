@@ -10,8 +10,15 @@ services:
     container_name: poke-collection-app
     restart: unless-stopped
     ports:
-      - "9650:8080"
+      - "9630:8080"
     env_file:
       - .env.production
     environment:
       NODE_ENV: production
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: poke-collection-redis
+    restart: unless-stopped
