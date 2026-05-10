@@ -786,6 +786,13 @@ const buildEvolutionCondition = async (
     };
 };
 
+const allEvolutionChains = async (): Promise<{ evolutionChainId: number, pokemons: Pokemon[] }[]> => {
+    const allPokemon = await getAllPokemonDataWithForms();
+    const withChain = allPokemon.filter(p => !!p.evolutionChainId);
+    const groups = groupByField(withChain, 'evolutionChainId');
+    return groups.map(g => ({ evolutionChainId: g._id, pokemons: g.pokemons }));
+};
+
 const getEvolutionCondition = async (id: string): Promise<EvolutionCondition | undefined> => {
     const allPokemon = await getAllPokemonDataWithForms();
     const pokemon = allPokemon.find(p => String(p.id) === id);
@@ -828,6 +835,7 @@ export const PokemonService = {
     groupByEvolutionChain,
     countGroupByEvolutionChain,
     getEvolutionChainIds,
+    allEvolutionChains,
     getPokemons,
     getEvolutionCondition,
     getEvolutionConditions,

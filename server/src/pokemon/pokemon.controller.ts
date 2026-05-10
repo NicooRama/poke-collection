@@ -105,6 +105,20 @@ export const getPokemons = async (req: LoggedRequest & MongoRequest & UserReques
     loggingPoke.all.finish(req);
 }
 
+const getAllEvolutionChains = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingChain.all.start(req);
+    let chains;
+    try {
+        chains = await PokemonService.allEvolutionChains();
+    } catch (e) {
+        loggingChain.all.error(req, e);
+        return next(e);
+    }
+    res.setHeader('X-Total-Count', chains.length);
+    res.json(chains);
+    loggingChain.all.finish(req);
+};
+
 const getEvolutionConditions = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingPoke.all.start(req);
     const {id} = req.params;
@@ -127,6 +141,7 @@ const getRegions = async (req: LoggedRequest & MongoRequest & UserRequest, res: 
 export const pokemonController = {
     groupByEvolutionChain,
     getEvolutionChainIds,
+    getAllEvolutionChains,
     allByPokedex,
     getPokemons,
     getEvolutionConditions,

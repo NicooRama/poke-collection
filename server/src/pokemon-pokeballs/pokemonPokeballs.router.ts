@@ -16,11 +16,12 @@ const pokemonPokeballsController = ApiController(PokemonPokeballsModel, {
     notFound: pokemonPokeballsMessages.NOT_FOUND,
 }, apiLogging(logger, 'PokemonPokeballs'));
 
-pokemonPokeballsRouter.use(validateToken);
+
 
 pokemonPokeballsRouter.get('', [parseQueryParams, addUserIdToQuery], pokemonPokeballsController.all);
 pokemonPokeballsRouter.get('/:id', [parseQueryParams, addUserIdToQuery], pokemonPokeballsController.find);
 
+pokemonPokeballsRouter.use(validateToken);
 pokemonPokeballsRouter.use(validateAdmin);
 
 pokemonPokeballsRouter.post('', [validateBody(pokemonPokeballsValidationSchema), addUserToBody], pokemonPokeballsController.create);

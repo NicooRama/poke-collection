@@ -17,11 +17,11 @@ const pokemonFormController = ApiController(PokemonFormModel, {
     notFound: pokemonFormMessages.NOT_FOUND,
 }, apiLogging(logger, 'PokemonForm'));
 
-pokemonFormRouter.use(validateToken);
 
 pokemonFormRouter.get('', [parseQueryParams, addUserIdToQuery], pokemonFormController.all);
 pokemonFormRouter.get('/:id', [parseQueryParams, addUserIdToQuery], pokemonFormController.find);
 
+pokemonFormRouter.use(validateToken);
 pokemonFormRouter.use(validateAdmin);
 
 pokemonFormRouter.post('/sync', async (req, res, next) => {
