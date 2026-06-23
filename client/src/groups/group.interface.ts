@@ -5,6 +5,13 @@ export type Status = 'owned' | 'shipped' | 'pending' | 'perfect';
 export const statusList = ['owned', 'shipped', 'pending', 'perfect'];
 export const typeList = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
 
+export interface Variant {
+    name: string;
+    images: string[];
+    code?: string;
+    status: Status;
+}
+
 export interface PokemonFigure {
     name: string;
     id: number;
@@ -16,6 +23,7 @@ export interface PokemonFigure {
     withBox: boolean;
     status: 'owned' | 'shipped' | 'pending' | 'perfect'
     providers: Provider[];
+    variants: Variant[];
 }
 
 export interface Summary {

@@ -28,7 +28,8 @@ const PokemonSchema: Schema = new Schema(
         isBootLeg: Boolean,
         isVintage: Boolean,
         withBox: Boolean,
-        providers: [ProviderSchema]
+        providers: [ProviderSchema],
+        variants: [{name: String, images: [String], code: String, status: String}]
     }
 )
 

@@ -21,6 +21,13 @@ export const createOption = () => ({
         favorite: false
     }
 )
+
+export const createVariant = () => ({
+    name: '',
+    images: [''],
+    code: '',
+    status: 'pending'
+});
 export const statusToDisplay = (status: Status) => {
     if (status === 'owned') return 'Conseguido';
     if (status === 'shipped') return 'En camino';

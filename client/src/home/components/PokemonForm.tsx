@@ -5,6 +5,7 @@ import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
 import styled from 'styled-components';
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
+import {PokemonVariantsForm} from "./PokemonVariantsForm";
 import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
@@ -91,6 +92,7 @@ export const PokemonForm = ({
                             <StyledFormCheckbox name={'withBox'} label={'Con caja'}/>
                             <StyledFormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
                         </VariantsCheckboxes>
+                        <PokemonVariantsForm/>
                         <PokemonProvidersForm providers={providers}/>
                     </FormContainer>
                     <StyledLoaderWrapper loading={isSubmitting}>

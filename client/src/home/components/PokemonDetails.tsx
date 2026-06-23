@@ -4,6 +4,7 @@ import {Provider} from "../../providers/provider.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {ProvidersButton} from "./ProvidersButton";
+import {PokemonVariantsDetails} from "./PokemonVariantsDetails";
 import {PokemonFigure} from "../../groups/group.interface";
 
 const Container = styled.div`
@@ -45,6 +46,11 @@ export const PokemonDetails = ({pokemon, providers}: Props) => {
             <Text size={'sm'}>Estado</Text>
             <StatusText status={pokemon.status}/>
         </Row>
+        {
+            pokemon.variants && pokemon.variants.length > 0 && <Row>
+                <PokemonVariantsDetails variants={pokemon.variants}/>
+            </Row>
+        }
         {
             pokemon.providers.length > 0 && <Row>
                 <PokemonProvidersDetails providers={pokemon.providers} />

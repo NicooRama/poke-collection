@@ -16,6 +16,13 @@ export const pokemonValidationSchema = Joi.object({
     status: Joi.string().valid(...Object.values(Status)),
     generation: generationValidationSchema,
     providers: Joi.array(),
+    variants: Joi.array().items(Joi.object({
+        name: Joi.string().allow(''),
+        images: Joi.array().items(Joi.string().allow('')),
+        code: Joi.string().allow('', null),
+        status: Joi.string().valid(...Object.values(Status)),
+        _id: Joi.string(),
+    })),
     ...metadataSchema,
     ...timemstampSchema,
 });

@@ -7,7 +7,7 @@ import {Types} from "mongoose";
 import {Status} from "./group.interface";
 
 const pokemonToUpdateQuery = (pokemon: any): any => {
-    const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers'];
+    const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers', 'variants'];
     const prefixedObj = {};
     for (const key in pokemon) {
         if (fields.includes(key)) {

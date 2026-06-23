@@ -6,6 +6,13 @@ export enum Status {
     pending = 'pending',
     perfect = 'perfect',
 }
+export interface Variant {
+    name: string;
+    images: string[];
+    code?: string;
+    status: Status;
+}
+
 export interface Group {
     order: number,
     userId: string,
@@ -18,6 +25,7 @@ export interface Group {
         withBox: boolean;
         status: Status
         providers: Provider[];
+        variants: Variant[];
     }[];
     providers: Provider[]
 }
