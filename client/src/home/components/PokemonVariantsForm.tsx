@@ -73,9 +73,16 @@ const StyledPlusButton = styled(PlusButton)`
   }
 `
 
+const SectionLabel = styled(Text)`
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: ${({theme}: any) => theme.spacing.xs}px;
+  display: block;
+`
+
 export const PokemonVariantsForm = () => {
     return (<div>
-        <Text size={'sm'} className={'title'} style={{marginBottom: 4}}>Variantes</Text>
+        <SectionLabel size={'xxs'} color={'fade'}>Variantes</SectionLabel>
         <FieldArray name={'variants'}>
             {
                 ({form, push: pushVariant, remove: removeVariant}: any) => (

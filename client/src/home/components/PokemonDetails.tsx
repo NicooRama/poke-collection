@@ -3,24 +3,27 @@ import styled from "styled-components";
 import {Provider} from "../../providers/provider.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
-import {ProvidersButton} from "./ProvidersButton";
 import {PokemonVariantsDetails} from "./PokemonVariantsDetails";
+import {ProvidersButton} from "./ProvidersButton";
 import {PokemonFigure} from "../../groups/group.interface";
 
 const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.md}px;
   height: fit-content;
 `
 
-const Row = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 8px;
-  align-items: center;
+const Section = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.xs}px;
 `
 
+const SectionLabel = styled(Text)`
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+`
 
 interface Props {
     pokemon: PokemonFigure;
@@ -28,38 +31,24 @@ interface Props {
 }
 
 export const PokemonDetails = ({pokemon, providers}: Props) => {
-    const goToProviderSite = (provider: Provider) => {
-        const handle = window.open(provider.searchPage?.replace('$name$', pokemon.name), '_blank');
-        handle?.blur();
-        window.focus();
-    }
-
-    //FIXME: no funciona
-    // const goToAllProviderSites = () => {
-    //     providers.forEach((provider) => {
-    //         goToProviderSite(provider)
-    //     })
-    // }
-
     return (<Container>
-        <Row>
-            <Text size={'sm'}>Estado</Text>
+        <Section>
+            <SectionLabel size={'xxs'} color={'fade'}>Estado</SectionLabel>
             <StatusText status={pokemon.status}/>
-        </Row>
+        </Section>
         {
-            pokemon.variants && pokemon.variants.length > 0 && <Row>
-                <PokemonVariantsDetails variants={pokemon.variants}/>
-            </Row>
+            pokemon.variants && pokemon.variants.length > 0 &&
+            <PokemonVariantsDetails variants={pokemon.variants}/>
         }
         {
-            pokemon.providers.length > 0 && <Row>
-                <PokemonProvidersDetails providers={pokemon.providers} />
-            </Row>
+            pokemon.providers.length > 0 &&
+            <Section>
+                <PokemonProvidersDetails providers={pokemon.providers}/>
+            </Section>
         }
-        <Row>
-            <Text size={'sm'}>Buscar en</Text>
-            <ProvidersButton providers={providers} pokemon={pokemon} />
-        </Row>
+        <Section>
+            <SectionLabel size={'xxs'} color={'fade'}>Buscar en</SectionLabel>
+            <ProvidersButton providers={providers} pokemon={pokemon}/>
+        </Section>
     </Container>)
 };
-

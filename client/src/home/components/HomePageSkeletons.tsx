@@ -1,83 +1,12 @@
+import {GroupGrid} from './homePaye.layout';
+import {GroupCardSkeleton} from './GroupCardSkeleton';
 
-import {Pokemons} from './homePaye.layout';
-import {FirstGroupSquare, LastGroupSquare, MiddleGroupSquare} from '../../groups/components/GroupSkeletons';
+const TILE_PATTERN = [3, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2, 1, 3, 2, 1, 2, 3, 1];
 
 export const HomePageSkeletons = () => {
-    return (<>
-        <Pokemons>
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <MiddleGroupSquare/>
-            <MiddleGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-
-            <FirstGroupSquare/>
-            <LastGroupSquare/>
-        </Pokemons>
-    </>)
+    return (<GroupGrid>
+        {TILE_PATTERN.map((tiles, index) => (
+            <GroupCardSkeleton key={index} tiles={tiles}/>
+        ))}
+    </GroupGrid>)
 };

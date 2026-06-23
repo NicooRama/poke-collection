@@ -1,4 +1,4 @@
-import {Button, LoaderWrapper, mobileMediaQuery} from "@consus/react-ui"
+import {Button, Divider, LoaderWrapper, mobileMediaQuery, Text} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
@@ -9,30 +9,44 @@ import {PokemonVariantsForm} from "./PokemonVariantsForm";
 import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
-
-
 const FormContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.md}px;
 `
 
-const StyledLoaderWrapper = styled(LoaderWrapper as any)`
-  text-align: right;
+const Section = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.xs}px;
+`
+
+const SectionLabel = styled(Text)`
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 `
 
 const VariantsCheckboxes = styled.div`
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
   grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-  
+
   ${mobileMediaQuery} {
     grid-template-columns: 1fr 1fr;
   }
 `
 
 const StyledFormCheckbox = styled(FormCheckbox)`
-    flex-grow: 1;
+  flex-grow: 1;
+`
+
+const SaveBar = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  position: sticky;
+  bottom: 0;
+  padding-top: ${({theme}: any) => theme.spacing.xs}px;
+  background-color: ${({theme}: any) => theme.colors.body};
 `
 
 interface PokemonFormProps {
@@ -79,25 +93,32 @@ export const PokemonForm = ({
           }) => (
             <Form>
                 <FormContainer>
-                    <FormContainer>
+                    <Section>
+                        <SectionLabel size={'xxs'} color={'fade'}>Estado</SectionLabel>
                         <FormRadioGroup
-                            label={'Estado'}
                             name={'status'}
                             options={['pending', 'shipped', 'owned']}
                             render={statusToDisplay}
                         />
+                    </Section>
+                    <Section>
+                        <SectionLabel size={'xxs'} color={'fade'}>Tipos</SectionLabel>
                         <VariantsCheckboxes>
                             <StyledFormCheckbox name={'isOriginal'} label={'Es original'}/>
                             <StyledFormCheckbox name={'isVintage'} label={'Es vintage'}/>
                             <StyledFormCheckbox name={'withBox'} label={'Con caja'}/>
                             <StyledFormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
                         </VariantsCheckboxes>
-                        <PokemonVariantsForm/>
-                        <PokemonProvidersForm providers={providers}/>
-                    </FormContainer>
-                    <StyledLoaderWrapper loading={isSubmitting}>
-                        <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
-                    </StyledLoaderWrapper>
+                    </Section>
+                    <Divider/>
+                    <PokemonVariantsForm/>
+                    <Divider/>
+                    <PokemonProvidersForm providers={providers}/>
+                    <SaveBar>
+                        <LoaderWrapper loading={isSubmitting}>
+                            <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
+                        </LoaderWrapper>
+                    </SaveBar>
                 </FormContainer>
             </Form>
         )}

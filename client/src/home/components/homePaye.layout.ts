@@ -52,3 +52,26 @@ export const Pokemons = styled.div<{type?: 'compact' | 'large'}>`
   `}
 `
 
+export const PageContent = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.lg}px;
+  padding-bottom: ${({theme}: any) => theme.spacing.x1}px;
+`
+
+export const Toolbar = styled.div`
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: ${({theme}: any) => theme.spacing.sm}px 0;
+  background-color: ${({theme}: any) => theme.colors.body};
+  border-bottom: 1px solid ${({theme}: any) => theme.colors.border};
+`
+
+export const GroupGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: ${({theme}: any) => theme.spacing.md}px;
+  align-items: start;
+`
+

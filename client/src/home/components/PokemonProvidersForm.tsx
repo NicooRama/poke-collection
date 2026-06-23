@@ -125,7 +125,7 @@ export const PokemonProvidersForm = ({
                                          providers
                                      }: Props) => {
     return (<div>
-        <Text size={'sm'} className={'title'} style={{marginBottom: 4}}>Proveedores</Text>
+        <Text size={'xxs'} className={'title'} color={'fade'} style={{marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block'}}>Proveedores</Text>
         <FieldArray name={'providers'}>
             {
                 ({form, push: pushProvider, remove: removeProvider}: any) => (

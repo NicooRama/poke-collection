@@ -8,16 +8,22 @@ import {statusNormalColorMap} from "../pokemon.utils";
 const Container = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
+  gap: ${({theme}: any) => theme.spacing.xs}px;
+`
+
+const SectionLabel = styled(Text)`
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 `
 
 const VariantRow = styled.div`
   display: flex;
   flex-direction: column;
   gap: ${({theme}: any) => theme.spacing.xs}px;
-  padding: 8px;
+  padding: ${({theme}: any) => theme.spacing.sm}px;
   border: 1px solid ${({theme}: any) => theme.colors.border};
-  border-radius: 4px;
+  border-radius: ${({theme}: any) => theme.borderRadius}px;
+  background-color: ${({theme}: any) => theme.colors.card.background};
 `
 
 const VariantHeader = styled.div`
@@ -34,11 +40,11 @@ const Images = styled.div`
 `
 
 const VariantImage = styled.img<{ status: string }>`
-  width: 64px;
-  height: 64px;
+  width: 76px;
+  height: 76px;
   object-fit: cover;
-  border-radius: 4px;
-  border: 2px solid ${({theme, status}: any) => getIn(theme.colors, statusNormalColorMap.get(status) || 'gray.darkest')};
+  border-radius: 6px;
+  border: 1px solid ${({theme, status}: any) => getIn(theme.colors, statusNormalColorMap.get(status) || 'border')};
 `
 
 interface Props {
@@ -51,7 +57,7 @@ export const PokemonVariantsDetails = ({variants}: Props) => {
     if (visibleVariants.length === 0) return null;
 
     return (<Container>
-        <Text size={'sm'}>Variantes</Text>
+        <SectionLabel size={'xxs'} color={'fade'}>Variantes</SectionLabel>
         {
             visibleVariants.map((variant, index) => (
                 <VariantRow key={index}>

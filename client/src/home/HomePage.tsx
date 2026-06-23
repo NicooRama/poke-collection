@@ -1,32 +1,18 @@
-import {Card, Container, SkeletonLoader, SkeletonSquare, useToggle, Text} from "@consus/react-ui";
-import styled from "styled-components";
+import {Container, SkeletonLoader, useToggle} from "@consus/react-ui";
 import {useEffect, useState} from "react";
-import {PokemonFigureCard} from "./components/PokemonFigureCard";
-import {TotalChart} from "./components/TotalChart";
 import './modal.styles.css';
 import {PokemonFigureModal} from "./components/PokemonFigureModal";
 import {GroupModal} from "./components/GroupModal";
-import {DonationButton} from "../shared/components/donation-button/DonationButton";
-import {Content, LeftColumn, Pokemons} from "./components/homePaye.layout";
+import {GroupCard} from "./components/GroupCard";
+import {SummaryHeader} from "./components/SummaryHeader";
+import {GroupCardSkeleton} from "./components/GroupCardSkeleton";
 import {HomePageSkeletons} from "./components/HomePageSkeletons";
 import {FiltersPanel} from "./components/FiltersPanel";
+import {GroupGrid, PageContent, Toolbar} from "./components/homePaye.layout";
 import {useProviders} from "../providers/provider.hooks";
 import {useInfiniteGroups, useSummary, useUpdateGroup, useUpdatePokemon} from "../groups/group.hooks";
-import {Group, PokemonFigure} from "../groups/group.interface";
+import {Group, PokemonFigure, Status} from "../groups/group.interface";
 import {useInView} from "react-intersection-observer";
-import {GroupSkeletons} from "../groups/components/GroupSkeletons";
-
-
-
-const TotalChartCard = styled(Card)`
-  width: fill-available;
-  box-shadow: none;
-`
-
-const SummaryTypesCard = styled(TotalChartCard)`
-    display: grid;
-  gap: ${({theme}: any) => theme.spacing.xxs}px;
-`
 
 export const HomePage = () => {
     const [
@@ -44,29 +30,43 @@ export const HomePage = () => {
     const [updatePokemon] = useUpdatePokemon();
 
     const [pokemon, setPokemon] = useState<PokemonFigure | undefined>(undefined);
-    const [group, setGroup] = useState<any>(undefined);
+    const [group, setGroup] = useState<Group | undefined>(undefined);
 
     const [isPokemonModalOpen, {turnOn: turnPokemonModalOn, turnOff: turnPokemonModalOff}]: any = useToggle(false);
     const [isGroupModalOpen, {turnOn: turnGroupModalOn, turnOff: turnGroupModalOff}]: any = useToggle(false);
-    const [isFormView, setIsFormView] = useState(true);
+    const [isFormView, setIsFormView] = useState(false);
 
-    const handleChangeFormView = () => {
-        setIsFormView(!isFormView)
-    }
+    const handleChangeFormView = () => setIsFormView(!isFormView);
 
-    const handlePokemonClick = (pokemon: PokemonFigure) => {
-        setPokemon(pokemon);
+    const handleFigureOpen = (figure: PokemonFigure, selectedGroup: Group) => {
+        setGroup(selectedGroup);
+        setPokemon(figure);
+        setIsFormView(false);
         turnPokemonModalOn();
     }
 
-    const saveAsOwned = async (values: PokemonFigure, group: any) => {
-        const pokemon = {...values, _id: undefined, position: undefined};
-        pokemon.status = 'owned';
-        await handleSavePokemon(pokemon as any, group);
+    const handleGroupOpen = (selectedGroup: Group) => {
+        setGroup(selectedGroup);
+        setIsFormView(false);
+        turnGroupModalOn();
+    }
+
+    const changeStatus = async (figure: PokemonFigure, status: Status, selectedGroup: Group) => {
+        if (figure.status === status) return;
+        setPokemon((prev) => prev && prev.name === figure.name ? {...prev, status} : prev);
+        await updatePokemon({
+            groupId: selectedGroup._id,
+            pokemon: {...figure, status},
+            prevPokemonState: figure,
+        });
     }
 
     const handleSavePokemon = async (values: PokemonFigure, selectedGroup = group) => {
-        await updatePokemon({groupId: selectedGroup._id, pokemon: values, prevPokemonState: selectedGroup.pokemons.find((pokemon: PokemonFigure) => pokemon.name === values.name )});
+        await updatePokemon({
+            groupId: selectedGroup?._id,
+            pokemon: values,
+            prevPokemonState: selectedGroup?.pokemons.find((p: PokemonFigure) => p.name === values.name),
+        });
         turnPokemonModalOff();
     }
 
@@ -81,68 +81,54 @@ export const HomePage = () => {
         }
     }, [inView]);
 
-
     return (<Container>
-        <LeftColumn>
-            {
-                loadingSummary ? <SkeletonSquare width={'244px'} height={'134px'}/> : <TotalChartCard>
-                    <TotalChart summary={summary}/>
-                </TotalChartCard>
-            }
-            {
-                loadingSummary ? <SkeletonSquare width={'244px'} height={'114px'}/> : <SummaryTypesCard>
-                    <Text size={'xs'}>Originales: {summary.isOriginal}</Text>
-                    <Text size={'xs'}>Bootlegs: {summary.isBootLeg}</Text>
-                    <Text size={'xs'}>Vintage: {summary.isVintage}</Text>
-                    <Text size={'xs'}>Con caja: {summary.withBox}</Text>
-                </SummaryTypesCard>
-            }
-            <DonationButton/>
-        </LeftColumn>
-        <Content>
-                <>
-                    <PokemonFigureModal pokemon={pokemon}
-                                        providers={providers}
-                                        isOpen={isPokemonModalOpen}
-                                        onClose={turnPokemonModalOff}
-                                        onFormSubmit={handleSavePokemon}
-                                        isFormView={isFormView}
-                                        onChangeFormView={handleChangeFormView}
-                    />
-                    <GroupModal group={group}
-                                isFormView={isFormView}
-                                isOpen={isGroupModalOpen}
-                                onChangeFormView={handleChangeFormView}
-                                onFormSubmit={handleSaveGroup}
-                                onClose={turnGroupModalOff}
+        <PageContent>
+            <SummaryHeader summary={summary} loading={loadingSummary}/>
+
+            <Toolbar>
+                <FiltersPanel/>
+            </Toolbar>
+
+            <PokemonFigureModal pokemon={pokemon}
                                 providers={providers}
-                    />
-                    <FiltersPanel/>
-                    <SkeletonLoader loading={loading} skeleton={<HomePageSkeletons />}>
-                        <Pokemons>
-                            {groups.map((group: Group) => (
-                                group.pokemons.map((pokemon: any) => (
-                                    <PokemonFigureCard pokemon={pokemon}
-                                                       group={group}
-                                                       onMiddleClick={() => {
-                                                     setGroup(group);
-                                                     turnGroupModalOn();
-                                                 }}
-                                                       onClick={(pokemon) => {
-                                                     setGroup(group);
-                                                     handlePokemonClick(pokemon);
-                                                 }}
-                                                       onRightClick={async (pokemon) => {
-                                                     await saveAsOwned(pokemon, group);
-                                                 }}
-                                    />
-                                ))
-                            ))}
-                            {fetching && <GroupSkeletons /> }
-                        </Pokemons>
-                    </SkeletonLoader>
-                    <div ref={loadMoreRef} />
-                </>
-        </Content>
+                                isOpen={isPokemonModalOpen}
+                                onClose={turnPokemonModalOff}
+                                onFormSubmit={handleSavePokemon}
+                                onStatusChange={(figure, status) => group && changeStatus(figure, status, group)}
+                                isFormView={isFormView}
+                                onChangeFormView={handleChangeFormView}/>
+
+            <GroupModal group={group}
+                        isFormView={isFormView}
+                        isOpen={isGroupModalOpen}
+                        onChangeFormView={handleChangeFormView}
+                        onFormSubmit={handleSaveGroup}
+                        onClose={turnGroupModalOff}
+                        providers={providers}/>
+
+            <SkeletonLoader loading={loading} skeleton={<HomePageSkeletons/>}>
+                <GroupGrid>
+                    {
+                        groups.map((currentGroup: Group) => (
+                            <GroupCard key={currentGroup._id}
+                                       group={currentGroup}
+                                       onFigureOpen={handleFigureOpen}
+                                       onGroupOpen={handleGroupOpen}
+                                       onStatusChange={changeStatus}
+                                       onFigureRightClick={(figure, selectedGroup) => changeStatus(figure, 'owned', selectedGroup)}/>
+                        ))
+                    }
+                    {
+                        fetching && <>
+                            <GroupCardSkeleton/>
+                            <GroupCardSkeleton/>
+                            <GroupCardSkeleton/>
+                        </>
+                    }
+                </GroupGrid>
+            </SkeletonLoader>
+
+            <div ref={loadMoreRef}/>
+        </PageContent>
     </Container>)
 };
