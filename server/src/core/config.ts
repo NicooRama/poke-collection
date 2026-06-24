@@ -8,6 +8,10 @@ export const config = {
     apiKey: process.env.API_KEY,
     jwtSecret: process.env.JWT_SECRET,
     chromePath: process.env.CHROME_PATH,
+    storageApi: {
+        url: process.env.STORAGE_API_URL,
+        apiKey: process.env.STORAGE_API_KEY,
+    },
     redis: {
         host: process.env.REDIS_HOST || 'localhost',
         port: Number(process.env.REDIS_PORT) || 6379,

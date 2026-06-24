@@ -19,7 +19,7 @@ export const useSummary = (): [Summary, boolean] => {
 export const useGroupParams = () => {
     let {name, status, original, vintage, box, bootleg, page} = useQueryParams();
     const filters: any = deleteUndefinedProps({
-        'pokemons.name': name || undefined,
+        'pokemons.name': name ? `contains:${name}` : undefined,
         'pokemons.status': status || undefined,
         'pokemons.isOriginal': original || undefined,
         'pokemons.isVintage': vintage || undefined,

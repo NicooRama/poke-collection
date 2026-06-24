@@ -61,7 +61,7 @@ const Variants = styled.div`
 const VariantMini = styled.img<{ status: string }>`
   width: 45px;
   height: 45px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 4px;
   border: 1px solid ${({theme, status}: any) => getIn(theme.colors, statusNormalColorMap.get(status) || 'gray.darkest')};
   background-color: ${({theme}: any) => getIn(theme.colors, 'gray.white')};

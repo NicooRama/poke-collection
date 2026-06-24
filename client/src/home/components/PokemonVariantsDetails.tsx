@@ -1,9 +1,10 @@
 import {Text} from "@consus/react-ui";
 import styled from "styled-components";
 import {getIn} from "formik";
-import {Variant} from "../../groups/group.interface";
+import {Status, Variant} from "../../groups/group.interface";
 import {StatusText} from "./StatusText";
 import {statusNormalColorMap} from "../pokemon.utils";
+import {StatusTagList} from "../../core/components/StatusFilter/StatusTagList";
 
 const Container = styled.div`
   display: flex;
@@ -42,16 +43,17 @@ const Images = styled.div`
 const VariantImage = styled.img<{ status: string }>`
   width: 76px;
   height: 76px;
-  object-fit: cover;
+  object-fit: contain;
   border-radius: 6px;
   border: 1px solid ${({theme, status}: any) => getIn(theme.colors, statusNormalColorMap.get(status) || 'border')};
 `
 
 interface Props {
     variants: Variant[];
+    onStatusChange?: (variant: Variant, status: Status) => void;
 }
 
-export const PokemonVariantsDetails = ({variants}: Props) => {
+export const PokemonVariantsDetails = ({variants, onStatusChange}: Props) => {
     const visibleVariants = (variants || []).filter((variant) => variant.images && variant.images.some((image) => !!image));
 
     if (visibleVariants.length === 0) return null;
@@ -65,8 +67,14 @@ export const PokemonVariantsDetails = ({variants}: Props) => {
                         <Text size={'sm'} weight={'semiBold'}>
                             {variant.name}{variant.code ? ` (${variant.code})` : ''}
                         </Text>
-                        <StatusText status={variant.status}/>
+                        {!onStatusChange && <StatusText status={variant.status}/>}
                     </VariantHeader>
+                    {
+                        onStatusChange &&
+                        <StatusTagList selected={variant.status}
+                                       size={'xs'}
+                                       onChange={(status: Status) => onStatusChange(variant, status)}/>
+                    }
                     <Images>
                         {
                             variant.images

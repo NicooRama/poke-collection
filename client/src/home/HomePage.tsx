@@ -11,7 +11,7 @@ import {FiltersPanel} from "./components/FiltersPanel";
 import {GroupGrid, PageContent, Toolbar} from "./components/homePaye.layout";
 import {useProviders} from "../providers/provider.hooks";
 import {useInfiniteGroups, useSummary, useUpdateGroup, useUpdatePokemon} from "../groups/group.hooks";
-import {Group, PokemonFigure, Status} from "../groups/group.interface";
+import {Group, PokemonFigure, Status, Variant} from "../groups/group.interface";
 import {useInView} from "react-intersection-observer";
 
 export const HomePage = () => {
@@ -61,6 +61,20 @@ export const HomePage = () => {
         });
     }
 
+    const changeVariantStatus = async (figure: PokemonFigure, variant: Variant, status: Status, selectedGroup: Group) => {
+        if (variant.status === status) return;
+        const updatedFigure = {
+            ...figure,
+            variants: (figure.variants || []).map((current) => current === variant ? {...current, status} : current),
+        };
+        setPokemon((prev) => prev && prev.name === figure.name ? updatedFigure : prev);
+        await updatePokemon({
+            groupId: selectedGroup._id,
+            pokemon: updatedFigure,
+            prevPokemonState: figure,
+        });
+    }
+
     const handleSavePokemon = async (values: PokemonFigure, selectedGroup = group) => {
         await updatePokemon({
             groupId: selectedGroup?._id,
@@ -95,6 +109,7 @@ export const HomePage = () => {
                                 onClose={turnPokemonModalOff}
                                 onFormSubmit={handleSavePokemon}
                                 onStatusChange={(figure, status) => group && changeStatus(figure, status, group)}
+                                onVariantStatusChange={(figure, variant, status) => group && changeVariantStatus(figure, variant, status, group)}
                                 isFormView={isFormView}
                                 onChangeFormView={handleChangeFormView}/>
 

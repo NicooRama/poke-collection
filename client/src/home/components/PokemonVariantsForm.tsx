@@ -1,9 +1,9 @@
-import {FormInput, FormRadioGroup} from "@consus/react-forms";
+import {FormInput, FormInputImage, FormRadioGroup} from "@consus/react-forms";
 import {Divider, IconButton, mobileMediaQuery, PlusButton, Text} from "@consus/react-ui";
 import styled from "styled-components";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
-import {createVariant, statusToDisplay} from "../pokemon.utils";
+import {createVariant, createVariantImage, statusToDisplay} from "../pokemon.utils";
 import {Variant} from "../../groups/group.interface";
 
 const ControlLabelContainer = styled.div`
@@ -67,6 +67,12 @@ const ImagesContainer = styled.div`
   flex-direction: column;
 `
 
+const ImageItem = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${({theme}: any) => theme.spacing.xxs}px;
+`
+
 const StyledPlusButton = styled(PlusButton)`
   &.with-children {
     width: fit-content
@@ -110,17 +116,24 @@ export const PokemonVariantsForm = () => {
                                                     <Text size={'sm'}>Imágenes</Text>
                                                     <Divider/>
                                                     {
-                                                        form.values.variants[variantIndex].images && form.values.variants[variantIndex].images.map((_: string, imageIndex: number) => (
-                                                            <FormInput key={imageIndex}
-                                                                       label={<ControlLabel
-                                                                           label={`Imagen ${imageIndex + 1} (URL)`}
-                                                                           onRemove={() => removeImage(imageIndex)}/>}
-                                                                       name={`variants.${variantIndex}.images.${imageIndex}`}/>
+                                                        form.values.variants[variantIndex].images && form.values.variants[variantIndex].images.map((_: any, imageIndex: number) => (
+                                                            <ImageItem key={imageIndex}>
+                                                                <ControlLabel label={`Imagen ${imageIndex + 1}`}
+                                                                              onRemove={() => removeImage(imageIndex)}/>
+                                                                <FormInputImage input={{
+                                                                    name: `variants.${variantIndex}.images.${imageIndex}.url`,
+                                                                    label: 'URL',
+                                                                }}
+                                                                                file={{
+                                                                                    name: `variants.${variantIndex}.images.${imageIndex}.file`,
+                                                                                    label: 'Subir archivo',
+                                                                                }}/>
+                                                            </ImageItem>
                                                         ))
                                                     }
                                                     <StyledPlusButton variant={'tertiary'}
                                                                       type={'button'}
-                                                                      onClick={() => pushImage('')}>
+                                                                      onClick={() => pushImage(createVariantImage())}>
                                                         Agregar imagen
                                                     </StyledPlusButton>
                                                 </ImagesContainer>

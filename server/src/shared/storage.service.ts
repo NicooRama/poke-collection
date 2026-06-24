@@ -1,0 +1,35 @@
+import axios from 'axios';
+import {config} from "../core/config";
+
+const instance = axios.create({
+    baseURL: config.storageApi.url,
+    headers: {'x-api-key': config.storageApi.apiKey},
+});
+
+const createFolder = (name: string, path: string) => {
+    return instance.post('/api/storage/folders', {name, path});
+};
+
+const uploadFileByUrl = (name: string, url: string, path: string) => {
+    return instance.post('/api/storage/files', {name, url, path});
+};
+
+const uploadFileByBase64 = (name: string, data: string, path: string) => {
+    return instance.post('/api/storage/files/base64', {name, data, path});
+};
+
+export const POKEMON_VARIANT_PATH = "PokeCollection/Pokemons/Tomy";
+
+const uploadPokemonVariantImageByBase64 = (name: string, data: string) => {
+    return uploadFileByBase64(name, data, POKEMON_VARIANT_PATH);
+};
+
+const uploadPokemonVariantImageByUrl = (name: string, url: string) => {
+    return uploadFileByUrl(name, url, POKEMON_VARIANT_PATH);
+};
+
+export const storageService = {
+    createFolder,
+    uploadPokemonVariantImageByBase64,
+    uploadPokemonVariantImageByUrl,
+};

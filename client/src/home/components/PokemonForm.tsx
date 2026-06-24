@@ -3,7 +3,7 @@ import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
 import styled from 'styled-components';
-import {statusToDisplay} from "../pokemon.utils";
+import {statusToDisplay, variantImagesToForm} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {PokemonVariantsForm} from "./PokemonVariantsForm";
 import {PokemonFigure} from "../../groups/group.interface";
@@ -57,7 +57,7 @@ interface PokemonFormProps {
 
 const validationSchema = () => Yup.object().shape({});
 const initialValues = (pokemon: PokemonFigure) => ({
-    ...pokemon,
+    ...variantImagesToForm(pokemon),
 });
 
 export const PokemonForm = ({

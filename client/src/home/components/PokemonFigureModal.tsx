@@ -8,7 +8,7 @@ import {PokemonForm} from "./PokemonForm";
 import {PokemonDetails} from "./PokemonDetails";
 import {FigureFlags, hasFlags} from "./FigureFlags";
 import {displayPokemon} from "../pokemon.utils";
-import {PokemonFigure, Status} from "../../groups/group.interface";
+import {PokemonFigure, Status, Variant} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 import {StatusTagList} from "../../core/components/StatusFilter/StatusTagList";
 
@@ -80,6 +80,7 @@ interface Props {
     onClose: () => void;
     onFormSubmit: (values: any) => Promise<void>;
     onStatusChange: (pokemon: PokemonFigure, status: Status) => void;
+    onVariantStatusChange: (pokemon: PokemonFigure, variant: Variant, status: Status) => void;
     isFormView: boolean;
     onChangeFormView: () => void;
     providers: Provider[];
@@ -92,6 +93,7 @@ export const PokemonFigureModal = ({
                                        onClose,
                                        onFormSubmit,
                                        onStatusChange,
+                                       onVariantStatusChange,
                                        isFormView,
                                        onChangeFormView,
                                    }: Props) => {
@@ -133,7 +135,9 @@ export const PokemonFigureModal = ({
                             {
                                 isFormView
                                     ? <PokemonForm pokemon={pokemon} providers={providers} onSubmit={onFormSubmit}/>
-                                    : <PokemonDetails pokemon={pokemon} providers={providers}/>
+                                    : <PokemonDetails pokemon={pokemon}
+                                                      providers={providers}
+                                                      onVariantStatusChange={(variant, status) => onVariantStatusChange(pokemon, variant, status)}/>
                             }
                         </Right>
                     </Body>

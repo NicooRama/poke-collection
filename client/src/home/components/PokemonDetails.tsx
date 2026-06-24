@@ -5,7 +5,7 @@ import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {PokemonVariantsDetails} from "./PokemonVariantsDetails";
 import {ProvidersButton} from "./ProvidersButton";
-import {PokemonFigure} from "../../groups/group.interface";
+import {PokemonFigure, Status, Variant} from "../../groups/group.interface";
 
 const Container = styled.div`
   display: flex;
@@ -28,9 +28,10 @@ const SectionLabel = styled(Text)`
 interface Props {
     pokemon: PokemonFigure;
     providers: Provider[];
+    onVariantStatusChange?: (variant: Variant, status: Status) => void;
 }
 
-export const PokemonDetails = ({pokemon, providers}: Props) => {
+export const PokemonDetails = ({pokemon, providers, onVariantStatusChange}: Props) => {
     return (<Container>
         <Section>
             <SectionLabel size={'xxs'} color={'fade'}>Estado</SectionLabel>
@@ -38,7 +39,7 @@ export const PokemonDetails = ({pokemon, providers}: Props) => {
         </Section>
         {
             pokemon.variants && pokemon.variants.length > 0 &&
-            <PokemonVariantsDetails variants={pokemon.variants}/>
+            <PokemonVariantsDetails variants={pokemon.variants} onStatusChange={onVariantStatusChange}/>
         }
         {
             pokemon.providers.length > 0 &&

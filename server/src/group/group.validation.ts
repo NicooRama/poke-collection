@@ -18,7 +18,13 @@ export const pokemonValidationSchema = Joi.object({
     providers: Joi.array(),
     variants: Joi.array().items(Joi.object({
         name: Joi.string().allow(''),
-        images: Joi.array().items(Joi.string().allow('')),
+        images: Joi.array().items(Joi.alternatives().try(
+            Joi.string().allow(''),
+            Joi.object({
+                url: Joi.string().allow('', null),
+                file: Joi.string().allow('', null),
+            }),
+        )),
         code: Joi.string().allow('', null),
         status: Joi.string().valid(...Object.values(Status)),
         _id: Joi.string(),
