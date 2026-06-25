@@ -65,7 +65,7 @@ export const HomePage = () => {
         if (variant.status === status) return;
         const updatedFigure = {
             ...figure,
-            variants: (figure.variants || []).map((current) => current === variant ? {...current, status} : current),
+            variants: (figure.variants || []).map((current) => current.variantId === variant.variantId ? {...current, status} : current),
         };
         setPokemon((prev) => prev && prev.name === figure.name ? updatedFigure : prev);
         await updatePokemon({

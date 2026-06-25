@@ -1,0 +1,94 @@
+import {useInfiniteQuery, useMutation, useQuery, useQueryClient} from "react-query";
+import {AxiosResponse} from "axios";
+import {deleteUndefinedProps, objectToQueryParam, ObjectUtils} from "@consus/js-utils";
+import {TomyVariant} from "./tomyVariant.interface";
+import {TomyVariantService} from "./tomyVariant.service";
+import {NotifierService} from "../shared/notifier.service";
+import {TomyVariantMessages} from "./tomyVariant.messages";
+
+const key = 'tomyVariants';
+
+export interface TomyVariantFilters {
+    region?: string;
+    search?: string;
+}
+
+const buildParams = ({region, search}: TomyVariantFilters) => {
+    const filters: any = deleteUndefinedProps({
+        region: region || undefined,
+        pokemonName: search ? `contains:${search}` : undefined,
+    });
+    return deleteUndefinedProps({
+        filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
+        sort: 'pokemonNumber',
+    });
+};
+
+export const useInfiniteTomyVariants = (
+    filters: TomyVariantFilters,
+): [TomyVariant[], boolean, boolean, () => void] => {
+    const params = buildParams(filters);
+
+    const {data, isLoading, isFetching, fetchNextPage} = useInfiniteQuery(
+        [key, {params}],
+        ({pageParam = 1}) => TomyVariantService.allPaginated(pageParam, params),
+        {
+            getPreviousPageParam: (firstPage) => firstPage.prevPage ?? undefined,
+            getNextPageParam: (lastPage) => lastPage.nextPage ?? undefined,
+        },
+    );
+
+    const pages = (data?.pages || []) as any[];
+    const items: TomyVariant[] = pages.length > 0 ? pages.map((page) => page.items).flat() : [];
+
+    return [items, isLoading, isFetching, fetchNextPage || (() => {})];
+};
+
+export const useTomyVariant = (id: string): [TomyVariant | undefined, boolean] => {
+    const {data, isLoading} = useQuery([key, id], () => {
+        if (!id) return Promise.resolve(undefined);
+        return TomyVariantService.find(id);
+    });
+    return [data, isLoading];
+};
+
+export const useSaveTomyVariant = (): [(values: TomyVariant) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(TomyVariantService.create, {
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: [key]});
+            NotifierService.showSuccess(TomyVariantMessages.SAVE_SUCCESS);
+        },
+        onError: async () => {
+            NotifierService.showError(TomyVariantMessages.SAVE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const useUpdateTomyVariant = (): [(values: TomyVariant) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(TomyVariantService.update, {
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: [key]});
+            NotifierService.showSuccess(TomyVariantMessages.UPDATE_SUCCESS);
+        },
+        onError: async () => {
+            NotifierService.showError(TomyVariantMessages.UPDATE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};
+
+export const useRemoveTomyVariant = (): [(id: string) => Promise<AxiosResponse>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(TomyVariantService.delete, {
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({queryKey: [key]});
+        },
+        onError: async () => {
+            NotifierService.showError(TomyVariantMessages.REMOVE_ERROR);
+        },
+    });
+    return [mutation.mutateAsync, mutation.isLoading];
+};

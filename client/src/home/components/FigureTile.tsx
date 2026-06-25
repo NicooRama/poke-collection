@@ -159,8 +159,8 @@ export const FigureTile = ({pokemon, onOpen, onStatusChange, onRightClick}: Prop
             visibleVariants.length > 0 &&
             <Variants>
                 {
-                    visibleVariants.map((variant, index) => (
-                        <VariantMini key={index}
+                    visibleVariants.map((variant) => (
+                        <VariantMini key={variant.variantId}
                                      src={variant.images.find((image) => !!image)}
                                      alt={variant.name}
                                      status={variant.status}

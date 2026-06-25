@@ -29,7 +29,9 @@ const PokemonSchema: Schema = new Schema(
         isVintage: Boolean,
         withBox: Boolean,
         providers: [ProviderSchema],
-        variants: [{name: String, images: [String], code: String, status: String}]
+        // Variant catalog data lives in `tomyVariants`; only the per-figure
+        // status, keyed by the catalog entry id, is stored on the figure.
+        variants: [{variantId: String, status: String}]
     }
 )
 

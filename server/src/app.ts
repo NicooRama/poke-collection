@@ -30,6 +30,7 @@ import { dynamaxPokemonRouter } from './go/dynamax/dynamaxPokemon.router';
 import { shadowPokemonRouter } from './go/shadow/shadowPokemon.router';
 import { userFilterRouter } from './go/userFilter/userFilter.router';
 import { pokemonFormRouter } from './pokemon-form/pokemonForm.router';
+import {tomyVariantRouter} from "./tomy/tomyVariant.router";
 
 const app = express();
 connectToMongo();
@@ -61,6 +62,7 @@ app.use(`${apiBaseUrl}/pokemon-forms`, pokemonFormRouter);
 app.use(`${apiBaseUrl}/collections`, collectionRouter);
 app.use(`${apiBaseUrl}/providers`, providerRouter);
 app.use(`${apiBaseUrl}/groups`, groupRouter);
+app.use(`${apiBaseUrl}/tomy-variants`, tomyVariantRouter);
 app.use(`${apiBaseUrl}/generations`, generationRouter);
 app.use(`${apiBaseUrl}/contact`, contactRouter);
 app.get(`${apiBaseUrl}/health`, (_, res) => {

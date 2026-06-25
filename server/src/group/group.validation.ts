@@ -16,17 +16,15 @@ export const pokemonValidationSchema = Joi.object({
     status: Joi.string().valid(...Object.values(Status)),
     generation: generationValidationSchema,
     providers: Joi.array(),
+    // Variant catalog data comes from `tomyVariants`; only {variantId, status}
+    // is persisted. The hydrated catalog fields the client echoes back are
+    // tolerated here but stripped before saving (see group.middleware).
     variants: Joi.array().items(Joi.object({
-        name: Joi.string().allow(''),
-        images: Joi.array().items(Joi.alternatives().try(
-            Joi.string().allow(''),
-            Joi.object({
-                url: Joi.string().allow('', null),
-                file: Joi.string().allow('', null),
-            }),
-        )),
-        code: Joi.string().allow('', null),
+        variantId: Joi.string().allow('', null),
         status: Joi.string().valid(...Object.values(Status)),
+        name: Joi.string().allow('', null),
+        images: Joi.array().items(Joi.string().allow('', null)),
+        code: Joi.string().allow('', null),
         _id: Joi.string(),
     })),
     ...metadataSchema,

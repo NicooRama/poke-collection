@@ -5,7 +5,13 @@ export type Status = 'owned' | 'shipped' | 'pending' | 'perfect';
 export const statusList = ['owned', 'shipped', 'pending', 'perfect'];
 export const typeList = ['isBootLeg', 'isOriginal', 'isVintage', 'withBox'];
 
+/**
+ * A figure variant as delivered by the API: catalog data (name, images, code)
+ * comes from the `tomyVariants` collection and is read-only on the client; only
+ * `status` is editable and persisted per figure (keyed by `variantId`).
+ */
 export interface Variant {
+    variantId: string;
     name: string;
     images: string[];
     code?: string;

@@ -3,9 +3,8 @@ import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
 import styled from 'styled-components';
-import {statusToDisplay, variantImagesToForm} from "../pokemon.utils";
+import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
-import {PokemonVariantsForm} from "./PokemonVariantsForm";
 import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 
@@ -57,7 +56,7 @@ interface PokemonFormProps {
 
 const validationSchema = () => Yup.object().shape({});
 const initialValues = (pokemon: PokemonFigure) => ({
-    ...variantImagesToForm(pokemon),
+    ...pokemon,
 });
 
 export const PokemonForm = ({
@@ -110,8 +109,6 @@ export const PokemonForm = ({
                             <StyledFormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
                         </VariantsCheckboxes>
                     </Section>
-                    <Divider/>
-                    <PokemonVariantsForm/>
                     <Divider/>
                     <PokemonProvidersForm providers={providers}/>
                     <SaveBar>

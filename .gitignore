@@ -21,6 +21,9 @@
 **/build
 **/dist
 
+# tomy scraper dry-run output (generated)
+**/tomy-output
+
 */npm-debug.log*
 */yarn-debug.log*
 */yarn-error.log*

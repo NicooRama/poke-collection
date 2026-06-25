@@ -16,7 +16,7 @@ import {
     PokemonFromCollectionLargeCard
 } from "../../../collections/components/PokemonFromCollectionCard/PokemonFromCollectionLargeCard";
 import { GroupSkeletons } from "../../../groups/components/GroupSkeletons";
-import { SkeletonLoader } from "@consus/react-ui";
+import { SkeletonLoader, SkeletonSquare } from "@consus/react-ui";
 import { Status } from "../../../groups/group.interface";
 import { displayPokemon } from '../../../home/pokemon.utils';
 import { isLastElement } from '@consus/js-utils';
@@ -92,7 +92,11 @@ export const PokemonCardsSection = ({
 }: PokemonCardsSectionProps) => {
     const CardComponent = cardType === 'large' ? PokemonFromCollectionLargeCard : PokemonFromCollectionCard;
 
-    return (<SkeletonLoader loading={loading} skeleton={<HomePageSkeletons />}>
+    return (<SkeletonLoader loading={loading} skeleton={<Pokemons>
+        {[...Array(80)].map((_, index) => (
+            <SkeletonSquare key={index} width={119} height={119} />
+        ))}
+    </Pokemons>}>
         <Pokemons {...props} type={cardType}>
             {
                 groups.map((group) => (

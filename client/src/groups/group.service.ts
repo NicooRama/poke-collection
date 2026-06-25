@@ -6,6 +6,20 @@ import {deleteUndefinedProps} from "@consus/js-utils";
 
 export const groupsPerPage = 40;
 
+/**
+ * Prepares a figure for persistence: drops the client-only `position` field and
+ * reduces variants to the persisted shape `{variantId, status}` (catalog data is
+ * hydrated server-side). Guarantees a valid status so the body passes validation.
+ */
+const sanitizeFigureForUpdate = (pokemon: any) => ({
+    ...pokemon,
+    position: undefined,
+    variants: (pokemon.variants || []).map((variant: any) => ({
+        variantId: variant.variantId,
+        status: variant.status || 'pending',
+    })),
+});
+
 export const calculatePosition = (group: any) => {
     group.pokemons.forEach((pokemon: any, i: number) => {
         if (i === 0 && group.pokemons.length === 1) {
@@ -26,7 +40,7 @@ export const calculatePosition = (group: any) => {
 
 export const GroupService = {
     update: (group: Group) => {
-        group.pokemons = group.pokemons.map(deleteUndefinedProps) as any[];
+        group.pokemons = group.pokemons.map((pokemon) => deleteUndefinedProps(sanitizeFigureForUpdate(pokemon))) as any[];
         return apiAxiosInstance.patch(`/groups/${group._id}`, group)
     },
     all: async (params: any = {}) => {
@@ -85,7 +99,7 @@ export const GroupService = {
     },
     updatePokemon: async (groupId: string, pokemon: PokemonFigure) => {
         try {
-            const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, deleteUndefinedProps(pokemon));
+            const response = await apiAxiosInstance.patch(`/groups/${groupId}/${pokemon.name}`, deleteUndefinedProps(sanitizeFigureForUpdate(pokemon)));
             return response.data
         } catch (e) {
             NotifierService.showError('No se pudo actualizar el pokemon')

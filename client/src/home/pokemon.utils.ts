@@ -22,28 +22,6 @@ export const createOption = () => ({
     }
 )
 
-export const createVariantImage = () => ({url: '', file: null});
-
-export const createVariant = () => ({
-    name: '',
-    images: [createVariantImage()],
-    code: '',
-    status: 'pending'
-});
-
-/**
- * Variant images are persisted as URL strings but edited as {url, file} objects
- * so the storage-backed FormInputImage can capture file uploads.
- */
-export const variantImagesToForm = (pokemon: PokemonFigure): PokemonFigure => ({
-    ...pokemon,
-    variants: (pokemon.variants || []).map((variant) => ({
-        ...variant,
-        images: (variant.images || []).map((image: any) =>
-            typeof image === 'string' ? {url: image, file: null} : image
-        ),
-    })),
-});
 export const statusToDisplay = (status: Status) => {
     if (status === 'owned') return 'Conseguido';
     if (status === 'shipped') return 'En camino';

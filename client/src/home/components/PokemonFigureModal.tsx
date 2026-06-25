@@ -16,7 +16,6 @@ const Wrapper = styled.div`
   display: grid;
   grid-template-columns: 1fr;
   grid-gap: ${({theme}: any) => theme.spacing.md}px;
-  width: 720px;
 
   ${mobileMediaQuery} {
     width: inherit;

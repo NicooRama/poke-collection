@@ -14,7 +14,8 @@
     "copy-pkg": "copyfiles ./package.json ./dist",
     "build": "npm run clean && tsc && npm run copy-pkg",
     "ivs": "ts-node ./src/go/scripts/pvpoke/persistIVs.ts",
-    "persist:pokemons": "ts-node ./src/scripts/pokemon.persistor.ts"
+    "persist:pokemons": "ts-node ./src/scripts/pokemon.persistor.ts",
+    "scrape:tomy": "ts-node -r tsconfig-paths/register ./src/tomy/scrapeTomy.ts"
   },
   "license": "ISC",
   "dependencies": {
