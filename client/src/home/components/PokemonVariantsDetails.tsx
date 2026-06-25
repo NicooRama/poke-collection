@@ -43,8 +43,8 @@ const Images = styled.div`
 `
 
 const VariantImage = styled.img<{ status: string }>`
-  width: 76px;
-  height: 76px;
+  width: 150px;
+  height: auto;
   object-fit: contain;
   border-radius: 6px;
   border: 1px solid ${({theme, status}: any) => getIn(theme.colors, statusNormalColorMap.get(status) || 'border')};
