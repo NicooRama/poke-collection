@@ -83,7 +83,7 @@ export const PokemonVariantsDetails = ({variants, onStatusChange}: Props) => {
                         onStatusChange &&
                         <StatusTagList selected={variant.status}
                                        size={'xs'}
-                                       onChange={(status: Status) => onStatusChange(variant, status)}/>
+                                       onChange={(status: any) => onStatusChange(variant, status.value)}/>
                     }
                     <Images>
                         {

@@ -119,7 +119,7 @@ export const PokemonFigureModal = ({
                             <StatusControl>
                                 <StatusTagList selected={pokemon.status}
                                                size={'xs'}
-                                               onChange={(status: Status) => onStatusChange(pokemon, status)}/>
+                                               onChange={(status: any) => onStatusChange(pokemon, status.value)}/>
                             </StatusControl>
                             <StyledToggleButton enabled={isFormView}
                                                 enabledIcon={faInfoCircle}
