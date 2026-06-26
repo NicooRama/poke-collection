@@ -11,12 +11,14 @@ const key = 'tomyVariants';
 export interface TomyVariantFilters {
     region?: string;
     search?: string;
+    pokemonNumber?: number | null;
 }
 
-const buildParams = ({region, search}: TomyVariantFilters) => {
+const buildParams = ({region, search, pokemonNumber}: TomyVariantFilters) => {
     const filters: any = deleteUndefinedProps({
         region: region || undefined,
         pokemonName: search ? `contains:${search}` : undefined,
+        pokemonNumber: pokemonNumber ?? undefined,
     });
     return deleteUndefinedProps({
         filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,

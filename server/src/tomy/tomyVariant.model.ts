@@ -10,6 +10,7 @@ const TomyVariantSchema: Schema = new Schema(
         matched: {type: Boolean, default: false},
         formType: {type: String, default: null},
         variantName: String,
+        code: {type: String, default: null},
         sourceImageUrl: String,
         images: [String],
         createdAt: {type: Date, default: Date.now},

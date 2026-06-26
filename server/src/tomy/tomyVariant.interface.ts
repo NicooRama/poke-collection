@@ -31,6 +31,8 @@ export interface TomyVariant {
     formType: TomyFormType | null;
     /** Descriptor left after removing the pokemon name (e.g. "Different Color Tone"). */
     variantName: string;
+    /** Optional collector/catalog code for the figure. */
+    code?: string;
     /** Absolute URL of the original (uncropped) source image. */
     sourceImageUrl: string;
     /** The 4 cropped quadrant images (storage preview links in live mode, local paths in dry mode). */

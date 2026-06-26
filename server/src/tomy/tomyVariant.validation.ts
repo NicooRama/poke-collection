@@ -16,6 +16,7 @@ export const tomyVariantValidationSchema = Joi.object({
     matched: Joi.boolean(),
     formType: Joi.string().valid(...TOMY_FORM_TYPES).allow(null, ''),
     variantName: Joi.string().allow('').required(),
+    code: Joi.string().allow('', null),
     sourceImageUrl: Joi.string().allow('', null),
     // Images can arrive as already-stored URL strings or as {url, file} objects
     // from the form's file pickers; both are normalized to URL strings on save.

@@ -1,4 +1,4 @@
-import {Button, Divider, IconButton, LoaderWrapper, PlusButton, Text} from "@consus/react-ui";
+import {Button, Divider, IconButton, LoaderWrapper, PlusButton, Text, FlexContainer} from "@consus/react-ui";
 import {FieldArray, Form, Formik} from "formik";
 import * as Yup from "yup";
 import styled from "styled-components";
@@ -78,10 +78,11 @@ const toFormValues = (variant: TomyVariant): any => ({
     pokemonNumber: variant.pokemonNumber ?? '',
     pokemonName: variant.pokemonName ?? '',
     formType: variant.formType ?? '',
+    code: variant.code ?? '',
     sourceImageUrl: variant.sourceImageUrl ?? '',
-    images: (variant.images || []).map((image) =>
-        typeof image === 'string' ? {url: image, file: null} : image,
-    ),
+    images: (variant.images && variant.images.length > 0)
+        ? variant.images.map((image) => typeof image === 'string' ? {url: image, file: null} : image)
+        : [createImage()],
 });
 
 const validationSchema = () => Yup.object().shape({
@@ -90,34 +91,78 @@ const validationSchema = () => Yup.object().shape({
 
 interface Props {
     variant: TomyVariant;
-    onSubmit: (values: TomyVariant) => Promise<any>;
+    onSubmit: (values: TomyVariant, keepPokemon?: boolean) => Promise<any>;
     submitting?: boolean;
+    isEdit?: boolean;
+    onPokemonChange?: (pokemonNumber: number | null) => void;
 }
 
-export const TomyVariantForm = ({variant, onSubmit, submitting}: Props) => {
+export const TomyVariantForm = ({variant, onSubmit, submitting, isEdit, onPokemonChange}: Props) => {
     const [pokemons] = useAllPokemons();
 
+    const toSubmitValues = (values: FormValues): TomyVariant => ({
+        ...values,
+        region: (values.region as any) || null,
+        pokemonNumber: values.pokemonNumber || null,
+        pokemonName: values.pokemonName || null,
+        formType: (values.formType as any) || null,
+        code: values.code || null,
+        images: values.images as any,
+    });
+
     const handleSubmit = async (values: FormValues) => {
-        await onSubmit({
-            ...values,
-            region: (values.region as any) || null,
-            pokemonNumber: values.pokemonNumber || null,
-            pokemonName: values.pokemonName || null,
-            formType: (values.formType as any) || null,
-            images: values.images as any,
-        });
+        await onSubmit(toSubmitValues(values));
     };
+
+    const saveAndContinue = async (validateForm: () => Promise<any>, submit: () => void, resetForm: (values: any) => void, values: FormValues) => {
+        const errors = await validateForm();
+        if (Object.keys(errors).length > 0) {
+            submit();
+            return;
+        }
+        console.log(values);
+        await onSubmit(toSubmitValues(values), true);
+        resetForm({
+            values: {
+                region: values.region,
+                pokemonNumber: values.pokemonNumber,
+                pokemonName: values.pokemonName,
+                formType: '' as any,
+                variantName: '',
+                code: '',
+                sourceImageUrl: '',
+                images: [createImage()],
+            },
+        });
+    }
 
     return (
         <Formik
             initialValues={toFormValues(variant)}
             validationSchema={validationSchema()}
-            enableReinitialize={true}
+            enableReinitialize={false}
             onSubmit={handleSubmit}
         >
-            {({values, isSubmitting, setFieldValue, handleSubmit: submit}) => (
+            {({values, isSubmitting, setFieldValue, handleSubmit: submit, resetForm, validateForm}) => (
                 <Form>
                     <Container>
+                        <Section>
+                            <SectionLabel size={'xxs'} color={'fade'}>Pokémon asociado</SectionLabel>
+                            <PokemonsTypehead
+                                pokemons={pokemons}
+                                label={'Buscar Pokémon (opcional)'}
+                                onSelectPokemon={(pokemon: Pokemon) => {
+                                    setFieldValue('pokemonNumber', pokemon.number);
+                                    setFieldValue('pokemonName', StrUtils.firstCapitalize(pokemon.name));
+                                    onPokemonChange?.(pokemon.number);
+                                }}
+                            />
+                            <Row>
+                                <FormInput name={'pokemonNumber'} label={'Número de pokédex'} type={'number'}/>
+                                <FormInput name={'pokemonName'} label={'Nombre del Pokémon'}/>
+                            </Row>
+                        </Section>
+
                         <Row>
                             <FormSelect
                                 name={'region'}
@@ -135,23 +180,8 @@ export const TomyVariantForm = ({variant, onSubmit, submitting}: Props) => {
                             />
                         </Row>
 
-                        <Section>
-                            <SectionLabel size={'xxs'} color={'fade'}>Pokémon asociado</SectionLabel>
-                            <PokemonsTypehead
-                                pokemons={pokemons}
-                                label={'Buscar Pokémon (opcional)'}
-                                onSelectPokemon={(pokemon: Pokemon) => {
-                                    setFieldValue('pokemonNumber', pokemon.number);
-                                    setFieldValue('pokemonName', StrUtils.firstCapitalize(pokemon.name));
-                                }}
-                            />
-                            <Row>
-                                <FormInput name={'pokemonNumber'} label={'Número de pokédex'} type={'number'}/>
-                                <FormInput name={'pokemonName'} label={'Nombre del Pokémon'}/>
-                            </Row>
-                        </Section>
-
                         <FormInput name={'variantName'} label={'Nombre de la variante'}/>
+                        <FormInput name={'code'} label={'Código (opcional)'}/>
 
                         <Section>
                             <SectionLabel size={'xxs'} color={'fade'}>Imágenes</SectionLabel>
@@ -194,9 +224,22 @@ export const TomyVariantForm = ({variant, onSubmit, submitting}: Props) => {
                         <FormInput name={'sourceImageUrl'} label={'URL de imagen original (opcional)'}/>
 
                         <Divider/>
-                        <LoaderWrapper loading={isSubmitting || !!submitting}>
-                            <Button type={'submit'} onClick={submit}>Guardar</Button>
-                        </LoaderWrapper>
+                        <FlexContainer gap={'sm'} justify={'flex-end'}>
+                            <LoaderWrapper loading={isSubmitting || !!submitting}>
+                                <FlexContainer gap={'sm'} justify={'flex-end'}>
+                                    <Button type={'submit'} onClick={submit}>Guardar</Button>
+                                    {!isEdit && (
+                                        <Button
+                                            type={'button'}
+                                            variant={'secondary'}
+                                            onClick={() => saveAndContinue(validateForm, submit, resetForm, values)}
+                                        >
+                                            Guardar y continuar mismo Pokémon
+                                        </Button>
+                                    )}
+                                </FlexContainer>
+                            </LoaderWrapper>
+                        </FlexContainer>
                     </Container>
                 </Form>
             )}

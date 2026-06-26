@@ -28,6 +28,7 @@ export interface TomyVariant {
     matched?: boolean;
     formType: TomyFormType | null;
     variantName: string;
+    code?: string | null;
     sourceImageUrl?: string;
     images: string[];
     createdAt?: string;
