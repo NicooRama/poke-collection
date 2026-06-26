@@ -1,6 +1,8 @@
+import {useState} from 'react';
 import {Card, Text} from '@consus/react-ui';
 import styled from 'styled-components';
 import {TomyVariant} from '../tomyVariant.interface';
+import {VariantImageFullModal} from '../../home/components/VariantImageFullModal';
 
 const StyledCard = styled(Card)`
     position: relative;
@@ -25,6 +27,7 @@ const Thumb = styled.img`
     object-fit: contain;
     border-radius: 6px;
     background-color: ${({theme}: any) => theme.colors.gray.white};
+    cursor: pointer;
 `;
 
 const EmptyThumb = styled.div`
@@ -40,11 +43,22 @@ interface Props {
 
 export const TomyTinyVariantCard = ({variant}: Props) => {
     const image = (variant.images || []).find((current) => !!current);
+    const [modalOpen, setModalOpen] = useState(false);
 
     return (
         <StyledCard>
-            {image ? <Thumb src={image} alt={variant.variantName}/> : <EmptyThumb/>}
+            {image
+                ? <Thumb src={image} alt={variant.variantName} onClick={() => setModalOpen(true)}/>
+                : <EmptyThumb/>}
             <Text size={'xs'} textAlign={'center'}>{variant.variantName}</Text>
+            {image && (
+                <VariantImageFullModal
+                    image={image}
+                    title={variant.variantName}
+                    isOpen={modalOpen}
+                    onClose={() => setModalOpen(false)}
+                />
+            )}
         </StyledCard>
     );
 };
