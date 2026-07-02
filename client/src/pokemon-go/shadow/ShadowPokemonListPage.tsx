@@ -44,7 +44,7 @@ export const ShadowPokemonListPage = () => {
                         <ShadowPokemonCard
                             key={pokemon._id}
                             shadowPokemon={pokemon}
-                            pokemon={pokemons.find(p => p.id === pokemon.id)}
+                            pokemon={pokemons.find(p => String(p.id) === String(pokemon.id))}
                             editUrl={`/go/shadow/${pokemon._id}/editar`}
                             onRemove={removeShadowPokemon}
                         />

@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Typeahead } from '@consus/react-ui';
 import { Pokemon } from '../../../collections/collection.interface';
 import { PokemonTypeaheadMenu } from './PokemonTypeaheadMenu';
+
+const matchesSearch = (pokemon: Pokemon, searches: string[]) =>
+    searches.some(search =>
+        pokemon.name.toLowerCase().includes(search.toLowerCase()) ||
+        String(pokemon.id) === search ||
+        String(pokemon.specieId) === search
+    );
 
 export interface PokemonsTypeheadProps {
     pokemons: Pokemon[];
@@ -20,6 +27,37 @@ export const PokemonsTypehead: React.FC<PokemonsTypeheadProps> = ({
     id = "pokemon",
     ...props
 }) => {
+    // filterBy runs once per option; cache the matched chain ids for the current
+    // text so we compute the chains a single time instead of for every option.
+    const chainCacheRef = useRef<{ text: string; chainIds: Set<number> } | null>(null);
+
+    const getMatchedChainIds = (text: string, searches: string[]): Set<number> => {
+        if (chainCacheRef.current?.text === text) {
+            return chainCacheRef.current.chainIds;
+        }
+        const chainIds = new Set(
+            pokemons
+                .filter(p => matchesSearch(p, searches))
+                .map(p => p.evolutionChainId)
+                .filter(Boolean)
+        );
+        chainCacheRef.current = { text, chainIds };
+        return chainIds;
+    };
+
+    const filterBy = (option, {text}) => {
+        if(!text) {
+            return true;
+        }
+        const searches = text.split(',').map(s => s.trim()).filter(s => s);
+        if (matchesSearch(option, searches)) {
+            return true;
+        }
+        // Also show pokemons that share an evolution chain with a match.
+        const matchedChainIds = getMatchedChainIds(text, searches);
+        return !!option.evolutionChainId && matchedChainIds.has(option.evolutionChainId);
+      }
+
     return (
         <Typeahead
             label={label}
@@ -34,13 +72,7 @@ export const PokemonsTypehead: React.FC<PokemonsTypeheadProps> = ({
                     {...menuProps} 
                 />
             )}
-            filterBy={(option, {text}) => {
-                if(!text) {
-                    return true;
-                }
-                const searches = text.split(',').map(s => s.trim()).filter(s => s);
-                return searches.some(search => option.name.toLowerCase().includes(search.toLowerCase()) || option.id == search || option.specieId == search);
-              }}
+            filterBy={filterBy}
             {...props}
         />
     );

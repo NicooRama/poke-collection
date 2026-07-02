@@ -44,7 +44,7 @@ export const DynamaxPokemonListPage = () => {
                         <DynamaxPokemonCard
                             key={pokemon._id}
                             dynamaxPokemon={pokemon}
-                            pokemon={pokemons.find(p => p.id === pokemon.id)}
+                            pokemon={pokemons.find(p => String(p.id) === String(pokemon.id))}
                             editUrl={`/go/dynamax/${pokemon._id}/editar`}
                             onRemove={removeDynamaxPokemon}
                         />
