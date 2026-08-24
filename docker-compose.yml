@@ -18,6 +18,9 @@ services:
       NODE_ENV: production
     depends_on:
       - redis
+    networks:
+      - consus-network
+      - shared-network
 
   mcp:
     build:
@@ -47,3 +50,12 @@ services:
     image: redis:alpine
     container_name: poke-collection-redis
     restart: unless-stopped
+    networks:
+      - consus-network
+      - shared-network
+
+networks:
+  consus-network:
+    external: true
+  shared-network:
+    external: true
