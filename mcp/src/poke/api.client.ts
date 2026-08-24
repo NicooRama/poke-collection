@@ -1,0 +1,60 @@
+import { config } from '../config.js';
+import { logger } from '../logger.js';
+
+interface CacheEntry {
+    expiresAt: number;
+    value: unknown;
+}
+
+/**
+ * Cliente HTTP contra la API de poke-collection con cache in-memory por path.
+ * Los datasets que consumimos (pokes, pokébolas, formas) son catálogos casi
+ * estáticos y se piden completos en cada tool, así que cachearlos evita
+ * traer decenas de miles de registros por cada llamada del agente.
+ */
+export class PokeCollectionApiClient {
+    private readonly cache = new Map<string, CacheEntry>();
+
+    async get<T>(path: string): Promise<T> {
+        const cached = this.cache.get(path);
+        if (cached && cached.expiresAt > Date.now()) {
+            return cached.value as T;
+        }
+
+        const url = `${config.api.url}${path}`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), config.api.timeout);
+        try {
+            const response = await fetch(url, {
+                headers: {
+                    accept: 'application/json',
+                    ...(config.api.apiKey ? { 'x-api-key': config.api.apiKey } : {}),
+                },
+                signal: controller.signal,
+            });
+            if (!response.ok) {
+                throw new Error(`GET ${url} -> ${response.status} ${response.statusText}`);
+            }
+            const value = (await response.json()) as T;
+            this.cache.set(path, { value, expiresAt: Date.now() + config.cacheTtl * 1000 });
+            logger.info('api fetch ok', { path, items: Array.isArray(value) ? value.length : undefined });
+            return value;
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
+
+    clearCache(): void {
+        this.cache.clear();
+    }
+
+    async health(): Promise<boolean> {
+        try {
+            const response = await fetch(`${config.api.url}/api/health`);
+            return response.ok;
+        } catch (error) {
+            logger.warn('health check failed', { error: String(error) });
+            return false;
+        }
+    }
+}

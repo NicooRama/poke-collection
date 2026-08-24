@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: production
       args:
         GITHUB_TOKEN: ${GITHUB_TOKEN}
         BRANCH: ${BRANCH:-master}
@@ -17,6 +18,30 @@ services:
       NODE_ENV: production
     depends_on:
       - redis
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: mcp
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN}
+        BRANCH: ${BRANCH:-master}
+    container_name: poke-collection-mcp
+    restart: unless-stopped
+    ports:
+      - "9631:8081"
+    # Sin env_file a propósito: el MCP no necesita ninguno de los secretos del
+    # server (mongo, jwt), sólo la url de la API dentro de la red de compose.
+    environment:
+      NODE_ENV: production
+      MCP_TRANSPORT: http
+      MCP_PORT: 8081
+      MCP_PATH: /mcp
+      MCP_CACHE_TTL: ${MCP_CACHE_TTL:-300}
+      POKE_COLLECTION_API_URL: http://app:8080/poke-collection
+    depends_on:
+      - app
 
   redis:
     image: redis:alpine
