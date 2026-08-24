@@ -50,19 +50,6 @@ export const PokemonTypeaheadMenu: React.FC<PokemonTypeaheadMenuProps> = ({
     );
 };
 
-const PokemonTypeaheadCardItem = ({ pokemon, onClick }: any) => {
-    return (
-        <PokemonTypeaheadItemContainer onClick={onClick}>
-            <PokemonImage
-                src={getPokemonImage(pokemon, 'normal')}
-                alt={pokemon.name}
-                size={'small'}
-            />
-            <Text size={'sm'}>{formatName(pokemon.name)}</Text>
-        </PokemonTypeaheadItemContainer>
-    );
-}
-
 const PokemonTypeaheadListItem = ({ pokemon, onClick }: any) => {
     return (
         <PokemonTypeaheadItemContainer onClick={onClick}>
