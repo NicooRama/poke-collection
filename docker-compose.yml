@@ -45,6 +45,9 @@ services:
       POKE_COLLECTION_API_URL: http://poke-collection-app:8080/poke-collection
     depends_on:
       - app
+    networks:
+      - consus-network
+      - shared-network
 
   redis:
     image: redis:alpine
