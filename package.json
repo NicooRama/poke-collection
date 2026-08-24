@@ -10,12 +10,18 @@
     "start": "node server/dist/app.js",
     "build": "cd ./server/dist && npm install --legacy-peer-deps",
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
-    "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
+    "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../mcp && npm run build && cd ../",
     "deploy:local": "git pull origin master --no-ff && npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart poke-collection",
-    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../",
+    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../mcp && npm install && cd ../",
+    "mcp:install": "cd ./mcp && npm install",
+    "mcp:build": "cd ./mcp && npm run build",
+    "mcp:start": "cd ./mcp && npm start",
+    "mcp:start:stdio": "cd ./mcp && npm run start:stdio",
+    "mcp:dev": "cd ./mcp && npm run start-dev",
     "docker:up": "docker compose --env-file .env.production up -d",
     "deploy:docker": "docker compose --env-file .env.production build --no-cache && npm run docker:up",
     "deploy:docker:cached": "docker compose --env-file .env.production build && npm run docker:up",
+    "deploy:remote": "node deploy-remote.js",
     "prepare": "husky"
   },
   "repository": {
@@ -26,7 +32,8 @@
   "license": "ISC",
   "homepage": "https://bitbucket.org/NicooRama/alimentary-front#readme",
   "dependencies": {
-    "rc-slider": "^10.6.2"
+    "rc-slider": "^10.6.2",
+    "ssh2": "^1.17.0"
   },
   "devDependencies": {
     "husky": "^9.1.7"

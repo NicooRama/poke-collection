@@ -32,7 +32,40 @@ RUN npm ci --force
 
 RUN npm run build
 
-# Stage 2: Production
+# Stage 2: Build MCP
+# Toolchain propio (node 20 / TS 5) porque el MCP SDK necesita resolución de
+# módulos nodenext, que el tsconfig del server (TS 4.x, commonjs) no soporta.
+FROM node:20-alpine AS mcp-builder
+
+WORKDIR /app/mcp
+
+COPY --from=builder /app/mcp/package.json /app/mcp/package-lock.json ./
+RUN npm ci
+
+COPY --from=builder /app/mcp/tsconfig.json ./
+COPY --from=builder /app/mcp/src ./src
+
+RUN npm run build
+
+# Stage 3: MCP production
+FROM node:20-alpine AS mcp
+
+WORKDIR /app/mcp
+
+COPY --from=mcp-builder /app/mcp/package.json /app/mcp/package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY --from=mcp-builder /app/mcp/dist ./dist
+
+ENV NODE_ENV=production
+ENV MCP_TRANSPORT=http
+ENV MCP_PORT=8081
+
+EXPOSE 8081
+
+CMD ["node", "dist/index.js"]
+
+# Stage 4: Production (default target)
 FROM node:18-alpine AS production
 
 RUN apk add --no-cache python3 make g++
