@@ -42,7 +42,7 @@ services:
       MCP_PORT: 8081
       MCP_PATH: /mcp
       MCP_CACHE_TTL: ${MCP_CACHE_TTL:-300}
-      POKE_COLLECTION_API_URL: http://app:8080/poke-collection
+      POKE_COLLECTION_API_URL: http://poke-collection-app:8080/poke-collection
     depends_on:
       - app
 
