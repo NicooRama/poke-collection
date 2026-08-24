@@ -24,10 +24,14 @@ export const startHttpTransport = async (): Promise<void> => {
     );
 
     app.get('/health', async (_req: Request, res: Response) => {
-        const apiUp = await pokeCollectionService.health();
-        res.status(apiUp ? 200 : 503).json({
-            status: apiUp ? 'UP' : 'DEGRADED',
-            api: { url: config.api.url, status: apiUp ? 'UP' : 'DOWN' },
+        const api = await pokeCollectionService.health();
+        res.status(api.ok ? 200 : 503).json({
+            status: api.ok ? 'UP' : 'DEGRADED',
+            api: {
+                url: config.api.url,
+                status: api.ok ? 'UP' : 'DOWN',
+                ...(api.error ? { error: api.error } : {}),
+            },
         });
     });
 

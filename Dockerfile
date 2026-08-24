@@ -1,8 +1,11 @@
 
-# Stage 1: Build
-FROM node:18-alpine AS builder
+# Stage 0: Source
+# El clone vive en su propio stage para que `--target mcp` no arrastre el build
+# de client+server: BuildKit resuelve el grafo de stages y con `COPY --from=builder`
+# tendria que materializar el stage entero aunque solo necesite /app/mcp.
+FROM node:18-alpine AS source
 
-RUN apk add --no-cache git python3 make g++
+RUN apk add --no-cache git
 
 WORKDIR /app
 
@@ -10,6 +13,15 @@ ARG GITHUB_TOKEN
 ARG BRANCH=master
 
 RUN git clone --depth 1 --branch $BRANCH https://NicooRama:${GITHUB_TOKEN}@bitbucket.org/NicooRama/poke-collection.git .
+
+# Stage 1: Build
+FROM node:18-alpine AS builder
+
+RUN apk add --no-cache git python3 make g++
+
+WORKDIR /app
+
+COPY --from=source /app /app
 
 # Build client
 WORKDIR /app/client
@@ -39,11 +51,11 @@ FROM node:20-alpine AS mcp-builder
 
 WORKDIR /app/mcp
 
-COPY --from=builder /app/mcp/package.json /app/mcp/package-lock.json ./
+COPY --from=source /app/mcp/package.json /app/mcp/package-lock.json ./
 RUN npm ci
 
-COPY --from=builder /app/mcp/tsconfig.json ./
-COPY --from=builder /app/mcp/src ./src
+COPY --from=source /app/mcp/tsconfig.json ./
+COPY --from=source /app/mcp/src ./src
 
 RUN npm run build
 

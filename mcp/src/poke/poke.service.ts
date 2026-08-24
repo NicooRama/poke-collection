@@ -20,7 +20,7 @@ export class PokeCollectionService {
         return this.api.get<PokemonForm[]>('/api/pokemon-forms?fields=name,pokemonName,-_id');
     }
 
-    health(): Promise<boolean> {
+    health(): Promise<{ ok: boolean; error?: string }> {
         return this.api.health();
     }
 }

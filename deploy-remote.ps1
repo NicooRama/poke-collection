@@ -6,15 +6,24 @@
     Connects to 192.168.1.38:22 as user "consus", then on the remote host:
       1. cd ~/Projects/poke-collection
       2. git pull origin master
-      3. npm run deploy:docker   (levanta los servicios app, mcp y redis)
+      3. build + up de los servicios pedidos (todos por defecto)
     Waits for the remote command to finish and prints SUCCESS or ERROR
     based on its exit code.
 
 .PARAMETER Password
     The SSH password for the "consus" user. Required.
 
+.PARAMETER Service
+    Servicios de docker-compose a redeployar. Si se omite, deploya todos.
+
 .EXAMPLE
     .\deploy-remote.ps1 -Password "myPassword"
+
+.EXAMPLE
+    .\deploy-remote.ps1 -Password "myPassword" -Service mcp
+
+.EXAMPLE
+    .\deploy-remote.ps1 -Password "myPassword" -Service app,mcp
 
 .NOTES
     Requires plink (PuTTY) on PATH. Windows' built-in ssh.exe cannot accept
@@ -24,7 +33,10 @@
 
 param(
     [Parameter(Mandatory = $true, HelpMessage = "SSH password for user 'consus'")]
-    [string]$Password
+    [string]$Password,
+
+    [Parameter(Mandatory = $false, HelpMessage = "Servicios a redeployar (default: todos)")]
+    [string[]]$Service = @()
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,6 +45,7 @@ $RemoteHost = "192.168.1.38"
 $RemotePort = 22
 $RemoteUser = "consus"
 $ProjectDir = "~/Projects/poke-collection"
+$EnvFile = ".env.production"
 
 # Verify plink is available.
 if (-not (Get-Command plink -ErrorAction SilentlyContinue)) {
@@ -41,13 +54,35 @@ if (-not (Get-Command plink -ErrorAction SilentlyContinue)) {
     exit 1
 }
 
-# Remote command chain. `set -e` aborts on the first failing step so a failed
-# git pull won't proceed to the deploy.
-$RemoteCommand = "set -e; cd $ProjectDir; git pull origin master; npm run deploy:docker"
+# Los nombres van interpolados en un comando de shell remoto, asi que sean
+# nombres de servicio de compose y nada mas.
+$invalid = $Service | Where-Object { $_ -notmatch '^[a-z0-9][a-z0-9_.-]*$' }
+if ($invalid) {
+    Write-Host "ERROR: Invalid service name(s): $($invalid -join ', ')" -ForegroundColor Red
+    exit 1
+}
+
+# Sin servicios, delegamos en el script de package.json para no duplicar
+# el comportamiento del deploy completo.
+if ($Service.Count -gt 0) {
+    $names = $Service -join " "
+    $compose = "docker compose --env-file $EnvFile"
+    $DeployStep = "$compose build --no-cache $names; $compose up -d $names"
+    $Target = $Service -join ", "
+}
+else {
+    $DeployStep = "npm run deploy:docker"
+    $Target = "all services"
+}
+
+# Remote command chain. `set -e` aborta en el primer paso que falle, asi un
+# git pull fallido no sigue con el deploy.
+$RemoteCommand = "set -e; cd $ProjectDir; git pull origin master; $DeployStep"
 
 # ${RemoteHost} va delimitado: sin las llaves, PowerShell lee "$RemoteHost:" como
 # una referencia con scope/drive y el script entero no parsea.
 Write-Host "Connecting to $RemoteUser@${RemoteHost}:$RemotePort ..." -ForegroundColor Cyan
+Write-Host "Deploying: $Target" -ForegroundColor Cyan
 Write-Host "Running: $RemoteCommand" -ForegroundColor DarkGray
 Write-Host ("-" * 60)
 

@@ -5,18 +5,26 @@
  * Connects to 192.168.1.38:22 as user "consus" over SSH, then on the remote host:
  *   1. cd ~/Projects/poke-collection
  *   2. git pull origin master
- *   3. npm run deploy:docker  (levanta los servicios app, mcp y redis)
+ *   3. build + up de los servicios pedidos (todos por defecto)
  * Streams remote output live, waits for completion, and prints SUCCESS or ERROR
  * based on the remote exit code.
  *
  * Usage:
- *   node deploy-remote.js <password>
- *   node deploy-remote.js --password <password>
- *   SSH_PASSWORD=<password> node deploy-remote.js
+ *   node deploy-remote.js <password>                    # todos los servicios
+ *   node deploy-remote.js <password> mcp                # solo el MCP
+ *   node deploy-remote.js <password> app mcp            # varios
+ *   node deploy-remote.js --password <pwd> --service mcp
+ *   SSH_PASSWORD=<pwd> node deploy-remote.js mcp
+ *
+ * Si SSH_PASSWORD esta seteada, TODOS los posicionales se leen como servicios.
+ * Si no, el primero es la password y el resto son servicios. Los flags
+ * --password / --service siempre desambiguan.
  *
  * Requires the "ssh2" package (npm install ssh2).
  */
 
+const fs = require("fs");
+const path = require("path");
 const { Client } = require("ssh2");
 
 const CONFIG = {
@@ -24,34 +32,117 @@ const CONFIG = {
   port: 22,
   username: "consus",
   projectDir: "~/Projects/poke-collection",
+  envFile: ".env.production",
 };
 
-// Abort on the first failing step so a failed pull won't proceed to the deploy.
-const REMOTE_COMMAND = [
-  "set -e",
-  `cd ${CONFIG.projectDir}`,
-  "git pull origin master",
-  "npm run deploy:docker",
-].join(" && ");
+// Los nombres van interpolados en un comando de shell remoto, asi que sean
+// nombres de servicio de compose y nada mas.
+const SERVICE_NAME_PATTERN = /^[a-z0-9][a-z0-9_.-]*$/;
 
-function getPassword() {
-  const args = process.argv.slice(2);
-  const flagIdx = args.findIndex((a) => a === "--password" || a === "-p");
-  if (flagIdx !== -1 && args[flagIdx + 1]) return args[flagIdx + 1];
-  if (args[0] && !args[0].startsWith("-")) return args[0];
-  if (process.env.SSH_PASSWORD) return process.env.SSH_PASSWORD;
-  return null;
+/**
+ * Lee los servicios declarados en docker-compose.yml para poder rechazar un
+ * typo antes de abrir la sesion SSH. Si el archivo no se puede leer devolvemos
+ * null y salteamos la validacion: es una ayuda, no una barrera.
+ */
+function readKnownServices() {
+  try {
+    const file = fs.readFileSync(
+      path.join(__dirname, "docker-compose.yml"),
+      "utf8"
+    );
+    const body = file.split(/^services:\s*$/m)[1];
+    if (!body) return null;
+    const names = [];
+    for (const line of body.split(/\r?\n/)) {
+      if (/^\S/.test(line)) break; // volvimos al nivel raiz del yaml
+      const match = line.match(/^ {2}([a-z0-9][a-z0-9_.-]*):\s*$/i);
+      if (match) names.push(match[1]);
+    }
+    return names.length ? names : null;
+  } catch {
+    return null;
+  }
+}
+
+function parseArgs() {
+  const argv = process.argv.slice(2);
+  const services = [];
+  const positional = [];
+  let password = null;
+
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === "--password" || arg === "-p") {
+      password = argv[++i];
+    } else if (arg === "--service" || arg === "-s") {
+      if (argv[i + 1]) services.push(argv[++i]);
+    } else if (arg.startsWith("-")) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else {
+      positional.push(arg);
+    }
+  }
+
+  if (!password) {
+    // Con SSH_PASSWORD seteada nada de lo posicional es la password.
+    password = process.env.SSH_PASSWORD || positional.shift() || null;
+  }
+  services.push(...positional);
+
+  return { password, services };
+}
+
+function buildRemoteCommand(services) {
+  const compose = `docker compose --env-file ${CONFIG.envFile}`;
+  // Sin servicios, delegamos en el script de package.json para no duplicar
+  // el comportamiento del deploy completo.
+  const deploy = services.length
+    ? `${compose} build --no-cache ${services.join(" ")} && ${compose} up -d ${services.join(" ")}`
+    : "npm run deploy:docker";
+
+  // Abort on the first failing step so a failed pull won't proceed to the deploy.
+  return [
+    "set -e",
+    `cd ${CONFIG.projectDir}`,
+    "git pull origin master",
+    deploy,
+  ].join(" && ");
 }
 
 function main() {
-  const password = getPassword();
-  if (!password) {
-    console.error("ERROR: No password provided.");
-    console.error("Usage: node deploy-remote.js <password>");
-    console.error("   or: SSH_PASSWORD=<password> node deploy-remote.js");
+  let password;
+  let services;
+  try {
+    ({ password, services } = parseArgs());
+  } catch (err) {
+    console.error(`ERROR: ${err.message}`);
     process.exit(1);
   }
 
+  if (!password) {
+    console.error("ERROR: No password provided.");
+    console.error("Usage: node deploy-remote.js <password> [service...]");
+    console.error("   or: SSH_PASSWORD=<password> node deploy-remote.js [service...]");
+    process.exit(1);
+  }
+
+  const invalid = services.filter((s) => !SERVICE_NAME_PATTERN.test(s));
+  if (invalid.length) {
+    console.error(`ERROR: Invalid service name(s): ${invalid.join(", ")}`);
+    process.exit(1);
+  }
+
+  const known = readKnownServices();
+  if (known) {
+    const unknown = services.filter((s) => !known.includes(s));
+    if (unknown.length) {
+      console.error(`ERROR: Unknown service(s): ${unknown.join(", ")}`);
+      console.error(`Available services: ${known.join(", ")}`);
+      process.exit(1);
+    }
+  }
+
+  const remoteCommand = buildRemoteCommand(services);
   const conn = new Client();
 
   conn
@@ -59,11 +150,14 @@ function main() {
       console.log(
         `Connected to ${CONFIG.username}@${CONFIG.host}:${CONFIG.port}`
       );
-      console.log(`Running: ${REMOTE_COMMAND}`);
+      console.log(
+        `Deploying: ${services.length ? services.join(", ") : "all services"}`
+      );
+      console.log(`Running: ${remoteCommand}`);
       console.log("-".repeat(60));
 
       // Request a PTY so tools that check for a TTY (docker, npm) behave well.
-      conn.exec(REMOTE_COMMAND, { pty: true }, (err, stream) => {
+      conn.exec(remoteCommand, { pty: true }, (err, stream) => {
         if (err) {
           console.error("-".repeat(60));
           console.error(`ERROR: Failed to start remote command: ${err.message}`);
