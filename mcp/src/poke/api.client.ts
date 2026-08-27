@@ -27,13 +27,27 @@ const describeError = (error: unknown): string => {
  * estáticos y se piden completos en cada tool, así que cachearlos evita
  * traer decenas de miles de registros por cada llamada del agente.
  */
+export interface GetOptions {
+    /**
+     * Api key del usuario que hace la consulta. Cuando viene, la respuesta es
+     * per-usuario y NO se cachea: el cache es global al proceso y mezclar datos
+     * de distintos usuarios seria una fuga entre cuentas.
+     */
+    apiKey?: string;
+}
+
 export class PokeCollectionApiClient {
     private readonly cache = new Map<string, CacheEntry>();
 
-    async get<T>(path: string): Promise<T> {
-        const cached = this.cache.get(path);
-        if (cached && cached.expiresAt > Date.now()) {
-            return cached.value as T;
+    async get<T>(path: string, options: GetOptions = {}): Promise<T> {
+        const apiKey = options.apiKey || config.api.apiKey;
+        const cacheable = !options.apiKey;
+
+        if (cacheable) {
+            const cached = this.cache.get(path);
+            if (cached && cached.expiresAt > Date.now()) {
+                return cached.value as T;
+            }
         }
 
         const url = `${config.api.url}${path}`;
@@ -43,7 +57,7 @@ export class PokeCollectionApiClient {
             const response = await fetch(url, {
                 headers: {
                     accept: 'application/json',
-                    ...(config.api.apiKey ? { 'x-api-key': config.api.apiKey } : {}),
+                    ...(apiKey ? { 'x-api-key': apiKey } : {}),
                 },
                 signal: controller.signal,
             });
@@ -51,7 +65,9 @@ export class PokeCollectionApiClient {
                 throw new Error(`GET ${url} -> ${response.status} ${response.statusText}`);
             }
             const value = (await response.json()) as T;
-            this.cache.set(path, { value, expiresAt: Date.now() + config.cacheTtl * 1000 });
+            if (cacheable) {
+                this.cache.set(path, { value, expiresAt: Date.now() + config.cacheTtl * 1000 });
+            }
             logger.info('api fetch ok', { path, items: Array.isArray(value) ? value.length : undefined });
             return value;
         } catch (error) {

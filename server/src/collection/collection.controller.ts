@@ -1,4 +1,4 @@
-import {ApiController, apiLogging, LoggedRequest, MongoRequest, success, UserRequest} from "@consus/node-core";
+import {ApiController, ApiError, apiLogging, LoggedRequest, MongoRequest, success, UserRequest} from "@consus/node-core";
 import {CollectionModel} from "./collection.model";
 import {collectionMessages} from "./collection.messages";
 import {logger} from "../core/logger";
@@ -8,6 +8,7 @@ import {PokemonFromCollectionModel} from "./pokemon/pokemonFromCollection.model"
 import {pokemonFromCollectionMessages} from "./pokemon/pokemonFromCollection.messages";
 import {buildCollectionExport} from "./collection.export.service";
 import {formatAsCsv, formatAsGsheet, formatAsXlsx} from "./collection.export.formatter";
+import {PokemonService} from "../pokemon/pokemon.service";
 
 export const collectionController: any = ApiController(CollectionModel, {
     created: collectionMessages.SAVE_SUCCESSFULLY,
@@ -113,3 +114,45 @@ collectionController.exportCollection = async (req: LoggedRequest & UserRequest,
     res.send(JSON.stringify(data, null, 2));
 }
 
+
+const evolutionLineLogging = apiLogging(logger, 'Collection evolution line');
+
+/**
+ * Linea evolutiva de un pokemon dentro de una coleccion, con el estado de cada
+ * miembro. Lo consume el MCP: la coleccion se resuelve contra el userId del
+ * request (JWT o api key), asi que nunca se puede leer la de otro usuario.
+ */
+collectionController.evolutionLine = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    evolutionLineLogging.all.start(req);
+
+    const {id: collectionId} = req.params;
+    const name = req.query.name as string;
+    const userId = req.user._id;
+
+    if (!name) {
+        return next(new ApiError(400, collectionMessages.NAME_REQUIRED, "Bad Request"));
+    }
+
+    let collection;
+    try {
+        collection = await CollectionModel.findOne({_id: collectionId, userId}).lean();
+    } catch (e) {
+        evolutionLineLogging.all.error(req, e);
+        return next(e);
+    }
+
+    if (!collection) {
+        return next(new ApiError(404, collectionMessages.NOT_FOUND, "Not Found"));
+    }
+
+    let result;
+    try {
+        result = await PokemonService.evolutionLineInCollection(userId, collectionId, name);
+    } catch (e) {
+        evolutionLineLogging.all.error(req, e);
+        return next(e);
+    }
+
+    res.json(result || {evolutionChainId: null, pokemons: []});
+    evolutionLineLogging.all.finish(req);
+}

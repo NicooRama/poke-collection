@@ -56,3 +56,32 @@ export interface PokemonPokeballsResponse {
     image: string;
     pokeballs: Pokeball[];
 }
+
+/** Coleccion del usuario, proyectada a lo minimo para no inflar el contexto. */
+export interface UserCollection {
+    _id: string;
+    name: string;
+}
+
+/** Estado de un pokemon dentro de una coleccion (null si no esta cargado). */
+export interface CollectedStatus {
+    status?: string;
+    quantity?: number;
+    variant?: string;
+    gender?: string;
+    form?: string;
+    region?: string;
+    observations?: string[];
+    variants?: Record<string, unknown>;
+    isFromGo?: boolean;
+    alpha?: boolean;
+}
+
+export interface PokemonInCollection extends Pokemon {
+    collected: CollectedStatus | null;
+}
+
+export interface EvolutionLineInCollection {
+    evolutionChainId: number | null;
+    pokemons: PokemonInCollection[];
+}

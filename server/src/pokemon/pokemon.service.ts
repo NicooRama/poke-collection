@@ -825,6 +825,42 @@ const getEvolutionConditions = async (pokemonIds: string[]) => {
     return evolutionConditions;
 };
 
+/**
+ * Linea evolutiva de un pokemon dentro de una coleccion del usuario.
+ * Matchea el nombre por substring case-insensitive (mismo criterio que las
+ * otras busquedas), toma el primer match como ancla y devuelve TODOS los
+ * pokemons de su evolutionChainId enriquecidos con el estado en la coleccion.
+ */
+const evolutionLineInCollection = async (
+    userId: string,
+    collectionId: string,
+    name: string,
+): Promise<{ evolutionChainId: number, pokemons: any[] } | null> => {
+    const normalized = (name || '').toLowerCase().trim();
+    if (!normalized) {
+        return null;
+    }
+
+    const pokemons = await getAllPokemonDataWithForms();
+    const anchor = pokemons.find(p => p.name.toLowerCase().includes(normalized));
+    if (!anchor) {
+        return null;
+    }
+
+    const line = pokemons
+        .filter(p => p.evolutionChainId === anchor.evolutionChainId)
+        .sort((a, b) => a.number - b.number);
+
+    // Sin filtrar por variante: queremos el estado completo de cada pokemon
+    // de la linea dentro de la coleccion.
+    const collectedMap = await getCollectedMap('', userId, collectionId);
+
+    return {
+        evolutionChainId: anchor.evolutionChainId,
+        pokemons: enrichWithCollected(line, collectedMap, {}),
+    };
+};
+
 export const PokemonService = {
     find,
     all,
@@ -839,4 +875,5 @@ export const PokemonService = {
     getPokemons,
     getEvolutionCondition,
     getEvolutionConditions,
+    evolutionLineInCollection,
 }

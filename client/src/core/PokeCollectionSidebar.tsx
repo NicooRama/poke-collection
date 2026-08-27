@@ -3,7 +3,7 @@ import {fontAwesomeToIcon, icons, Sidebar, useActiveSidebarButton} from '@consus
 import {useLocation} from 'react-router-dom';
 import {useLoggedIn} from "../authentication/authentication.hooks";
 import {useIsAdmin} from "../authentication/role/role.hooks";
-import {faCubes, faFilter, faIdBadge, faLink, faList, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
+import {faCubes, faFilter, faIdBadge, faKey, faLink, faList, faShoppingCart, faStar} from '@fortawesome/free-solid-svg-icons';
 import {Donation} from "../shared/components/donation-button/donation.utils";
 import styled from 'styled-components';
 import { useTranslation } from 'react-i18next';
@@ -74,6 +74,12 @@ export const PokeCollectionSidebar = () => {
                     to: '/pokemon-forms',
                     label: 'Formas de Pokémon',
                     icon: fontAwesomeToIcon(faList),
+                },
+                {
+                    id: 'api-keys',
+                    to: '/api-keys',
+                    label: 'API Keys',
+                    icon: fontAwesomeToIcon(faKey),
                 },
                 // Backoffice section, only visible to administrators.
                 ...(isAdmin ? [{

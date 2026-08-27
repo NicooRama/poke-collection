@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { config } from '../config.js';
 import { logger } from '../logger.js';
 import { PokeCollectionService } from './poke.service.js';
 import {
@@ -19,7 +20,45 @@ const jsonResult = (payload: unknown) => ({
     content: [{ type: 'text' as const, text: JSON.stringify(payload) }],
 });
 
+const errorResult = (message: string) => ({
+    content: [{ type: 'text' as const, text: message }],
+    isError: true,
+});
+
 const normalize = (value: string) => value.toLowerCase().trim();
+
+const headerValue = (headers: Record<string, string | string[] | undefined>, name: string): string | undefined => {
+    const raw = headers[name] ?? headers[name.toLowerCase()];
+    return Array.isArray(raw) ? raw[0] : raw;
+};
+
+/**
+ * Api key del usuario que hace la consulta.
+ *
+ * En transporte HTTP el server es compartido, asi que la identidad tiene que
+ * viajar por request: la sacamos de los headers del request MCP (`x-api-key` o
+ * `Authorization: Bearer`). En stdio no hay headers y el proceso es de un solo
+ * usuario, asi que cae al valor de entorno.
+ */
+const resolveApiKey = (extra: { requestInfo?: { headers: Record<string, string | string[] | undefined> } }): string | undefined => {
+    const headers = extra.requestInfo?.headers;
+    if (headers) {
+        const fromApiKey = headerValue(headers, 'x-api-key');
+        if (fromApiKey) {
+            return fromApiKey;
+        }
+        const authorization = headerValue(headers, 'authorization');
+        if (authorization?.toLowerCase().startsWith('bearer ')) {
+            return authorization.slice(7).trim();
+        }
+    }
+    return config.api.apiKey;
+};
+
+const MISSING_API_KEY =
+    'No hay api key configurada para identificar al usuario. Generá una en Poke Collection ' +
+    '(POST /api/api-keys) y mandala en el header `x-api-key` al conectarte a este MCP, ' +
+    'o seteá POKE_COLLECTION_API_KEY si lo corrés por stdio.';
 
 /**
  * Enriquece los matches de `pokemon-pokeballs` con los datos del pokémon
@@ -225,6 +264,69 @@ export const registerPokeCollectionTools = (server: McpServer, service: PokeColl
             }
             const result = buildPokemonPokeballsResponse(matches, variant, allPokemons, pokeballCatalog);
             logger.info('[tool:search_best_pokeballs_for_evolution_line] done', { matches: result.length });
+            return jsonResult(result);
+        },
+    );
+
+    server.registerTool(
+        'list_user_collections',
+        {
+            title: 'Listar las colecciones del usuario',
+            description: [
+                'Lista las colecciones del usuario autenticado. Devuelve solo `_id` y `name`.',
+                'Usalo SIEMPRE antes de search_pokemon_in_collection para resolver el `collection_id`:',
+                'el usuario habla del nombre de la colección ("mi living dex", "la de shinies") y esta tool traduce ese nombre al id.',
+                'Si el usuario no aclara de qué colección habla y hay más de una, preguntale cuál antes de seguir.',
+                'Requiere api key: identifica al usuario. Si devuelve error de autenticación, avisale al usuario que configure su api key.',
+            ].join('\n'),
+            annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        async (extra) => {
+            const apiKey = resolveApiKey(extra);
+            if (!apiKey) {
+                return errorResult(MISSING_API_KEY);
+            }
+            logger.info('[tool:list_user_collections]');
+            const result = await service.listUserCollections(apiKey);
+            logger.info('[tool:list_user_collections] done', { collections: result.length });
+            return jsonResult(result.map((c) => ({ _id: c._id, name: c.name })));
+        },
+    );
+
+    server.registerTool(
+        'search_pokemon_in_collection',
+        {
+            title: 'Buscar un pokémon dentro de una colección',
+            description: [
+                'Dado el id de una colección y un nombre de pokémon, devuelve ese pokémon y TODA su línea evolutiva,',
+                'cada uno con su estado dentro de la colección en el campo `collected` (null = no lo tiene todavía).',
+                'Usalo cuando el usuario pregunte por el estado de un pokémon en SU colección:',
+                '"¿tengo a charmander?", "¿me falta algo de la familia de eevee en mi living dex?", "¿cuántos gyarados tengo?".',
+                'El `collection_id` sale de list_user_collections — NO lo inventes ni se lo pidas al usuario, resolvelo con esa tool.',
+                'Match del nombre case-insensitive por substring. Si no hay coincidencias devuelve `pokemons: []`: NO reintentar con variantes del nombre.',
+                'Requiere api key: solo puede leer colecciones del usuario dueño de la key.',
+            ].join('\n'),
+            inputSchema: {
+                collection_id: z
+                    .string()
+                    .describe('_id de la colección, obtenido con list_user_collections.'),
+                pokemon_name: z
+                    .string()
+                    .describe('Nombre (o parte del nombre) del pokémon a buscar dentro de la colección.'),
+            },
+            annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        async ({ collection_id, pokemon_name }, extra) => {
+            const apiKey = resolveApiKey(extra);
+            if (!apiKey) {
+                return errorResult(MISSING_API_KEY);
+            }
+            logger.info('[tool:search_pokemon_in_collection]', { collection_id, pokemon_name });
+            const result = await service.evolutionLineInCollection(apiKey, collection_id, pokemon_name);
+            logger.info('[tool:search_pokemon_in_collection] done', {
+                evolutionChainId: result.evolutionChainId,
+                members: result.pokemons.length,
+            });
             return jsonResult(result);
         },
     );

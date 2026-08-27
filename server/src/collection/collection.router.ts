@@ -3,6 +3,7 @@ import {parseQueryParams, validateBody, validateOwnership} from "@consus/node-co
 import {CollectionModel} from "./collection.model";
 import {collectionValidationSchema} from "./collection.validation";
 import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
+import {validateTokenOrApiKey} from "../apiKey/apiKey.middleware";
 import {collectionController} from "./collection.controller";
 import {
     pokemonFromCollectionValidationSchema,
@@ -13,17 +14,23 @@ import {addCollectionIdToQuery} from "./collection.middlewares";
 
 export const collectionRouter = Router();
 
+// Lecturas: aceptan JWT (front) o api key (MCP). En los dos casos `req.user`
+// queda seteado y las queries se filtran por userId, asi que una api key solo
+// ve las colecciones de su dueno.
+collectionRouter.get('', [validateTokenOrApiKey, parseQueryParams, addUserIdToQuery], collectionController.all);
+collectionRouter.get('/:id', [validateTokenOrApiKey, parseQueryParams, addUserIdToQuery], collectionController.find);
+collectionRouter.get('/:id/evolution-line', [validateTokenOrApiKey], collectionController.evolutionLine);
+collectionRouter.get('/:id/pokemons', [validateTokenOrApiKey, parseQueryParams, addUserIdToQuery, addCollectionIdToQuery], pokemonFromCollectionController.all);
+
+// De aca para abajo, solo JWT: una api key no puede escribir ni exportar.
 collectionRouter.use(validateToken);
 
 collectionRouter.post('', [validateBody(collectionValidationSchema), addUserToBody], collectionController.create);
-collectionRouter.get('', [parseQueryParams, addUserIdToQuery], collectionController.all);
-collectionRouter.get('/:id', [parseQueryParams, addUserIdToQuery], collectionController.find);
 collectionRouter.delete('/:id', [validateOwnership(CollectionModel)], collectionController.remove);
 
 collectionRouter.patch('/:id', [validateBody(collectionValidationSchema), validateOwnership(CollectionModel), addUserToBody], collectionController.update);
 
 collectionRouter.get('/:id/export', collectionController.exportCollection);
-collectionRouter.get('/:id/pokemons', [parseQueryParams, addUserIdToQuery, addCollectionIdToQuery], pokemonFromCollectionController.all);
 
 collectionRouter.patch('/:collectionId/pokemons/:id', [
     validateBody(pokemonFromCollectionValidationSchema),
