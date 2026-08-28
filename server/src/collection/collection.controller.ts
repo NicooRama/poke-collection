@@ -153,6 +153,21 @@ collectionController.evolutionLine = async (req: LoggedRequest & MongoRequest & 
         return next(e);
     }
 
-    res.json(result || {evolutionChainId: null, pokemons: []});
+    // Exponemos las variantes que declara la coleccion junto al resultado: sin
+    // eso, el consumidor solo ve las que tienen estado guardado y no puede
+    // distinguir "no la tiene todavia" de "esta coleccion no trackea eso".
+    res.json({
+        collection: {
+            _id: collection._id,
+            name: collection.name,
+            type: (collection as any).type,
+            variants: ((collection as any).variants || []).map((variant: any) => ({
+                type: variant.type,
+                name: variant.name,
+            })),
+        },
+        evolutionChainId: result?.evolutionChainId ?? null,
+        pokemons: result?.pokemons ?? [],
+    });
     evolutionLineLogging.all.finish(req);
 }

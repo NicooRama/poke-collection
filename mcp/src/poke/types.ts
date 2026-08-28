@@ -81,7 +81,22 @@ export interface PokemonInCollection extends Pokemon {
     collected: CollectedStatus | null;
 }
 
+/** Variante que la colección trackea (ej: shadow, purified, home, lucky). */
+export interface CollectionVariant {
+    type: string;
+    name: string;
+}
+
+export interface CollectionSummary {
+    _id: string;
+    name: string;
+    type?: string;
+    /** Las únicas variantes válidas para esta colección. */
+    variants: CollectionVariant[];
+}
+
 export interface EvolutionLineInCollection {
+    collection: CollectionSummary;
     evolutionChainId: number | null;
     pokemons: PokemonInCollection[];
 }

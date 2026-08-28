@@ -197,9 +197,13 @@ const enrichWithCollected = (pokemons: any[], collectedMap: Map<number, any>, qu
         const result: any = { ...p };
 
         if (collected) {
+            // Sin defaults hardcodeados: cada coleccion declara sus propias
+            // `variants` y el consumidor resuelve el pendiente por su cuenta.
+            // Sembrar `home` aca hacia aparecer esa variante en colecciones que
+            // no la tienen (ej: "Shadow GO", que solo declara shadow/purified).
             result.collected = {
                 ...collected,
-                variants: { home: 'pending', ...getVariantsObject(collected) }
+                variants: getVariantsObject(collected)
             };
         } else {
             result.collected = null;
@@ -522,9 +526,10 @@ const buildEvolutionGroups = async (
             const collected = collectedMap.get(Number(p.id)) || null;
             const result: any = { ...p };
             if (collected) {
+                // Mismo criterio que enrichWithCollected: sin sembrar `home`.
                 result.collected = {
                     ...collected,
-                    variants: { home: 'pending', ...getVariantsObject(collected) }
+                    variants: getVariantsObject(collected)
                 };
             } else {
                 result.collected = null;
