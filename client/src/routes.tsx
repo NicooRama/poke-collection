@@ -27,6 +27,7 @@ import { shadowPokemonRoutes } from './pokemon-go/shadow/shadowPokemon.routes';
 import { pokemonFormRoutes } from './pokemon-form/pokemonForm.routes';
 import { tomyVariantRoutes } from './tomy-variants/tomyVariant.routes';
 import { apiKeyRoutes } from './api-keys/apiKey.routes';
+import { gameRoutes } from './games/game.routes';
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
@@ -65,6 +66,7 @@ export const Routes = () => {
                 {pokemonFormRoutes(isLoggedIn)}
                 {tomyVariantRoutes(isLoggedIn)}
                 {apiKeyRoutes(isLoggedIn)}
+                {gameRoutes(isLoggedIn)}
                 <Redirect to={go.pvpInfo} />
             </Switch>
         </main>

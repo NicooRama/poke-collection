@@ -32,6 +32,7 @@ import { userFilterRouter } from './go/userFilter/userFilter.router';
 import { pokemonFormRouter } from './pokemon-form/pokemonForm.router';
 import {tomyVariantRouter} from "./tomy/tomyVariant.router";
 import {apiKeyRouter} from "./apiKey/apiKey.router";
+import {gameRouter} from "./game/game.router";
 
 const app = express();
 connectToMongo();
@@ -66,6 +67,7 @@ app.use(`${apiBaseUrl}/groups`, groupRouter);
 app.use(`${apiBaseUrl}/tomy-variants`, tomyVariantRouter);
 app.use(`${apiBaseUrl}/generations`, generationRouter);
 app.use(`${apiBaseUrl}/api-keys`, apiKeyRouter);
+app.use(`${apiBaseUrl}/games`, gameRouter);
 app.use(`${apiBaseUrl}/contact`, contactRouter);
 app.get(`${apiBaseUrl}/health`, (_, res) => {
     res.json({status: "UP"})
