@@ -140,20 +140,22 @@ const buildEncounters = (locationAreas: any[], versionKeys: Set<string>): GameEn
             const version = versionDetail.version?.name;
             if (!versionKeys.has(version)) continue;
 
-            // Un mismo metodo aparece repetido por cada condicion/nivel; nos
-            // quedamos con el rango y la mejor probabilidad por metodo.
-            const byMethod = new Map<string, GameEncounter>();
+            // PokeAPI repite el mismo metodo una vez por slot de nivel, asi que
+            // hay que agrupar. Pero la clave incluye las condiciones: agrupar
+            // solo por metodo mezclaba "de manana nivel 13" con "de noche nivel
+            // 15" en una sola fila "niv 13-15", y hasta swarm-no con swarm-yes.
+            const byMethodAndConditions = new Map<string, GameEncounter>();
             for (const detail of versionDetail.encounter_details || []) {
                 const method = detail.method?.name ?? 'unknown';
-                const existing = byMethod.get(method);
-                const conditions = (detail.condition_values || []).map((c: any) => c.name);
+                const conditions = (detail.condition_values || []).map((c: any) => c.name).sort();
+                const key = `${method}|${conditions.join(',')}`;
+                const existing = byMethodAndConditions.get(key);
                 if (existing) {
                     existing.minLevel = Math.min(existing.minLevel, detail.min_level);
                     existing.maxLevel = Math.max(existing.maxLevel, detail.max_level);
                     existing.chance = Math.max(existing.chance, detail.chance);
-                    existing.conditions = [...new Set([...existing.conditions, ...conditions])];
                 } else {
-                    byMethod.set(method, {
+                    byMethodAndConditions.set(key, {
                         version,
                         location: areaToLocationName(area.location_area.name),
                         locationSlug: area.location_area.name,
@@ -165,7 +167,7 @@ const buildEncounters = (locationAreas: any[], versionKeys: Set<string>): GameEn
                     });
                 }
             }
-            encounters.push(...byMethod.values());
+            encounters.push(...byMethodAndConditions.values());
         }
     }
 

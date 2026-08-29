@@ -44,8 +44,6 @@ const List = styled.ul`
     margin: 0;
     padding: 0;
     list-style: none;
-    /* Ancho acotado: es una vista de lectura vertical, no una tabla ancha. */
-    max-width: 760px;
 `;
 
 const Empty = styled.div`

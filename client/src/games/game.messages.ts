@@ -76,6 +76,51 @@ const titleize = (slug: string) => slug.replace(/-/g, ' ').replace(/\b\w/g, (c) 
 
 export const encounterMethodLabel = (method: string) => encounterMethodLabels[method] || titleize(method);
 
+/**
+ * Condiciones de encuentro que aportan algo al jugador. Las negativas
+ * (`swarm-no`, `radar-off`) describen el estado normal del juego, así que
+ * mostrarlas sería ruido.
+ */
+const encounterConditionLabels: Record<string, string> = {
+    'time-morning': 'De mañana',
+    'time-day': 'De día',
+    'time-night': 'De noche',
+    'swarm-yes': 'En enjambre',
+    'radar-on': 'Con PokéRadar',
+    'season-spring': 'Primavera',
+    'season-summer': 'Verano',
+    'season-autumn': 'Otoño',
+    'season-winter': 'Invierno',
+    'story-progress-hall-of-fame': 'Tras la Liga',
+    'story-progress-before-hall-of-fame': 'Antes de la Liga',
+    'story-progress-national-dex': 'Con Pokédex Nacional',
+    'bug-catching-contest-yes': 'En el Concurso de Bichos',
+};
+
+const conditionPrefixLabels: [RegExp, (value: string) => string][] = [
+    [/^weather-/, (v) => `Con ${v.replace('weather-', '').replace(/-/g, ' ')}`],
+    [/^season-/, (v) => titleize(v.replace('season-', ''))],
+    [/^slot2-/, (v) => `Con cartucho ${titleize(v.replace('slot2-', ''))}`],
+    [/^radio-/, (v) => `Radio en ${titleize(v.replace('radio-', ''))}`],
+    [/^max-den-/, (v) => titleize(v.replace('max-den-', 'Guarida '))],
+    [/^honey-tree-group-/, () => 'Árbol de miel'],
+];
+
+/** null = no mostrarla. */
+export const encounterConditionLabel = (condition: string): string | null => {
+    if (encounterConditionLabels[condition]) return encounterConditionLabels[condition];
+    // Negativas: describen el estado por defecto, no aportan nada.
+    if (/-(no|off|none|not-mentioned)$/.test(condition)) return null;
+    for (const [pattern, format] of conditionPrefixLabels) {
+        if (pattern.test(condition)) return format(condition);
+    }
+    return titleize(condition);
+};
+
+/** Condiciones visibles de un encuentro, ya etiquetadas y sin las negativas. */
+export const visibleConditions = (conditions: string[]): string[] =>
+    (conditions || []).map(encounterConditionLabel).filter((c): c is string => !!c);
+
 /** Arma una frase legible con la condición de evolución para el juego elegido. */
 export const evolutionDescription = (evolution: {
     trigger: string;
