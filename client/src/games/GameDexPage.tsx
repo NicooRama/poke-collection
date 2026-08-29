@@ -1,160 +1,626 @@
 import {useMemo, useState} from 'react';
 import {useHistory, useParams} from 'react-router-dom';
-import {
-    Container,
-    FlexContainer,
-    Input,
-    ProgressBar,
-    Select,
-    SkeletonLoader,
-    Switch,
-    Text,
-} from '@consus/react-ui';
 import styled from 'styled-components';
+import {design, mobile} from './game.design';
 import {useGameDex, useGames, useSetCaught} from './game.hooks';
-import {GameDexRow} from './components/GameDexRow';
-import {GameDexEntry} from './game.interface';
-
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}) => theme.spacing.sm}px;
-`;
+import {
+    ALL_ZONES,
+    applyFilters,
+    CONDITION_FILTER_NAMES,
+    DexFilters,
+    groupByLocation,
+    METHOD_FILTER_NAMES,
+    zoneProgress,
+} from './game.filters';
+import {GameSelectButton} from './components/GameSelectButton';
+import {ProgressRing} from './components/ProgressRing';
+import {ZoneNav} from './components/ZoneNav';
+import {GameDexCard} from './components/GameDexCard';
+import {GameDexCompactRow} from './components/GameDexCompactRow';
 
 /**
- * La cabecera queda fija: en un pokedex de 151 a 400 entradas, el progreso y
- * los filtros tienen que seguir a mano mientras se scrollea.
+ * La pantalla fluye con el documento en vez de ser un frame de alto fijo con
+ * scroll interno: el artboard del diseño es una maqueta de 1180x820, pero acá
+ * vive dentro del layout de la app y no controla su propio alto.
  */
-const StickyHeader = styled.div`
-    position: sticky;
-    top: 0;
-    z-index: 2;
+const Page = styled.div`
+    min-height: 100%;
+    background: ${design.surface};
+`;
+
+const Header = styled.header`
+    background: ${design.white};
+    border-bottom: 1px solid ${design.border};
+`;
+
+const HeaderTop = styled.div`
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 22px 32px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 32px;
+
+    ${mobile} {
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px 16px 0;
+    }
+`;
+
+const Titles = styled.div`
     display: flex;
     flex-direction: column;
-    gap: ${({theme}) => theme.spacing.xs}px;
-    padding: ${({theme}) => theme.spacing.sm}px 0;
-    background: ${({theme}) => theme.colors.body};
+    gap: 6px;
+    min-width: 0;
 `;
 
-const Filters = styled(FlexContainer)`
-    flex-wrap: wrap;
-`;
-
-const List = styled.ul`
+const Title = styled.h1`
     margin: 0;
-    padding: 0;
-    list-style: none;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: ${design.text};
+
+    ${mobile} {
+        font-size: 21px;
+    }
+`;
+
+const Subtitle = styled.p`
+    margin: 0;
+    max-width: 560px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: ${design.textMuted};
+
+    ${mobile} {
+        font-size: 13px;
+    }
+`;
+
+const HeaderRight = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 0 0 auto;
+
+    ${mobile} {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+    }
+`;
+
+const Counter = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 18px;
+    border-left: 1px solid ${design.border};
+
+    ${mobile} {
+        padding-left: 0;
+        border-left: none;
+    }
+`;
+
+const CounterText = styled.div`
+    text-align: right;
+    line-height: 1.05;
+`;
+
+const CounterValue = styled.div`
+    font-size: 22px;
+    font-weight: 800;
+    color: ${design.text};
+    font-variant-numeric: tabular-nums;
+
+    ${mobile} {
+        font-size: 19px;
+    }
+`;
+
+const CounterTotal = styled.span`
+    font-size: 13px;
+    font-weight: 700;
+    color: ${design.textFaint};
+`;
+
+const CounterLabel = styled.div`
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: ${design.textFaint};
+    text-transform: uppercase;
+`;
+
+const Toolbar = styled.div`
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 18px 32px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    ${mobile} {
+        padding: 12px 16px;
+        gap: 8px;
+    }
+`;
+
+const SearchRow = styled.div`
+    display: contents;
+
+    /* En mobile el buscador y el segmentado comparten una fila propia. */
+    ${mobile} {
+        display: flex;
+        width: 100%;
+        gap: 8px;
+        align-items: center;
+    }
+`;
+
+const Search = styled.div`
+    width: 280px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 13px;
+    background: ${design.inputBg};
+    border-radius: 11px;
+
+    ${mobile} {
+        width: auto;
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 12px;
+    }
+`;
+
+const SearchInput = styled.input`
+    flex: 1;
+    border: none;
+    outline: none;
+    background: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: ${design.text};
+    min-width: 0;
+`;
+
+const Segmented = styled.div`
+    display: flex;
+    padding: 3px;
+    background: ${design.inputBg};
+    border-radius: 11px;
+    height: 40px;
+    flex: 0 0 auto;
+
+    ${mobile} {
+        height: 38px;
+    }
+`;
+
+const Tab = styled.button<{ $active: boolean }>`
+    padding: 0 15px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    background: ${({$active}) => ($active ? design.white : 'transparent')};
+    color: ${({$active}) => ($active ? design.text : design.textMuted)};
+    box-shadow: ${({$active}) => ($active ? '0 1px 3px rgba(22,24,26,.12)' : 'none')};
+
+    ${mobile} {
+        padding: 0 12px;
+    }
+`;
+
+const Divider = styled.span`
+    width: 1px;
+    height: 26px;
+    background: ${design.border};
+    margin: 0 4px;
+
+    ${mobile} {
+        display: none;
+    }
+`;
+
+/** En mobile los chips van en una tira horizontal en vez de envolverse. */
+const Chips = styled.div`
+    display: contents;
+
+    ${mobile} {
+        display: flex;
+        width: 100%;
+        gap: 7px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+`;
+
+const Chip = styled.button<{ $active: boolean }>`
+    flex: 0 0 auto;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border: 1px solid ${({$active}) => ($active ? design.text : design.borderControl)};
+    background: ${({$active}) => ($active ? design.text : design.white)};
+    color: ${({$active}) => ($active ? design.white : design.textBody)};
+`;
+
+const GroupButton = styled.button<{ $active: boolean }>`
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: 9px 14px;
+    height: 40px;
+    border-radius: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    border: 1px solid ${({$active}) => ($active ? design.accent : design.borderControl)};
+    background: ${({$active}) => ($active ? design.accent : design.white)};
+    color: ${({$active}) => ($active ? design.white : design.textBody)};
+
+    /* En mobile pasa a ser la píldora flotante del artboard de teléfono. */
+    ${mobile} {
+        display: none;
+    }
+`;
+
+const Body = styled.div`
+    display: flex;
+    align-items: flex-start;
+
+    ${mobile} {
+        flex-direction: column;
+        align-items: stretch;
+    }
+`;
+
+const Main = styled.div`
+    flex: 1;
+    min-width: 0;
+    padding: 24px 32px 40px;
+
+    ${mobile} {
+        padding: 14px 14px 88px;
+    }
+`;
+
+const CardGrid = styled.div`
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    align-items: start;
+
+    ${mobile} {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+    }
+`;
+
+const Groups = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+
+    ${mobile} {
+        gap: 16px;
+    }
+`;
+
+const Group = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    ${mobile} {
+        gap: 8px;
+    }
+`;
+
+const GroupHead = styled.div`
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    ${mobile} {
+        padding: 0 6px;
+    }
+`;
+
+const GroupPlace = styled.span`
+    font-size: 14px;
+    font-weight: 800;
+    color: ${design.text};
+
+    ${mobile} {
+        font-size: 13px;
+    }
+`;
+
+const GroupRule = styled.span`
+    flex: 1;
+    height: 1px;
+    background: ${design.borderRule};
+`;
+
+const GroupCount = styled.span`
+    font-size: 11px;
+    font-weight: 700;
+    color: ${design.textFaint};
+    white-space: nowrap;
+`;
+
+const CompactGrid = styled.div`
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+
+    ${mobile} {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+`;
+
+/** Píldora flotante de agrupar, sólo en mobile (barra inferior del diseño). */
+const FloatingBar = styled.div`
+    display: none;
+
+    ${mobile} {
+        position: sticky;
+        bottom: 0;
+        z-index: 3;
+        display: flex;
+        justify-content: center;
+        padding: 10px 14px 16px;
+        background: linear-gradient(180deg, rgba(246, 245, 242, 0) 0%, rgba(246, 245, 242, 0.95) 42%, ${design.surface} 100%);
+        pointer-events: none;
+    }
+`;
+
+const FloatingButton = styled.button<{ $active: boolean }>`
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    border: none;
+    pointer-events: auto;
+    color: ${design.white};
+    background: ${({$active}) => ($active ? design.accent : design.text)};
+    box-shadow: 0 8px 20px -8px rgba(22, 24, 26, 0.55);
 `;
 
 const Empty = styled.div`
-    padding: ${({theme}) => theme.spacing.lg}px 0;
+    padding: 64px 24px;
+    text-align: center;
+    color: ${design.textFaint};
+
+    ${mobile} {
+        padding: 48px 16px;
+    }
 `;
+
+const EmptyTitle = styled.div`
+    font-size: 16px;
+    font-weight: 800;
+    color: ${design.text};
+`;
+
+const EmptyText = styled.div`
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 4px;
+`;
+
+const SearchIcon = () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={design.textFaint} strokeWidth="2.4" strokeLinecap="round">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M20 20l-4.5-4.5"/>
+    </svg>
+);
+
+const GroupIcon = () => (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+        <path d="M4 6h16M4 12h10M4 18h6"/>
+    </svg>
+);
 
 export const GameDexPage = () => {
     const history = useHistory();
     const {version} = useParams<{ version?: string }>();
 
-    const [games, loadingGames] = useGames();
+    const [games] = useGames();
     const [entries, loadingDex] = useGameDex(version);
     const setCaught = useSetCaught(version);
 
-    const [search, setSearch] = useState('');
-    const [onlyMissing, setOnlyMissing] = useState(false);
+    const [filters, setFilters] = useState<DexFilters>({
+        query: '',
+        onlyMissing: false,
+        zone: ALL_ZONES,
+        method: null,
+        condition: null,
+    });
+    const [grouped, setGrouped] = useState(false);
 
-    const gameOptions = useMemo(
-        () => games.map((game) => ({value: game.key, label: `${game.name} · ${game.pokedexName}`})),
-        [games],
-    );
-    const selectedGame = gameOptions.find((option) => option.value === version);
+    const patch = (change: Partial<DexFilters>) => setFilters((current) => ({...current, ...change}));
 
+    const selectedGame = games.find((game) => game.key === version);
     const caughtCount = entries.filter((entry) => entry.caught).length;
-    const completed = entries.length ? Math.round((caughtCount / entries.length) * 100) : 0;
+    const percent = entries.length ? Math.round((caughtCount / entries.length) * 100) : 0;
 
-    const visible = useMemo(() => {
-        const normalized = search.toLowerCase().trim();
-        return entries.filter((entry: GameDexEntry) => {
-            if (onlyMissing && entry.caught) return false;
-            if (!normalized) return true;
-            return (
-                entry.pokemonName.toLowerCase().includes(normalized) ||
-                String(entry.entryNumber).includes(normalized)
-            );
-        });
-    }, [entries, search, onlyMissing]);
+    const zones = useMemo(() => zoneProgress(entries), [entries]);
+    const visible = useMemo(() => applyFilters(entries, filters), [entries, filters]);
+    const groups = useMemo(() => (grouped ? groupByLocation(visible) : []), [grouped, visible]);
+
+    const hasDex = !!version && entries.length > 0;
+    const groupLabel = grouped ? 'Ver como lista' : 'Agrupar por ubicación';
 
     return (
-        <Container>
-            <Content>
-                <Text size={'xlg'} weight={'semiBold'}>Pokédex por juego</Text>
-                <Text size={'sm'}>
-                    Elegí un juego y andá marcando los pokémon que vas consiguiendo. Cada uno muestra dónde encontrarlo
-                    en ese juego, o de qué evoluciona si no aparece en estado salvaje.
-                </Text>
-
-                <StickyHeader>
-                    <Filters gap={'sm'} alignItems={'center'}>
-                        <SkeletonLoader loading={loadingGames} skeleton={<div/>}>
-                            <Select
-                                items={gameOptions}
-                                selected={selectedGame}
-                                placeholder={'Elegí un juego...'}
-                                onChange={(item: any) => history.push(`/juegos/${item.value}`)}
-                                render={(item: any) => <Text size={'sm'}>{item.label}</Text>}
-                            />
-                        </SkeletonLoader>
-                        {version && (
-                            <>
-                                <Input
-                                    placeholder={'Buscar por nombre o número'}
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-                                <Switch
-                                    checked={onlyMissing}
-                                    onChange={(value: boolean) => setOnlyMissing(value)}
-                                    checkedText={'Faltantes'}
-                                    unCheckedText={'Todos'}
-                                />
-                            </>
+        <Page>
+            <Header>
+                <HeaderTop>
+                    <Titles>
+                        <Title>Pokédex por juego</Title>
+                        <Subtitle>
+                            Elegí un juego y marcá los que vas consiguiendo. Cada entrada muestra dónde encontrarlo, o
+                            de qué evoluciona si no aparece salvaje.
+                        </Subtitle>
+                    </Titles>
+                    <HeaderRight>
+                        <GameSelectButton
+                            games={games}
+                            selected={selectedGame}
+                            onSelect={(game) => history.push(`/juegos/${game.key}`)}
+                        />
+                        {hasDex && (
+                            <Counter>
+                                <CounterText>
+                                    <CounterValue>
+                                        {caughtCount}<CounterTotal>/{entries.length}</CounterTotal>
+                                    </CounterValue>
+                                    <CounterLabel>{selectedGame?.pokedexName ?? 'Pokédex'}</CounterLabel>
+                                </CounterText>
+                                <ProgressRing percent={percent}/>
+                            </Counter>
                         )}
-                    </Filters>
-
-                    {version && !loadingDex && entries.length > 0 && (
-                        <FlexContainer gap={'sm'} alignItems={'center'}>
-                            <Text size={'sm'} weight={'semiBold'}>
-                                {caughtCount} / {entries.length}
-                            </Text>
-                            <ProgressBar completed={completed} color={'success'}/>
-                        </FlexContainer>
-                    )}
-                </StickyHeader>
-
-                {!version && (
-                    <Empty>
-                        <Text size={'md'}>Seleccioná un juego para ver su pokédex.</Text>
-                    </Empty>
-                )}
+                    </HeaderRight>
+                </HeaderTop>
 
                 {version && (
-                    <SkeletonLoader loading={loadingDex} skeleton={<div/>}>
-                        {visible.length === 0 ? (
-                            <Empty>
-                                <Text size={'md'}>
-                                    {onlyMissing && caughtCount === entries.length && entries.length > 0
-                                        ? '¡Completaste el pokédex de este juego!'
-                                        : 'No hay pokémon que coincidan con la búsqueda.'}
-                                </Text>
-                            </Empty>
-                        ) : (
-                            <List>
-                                {visible.map((entry) => (
-                                    <GameDexRow key={entry.pokemonId} entry={entry} onToggle={setCaught}/>
-                                ))}
-                            </List>
-                        )}
-                    </SkeletonLoader>
+                    <Toolbar>
+                        <SearchRow>
+                            <Search>
+                                <SearchIcon/>
+                                <SearchInput
+                                    value={filters.query}
+                                    onChange={(e) => patch({query: e.target.value})}
+                                    placeholder={'Nombre o número'}
+                                />
+                            </Search>
+                            <Segmented>
+                                <Tab type={'button'} $active={!filters.onlyMissing} onClick={() => patch({onlyMissing: false})}>Todos</Tab>
+                                <Tab type={'button'} $active={filters.onlyMissing} onClick={() => patch({onlyMissing: true})}>Faltantes</Tab>
+                            </Segmented>
+                        </SearchRow>
+                        <Divider/>
+                        <Chips>
+                            {METHOD_FILTER_NAMES.map((method) => (
+                                <Chip
+                                    key={method}
+                                    type={'button'}
+                                    $active={filters.method === method}
+                                    onClick={() => patch({method: filters.method === method ? null : method})}
+                                >
+                                    {method}
+                                </Chip>
+                            ))}
+                            {CONDITION_FILTER_NAMES.map((condition) => (
+                                <Chip
+                                    key={condition}
+                                    type={'button'}
+                                    $active={filters.condition === condition}
+                                    onClick={() => patch({condition: filters.condition === condition ? null : condition})}
+                                >
+                                    {condition}
+                                </Chip>
+                            ))}
+                        </Chips>
+                        <GroupButton type={'button'} $active={grouped} onClick={() => setGrouped(!grouped)}>
+                            <GroupIcon/>
+                            {groupLabel}
+                        </GroupButton>
+                    </Toolbar>
                 )}
-            </Content>
-        </Container>
+            </Header>
+
+            <Body>
+                {hasDex && (
+                    <ZoneNav zones={zones} selected={filters.zone} onSelect={(zone) => patch({zone})}/>
+                )}
+
+                <Main>
+                    {!version && (
+                        <Empty>
+                            <EmptyTitle>Elegí un juego</EmptyTitle>
+                            <EmptyText>Seleccioná uno arriba para ver su pokédex.</EmptyText>
+                        </Empty>
+                    )}
+
+                    {version && !loadingDex && visible.length === 0 && (
+                        <Empty>
+                            <EmptyTitle>Sin resultados</EmptyTitle>
+                            <EmptyText>Probá quitando un filtro.</EmptyText>
+                        </Empty>
+                    )}
+
+                    {version && !grouped && visible.length > 0 && (
+                        <CardGrid>
+                            {visible.map((entry) => (
+                                <GameDexCard key={entry.pokemonId} entry={entry} onToggle={setCaught}/>
+                            ))}
+                        </CardGrid>
+                    )}
+
+                    {version && grouped && visible.length > 0 && (
+                        <Groups>
+                            {groups.map((group) => (
+                                <Group key={group.place}>
+                                    <GroupHead>
+                                        <GroupPlace>{group.place}</GroupPlace>
+                                        <GroupRule/>
+                                        <GroupCount>{group.entries.length} pokémon</GroupCount>
+                                    </GroupHead>
+                                    <CompactGrid>
+                                        {group.entries.map((entry) => (
+                                            <GameDexCompactRow key={entry.pokemonId} entry={entry} onToggle={setCaught}/>
+                                        ))}
+                                    </CompactGrid>
+                                </Group>
+                            ))}
+                        </Groups>
+                    )}
+                </Main>
+            </Body>
+
+            {hasDex && (
+                <FloatingBar>
+                    <FloatingButton type={'button'} $active={grouped} onClick={() => setGrouped(!grouped)}>
+                        <GroupIcon/>
+                        {groupLabel}
+                    </FloatingButton>
+                </FloatingBar>
+            )}
+        </Page>
     );
 };

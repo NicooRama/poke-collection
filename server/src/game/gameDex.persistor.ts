@@ -132,33 +132,50 @@ const findEvolutionSource = (
     return walk(chain, null);
 };
 
+/**
+ * `max-den-rarity-*` y `max-den-rating-*` describen el slot interno de la
+ * incursion, no algo que el jugador pueda buscar. Dejarlas en la clave de
+ * agrupacion multiplicaba cada guarida por 4.
+ */
+const NOISE_CONDITION = /^max-den-/;
+
+/** `honeycalm-island-max-den-a` .. `-f` son la misma zona, una por guarida. */
+const DEN_SUFFIX = /-max-den-[a-z0-9]+$/;
+
 const buildEncounters = (locationAreas: any[], versionKeys: Set<string>): GameEncounter[] => {
-    const encounters: GameEncounter[] = [];
+    // La clave incluye la ubicacion porque las guaridas se colapsan entre
+    // areas distintas; agrupar dentro de cada area no alcanzaria.
+    const byKey = new Map<string, GameEncounter>();
 
     for (const area of locationAreas || []) {
+        const slug = area.location_area.name.replace(DEN_SUFFIX, '');
+
         for (const versionDetail of area.version_details || []) {
             const version = versionDetail.version?.name;
             if (!versionKeys.has(version)) continue;
 
-            // PokeAPI repite el mismo metodo una vez por slot de nivel, asi que
-            // hay que agrupar. Pero la clave incluye las condiciones: agrupar
-            // solo por metodo mezclaba "de manana nivel 13" con "de noche nivel
-            // 15" en una sola fila "niv 13-15", y hasta swarm-no con swarm-yes.
-            const byMethodAndConditions = new Map<string, GameEncounter>();
             for (const detail of versionDetail.encounter_details || []) {
                 const method = detail.method?.name ?? 'unknown';
-                const conditions = (detail.condition_values || []).map((c: any) => c.name).sort();
-                const key = `${method}|${conditions.join(',')}`;
-                const existing = byMethodAndConditions.get(key);
+                // PokeAPI repite el mismo metodo una vez por slot de nivel, asi
+                // que hay que agrupar. Pero las condiciones van en la clave:
+                // agrupar solo por metodo mezclaba "de manana nivel 13" con "de
+                // noche nivel 15" en una sola fila, y swarm-no con swarm-yes.
+                const conditions = (detail.condition_values || [])
+                    .map((c: any) => c.name)
+                    .filter((name: string) => !NOISE_CONDITION.test(name))
+                    .sort();
+                const key = `${version}|${slug}|${method}|${conditions.join(',')}`;
+
+                const existing = byKey.get(key);
                 if (existing) {
                     existing.minLevel = Math.min(existing.minLevel, detail.min_level);
                     existing.maxLevel = Math.max(existing.maxLevel, detail.max_level);
                     existing.chance = Math.max(existing.chance, detail.chance);
                 } else {
-                    byMethodAndConditions.set(key, {
+                    byKey.set(key, {
                         version,
-                        location: areaToLocationName(area.location_area.name),
-                        locationSlug: area.location_area.name,
+                        location: areaToLocationName(slug),
+                        locationSlug: slug,
                         method,
                         minLevel: detail.min_level,
                         maxLevel: detail.max_level,
@@ -167,10 +184,10 @@ const buildEncounters = (locationAreas: any[], versionKeys: Set<string>): GameEn
                     });
                 }
             }
-            encounters.push(...byMethodAndConditions.values());
         }
     }
 
+    const encounters = [...byKey.values()];
     encounters.sort((a, b) => b.chance - a.chance || a.location.localeCompare(b.location));
     return encounters;
 };

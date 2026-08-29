@@ -45,6 +45,8 @@ export const encounterMethodLabels: Record<string, string> = {
     'overworld-flying': 'En el mapa (volando)',
     'overworld-special': 'En el mapa (especial)',
     'rough-terrain': 'Terreno escarpado',
+    'max-raid': 'Incursión Max',
+    'max-raid-fixed': 'Incursión Max (fija)',
     'yellow-flowers': 'Flores amarillas',
     'purple-flowers': 'Flores moradas',
     'red-flowers': 'Flores rojas',
