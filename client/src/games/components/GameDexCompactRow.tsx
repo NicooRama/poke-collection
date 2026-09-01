@@ -1,5 +1,5 @@
 import styled from 'styled-components';
-import {design} from '../game.design';
+import {design, mobile} from '../game.design';
 import {GameDexEntry} from '../game.interface';
 import {encounterMethodLabel, evolutionDescription} from '../game.messages';
 import {CheckIcon, Mark} from './GameDexCard';
@@ -22,6 +22,11 @@ const Sprite = styled.img`
     height: 40px;
     object-fit: contain;
     flex: 0 0 auto;
+
+    ${mobile} {
+        width: 38px;
+        height: 38px;
+    }
 `;
 
 const Info = styled.div`

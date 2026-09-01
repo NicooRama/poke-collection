@@ -8,6 +8,10 @@ const Detail = styled.div`
     padding: 0 13px 12px;
     display: flex;
     flex-direction: column;
+
+    ${mobile} {
+        padding: 0 12px 11px;
+    }
 `;
 
 const Row = styled.div`
@@ -103,6 +107,12 @@ const EvolutionRow = styled.div`
     gap: 8px;
     padding: 9px 0 2px;
     border-top: 1px solid ${design.borderSoft};
+
+    ${mobile} {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        padding: 8px 0 2px;
+    }
 `;
 
 const EvolutionTag = styled.span`
