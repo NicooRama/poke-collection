@@ -6,6 +6,7 @@ import {gameMessages} from "./game.messages";
 
 const gameLogging = apiLogging(logger, 'Game');
 const pokedexLogging = apiLogging(logger, 'Game pokedex');
+const comparisonLogging = apiLogging(logger, 'Game comparison');
 
 const all = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
     gameLogging.all.start(req);
@@ -48,6 +49,43 @@ const pokedex = async (req: OptionalUserRequest, res: Response, next: NextFuncti
     pokedexLogging.all.finish(req);
 };
 
+const MIN_COMPARED = 2;
+const MAX_COMPARED = 3;
+
+/**
+ * `?versions=red,crystal`. Es publico: la comparacion no depende del usuario,
+ * solo de que juegos estan sincronizados.
+ */
+const compare = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+    comparisonLogging.all.start(req);
+
+    const requested = String(req.query.versions ?? '')
+        .split(',')
+        .map((version) => version.trim())
+        .filter(Boolean);
+    const versions = [...new Set(requested)];
+
+    if (versions.length < MIN_COMPARED || versions.length > MAX_COMPARED) {
+        return next(new ApiError(400, gameMessages.INVALID_COMPARISON, "Bad Request"));
+    }
+
+    let comparison;
+    try {
+        comparison = await GameService.compareVersions(versions);
+    } catch (e) {
+        comparisonLogging.all.error(req, e);
+        return next(e);
+    }
+
+    if (!comparison) {
+        return next(new ApiError(404, gameMessages.NOT_FOUND, "Not Found"));
+    }
+
+    res.setHeader('X-Total-Count', comparison.entries.length);
+    res.json(comparison);
+    comparisonLogging.all.finish(req);
+};
+
 const updateProgress = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     logger.info('Trying to update game progress', {req, result: Result.IN_PROGRESS});
 
@@ -74,5 +112,6 @@ const updateProgress = async (req: LoggedRequest & MongoRequest & UserRequest, r
 export const gameController = {
     all,
     pokedex,
+    compare,
     updateProgress,
 };

@@ -30,6 +30,7 @@ import {
     faMask,
     faPaw,
     faRankingStar,
+    faRightLeft,
     faShapes,
     faShieldHalved,
     faStore,
@@ -160,15 +161,23 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
     const [isAdmin] = useIsAdmin();
     const {go} = useRouteNames();
 
-    /* La pokédex por juego es la única pantalla de la sección principal que es
-     * pública, así que se saca a una constante para poder mostrarla sola cuando
-     * no hay sesión. */
-    const gamesItem = {
-        id: 'games',
-        to: '/juegos',
-        label: 'Pokédex por juego',
-        icon: fontAwesomeToIcon(faGamepad),
-    };
+    /* Las dos pantallas de /juegos son las únicas de la sección principal que
+     * son públicas, así que se sacan a una constante para poder mostrarlas solas
+     * cuando no hay sesión. */
+    const gamesItems = [
+        {
+            id: 'games',
+            to: '/juegos',
+            label: 'Pokédex por juego',
+            icon: fontAwesomeToIcon(faGamepad),
+        },
+        {
+            id: 'games-compare',
+            to: '/juegos/comparar',
+            label: 'Comparar juegos',
+            icon: fontAwesomeToIcon(faRightLeft),
+        },
+    ];
 
     const sections: SidebarNavSection[] = [
         {
@@ -193,7 +202,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Pokedexes',
                     icon: pokedexIcon,
                 },
-                gamesItem,
+                ...gamesItems,
                 {
                     id: 'providers',
                     to: '/proveedores',
@@ -231,7 +240,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Variantes Tomy',
                     icon: fontAwesomeToIcon(faCubes),
                 }] : []),
-            ] : [gamesItem]
+            ] : gamesItems
         },
         {
             id: 'go',

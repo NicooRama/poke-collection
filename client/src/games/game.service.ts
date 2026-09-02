@@ -1,5 +1,5 @@
 import {apiAxiosInstance} from "../core/axios";
-import {GameDexEntry, PlayableGame} from "./game.interface";
+import {GameComparison, GameDexEntry, PlayableGame} from "./game.interface";
 import {NotifierService} from "../shared/notifier.service";
 import {GameMessages} from "./game.messages";
 
@@ -21,6 +21,17 @@ export const GameService = {
             return response.data || [];
         } catch (e) {
             NotifierService.showError(GameMessages.LOAD_DEX_ERROR);
+            throw e;
+        }
+    },
+    compare: async (versions: string[]): Promise<GameComparison> => {
+        try {
+            const response = await apiAxiosInstance.get(`${baseUrl}/compare`, {
+                params: {versions: versions.join(',')},
+            });
+            return response.data;
+        } catch (e) {
+            NotifierService.showError(GameMessages.LOAD_COMPARISON_ERROR);
             throw e;
         }
     },

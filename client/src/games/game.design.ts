@@ -38,11 +38,19 @@ export const design = {
     regionActiveBg: '#FFF6EA',
 
     caught: '#3F9A57',
+    caughtBg: '#EFF7F0',
     caughtBorder: '#DCEEDE',
     checkboxBorder: '#DDD9CF',
 
     evoBg: '#EEF2FF',
     evoText: '#4356A8',
+
+    /* Comparador de juegos: el verde de "capturado" ya dice "está", así que
+       falta el par para "no está". Es un rojo desaturado para que la grilla no
+       se lea como una pantalla de error. */
+    missing: '#C0503F',
+    missingBg: '#FBF1EF',
+    missingBorder: '#F1DCD7',
 };
 
 /** Chips de condición: noche en azul, día/mañana en ámbar, el resto neutro. */

@@ -65,6 +65,19 @@ const Caret = styled.span`
     margin-left: 2px;
 `;
 
+const Clear = styled.span`
+    margin-left: 2px;
+    padding: 0 2px;
+    font-size: 11px;
+    font-weight: 800;
+    color: ${design.textFaint};
+    cursor: pointer;
+
+    &:hover {
+        color: ${design.text};
+    }
+`;
+
 const Menu = styled.div`
     position: absolute;
     top: calc(100% + 6px);
@@ -115,9 +128,14 @@ interface Props {
     selected?: PlayableGame;
     onSelect: (game: PlayableGame) => void;
     compact?: boolean;
+    /** El comparador tiene varios selectores y los numera ("JUEGO 2"). */
+    kicker?: string;
+    placeholder?: string;
+    /** Cuando se puede vaciar el slot aparece una × al lado del valor. */
+    onClear?: () => void;
 }
 
-export const GameSelectButton = ({games, selected, onSelect, compact}: Props) => {
+export const GameSelectButton = ({games, selected, onSelect, compact, kicker = 'JUEGO', placeholder = 'Elegí un juego', onClear}: Props) => {
     const [open, setOpen] = useState(false);
     const wrapper = useRef<HTMLDivElement>(null);
 
@@ -133,17 +151,33 @@ export const GameSelectButton = ({games, selected, onSelect, compact}: Props) =>
 
     const label = selected
         ? compact ? selected.name : `${selected.name} · ${selected.pokedexName}`
-        : 'Elegí un juego';
+        : placeholder;
 
     return (
         <Wrapper ref={wrapper}>
             <Trigger type={'button'} onClick={() => setOpen(!open)}>
                 <Ball><BallBand/></Ball>
                 <Labels>
-                    <Kicker>JUEGO</Kicker>
+                    <Kicker>{kicker}</Kicker>
                     <Value>{label}</Value>
                 </Labels>
-                <Caret>▾</Caret>
+                {onClear && selected ? (
+                    <Clear
+                        role={'button'}
+                        title={'Quitar este juego'}
+                        onClick={(event) => {
+                            // El trigger es un <button>, así que la × no puede
+                            // ser otro botón: se corta la propagación para que
+                            // el click no abra el menú.
+                            event.stopPropagation();
+                            onClear();
+                        }}
+                    >
+                        ✕
+                    </Clear>
+                ) : (
+                    <Caret>▾</Caret>
+                )}
             </Trigger>
             {open && (
                 <Menu>

@@ -1,6 +1,7 @@
 export const GameMessages = {
     LOAD_GAMES_ERROR: 'No se pudo cargar el listado de juegos',
     LOAD_DEX_ERROR: 'No se pudo cargar el pokedex del juego',
+    LOAD_COMPARISON_ERROR: 'No se pudo comparar los juegos elegidos',
     UPDATE_ERROR: 'No se pudo guardar el progreso',
 };
 
