@@ -1,0 +1,10 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+}
+
+.cell {
+    padding: var(--consus-space-3) var(--consus-space-4);
+    vertical-align: middle;
+}

@@ -1,10 +1,6 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { MonthEvent } from '../../monthEvent.interface';
-import { FlexContainer, Text, Card, mobileMediaQuery, Divider } from "@consus/react-ui";
-import { PokemonPreviewsList } from '../../../components/PokemonPreviewsList/PokemonPreviewsList';
+import {FlexContainer, Text, Card, Divider} from '@consus/react-ui';
 import WildIcon from '../../../../../../public/assets/go/others/wild.png';
 import EggIcon from '../../../../../../public/assets/go/others/egg.png';
 import PokemonIcon from '../../../../../../public/assets/go/others/pokemon.png';
@@ -18,31 +14,10 @@ import { If } from '@consus/react-ui';
 import { StrUtils } from '@consus/js-utils';
 import moment from 'moment';
 import { EventDateCountdown } from '../../../components/EventDateCountdown/EventDateCountdown';
-
-const Title = styled(Text)`
-    ${mobileMediaQuery} {
-        text-align: center;
-    }
-`
-
-const DateContainer = styled(FlexContainer)`
-    ${mobileMediaQuery} {
-        display: none;
-    }
-`
-
-const DateDivider = styled(Divider)`
-    align-self: normal;
-    ${mobileMediaQuery} {
-        display: none;
-    }
-`
-
-const DateInformationContainer = styled(FlexContainer)`
-    margin-left: auto;
-`
+import styles from './WeekEventCard.module.css';
 
 export interface WeekEventCardProps {
+    className?: string;
     monthEvent: MonthEvent;
     pokemons: Pokemon[];
     "data-testid"?: string;
@@ -51,21 +26,21 @@ export interface WeekEventCardProps {
 export const WeekEventCard = ({ monthEvent, pokemons, ...props }: WeekEventCardProps) => {
     return (<Card data-testid={"week-event-card"}
         {...props}>
-        <FlexContainer direction='column' gap='xs'>
+        <FlexContainer direction='column' gap='sm'>
             <FlexContainer align='center'>
-                <Title size='md' weight='bold'>{monthEvent.name}</Title>
-                <DateInformationContainer align='center'>
+                <Text className={styles.title} size='md' weight='bold'>{monthEvent.name}</Text>
+                <FlexContainer className={styles.dateInformationContainer} align='center'>
                     <EventDateCountdown monthEvent={monthEvent} />
-                    <DateDivider orientation='vertical' />
-                    <DateContainer align='center' gap='xxs'>
+                    <Divider className={styles.dateDivider} orientation='vertical' />
+                    <FlexContainer className={styles.dateContainer} align='center' gap='xs'>
                         <Text>{StrUtils.firstCapitalize(moment(monthEvent.startDate).format('dddd DD [a las] HH:mm'))}</Text>
                         <Text> - </Text>
                         <Text>{StrUtils.firstCapitalize(moment(monthEvent.endDate).format('dddd DD [a las] HH:mm'))}</Text>
-                    </DateContainer>
-                </DateInformationContainer>
+                    </FlexContainer>
+                </FlexContainer>
             </FlexContainer>
             <Divider />
-            <FlexContainer direction='column' gap='md'>
+            <FlexContainer direction='column' gap='lg'>
                 <If condition={monthEvent.pokemons.length > 0}>
                     <WeekEventCardSection
                         eventPokemons={monthEvent.pokemons}

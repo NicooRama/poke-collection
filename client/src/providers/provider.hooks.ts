@@ -2,7 +2,7 @@ import {useMutation, useQuery, useQueryClient} from "react-query";
 import {ProviderService} from "./provider.service";
 import {Provider} from "./provider.interface";
 import {AxiosResponse} from "axios";
-import {useHistory} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import {ProviderMessages} from "./provider.messages";
 import {NotifierService} from "../shared/notifier.service";
 
@@ -18,12 +18,12 @@ export const useProvider = (id: string): [Provider, boolean, boolean] => {
 
 export const useSaveProvider = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(ProviderService.create, {
         onSuccess: async (res) => {
             const provider = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/proveedores/${provider._id}`);
+            navigate(`/proveedores/${provider._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
@@ -55,13 +55,13 @@ export const useRemoveProvider = (): [(id: string) => Promise<AxiosResponse>, bo
 
 export const useUpdateProvider = (redirect = true): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(ProviderService.update, {
         onSuccess: async (res) => {
             const provider = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
             if(redirect) {
-                history.push(`/proveedores/${provider._id}`);
+                navigate(`/proveedores/${provider._id}`);
             } else {
                 NotifierService.showSuccess(res.data.message);
             }

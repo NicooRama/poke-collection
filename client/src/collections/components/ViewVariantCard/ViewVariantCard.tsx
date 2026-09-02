@@ -1,27 +1,9 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import {CollectionVariant} from "../../collection.interface";
 import {Card} from '@consus/react-ui';
 import {variantIconMap} from "../../collection.utils";
-
-const Container = styled(Card)`
-    &:hover {
-        cursor: pointer;
-        background-color: ${({theme}: any) => theme.colors.primary.light};
-    }
-    
-    &.active {
-        background-color: ${({theme}: any) => theme.colors.primary.normal};
-    }
-`
-
-const Image = styled.img`
-    display: flex;
-    width: 30px;
-    height: auto;
-`
+import styles from './ViewVariantCard.module.css';
+import {cx} from '../../../shared/styles/cx';
 
 export interface ViewVariantCardProps {
     variant: CollectionVariant;
@@ -31,9 +13,8 @@ export interface ViewVariantCardProps {
 }
 
 export const ViewVariantCard = ({variant, active = false, ...props}:ViewVariantCardProps) => {
-    return (<Container data-testid={"view-variant-card"}
-                       className={active ? 'active' : ''}
+    return (<Card className={cx(styles.container, active && styles.active)} data-testid={"view-variant-card"}
         {...props}>
-        <Image  src={variantIconMap[variant.type]} alt={variant.name} title={variant.name} />
-    </Container>)
+        <img className={styles.image}  src={variantIconMap[variant.type]} alt={variant.name} title={variant.name} />
+    </Card>)
 };

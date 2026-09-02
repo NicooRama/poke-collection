@@ -1,45 +1,13 @@
 import React, {useEffect, useState} from 'react';
-import {FilterContainer, FilterImage, FilterVariantContainer, ImageFilterCard} from "../../components/filter.layout";
+import {FilterContainer, FilterVariantContainer} from '../../components/filter.layout';
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
 import {Filter, FilterShortcut} from "../../goFilter.interface";
 import {FilterSliderCard} from "../../components/FilterSliderCard/FilterSliderCard";
-import styled from 'styled-components';
-import {Text, CheckOptionsSlider, cssHorizontalScroll, mobileMediaQuery, swiperScrollBar} from "@consus/react-ui";
+import {swiperScrollBar} from '@consus/react-ui';
+import {StyledCheckOptionsSlider} from "../../components/filter.layout";
+import {cx} from "../../../shared/styles/cx";
+import styles from "./FilterSliderOptionsSection.module.css";
 import {FilterSliderUtils} from "../../components/FilterSlider/filterSlider.utils";
-
-const StyledCheckOptionsSlider = styled(CheckOptionsSlider)`
-    flex-wrap: wrap;
-    width: 100%;
-    overflow: visible;
-
-    ${mobileMediaQuery} {
-        overflow: visible;
-        flex-wrap: wrap;
-    }
-`
-
-const ShortcutsContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    ${({theme}) => swiperScrollBar(theme)}
-
-    padding: ${({theme}: any) => theme.spacing.xs}px;
-    margin: -${({theme}: any) => theme.spacing.xs}px;
-    
-    ${mobileMediaQuery} {
-        //overflow: visible;
-        flex-wrap: nowrap;
-        padding: ${({theme}: any) => theme.spacing.xs}px;
-    }
-
-    & > div {
-        flex-grow: 1;
-
-        ${mobileMediaQuery} {
-            flex-grow: initial;
-        }
-    }
-`
 
 export interface FilterSliderOptionsSectionProps {
     title: string;
@@ -123,7 +91,7 @@ export const FilterSliderOptionsSection = ({
     return (<FilterVariantContainer {...props}>
         <FilterSectionTitle title={title} options={[]}/>
         {
-            shortcuts.length > 0 && <ShortcutsContainer>
+            shortcuts.length > 0 && <div className={cx(styles.shortcuts, swiperScrollBar())}>
                 {
                     shortcuts.map(shortcut => renderShortcut({
                         shortcut,
@@ -131,10 +99,10 @@ export const FilterSliderOptionsSection = ({
                         onClick: onShortcutClick
                     }))
                 }
-            </ShortcutsContainer>
+            </div>
         }
         <FilterContainer>
-            <StyledCheckOptionsSlider
+            <StyledCheckOptionsSlider<any> className={styles.optionsSlider}
                 options={[filter]}
                 onChange={onOptionClick}
                 render={({option, active, onClick}) => render({

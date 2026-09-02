@@ -1,31 +1,26 @@
-import { SignUpPage } from "./sign-up/SignUpPage";
-import {Route} from "react-router-dom";
-import {ActivationSentPage} from "./activation/ActivationSentPage";
-import {ActivationPage} from "./activation/ActivationPage";
-import { LogoutPage } from "./logout/LogoutPage";
-import { SignInPage } from "./sign-in/SignInPage";
-import { TermsAndConditionsPage } from "./terms-and-conditions/TermsAndConditionsPage";
-import {RecoverPasswordPage} from "./recover-password/RecoverPasswordPage";
-import {RecoverPasswordSentPage} from "./recover-password/RecoverPasswordSentPage";
-import {ActivateAccountPage} from "./activation/ActivateAccountPage";
-import {ChangePasswordPage} from "./change-password/ChangePasswordPage";
-import { ChangePasswordSuccessPage } from "./change-password/ChangePasswordSuccessPage";
-import {useRouteNames} from "../core/hooks/useRouteNames";
+import {publicRoutes} from '../core/routing/route.utils';
+import {SignUpPage} from './sign-up/SignUpPage';
+import {ActivationSentPage} from './activation/ActivationSentPage';
+import {ActivationPage} from './activation/ActivationPage';
+import {LogoutPage} from './logout/LogoutPage';
+import {SignInPage} from './sign-in/SignInPage';
+import {TermsAndConditionsPage} from './terms-and-conditions/TermsAndConditionsPage';
+import {RecoverPasswordPage} from './recover-password/RecoverPasswordPage';
+import {RecoverPasswordSentPage} from './recover-password/RecoverPasswordSentPage';
+import {ActivateAccountPage} from './activation/ActivateAccountPage';
+import {ChangePasswordPage} from './change-password/ChangePasswordPage';
+import {ChangePasswordSuccessPage} from './change-password/ChangePasswordSuccessPage';
 
-export const authenticationRoutes = () => {
-    const {authentication} = useRouteNames();
-
-    return ([
-        <Route exact path={"/registrarse"} component={SignUpPage} />,
-        <Route exact path={"/ingresar"} component={SignInPage} />,
-        <Route exact path={"/terminos-y-condiciones"} component={TermsAndConditionsPage} />,
-        <Route exact path={"/salir"} component={LogoutPage} />,
-        <Route exact path={"/cuenta/recuperar-contrasena"} component={RecoverPasswordPage} />,
-        <Route exact path={"/cuenta/reenviar-activacion"} component={ActivateAccountPage} />,
-        <Route exact path={"/cuenta/recuperar-contrasena/exito"} component={RecoverPasswordSentPage} />,
-        <Route exact path={["/registrarse/exito", "/cuenta/reenviar-activacion/exito"]} component={ActivationSentPage} />,
-        <Route exact path={"/cuenta/activar/:email/:recoverToken"} component={ActivationPage} />,
-        <Route exact path={"/cuenta/cambiar-contrasena/:email/:recoverToken"} component={ChangePasswordPage} />,
-        <Route exact path={"/cuenta/cambiar-contrasena/exito"} component={ChangePasswordSuccessPage} />,
-    ])
-};
+export const authenticationRoutes = () => [
+    ...publicRoutes('authRoute-1', '/registrarse', SignUpPage),
+    ...publicRoutes('authRoute-2', '/ingresar', SignInPage),
+    ...publicRoutes('authRoute-3', '/terminos-y-condiciones', TermsAndConditionsPage),
+    ...publicRoutes('authRoute-4', '/salir', LogoutPage),
+    ...publicRoutes('authRoute-5', '/cuenta/recuperar-contrasena', RecoverPasswordPage),
+    ...publicRoutes('authRoute-6', '/cuenta/reenviar-activacion', ActivateAccountPage),
+    ...publicRoutes('authRoute-7', '/cuenta/recuperar-contrasena/exito', RecoverPasswordSentPage),
+    ...publicRoutes('authRoute-8', ['/registrarse/exito', '/cuenta/reenviar-activacion/exito'], ActivationSentPage),
+    ...publicRoutes('authRoute-9', '/cuenta/activar/:email/:recoverToken', ActivationPage),
+    ...publicRoutes('authRoute-10', '/cuenta/cambiar-contrasena/:email/:recoverToken', ChangePasswordPage),
+    ...publicRoutes('authRoute-11', '/cuenta/cambiar-contrasena/exito', ChangePasswordSuccessPage),
+];

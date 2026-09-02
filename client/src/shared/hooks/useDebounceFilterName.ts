@@ -1,6 +1,6 @@
 import {queryParamsObjectToString, useDebounce, useQueryParams} from "@consus/react-ui";
 import { useEffect } from "react";
-import { useHistory } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export const useDebounceFilterName = (
     name: string, {
@@ -8,7 +8,7 @@ export const useDebounceFilterName = (
         onBeforeDebounce = () => {}
     } = {}) => {
     const queryParams = useQueryParams();
-    const history = useHistory();
+    const navigate = useNavigate();
     const [debounceName, setDebounceValue] = useDebounce<string>(name, timeout);
 
     useEffect(() => {
@@ -21,9 +21,9 @@ export const useDebounceFilterName = (
         } else {
             delete updatedQueryParams[key];
         }
-        history.replace({
+        navigate({
             search: queryParamsObjectToString(updatedQueryParams)
-        });
+        }, {replace: true});
     }, [debounceName]);
 
     return [debounceName, setDebounceValue];

@@ -5,7 +5,7 @@ import {encounterMethodLabel, evolutionDescription} from '../game.messages';
 import {CheckIcon, Mark} from './GameDexCard';
 
 /** Fila del modo "Agrupar por ubicación": una línea por pokémon, sin detalle. */
-const Row = styled.div<{ $caught: boolean }>`
+const Row = styled.div<{ $caught: boolean; $clickable: boolean }>`
     display: flex;
     align-items: center;
     gap: 10px;
@@ -13,7 +13,7 @@ const Row = styled.div<{ $caught: boolean }>`
     border-radius: 14px;
     background: ${design.white};
     border: 1px solid ${({$caught}) => ($caught ? design.caughtBorder : design.borderCard)};
-    cursor: pointer;
+    cursor: ${({$clickable}) => ($clickable ? 'pointer' : 'default')};
     opacity: ${({$caught}) => ($caught ? 0.72 : 1)};
 `;
 
@@ -59,10 +59,12 @@ const Number = styled.span`
 
 interface Props {
     entry: GameDexEntry;
+    /** Sin sesión no hay progreso que marcar: ni check ni click en la fila. */
+    canTrack?: boolean;
     onToggle: (pokemonId: number, caught: boolean) => void;
 }
 
-export const GameDexCompactRow = ({entry, onToggle}: Props) => {
+export const GameDexCompactRow = ({entry, canTrack = true, onToggle}: Props) => {
     const best = entry.encounters[0];
     const line = best
         ? `${encounterMethodLabel(best.method)} · ${best.minLevel === best.maxLevel ? `Niv ${best.minLevel}` : `Niv ${best.minLevel}-${best.maxLevel}`} · ${best.chance}%`
@@ -71,10 +73,16 @@ export const GameDexCompactRow = ({entry, onToggle}: Props) => {
             : 'Sin vía conocida';
 
     return (
-        <Row $caught={entry.caught} onClick={() => onToggle(entry.pokemonId, !entry.caught)}>
-            <Mark $caught={entry.caught}>
-                <CheckIcon caught={entry.caught} size={13}/>
-            </Mark>
+        <Row
+            $caught={entry.caught}
+            $clickable={canTrack}
+            onClick={canTrack ? () => onToggle(entry.pokemonId, !entry.caught) : undefined}
+        >
+            {canTrack && (
+                <Mark $caught={entry.caught}>
+                    <CheckIcon caught={entry.caught} size={13}/>
+                </Mark>
+            )}
             <Sprite src={entry.image.normal} alt={entry.pokemonName} loading={'lazy'}/>
             <Info>
                 <Name>{entry.pokemonName}</Name>

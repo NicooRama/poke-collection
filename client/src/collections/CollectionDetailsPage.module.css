@@ -1,0 +1,44 @@
+.content {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-direction: column;
+    position: relative;
+}
+
+.viewVariantsPanel {
+    position: absolute;
+    left: -90px;
+    top: 58px;
+}
+
+.orderTypeButton {
+    margin-left: auto;
+    width: auto;
+}
+
+.filtersPanel {
+    position: sticky;
+    top: 60px;
+    z-index: 2;
+    margin: calc(var(--consus-space-5) * -1);
+    padding: var(--consus-space-5);
+}
+
+/* Solo en mobile el panel proyecta sombra cuando queda pegado arriba. */
+@media (max-width: 991px) {
+    .viewVariantsPanel {
+        display: none;
+    }
+
+    .filtersPanel[data-sticky='true'] {
+        box-shadow: 0 4px 9px -3px rgba(0, 0, 0, 0.25);
+    }
+
+    .hiddenButton {
+        display: none;
+    }
+}
+
+.hiddenButton {
+    visibility: hidden;
+}

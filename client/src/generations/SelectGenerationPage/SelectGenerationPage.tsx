@@ -1,31 +1,22 @@
 import {Button, ButtonWrapper, Container, LoaderWrapper, SkeletonLoader, Text} from '@consus/react-ui';
-import styled from 'styled-components';
 import {useGenerations, useInitGeneration} from "../generation.hooks";
 import {GenerationCard} from "../components/GenerationCard";
 import {Generation} from "../generation.interface";
 import {useState} from 'react';
-import {useHistory} from 'react-router-dom';
+import {useNavigate} from 'react-router-dom';
 import {CardsContainer, Content} from './SelectGenerationPage.layout';
 import {GenerationCardSkeletons} from "./GenerationCardSkeletons";
-
-const InitButton = styled(Button)`
-  min-width: 200px;
-  justify-self: right;
-`
-
-const StyledLoaderWrapper = styled(LoaderWrapper as any)`
-  justify-self: right;
-`
+import styles from "./SelectGenerationPage.module.css";
 
 export const SelectGenerationPage = () => {
     const [generations, loading] = useGenerations();
     const [selectedGeneration, setSelectedGeneration] = useState<Generation | undefined>(undefined);
     const [initGeneration, initing] = useInitGeneration();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const handleInitGeneration = () => {
         initGeneration(selectedGeneration?.number);
-        history.push("/inicializar/iniciando");
+        navigate("/inicializar/iniciando");
     }
 
     return (<Container>
@@ -45,9 +36,9 @@ export const SelectGenerationPage = () => {
                     }
                 </SkeletonLoader>
             </CardsContainer>
-            <StyledLoaderWrapper loading={initing}>
-                <InitButton onClick={handleInitGeneration} disabled={!selectedGeneration}>Iniciar</InitButton>
-            </StyledLoaderWrapper>
+            <LoaderWrapper className={styles.loaderWrapper} loading={initing}>
+                <Button className={styles.initButton} onClick={handleInitGeneration} disabled={!selectedGeneration}>Iniciar</Button>
+            </LoaderWrapper>
         </Content>
     </Container>)
 };

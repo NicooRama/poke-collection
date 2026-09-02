@@ -31,7 +31,6 @@ export interface Common {
     pokemons: EventPokemon[];
 }
 
-
 export interface EventChecklist {
     _id?: string;
     key: string;

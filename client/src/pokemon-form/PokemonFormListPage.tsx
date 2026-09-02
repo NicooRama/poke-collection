@@ -3,30 +3,11 @@ import { PokemonForm } from './pokemonForm.interface';
 import { usePokemonForms, useRemovePokemonForm, useSyncPokemonForms } from './pokemonForm.hooks';
 import { PokemonFormCard } from './components/PokemonFormCard';
 import { history } from '../shared/history';
-import styled from 'styled-components';
 import { useState } from 'react';
 import { useIsAdmin } from '../authentication/role/role.hooks';
 import { PokemonVariant } from '../collections/collection.interface';
 
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({ theme }) => theme.spacing.sm}px;
-`
-
-const Header = styled.div`
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-`
-
-const StyledNewEntityCard = styled(NewEntityCard)`
-    height: 100%;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-`
+import styles from './PokemonFormListPage.module.css';
 
 export const PokemonFormListPage = () => {
     const [pokemonForms, loading] = usePokemonForms();
@@ -40,16 +21,16 @@ export const PokemonFormListPage = () => {
 
     return (
         <Container>
-            <Content>
-                <Header>
+            <div className={styles.content}>
+                <div className={styles.header}>
                     <Text size={'xlg'} weight={'semiBold'}>Formas de Pokémon</Text>
                     {isAdmin && (
                         <Button onClick={() => syncPokemonForms()} disabled={syncing}>
                             {syncing ? 'Sincronizando...' : 'Sincronizar desde PokeAPI'}
                         </Button>
                     )}
-                </Header>
-                <FlexContainer gap={'sm'} alignItems={'center'}>
+                </div>
+                <FlexContainer gap={'md'} align={'center'}>
                     <Input
                         placeholder={'Buscar Forma'}
                         onChange={(e) => setSearch(e.target.value)}
@@ -71,10 +52,10 @@ export const PokemonFormListPage = () => {
                     ))}
                     </SkeletonLoader>
                     {isAdmin && (
-                        <StyledNewEntityCard description={'Agregar Forma'} onClick={() => history.push(`/pokemon-forms/nuevo`)} />
+                        <NewEntityCard className={styles.styledNewEntityCard} description={'Agregar Forma'} onClick={() => history.push(`/pokemon-forms/nuevo`)} />
                     )}
                 </GridContainer>
-            </Content>
+            </div>
         </Container>
     );
 };

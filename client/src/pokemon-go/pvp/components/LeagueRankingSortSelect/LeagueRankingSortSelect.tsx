@@ -1,35 +1,22 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import {leagues} from "../../pvpInfo.constants";
 import {Select, Text, useSingleValueFilter} from '@consus/react-ui'
 import {LeagueImage} from "../LeagueImage/LeagueImage";
 import {useQueryParams} from "../../../../core/router.hooks";
-
-const StyledText = styled(Text)`
-    text-transform: capitalize;
-`
+import styles from './LeagueRankingSortSelect.module.css';
 
 export interface LeagueRankingSortSelectProps {
     "data-testid"?: string;
 }
-
-const ItemContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.xxs}px;
-    align-items: center;
-`
-
-const render = (item) => <ItemContainer>
+const render = (item) => <div className={styles.itemContainer}>
     <Text size="sm">Ordenar por:</Text>
     <LeagueImage league={item.value}/>
-    <StyledText size="sm">({item.label})</StyledText>
-</ItemContainer>
+    <Text className={styles.styledText} size="sm">({item.label})</Text>
+</div>
 
 export const LeagueRankingSortSelect = ({...props}:LeagueRankingSortSelectProps) => {
     const options = leagues.map((league) => ({value: league, label: league}));
-    const [_, changeFilter] = useSingleValueFilter(leagues, 'sort', 'value');
+    const [_, changeFilter] = useSingleValueFilter(options, 'sort', 'value');
     const {sort} = useQueryParams();
 
     const selected = options.find((option) => option.value === sort);
@@ -37,7 +24,6 @@ export const LeagueRankingSortSelect = ({...props}:LeagueRankingSortSelectProps)
     const onChange = (value) => {
         changeFilter()(value)
     }
-
 
     return (<Select data-testid={"league-ranking-sort-select"}
                     items={options}

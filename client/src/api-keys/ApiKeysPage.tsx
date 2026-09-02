@@ -11,21 +11,11 @@ import {
     Text,
     TrashButton,
 } from '@consus/react-ui';
-import styled from 'styled-components';
 import {ApiKey, CreatedApiKey} from './apiKey.interface';
 import {useApiKeys, useCreateApiKey, useRevokeApiKey} from './apiKey.hooks';
 import {NewApiKeyPanel} from './components/NewApiKeyPanel';
 
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}) => theme.spacing.sm}px;
-`;
-
-const Cell = styled.td`
-    padding: ${({theme}) => theme.spacing.xs}px ${({theme}) => theme.spacing.sm}px;
-    vertical-align: middle;
-`;
+import styles from './ApiKeysPage.module.css';
 
 const formatDate = (value?: string) => (value ? new Date(value).toLocaleDateString() : '—');
 
@@ -58,14 +48,14 @@ export const ApiKeysPage = () => {
 
     return (
         <Container>
-            <Content>
+            <div className={styles.content}>
                 <Text size={'xlg'} weight={'semiBold'}>API Keys</Text>
                 <Text size={'sm'}>
                     Las API keys identifican tu usuario desde afuera de la app (por ejemplo, el MCP).
                     Solo permiten leer tus colecciones: no pueden modificar nada ni crear otras keys.
                 </Text>
 
-                <FlexContainer gap={'sm'} alignItems={'center'}>
+                <FlexContainer gap={'md'} align={'center'}>
                     <Input
                         placeholder={'Nombre de la key (ej: MCP prod)'}
                         value={name}
@@ -86,37 +76,37 @@ export const ApiKeysPage = () => {
                         <tbody>
                         {apiKeys.length === 0 && (
                             <tr>
-                                <Cell colSpan={headers.length}>
+                                <td className={styles.cell} colSpan={headers.length}>
                                     <Text size={'sm'}>Todavía no creaste ninguna API key.</Text>
-                                </Cell>
+                                </td>
                             </tr>
                         )}
                         {apiKeys.map((apiKey: ApiKey) => (
                             <tr key={apiKey._id}>
-                                <Cell><Text size={'sm'}>{apiKey.name}</Text></Cell>
-                                <Cell><Text size={'sm'}>{apiKey.prefix}…</Text></Cell>
-                                <Cell>
+                                <td className={styles.cell}><Text size={'sm'}>{apiKey.name}</Text></td>
+                                <td className={styles.cell}><Text size={'sm'}>{apiKey.prefix}…</Text></td>
+                                <td className={styles.cell}>
                                     <Tag>{apiKey.isActive ? 'Activa' : 'Revocada'}</Tag>
-                                </Cell>
-                                <Cell><Text size={'sm'}>{formatDate(apiKey.lastUsedAt)}</Text></Cell>
-                                <Cell><Text size={'sm'}>{formatDate(apiKey.createdAt)}</Text></Cell>
-                                <Cell>
+                                </td>
+                                <td className={styles.cell}><Text size={'sm'}>{formatDate(apiKey.lastUsedAt)}</Text></td>
+                                <td className={styles.cell}><Text size={'sm'}>{formatDate(apiKey.createdAt)}</Text></td>
+                                <td className={styles.cell}>
                                     {apiKey.isActive && (
                                         <ConfirmationPopoverButton
                                             header={'Revocar API key'}
                                             message={`Revocar "${apiKey.name}"? Todo lo que la use va a dejar de funcionar.`}
-                                            onAccept={() => revokeApiKey(apiKey._id)}
+                                            onAccept={async () => { await revokeApiKey(apiKey._id); }}
                                         >
                                             {({onClick}) => <TrashButton onClick={onClick}/>}
                                         </ConfirmationPopoverButton>
                                     )}
-                                </Cell>
+                                </td>
                             </tr>
                         ))}
                         </tbody>
                     </SimpleTable>
                 </SkeletonLoader>
-            </Content>
+            </div>
         </Container>
     );
 };

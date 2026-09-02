@@ -1,29 +1,11 @@
 import {Text} from "@consus/react-ui";
-import styled from "styled-components";
 import {Provider} from "../../providers/provider.interface";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {PokemonVariantsDetails} from "./PokemonVariantsDetails";
 import {ProvidersButton} from "./ProvidersButton";
 import {PokemonFigure, Status, Variant} from "../../groups/group.interface";
-
-const Container = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.md}px;
-  height: fit-content;
-`
-
-const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.xs}px;
-`
-
-const SectionLabel = styled(Text)`
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-`
+import styles from "./PokemonDetails.module.css";
 
 interface Props {
     pokemon: PokemonFigure;
@@ -32,24 +14,24 @@ interface Props {
 }
 
 export const PokemonDetails = ({pokemon, providers, onVariantStatusChange}: Props) => {
-    return (<Container>
-        <Section>
-            <SectionLabel size={'xxs'} color={'fade'}>Estado</SectionLabel>
+    return (<div className={styles.container}>
+        <div className={styles.section}>
+            <Text className={styles.sectionLabel} size={'xxs'} color={'fade'}>Estado</Text>
             <StatusText status={pokemon.status}/>
-        </Section>
+        </div>
         {
             pokemon.variants && pokemon.variants.length > 0 &&
             <PokemonVariantsDetails variants={pokemon.variants} onStatusChange={onVariantStatusChange}/>
         }
         {
             pokemon.providers.length > 0 &&
-            <Section>
+            <div className={styles.section}>
                 <PokemonProvidersDetails providers={pokemon.providers}/>
-            </Section>
+            </div>
         }
-        <Section>
-            <SectionLabel size={'xxs'} color={'fade'}>Buscar en</SectionLabel>
+        <div className={styles.section}>
+            <Text className={styles.sectionLabel} size={'xxs'} color={'fade'}>Buscar en</Text>
             <ProvidersButton providers={providers} pokemon={pokemon}/>
-        </Section>
-    </Container>)
+        </div>
+    </div>)
 };

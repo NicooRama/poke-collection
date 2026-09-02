@@ -1,7 +1,6 @@
 import moment from "moment";
 import { EventBonusType, EventCommunityType, EventType } from "./monthEvent.types";
 import { EventBonus, MonthEvent } from "./monthEvent.interface";
-import { Pokemon } from "../../../collections/collection.interface";
 import { EventPokemon } from "../eventChecklists/eventChecklist.interface";
 import { legendaryHour } from "./components/LegendaryHourForm/LegendaryHour";
 import { featuredHour } from "./components/FeaturedHourForm/FeaturedHour";

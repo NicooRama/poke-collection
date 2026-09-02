@@ -1,0 +1,17 @@
+.pokemonTypeaheadItemContainer {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--consus-space-4);
+    padding: var(--consus-space-3);
+    align-items: center;
+}
+
+.pokemonTypeaheadItemContainer:hover {
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.menuContainer div:global(.rbt-menu) {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--consus-space-4);
+}

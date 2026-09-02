@@ -1,0 +1,23 @@
+.image {
+    width: 25px;
+    height: 25px;
+    position: absolute;
+    opacity: 0.2;
+    cursor: pointer;
+    transition-duration: 0.3s;
+}
+
+.image[data-on='true'],
+.image:hover {
+    opacity: 1;
+}
+
+.fromGo {
+    top: 10px;
+    left: 10px;
+}
+
+.alpha {
+    top: 35px;
+    left: 10px;
+}

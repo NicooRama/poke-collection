@@ -1,10 +1,9 @@
 
-import { ApiPageContainer, Container, EntityDetails, SkeletonLoader } from '@consus/react-ui';
-import { useParams } from "react-router-dom";
+import {Container, SkeletonLoader} from '@consus/react-ui';
 import { history } from "../shared/history";
 import { PokedexCard } from "./components/PokedexCard";
 import { PokedexListSkeleton } from "./components/PokedexListSkeleton";
-import { usePokedexes, useSelectedPokedex } from "./pokedex.hooks";
+import {usePokedexes} from './pokedex.hooks';
 import { Pokedex } from './pokedex.interface';
 import { ListCardsContainer } from '../core/components/ListCardsContainer/ListCardsContainer';
 
@@ -14,7 +13,6 @@ export const PokedexPage = () => {
     const selectPokedex = (pokedex: Pokedex) => {
         history.push(`/pokedexes/${pokedex.id}`)
     };
-
 
     return (<Container>
         <ListCardsContainer>

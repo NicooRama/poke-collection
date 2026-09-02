@@ -25,7 +25,6 @@ export const renderRegion = (region: string) => {
     return mapRegionName[region] || region;
 }
 
-
 export enum SpecialForm {
     mega = 'mega',
     gmax = 'gmax',

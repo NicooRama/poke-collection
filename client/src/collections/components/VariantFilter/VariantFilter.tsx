@@ -1,27 +1,11 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import {CollectionVariant} from "../../collection.interface";
 import {variantIconMap} from "../../collection.utils";
-import {StatusTagList} from "../../../core/components/StatusFilter/StatusTagList";
+import {objectStatusList, StatusTagList} from "../../../core/components/StatusFilter/StatusTagList";
 import {Icon} from "../FiltersPanel/FiltersPanel";
-import {statusList} from "../../../groups/group.interface";
-import {mobileMediaQuery, useSingleValueFilter} from "@consus/react-ui";
-
-const Container = styled.div`
-    display: flex;
-    align-items: center;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    border: 1px solid ${({theme}) => theme.colors.border};
-    border-radius: ${({theme}: any) => theme.borderRadius}px;
-    padding: ${({theme}: any) => theme.spacing.xs}px;
-    justify-content: center;
-
-    /* .status-tag-list {
-        flex-wrap: nowrap;
-    } */
-`
+import {useSingleValueFilter} from '@consus/react-ui';
+import styles from './VariantFilter.module.css';
+import {cx} from '../../../shared/styles/cx';
 
 export interface VariantFilterProps {
     variant: CollectionVariant;
@@ -29,15 +13,14 @@ export interface VariantFilterProps {
 }
 
 export const VariantFilter = ({variant, ...props}:VariantFilterProps) => {
-    const [status, changeFilter] = useSingleValueFilter(statusList, `variants.${variant.type}`, 'value');
+    const [status, changeFilter] = useSingleValueFilter(objectStatusList, `variants.${variant.type}`, 'value');
 
     const onVariantStatusChange = (status) => {
         changeFilter()(status);
     }
-
-    return (<Container data-testid={"variant-filter"}
-        {...props}>
+    return (<div data-testid={"variant-filter"}
+        {...props} className={cx(styles.container, (props as {className?: string}).className)}>
         <Icon src={variantIconMap[variant.type]} alt={variant.name} title={variant.name}/>
-        <StatusTagList selected={status} onChange={onVariantStatusChange} size={'xs'} />
-    </Container>)
+        <StatusTagList selected={status?.value ?? ''} onChange={onVariantStatusChange} size={'xs'} />
+    </div>)
 };

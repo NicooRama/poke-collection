@@ -1,0 +1,91 @@
+.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.imageButton {
+    position: relative;
+    width: 76px;
+    padding: var(--consus-space-3);
+    border: 2px solid var(--status-solid);
+    border-radius: var(--consus-radius-lg);
+    background-color: var(--status-bg);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.imageButton:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--consus-shadow-1);
+}
+
+.flags {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    align-items: center;
+}
+
+.variants {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 3px;
+}
+
+.variantMini {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+    border-radius: var(--consus-radius-sm);
+    border: 1px solid var(--status-solid);
+    background-color: var(--consus-bg-canvas);
+    cursor: pointer;
+}
+
+.variantMini:hover {
+    opacity: 0.7;
+}
+
+.variantOverflow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--consus-radius-sm);
+    font-size: 11px;
+    font-weight: var(--consus-weight-bold);
+    background-color: var(--consus-bg-neutral-solid);
+    color: var(--consus-fg-on-solid);
+}
+
+.statusPill {
+    width: auto;
+    min-width: 76px;
+    padding: 2px 4px;
+    border-radius: var(--consus-radius-full);
+    font-size: 10px;
+    font-weight: var(--consus-weight-bold);
+    cursor: pointer;
+    color: var(--status-fg);
+    background-color: var(--status-bg);
+    border: 1px solid var(--status-solid);
+}
+
+.statusPill:hover {
+    filter: brightness(0.97);
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+}

@@ -1,7 +1,5 @@
 import React, {useState, useEffect} from 'react';
 
-
-import styled, {css} from 'styled-components';
 import {useStickyActive} from "../../../shared/hooks/useStickyActive";
 import {Container, Text, Input, IconButton, FlexContainer} from '@consus/react-ui';
 import {useTranslation} from 'react-i18next';
@@ -10,52 +8,9 @@ import {toast} from 'react-toastify';
 import {UserFilterService} from '../../userFilter.service';
 import {SavedFilters} from '../SavedFilters/SavedFilters';
 import {useLoggedIn} from '../../../authentication/authentication.hooks';
+import styles from './FilterPreview.module.css';
 
 const previewHeight = 60;
-
-const PreviewContainer = styled.div<{ isSticky: boolean }>`
-    position: sticky;
-    top: ${previewHeight}px;
-    z-index: 2;
-    background-color: ${({theme}) => theme.colors.body};
-
-    ${({isSticky}: any) =>
-            isSticky &&
-            css`
-                box-shadow: 0px 4px 9px -3px rgba(0, 0, 0, 0.25);
-            `}
-`
-
-const Preview = styled.div<{ isSticky: boolean }>`
-    border: 1px solid ${({theme}: any) => theme.colors.gray.dark};
-    padding: ${({theme}: any) => theme.spacing.sm}px;
-    border-radius: ${({theme}: any) => theme.borderRadius}px;
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-
-    ${({isSticky}: any) =>
-            isSticky &&
-            css`
-                border-width: 0;
-            `}
-}
-`
-
-const LabelContainer = styled(FlexContainer)`
-    justify-content: space-between;
-    align-items: center;
-`
-
-const SavedFiltersButton = styled(IconButton)`
-    padding: ${({theme}: any) => theme.spacing.xxs}px;   
-`
-
-const InputContainer = styled.div`
-    display: grid;
-    grid-template-columns: 1fr auto auto;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-`
 
 export interface FilterPreviewProps {
     filter: string;
@@ -126,24 +81,24 @@ export const FilterPreview = ({filter, onFilterChange, ...props}: FilterPreviewP
         setIsModalOpen(false);
     }
 
-    return (<PreviewContainer isSticky={stickyActive} {...props}>
+    return (<div className={styles.previewContainer} data-sticky={stickyActive || undefined} {...props}>
         <Container>
-            <Preview isSticky={stickyActive}>
-                <LabelContainer>
+            <div className={styles.preview} data-sticky={stickyActive || undefined}>
+                <FlexContainer className={styles.labelContainer}>
                     <Text size={'sm'} weight={'semiBold'}>{t('go.filter.page.build')}</Text>
-                    {isLoggedIn && <SavedFiltersButton variant={'tertiary'} icon={faBookmark} onClick={openModal}>{t('go.filter.page.saved.title')}</SavedFiltersButton>}
-                </LabelContainer>
-                <InputContainer>
+                    {isLoggedIn && <IconButton className={styles.savedFiltersButton} variant={'ghost'} icon={faBookmark} onClick={openModal}>{t('go.filter.page.saved.title')}</IconButton>}
+                </FlexContainer>
+                <div className={styles.inputContainer}>
                     <Input value={inputValue} onTextChange={handleInputChange}/>
                     <IconButton icon={faCopy} onClick={copyFilter}/>
                     {isLoggedIn && <IconButton icon={faSave} onClick={saveFilter}/>}
-                </InputContainer>
-            </Preview>
+                </div>
+            </div>
             <SavedFilters
                 isOpen={isModalOpen}
                 onClose={closeModal}
                 refreshTrigger={refreshTrigger}
             />
         </Container>
-    </PreviewContainer>)
+    </div>)
 };

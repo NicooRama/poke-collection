@@ -1,9 +1,7 @@
-import styled from 'styled-components';
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './PokemonsCardsContainer.module.css';
 
-export const PokemonCardsContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
-` 
+export const PokemonCardsContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.pokemonCardsContainer, className)}/>
+);

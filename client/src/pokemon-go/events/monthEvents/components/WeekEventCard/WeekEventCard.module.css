@@ -1,0 +1,25 @@
+@media (max-width: 991px) {
+    .title {
+        text-align: center;
+    }
+}
+
+@media (max-width: 991px) {
+    .dateContainer {
+        display: none;
+    }
+}
+
+.dateDivider {
+    align-self: normal;
+}
+
+@media (max-width: 991px) {
+    .dateDivider {
+        display: none;
+    }
+}
+
+.dateInformationContainer {
+    margin-left: auto;
+}

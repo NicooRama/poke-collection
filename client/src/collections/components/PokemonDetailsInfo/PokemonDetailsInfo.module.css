@@ -1,0 +1,14 @@
+.informationSquare {
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-2);
+    justify-content: center;
+}
+
+.evolutionSquare {
+    width: fit-content;
+    align-self: center;
+    padding: var(--consus-space-2) var(--consus-space-3);
+    min-height: 19px;
+    align-items: center;
+}

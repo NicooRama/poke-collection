@@ -1,4 +1,4 @@
-import {League, PokemonPvpInfo, PokemonWithPvpInfo} from "./pvpInfo.interface";
+import {League, PokemonPvpInfo} from './pvpInfo.interface';
 
 export enum RegionType {
     alola = 'alola',

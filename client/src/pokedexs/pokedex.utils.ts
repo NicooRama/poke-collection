@@ -34,7 +34,6 @@ export const gameToIcon = (game: GameKey) => {
     return gameKeyToIcon[game];
 }
 
-
 export const pokedexEntriesToGames = (pokedexEntry: {
     entryNumber: number,
     pokedex: {

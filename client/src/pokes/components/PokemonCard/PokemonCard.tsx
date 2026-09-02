@@ -1,29 +1,14 @@
 import React from 'react';
-import { css } from "styled-components";
-import styled from "styled-components";
-import { PokemonFigure, Position } from "../../../groups/group.interface";
-import { getIn } from "formik";
-import { ThemeColorIndex, Text } from "@consus/react-ui";
+import {PokemonFigure} from '../../../groups/group.interface';
+
 import { Pokemon } from "../../../collections/collection.interface";
-import { statusColorMap } from "../../../home/pokemon.utils";
 import { PokemonImage } from "../PokemonImage/PokemonImage";
 import { getPokemonImage } from "../../pokemon.utils";
 import { PokemonId } from "./PokemonIdText";
 import { PokemonCardContainer } from "./PokemonCardContainer";
 import FemaleIcon from '../../../../public/assets/go/variants/female.png';
 
-const Description = styled(Text)`
-    position: absolute;
-    width: 80%;
-    text-align: center;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.dark};
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-    background-color: ${({ theme }: any) => theme.colors.gray.light};
-    padding: 2px 6px;
-`
+import styles from './PokemonCard.module.css';
 
 export interface PokemonCardProps {
     pokemon: PokemonFigure | Pokemon;
@@ -37,14 +22,6 @@ export interface PokemonCardProps {
     [props: string]: any;
 }
 
-const FemaleImg = styled.img`
-    width: 25px;
-    height: 25px;
-    position: absolute;
-    top: 10px;
-    right: 15px;
-`;
-
 export const PokemonCard = ({ children,
     pokemon,
     size = 'medium',
@@ -56,7 +33,7 @@ export const PokemonCard = ({ children,
     ...props }: PokemonCardProps) => {
     return (<PokemonCardContainer data-testid={'pokemon-card'}
         position={pokemon.position}
-        color={statusColorMap.get(pokemon.status) as ThemeColorIndex}
+        status={pokemon.status}
         {...props}>
         {children}
         <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
@@ -65,15 +42,14 @@ export const PokemonCard = ({ children,
         />
         {
             female && (
-                <FemaleImg src={FemaleIcon} alt="Female" />
+                <img className={styles.femaleImg} src={FemaleIcon} alt="Female" />
             )
         }
         {/*{*/}
-        {/*    description && <Description size={'xs'}>{description}</Description>*/}
+        {/*    description && <Text className={styles.description} size={'xs'}>{description}</Text>*/}
         {/*}*/}
         {
             showId && !!((pokemon as Pokemon).specieId || pokemon.id) && <PokemonId>{(pokemon as Pokemon).specieId || pokemon.id}</PokemonId>
         }
     </PokemonCardContainer>)
 };
-;

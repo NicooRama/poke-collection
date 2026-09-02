@@ -4,7 +4,6 @@ import {Container, NewEntityCard, SkeletonLoader} from '@consus/react-ui';
 import {history} from "../../../shared/history";
 import {ListCardsContainer} from "../../../core/components/ListCardsContainer/ListCardsContainer";
 import {MonthEventCard} from "../components/MonthEventCard/MonthEventCard";
-import {monthEventTitle} from "./monthEvent.utils";
 
 export const MonthEventListPage = () => {
     const [monthEvents, loading] = useMonthEvents();

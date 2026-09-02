@@ -1,0 +1,4 @@
+.pokedexCardContainer:hover {
+    cursor: pointer;
+    background-color: var(--consus-bg-brand-soft);
+}

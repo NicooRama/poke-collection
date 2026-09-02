@@ -1,0 +1,50 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+.sectionLabel {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--consus-space-4);
+}
+
+.imageRow {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--consus-space-3);
+}
+
+.imageInput {
+    flex-grow: 1;
+}
+
+.imagePreview {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid var(--consus-border-default);
+    background-color: var(--consus-bg-canvas);
+    flex-shrink: 0;
+}
+
+.emptyPreview {
+    width: 64px;
+    height: 64px;
+    border-radius: 6px;
+    border: 1px dashed var(--consus-border-default);
+    flex-shrink: 0;
+}

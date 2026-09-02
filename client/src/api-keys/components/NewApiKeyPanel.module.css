@@ -1,0 +1,16 @@
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    border: 2px solid var(--consus-bg-brand-solid);
+}
+
+.keyBox {
+    display: block;
+    padding: var(--consus-space-4);
+    border-radius: 4px;
+    background: var(--consus-bg-surface-sunken);
+    font-family: monospace;
+    font-size: 13px;
+    word-break: break-all;
+}

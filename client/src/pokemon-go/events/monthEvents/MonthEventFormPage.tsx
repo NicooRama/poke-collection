@@ -11,7 +11,7 @@ interface Props {
 }
 
 export const MonthEventFormPage = ({editMode = false}: Props) => {
-    const {id} = useParams<{id: string}>();
+    const {id = ''} = useParams<{id: string }>();
     const [monthEvent, loadingMonthEvent] = useMonthEvent(id);
     const [saveMonthEvent] = useSaveMonthEvent();
     const [updateMonthEvent] = useUpdateMonthEvent();

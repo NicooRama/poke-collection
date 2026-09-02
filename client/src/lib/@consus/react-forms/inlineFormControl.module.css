@@ -1,0 +1,22 @@
+/*
+ * Layout "inline" para los controles de @consus/react-forms: etiqueta a la
+ * izquierda en ancho fijo y el control ocupando el resto.
+ *
+ * Antes vivia en `formStyles.ts` como un bloque `css` de styled-components.
+ * v5 no usa CSS-in-JS, asi que se declara como CSS Module y se pasa por
+ * `className` (todos los controles lo reenvian a su contenedor).
+ */
+.inline {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: var(--consus-space-4);
+    align-items: center;
+}
+
+.inline :global(label.form-label) {
+    margin: 0;
+}
+
+.inline > div {
+    width: 100%;
+}

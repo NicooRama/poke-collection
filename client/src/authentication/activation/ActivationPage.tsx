@@ -29,4 +29,3 @@ export const ActivationPage = () => {
         }
     </Container>)
 };
-

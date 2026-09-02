@@ -1,7 +1,7 @@
 import { deleteUndefinedProps, objectToQueryParam, ObjectUtils } from "@consus/js-utils";
 import { useQueryParams } from "@consus/react-ui";
 import { useQuery } from "react-query";
-import { EnhancedPokedexDetailResponse as EnhancedPokedexDetail, Pokedex, PokedexDetailResponse } from "./pokedex.interface";
+import {EnhancedPokedexDetailResponse as EnhancedPokedexDetail, Pokedex} from './pokedex.interface';
 import { PokedexService } from "./pokedex.service";
 import { EvolutionCondition } from "../collections/collection.interface";
 
@@ -15,7 +15,6 @@ export const usePokedex = (id: string): [Pokedex, boolean] => {
     });
     return [data, isLoading]
 }
-
 
 export const usePokedexes = () => {
     const {name} = useQueryParams();

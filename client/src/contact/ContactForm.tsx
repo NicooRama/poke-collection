@@ -1,16 +1,9 @@
 import {Button, fontAwesomeToIcon, FormFrame, LoaderWrapper} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import styled from 'styled-components';
 import {FormInput, FormSelect, FormTextArea, StandardValidations} from "@consus/react-forms";
 import {faEnvelope} from "@fortawesome/free-regular-svg-icons";
-
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-`
+import styles from './ContactForm.module.css';
 
 interface ContactFormProps {
     email?: string;
@@ -51,13 +44,11 @@ export const ContactForm = ({
         enableReinitialize={true}
         onSubmit={handleSubmit}
     >
-        {({
-              handleSubmit,
-              isSubmitting,
+        {({              isSubmitting,
           }) => (
             <FormFrame icon={fontAwesomeToIcon(faEnvelope)}>
                 <Form>
-                    <Container>
+                    <div className={styles.container}>
                         <FormInput name={'email'} disabled={!!email} label={'Tu corréo electrónico'}/>
                         <FormSelect name={'reason'}
                                     label={'Motivo del contacto'}
@@ -68,9 +59,9 @@ export const ContactForm = ({
                                    label={'Descripcion'}
                                    maxLength={1000}/>
                         <LoaderWrapper loading={isSubmitting} center={true}>
-                            <Button type={'submit'} onClick={handleSubmit}>Enviar</Button>
+                            <Button type={'submit'}>Enviar</Button>
                         </LoaderWrapper>
-                    </Container>
+                    </div>
                 </Form>
             </FormFrame>
         )}

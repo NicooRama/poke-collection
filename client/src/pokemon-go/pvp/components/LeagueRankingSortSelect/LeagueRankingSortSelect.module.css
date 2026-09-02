@@ -1,0 +1,9 @@
+.styledText {
+    text-transform: capitalize;
+}
+
+.itemContainer {
+    display: flex;
+    gap: var(--consus-space-2);
+    align-items: center;
+}

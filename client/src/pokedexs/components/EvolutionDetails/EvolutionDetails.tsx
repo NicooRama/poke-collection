@@ -15,7 +15,7 @@ import { EvolutionCondition } from "../../../collections/collection.interface";
 export const EvolutionDetails = ({ evolutionCondition }: { evolutionCondition: EvolutionCondition }) => {
     return (
         <FlexContainer direction='column'>
-            <FlexContainer align={'center'} gap='xs'>
+            <FlexContainer align={'center'} gap='sm'>
                 {
                     !evolutionCondition && <Text size='xs' color='fade'>Sin ancestro</Text>
                 }
@@ -39,12 +39,12 @@ export const EvolutionDetails = ({ evolutionCondition }: { evolutionCondition: E
                 }
             </FlexContainer>
             {
-                evolutionCondition?.knowMove && <FlexContainer gap='xxs'>
+                evolutionCondition?.knowMove && <FlexContainer gap='xs'>
                     <KnowMove evolutionCondition={evolutionCondition} />
                 </FlexContainer>
             }
             {
-                evolutionCondition?.location && <FlexContainer gap='xxs'>
+                evolutionCondition?.location && <FlexContainer gap='xs'>
                     <LocationCondition evolutionCondition={evolutionCondition} />
                 </FlexContainer>
             }

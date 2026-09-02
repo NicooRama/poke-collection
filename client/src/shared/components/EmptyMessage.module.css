@@ -1,0 +1,17 @@
+.styledCard {
+    width: fill-available;
+    min-height: 310px;
+    display: flex;
+    place-items: center;
+    place-content: center;
+}
+
+.styledCard p {
+    text-align: center;
+}
+
+@media (max-width: 991px) {
+    .styledCard {
+        min-height: initial;
+    }
+}

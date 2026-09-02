@@ -1,12 +1,8 @@
-import {GuardedRoute} from '@consus/react-ui';
+import {guardedRoutes} from '../core/routing/route.utils';
 import {ApiKeysPage} from './ApiKeysPage';
 
 const baseUrl = `/api-keys`;
 
-export const apiKeyRoutes = (isLoggedIn: boolean) => {
-    const key = (index: number) => `ApiKeyRoute-${index}`;
-
-    return [
-        <GuardedRoute key={key(1)} exact path={`${baseUrl}`} isLoggedIn={isLoggedIn} component={ApiKeysPage}/>,
-    ];
-};
+export const apiKeyRoutes = (isLoggedIn: boolean) => [
+    ...guardedRoutes('ApiKeyRoute-1', baseUrl, isLoggedIn, ApiKeysPage),
+];

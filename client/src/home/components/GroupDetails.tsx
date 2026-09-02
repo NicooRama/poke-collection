@@ -1,5 +1,3 @@
-
-import styled from "styled-components";
 import {StatusText} from "./StatusText";
 import {PokemonProvidersDetails} from "./PokemonProvidersDetails";
 import {Text} from '@consus/react-ui';
@@ -7,48 +5,31 @@ import {displayPokemon, getStatus} from "../pokemon.utils";
 import {ProvidersButton} from "./ProvidersButton";
 import {Group} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 12px;
-  height: fit-content;
-`
-
-
-const Row = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 8px;
-  align-items: center;
-`
+import styles from "./GroupDetails.module.css";
 
 interface Props {
     group: Group;
     providers: Provider[];
 }
 
-export const GroupDetails = ({
-    group,
-                                 providers,
-                             }: Props) => {
-    return (<Container>
-        <Row>
+export const GroupDetails = ({group, providers}: Props) => {
+    return (<div className={styles.container}>
+        <div className={styles.row}>
             <Text size={'sm'}>Estado</Text>
             <StatusText status={getStatus(group)}/>
-        </Row>
+        </div>
         {
-            group.providers.length > 0 && <Row>
-                <PokemonProvidersDetails providers={group.providers} group={group} />
-            </Row>
+            group.providers.length > 0 && <div className={styles.row}>
+                <PokemonProvidersDetails providers={group.providers} group={group}/>
+            </div>
         }
         {
             group.pokemons.map((pokemon: any) => (
-                <Row>
+                <div className={styles.row} key={pokemon.name}>
                     <Text size={'sm'}>Buscar a {displayPokemon(pokemon)} en:</Text>
-                    <ProvidersButton providers={providers} pokemon={pokemon} />
-                </Row>
+                    <ProvidersButton providers={providers} pokemon={pokemon}/>
+                </div>
             ))
         }
-    </Container>)
+    </div>)
 };

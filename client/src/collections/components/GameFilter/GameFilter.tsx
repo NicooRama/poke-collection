@@ -1,9 +1,9 @@
-import styled from 'styled-components';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useQueryParams } from '../../../core/router.hooks';
 import { queryParamsObjectToString } from '../../../utils/router.utils';
 import { gameToIcon, GameKey } from '../../../pokedexs/pokedex.utils';
 import { Text } from '@consus/react-ui';
+import styles from './GameFilter.module.css';
 
 const games: { key: GameKey; label: string }[] = [
     { key: 'za', label: 'Z-A' },
@@ -14,37 +14,9 @@ const games: { key: GameKey; label: string }[] = [
     { key: 'letsgo', label: "Let's Go" },
 ];
 
-const GameOption = styled.button<{ selected: boolean }>`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    padding: 8px;
-    border: 2px solid ${({ selected, theme }) => selected ? theme.colors.primary : theme.colors.gray.darkest};
-    border-radius: ${({ theme }) => theme.borderRadius}px;
-    background: ${({ selected, theme }) => selected ? theme.colors.primary + '20' : 'transparent'};
-    cursor: pointer;
-    min-width: 70px;
-
-    &:hover {
-        border-color: ${({ theme }) => theme.colors.primary};
-    }
-`;
-
-const GameIcon = styled.img`
-    width: 30px;
-    height: 30px;
-`;
-
-const GamesGrid = styled.div`
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-    gap: 8px;
-`;
-
 export const GameFilter = () => {
     const queryParams = useQueryParams();
-    const history = useHistory();
+    const navigate = useNavigate();
     const selectedGames = queryParams.game ? (queryParams.game as string).split('|') : [];
 
     const handleGameChange = (gameKey: string) => {
@@ -59,23 +31,23 @@ export const GameFilter = () => {
         } else {
             updatedQueryParams.game = newGames.join('|');
         }
-        history.replace({
+        navigate({
             search: queryParamsObjectToString(updatedQueryParams),
-        });
+        }, {replace: true});
     };
 
     return (
-        <GamesGrid>
+        <div className={styles.gamesGrid}>
             {games.map((game) => (
-                <GameOption
+                <button className={styles.gameOption}
                     key={game.key}
-                    selected={selectedGames.includes(game.key)}
+                    data-selected={selectedGames.includes(game.key) || undefined}
                     onClick={() => handleGameChange(game.key)}
                 >
-                    <GameIcon src={gameToIcon(game.key)} alt={game.label} />
+                    <img className={styles.gameIcon} src={gameToIcon(game.key)} alt={game.label} />
                     <Text size="xs" textAlign="center">{game.label}</Text>
-                </GameOption>
+                </button>
             ))}
-        </GamesGrid>
+        </div>
     );
 };

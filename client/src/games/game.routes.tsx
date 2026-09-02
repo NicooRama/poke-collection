@@ -1,15 +1,12 @@
-import {GuardedRoute} from '@consus/react-ui';
+import {publicRoutes} from '../core/routing/route.utils';
 import {GameDexPage} from './GameDexPage';
 
 const baseUrl = `/juegos`;
 
-export const gameRoutes = (isLoggedIn: boolean) => {
-    const key = (index: number) => `GameRoute-${index}`;
-
-    return [
-        // La version va en la url para que el juego elegido sobreviva al refresh
-        // y se pueda compartir el link.
-        <GuardedRoute key={key(1)} exact path={[baseUrl, `${baseUrl}/:version`]} isLoggedIn={isLoggedIn}
-                      component={GameDexPage}/>,
-    ];
-};
+// La pantalla es pública: sin sesión se ve el pokédex completo del juego, sólo
+// que sin los checks de progreso, que necesitan usuario.
+export const gameRoutes = () => [
+    // La version va en la url para que el juego elegido sobreviva al refresh
+    // y se pueda compartir el link.
+    ...publicRoutes('GameRoute-1', [baseUrl, `${baseUrl}/:version`], GameDexPage),
+];

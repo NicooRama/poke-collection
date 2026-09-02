@@ -2,14 +2,7 @@ import {Button, LoaderWrapper, Text} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormInput} from "@consus/react-forms";
-import styled from 'styled-components';
-
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-`
+import styles from './ProviderForm.module.css';
 
 interface ProviderFormsProps {
     provider?: any;
@@ -43,19 +36,17 @@ export const ProviderForm = ({
         enableReinitialize={true}
         onSubmit={handleSubmit}
     >
-        {({
-              handleSubmit,
-              isSubmitting,
+        {({              isSubmitting,
           }) => (
             <Form>
-                <Container>
+                <div className={styles.container}>
                     <Text size={'md'} weight={'semiBold'}>{!provider ? 'Nuevo Proveedor' : 'Editar Proveedor'}</Text>
                     <FormInput label={'Nombre'} name={'name'}/>
                     <FormInput label={'Pagina de búsqueda'} name={'searchPage'}/>
                     <LoaderWrapper loading={isSubmitting} center={true}>
-                        <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
+                        <Button type={'submit'}>Guardar</Button>
                     </LoaderWrapper>
-                </Container>
+                </div>
             </Form>
         )}
     </Formik>

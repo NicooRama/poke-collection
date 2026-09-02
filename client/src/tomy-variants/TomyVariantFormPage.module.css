@@ -1,0 +1,48 @@
+.pageLayout {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--consus-space-6);
+}
+
+@media (max-width: 1024px) {
+    .pageLayout {
+        flex-direction: column;
+    }
+}
+
+.styledContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+}
+
+.formColumn {
+    flex: 1;
+    min-width: 0;
+}
+
+.sidebarColumn {
+    width: 200px;
+    flex-shrink: 0;
+    position: sticky;
+    top: var(--consus-space-5);
+    max-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    overflow: hidden;
+}
+
+@media (max-width: 1024px) {
+    .sidebarColumn {
+        display: none;
+    }
+}
+
+.variantsGrid {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    overflow-y: auto;
+    flex: 1;
+}

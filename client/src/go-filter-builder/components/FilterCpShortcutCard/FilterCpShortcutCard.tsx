@@ -1,6 +1,5 @@
 import React from 'react';
 
-
 import {FilterImage, ImageFilterCard} from "../filter.layout";
 import {Text} from "@consus/react-ui";
 import {FilterShortcut} from "../../goFilter.interface";

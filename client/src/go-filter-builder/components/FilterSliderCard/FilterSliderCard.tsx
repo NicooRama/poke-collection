@@ -1,29 +1,18 @@
 import React from 'react';
 
-import styled, { css } from 'styled-components';
 import {FilterCard, SliderContainer} from "../filter.layout";
 import {FilterSlider} from "../FilterSlider/FilterSlider";
 import {NegateCard} from "../NegateCard/NegateCard";
-
-const SliderCard = styled(FilterCard)`
-    width: 100%;
-    cursor: default;
-    
-        ${({marks = []}: any) =>
-            marks.length > 0 &&
-            css`
-                padding-top: ${({theme}: any) => theme.spacing.lg}px;
-                padding-bottom: ${({theme}: any) => theme.spacing.lg}px;
-            `}
-`
+import styles from "./FilterSliderCard.module.css";
 
 //agregar cards en forma de shortcuts
 export const FilterSliderCard = ({option, active, onClick, onChange, negateActive, onNegateClick}) => {
     return (
-        <SliderCard
+        <FilterCard
+            className={styles.sliderCard}
             onClick={onClick}
             active={active}
-            marks={option.range.marks}
+            data-with-marks={(option.range.marks?.length ?? 0) > 0 || undefined}
         >
             {
                 active && <NegateCard active={negateActive} onClick={onNegateClick} size={'xs'} onCorner={true} />
@@ -41,6 +30,6 @@ export const FilterSliderCard = ({option, active, onClick, onChange, negateActiv
                               }, {})}
                 />
             </SliderContainer>
-        </SliderCard>
+        </FilterCard>
     )
 }

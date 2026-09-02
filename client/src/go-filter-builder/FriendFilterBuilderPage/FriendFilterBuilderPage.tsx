@@ -1,7 +1,4 @@
 import React, {useMemo} from 'react';
-
-
-import styled from 'styled-components';
 import {useConnectors} from "../hooks/useConnectors";
 import {useFiltersSelected} from "../hooks/useFiltersSelected";
 import {buildFilter} from "../goFilter.builders";
@@ -10,18 +7,7 @@ import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterC
 import {useFriendFilterConfigs} from "../hooks/useFriendFilterConfigs";
 import {Container} from "@consus/react-ui";
 import { isLastElement } from '@consus/js-utils';
-
-const Content = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    flex-direction: column;
-`
-
-const FiltersContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    flex-direction: column;
-`
+import styles from './FriendFilterBuilderPage.module.css';
 
 export interface FriendFilterBuilderPageProps {
     "data-testid"?: string;
@@ -41,8 +27,8 @@ export const FriendFilterBuilderPage = ({...props}:FriendFilterBuilderPageProps)
             <FilterPreview filter={filter} />
             <Container data-testid={"go-filter-builder-page"}
                        {...props}>
-                <Content>
-                    <FiltersContainer>
+                <div className={styles.content}>
+                    <div className={styles.filtersContainer}>
                         {
                             filterConfigKeys.map((key, index) => {
                                 const {filter, component: Component, componentProps = {}} = filtersConfig[key];
@@ -58,8 +44,8 @@ export const FriendFilterBuilderPage = ({...props}:FriendFilterBuilderPageProps)
                                 </>
                             })
                         }
-                    </FiltersContainer>
-                </Content>
+                    </div>
+                </div>
             </Container>
         </>
     )

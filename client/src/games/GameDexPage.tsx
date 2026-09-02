@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {useHistory, useParams} from 'react-router-dom';
+import {Link, useNavigate, useParams} from 'react-router-dom';
 import styled from 'styled-components';
 import {design, mobile} from './game.design';
 import {useGameDex, useGames, useSetCaught} from './game.hooks';
@@ -17,6 +17,7 @@ import {ProgressRing} from './components/ProgressRing';
 import {ZoneNav} from './components/ZoneNav';
 import {GameDexCard} from './components/GameDexCard';
 import {GameDexCompactRow} from './components/GameDexCompactRow';
+import {useLoggedIn} from '../authentication/authentication.hooks';
 
 /**
  * La pantalla fluye con el documento en vez de ser un frame de alto fijo con
@@ -24,7 +25,9 @@ import {GameDexCompactRow} from './components/GameDexCompactRow';
  * vive dentro del layout de la app y no controla su propio alto.
  */
 const Page = styled.div`
-    min-height: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
     background: ${design.surface};
 `;
 
@@ -34,9 +37,7 @@ const Header = styled.header`
 `;
 
 const HeaderTop = styled.div`
-    max-width: 1060px;
-    margin: 0 auto;
-    padding: 22px 32px 0;
+    padding: 22px 32px 12px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -45,7 +46,7 @@ const HeaderTop = styled.div`
     ${mobile} {
         flex-direction: column;
         gap: 16px;
-        padding: 16px 16px 0;
+        padding: 16px 16px 12px;
     }
 `;
 
@@ -79,6 +80,13 @@ const Subtitle = styled.p`
     ${mobile} {
         font-size: 13px;
     }
+`;
+
+/** Sin sesión el pokédex se ve completo, pero no hay dónde guardar el progreso. */
+const SignInLink = styled(Link)`
+    color: ${design.accentText};
+    font-weight: 800;
+    text-decoration: underline;
 `;
 
 const HeaderRight = styled.div`
@@ -138,8 +146,6 @@ const CounterLabel = styled.div`
 `;
 
 const Toolbar = styled.div`
-    max-width: 1060px;
-    margin: 0 auto;
     padding: 18px 32px 16px;
     display: flex;
     align-items: center;
@@ -292,9 +298,12 @@ const GroupButton = styled.button<{ $active: boolean }>`
     }
 `;
 
+// `flex: 1` + `stretch`: la columna de zonas llega hasta abajo aunque el listado
+// sea corto, en vez de cortarse donde termina su último item.
 const Body = styled.div`
+    flex: 1;
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
 
     ${mobile} {
         flex-direction: column;
@@ -312,9 +321,11 @@ const Main = styled.div`
     }
 `;
 
+// El artboard trae 2 columnas a 1180px; con auto-fill la grilla suma columnas
+// en pantallas grandes en vez de estirar dos tarjetas gigantes.
 const CardGrid = styled.div`
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
     gap: 14px;
     align-items: start;
 
@@ -379,7 +390,7 @@ const GroupCount = styled.span`
 
 const CompactGrid = styled.div`
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
     gap: 10px;
 
     ${mobile} {
@@ -457,8 +468,9 @@ const GroupIcon = () => (
 );
 
 export const GameDexPage = () => {
-    const history = useHistory();
-    const {version} = useParams<{ version?: string }>();
+    const navigate = useNavigate();
+    const {version = ''} = useParams<{version: string }>();
+    const isLoggedIn = useLoggedIn();
 
     const [games] = useGames();
     const [entries, loadingDex] = useGameDex(version);
@@ -493,25 +505,39 @@ export const GameDexPage = () => {
                     <Titles>
                         <Title>Pokédex por juego</Title>
                         <Subtitle>
-                            Elegí un juego y marcá los que vas consiguiendo. Cada entrada muestra dónde encontrarlo, o
-                            de qué evoluciona si no aparece salvaje.
+                            {isLoggedIn ? (
+                                <>
+                                    Elegí un juego y marcá los que vas consiguiendo. Cada entrada muestra dónde
+                                    encontrarlo, o de qué evoluciona si no aparece salvaje.
+                                </>
+                            ) : (
+                                <>
+                                    Elegí un juego para ver dónde encontrar cada pokémon, o de qué evoluciona si no
+                                    aparece salvaje. <SignInLink to={'/ingresar'}>Ingresá</SignInLink> para ir marcando
+                                    los que conseguís.
+                                </>
+                            )}
                         </Subtitle>
                     </Titles>
                     <HeaderRight>
                         <GameSelectButton
                             games={games}
                             selected={selectedGame}
-                            onSelect={(game) => history.push(`/juegos/${game.key}`)}
+                            onSelect={(game) => navigate(`/juegos/${game.key}`)}
                         />
                         {hasDex && (
                             <Counter>
                                 <CounterText>
+                                    {/* Sin sesión no hay capturados: el contador
+                                        pasa a ser el tamaño de la pokédex. */}
                                     <CounterValue>
-                                        {caughtCount}<CounterTotal>/{entries.length}</CounterTotal>
+                                        {isLoggedIn ? (
+                                            <>{caughtCount}<CounterTotal>/{entries.length}</CounterTotal></>
+                                        ) : entries.length}
                                     </CounterValue>
                                     <CounterLabel>{selectedGame?.pokedexName ?? 'Pokédex'}</CounterLabel>
                                 </CounterText>
-                                <ProgressRing percent={percent}/>
+                                {isLoggedIn && <ProgressRing percent={percent}/>}
                             </Counter>
                         )}
                     </HeaderRight>
@@ -528,10 +554,14 @@ export const GameDexPage = () => {
                                     placeholder={'Nombre o número'}
                                 />
                             </Search>
-                            <Segmented>
-                                <Tab type={'button'} $active={!filters.onlyMissing} onClick={() => patch({onlyMissing: false})}>Todos</Tab>
-                                <Tab type={'button'} $active={filters.onlyMissing} onClick={() => patch({onlyMissing: true})}>Faltantes</Tab>
-                            </Segmented>
+                            {/* "Faltantes" filtra por progreso, así que sólo
+                                tiene sentido con sesión. */}
+                            {isLoggedIn && (
+                                <Segmented>
+                                    <Tab type={'button'} $active={!filters.onlyMissing} onClick={() => patch({onlyMissing: false})}>Todos</Tab>
+                                    <Tab type={'button'} $active={filters.onlyMissing} onClick={() => patch({onlyMissing: true})}>Faltantes</Tab>
+                                </Segmented>
+                            )}
                         </SearchRow>
                         <Divider/>
                         <Chips>
@@ -566,7 +596,12 @@ export const GameDexPage = () => {
 
             <Body>
                 {hasDex && (
-                    <ZoneNav zones={zones} selected={filters.zone} onSelect={(zone) => patch({zone})}/>
+                    <ZoneNav
+                        zones={zones}
+                        selected={filters.zone}
+                        showProgress={isLoggedIn}
+                        onSelect={(zone) => patch({zone})}
+                    />
                 )}
 
                 <Main>
@@ -587,7 +622,13 @@ export const GameDexPage = () => {
                     {version && !grouped && visible.length > 0 && (
                         <CardGrid>
                             {visible.map((entry) => (
-                                <GameDexCard key={entry.pokemonId} entry={entry} onToggle={setCaught}/>
+                                <GameDexCard
+                                    key={entry.pokemonId}
+                                    entry={entry}
+                                    gameName={selectedGame?.name}
+                                    canTrack={isLoggedIn}
+                                    onToggle={setCaught}
+                                />
                             ))}
                         </CardGrid>
                     )}
@@ -603,7 +644,12 @@ export const GameDexPage = () => {
                                     </GroupHead>
                                     <CompactGrid>
                                         {group.entries.map((entry) => (
-                                            <GameDexCompactRow key={entry.pokemonId} entry={entry} onToggle={setCaught}/>
+                                            <GameDexCompactRow
+                                                key={entry.pokemonId}
+                                                entry={entry}
+                                                canTrack={isLoggedIn}
+                                                onToggle={setCaught}
+                                            />
                                         ))}
                                     </CompactGrid>
                                 </Group>

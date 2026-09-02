@@ -1,12 +1,7 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import {League} from "../../pvpInfo.interface";
-
-const Image = styled.img`
-    width: 20px;
-`
+import styles from './LeagueImage.module.css';
+import {cx} from '../../../../shared/styles/cx';
 
 export interface LeagueImageProps {
     league: League;
@@ -14,8 +9,8 @@ export interface LeagueImageProps {
 }
 
 export const LeagueImage = ({league, ...props}:LeagueImageProps) => {
-    return (<Image data-testid={"league-image"}
+    return (<img data-testid={"league-image"}
                    src={`/poke-collection/assets/go/pvp/${league}.png`}
                    alt={league}
-        {...props} />)
+        {...props} className={cx(styles.image, (props as {className?: string}).className)} />)
 };

@@ -1,6 +1,5 @@
-import {FlexContainer, Text, ThemeColorIndex} from "@consus/react-ui";
-import styled from "styled-components";
-import {displayPokemon, statusColorMap} from "../../../home/pokemon.utils";
+import {FlexContainer, Text} from "@consus/react-ui";
+import {displayPokemon} from "../../../home/pokemon.utils";
 import {PokemonVariant} from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 import {PokemonCardContainer} from "../../../pokes/components/PokemonCard/PokemonCardContainer";
 import {PokemonImage} from "../../../pokes/components/PokemonImage/PokemonImage";
@@ -12,25 +11,8 @@ import {PokemonDetailsInfo} from "../PokemonDetailsInfo/PokemonDetailsInfo";
 import PokemonGoHomeIcon from "../../../../public/assets/go/others/homeIcon.png";
 import AlphaIcon from '../../../../public/assets/home/alpha.png';
 import FemaleIcon from '../../../../public/assets/go/variants/female.png';
-
-const StyledPokemonCardContainer = styled(PokemonCardContainer)`
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-`
-
-const FemaleImg = styled.img`
-    width: 25px;
-    height: 25px;
-    position: absolute;
-    top: 10px;
-    right: 15px;
-`;
-
-const NameContainer = styled(FlexContainer)`
-    flex: 1;
-    justify-content: center;
-`;
+import styles from './PokemonFromCollectionLargeCard.module.css';
+import {cx} from '../../../shared/styles/cx';
 
 export const PokemonFromCollectionLargeCard = ({
                                                    pokemon,
@@ -57,16 +39,16 @@ export const PokemonFromCollectionLargeCard = ({
     });
 
     return (
-        <StyledPokemonCardContainer data-testid={'pokemon-card'}
+        <PokemonCardContainer data-testid={'pokemon-card'}
                                     position={pokemon.position}
-                                    color={statusColorMap.get(status()) as ThemeColorIndex}
+                                    status={status()}
                                     onContextMenu={handleRightClick}
-                                    {...props}
+                                    {...props} className={cx(styles.styledPokemonCardContainer, (props as {className?: string}).className)}
         >
-            <NameContainer direction={'column'} gap={'none'}>
+            <FlexContainer className={styles.nameContainer} direction={'column'} gap={'none'}>
                 <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
                  <Text size='sm' textAlign='center'>{description}</Text>
-            </NameContainer>
+            </FlexContainer>
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                           alt={pokemon.name}
             />
@@ -82,8 +64,8 @@ export const PokemonFromCollectionLargeCard = ({
                 on={pokemonCollected.alpha}
                 onClick={handleAlphaClick}
             />
-            {female && <FemaleImg src={FemaleIcon} alt="Female"/>}
+            {female && <img className={styles.femaleImg} src={FemaleIcon} alt="Female"/>}
             <PokemonDetailsInfo pokemon={pokemon} variant={imageVariant as PokemonVariant} evolutionCondition={evolutionCondition} />
-        </StyledPokemonCardContainer>
+        </PokemonCardContainer>
     )
 }

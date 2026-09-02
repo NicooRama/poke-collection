@@ -1,36 +1,7 @@
 import React from 'react';
-import styled from 'styled-components';
-import {
-    mobileMediaQuery,
-    PlusButton,
-    SkeletonLoader,
-    SkeletonText,
-    SubstractButton,
-    Text,
-    useOriginalDimensions
-} from "@consus/react-ui";
-
-const Container = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${({theme}: any) => theme.spacing.xxs}px;
-
-  ${mobileMediaQuery} {
-    button.secondary {
-      //background-color: white;
-    }
-  }
-`
-
-const QuantityText = styled(Text)`
-  min-width: 24px;
-  text-align: center;
-  flex-shrink: 0;
-
-  ${mobileMediaQuery} {
-    font-size: ${({theme}: any) => theme.font.size.md}px;
-  }
-`
+import {PlusButton, SkeletonLoader, SkeletonText, SubstractButton, Text, useOriginalDimensions} from '@consus/react-ui';
+import styles from './StockControls.module.css';
+import {cx} from '../../../../../shared/styles/cx';
 
 export interface StockControlsProps {
     quantity: number;
@@ -55,11 +26,12 @@ export const StockControls: React.FC<StockControlsProps> = ({
                                                                 showQuantity = true,
                                                                 ...props
                                                             }) => {
+    // La libreria se compila contra los tipos de React 19, donde RefObject<T> admite
+    // null; @types/react 18 no. El cast acota esa diferencia solo aca.
     const {ref, originalWidth} = useOriginalDimensions();
-
-    return (<Container {...props}>
+    return (<div {...props} className={cx(styles.container, (props as {className?: string}).className)}>
         {
-            showControls && <SubstractButton variant={'primary'}
+            showControls && <SubstractButton variant={'solid'}
                                              onClick={onSubtractQuantity}
                                              data-testid={'subtract-button'}
                                              disabled={!canUpdate || loading || quantity === 0}
@@ -68,17 +40,16 @@ export const StockControls: React.FC<StockControlsProps> = ({
         }
         {
             showQuantity && <SkeletonLoader loading={loading} skeleton={<SkeletonText size={'lg'} width={originalWidth}/>}>
-                <QuantityText size={'lg'} weight={'semiBold'} href={ref}
-                              className={'quantity-text'}>{quantity}</QuantityText>
+                <Text className={cx(styles.quantityText, 'quantity-text')} size={'lg'} weight={'semiBold'} ref={ref as React.RefObject<HTMLElement>}>{quantity}</Text>
             </SkeletonLoader>
         }
         {
-            showControls && <PlusButton variant={'primary'}
+            showControls && <PlusButton variant={'solid'}
                                         data-testid={'add-button'}
                                         onClick={onAddQuantity}
                                         disabled={!canUpdate || loading}
                                         mini={true}
             />
         }
-    </Container>)
+    </div>)
 };

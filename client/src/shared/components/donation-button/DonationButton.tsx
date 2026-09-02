@@ -11,7 +11,6 @@ const onMiddleClick = (event: any) => {
     }
 }
 
-
 export const DonationButton = () => {
     return (<IconButton onClick={openLink} onMouseOver={onMiddleClick} icon={Donation.icon}>{Donation.text}</IconButton>)
 };

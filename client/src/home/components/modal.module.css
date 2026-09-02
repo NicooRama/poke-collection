@@ -1,0 +1,12 @@
+.container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-4);
+    width: 910px;
+}
+
+@media (max-width: 991px) {
+    .container {
+        width: inherit;
+    }
+}

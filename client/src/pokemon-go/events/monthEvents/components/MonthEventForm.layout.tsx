@@ -1,14 +1,13 @@
-import styled from "styled-components";
-import { FormSelect } from "@consus/react-forms";
+import {ComponentProps, ComponentPropsWithoutRef} from 'react';
+import {FormSelect} from "@consus/react-forms";
+import {cx} from '../../../../shared/styles/cx';
+import styles from './MonthEventForm.layout.module.css';
 
-export const SectionContainer = styled.div`
-    display: flex;
-    flex-direction: column;
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.lighten};
-    padding: ${({ theme }: any) => theme.spacing.xs}px;
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-`
+export const SectionContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.sectionContainer, className)}/>
+);
 
-export const MonthEventFormSelect = styled(FormSelect)`
-    width: 100%;
-`
+/** Se mantiene generico para que `options`/`render` sigan infiriendo el tipo del item. */
+export const MonthEventFormSelect = <T,>({className, ...props}: ComponentProps<typeof FormSelect<T>>) => (
+    <FormSelect {...props} className={cx(styles.monthEventFormSelect, className)}/>
+);

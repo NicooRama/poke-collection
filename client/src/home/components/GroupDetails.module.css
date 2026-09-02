@@ -1,0 +1,13 @@
+.container {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-4);
+    height: fit-content;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-3);
+    align-items: center;
+}

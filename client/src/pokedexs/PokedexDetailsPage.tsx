@@ -1,33 +1,20 @@
 
-import styled from 'styled-components';
 import { useParams } from "react-router-dom";
 import { useEvolutionConditions, useSelectedPokedex } from "./pokedex.hooks";
 import { Container, Text, Switch } from "@consus/react-ui";
 import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
-import { StatusText } from '../home/components/StatusText';
 import { PokemonEntry } from './pokedex.interface';
 import { useEffect, useState } from 'react';
 import { Input, GridContainer, Button } from '@consus/react-ui';
 import { NotifierService } from '../shared/notifier.service';
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../shared/styles/cx';
+import styles from './PokedexDetailsPage.module.css';
 
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-`
-
-export const Pokemons = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-  gap: 16px;
-`
-
-const Title = styled(Text)`
-    text-transform: capitalize;
-`
-
-export const PokedexDetailsPage = () => {
-    const { id } = useParams<{ id: string }>();
+export const Pokemons = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.pokemons, className)}/>
+);export const PokedexDetailsPage = () => {
+    const {id = ''} = useParams<{id: string }>();
     const [pokedex] = useSelectedPokedex(id);
     const [filteredEntries, setFilteredEntries] = useState<PokemonEntry[]>([]);
     const [search, setSearch] = useState<string>('');
@@ -39,7 +26,6 @@ export const PokedexDetailsPage = () => {
             setFilteredEntries(pokedex.entries);
         }
     }, [pokedex?.entries]);
-
 
     useEffect(() => {
         if (search) {
@@ -67,12 +53,15 @@ export const PokedexDetailsPage = () => {
     }
 
     return (<Container>
-        <Content>
-            <Title size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Title>
-            <GridContainer columns={'auto 1fr auto'} gap='sm'>
-                <Switch checked={variant === 'normal'} onChange={() => setVariant(variant === 'normal' ? 'shiny' : 'normal')} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
+        <div className={styles.content}>
+            <Text className={styles.title} size={'lg'} weight={'semiBold'}>{pokedex.name} Pokedex ({pokedex.entries.length})</Text>
+            <GridContainer columns={'auto 1fr auto'} gap='md'>
+                <Switch checked={variant === 'normal'}
+                        onChange={() => setVariant(variant === 'normal' ? 'shiny' : 'normal')}>
+                    {variant === 'normal' ? 'Normal' : 'Shiny'}
+                </Switch>
                 <Input placeholder="Buscar por nombre" value={search} onChange={(e) => setSearch(e.target.value)} />
-                <Button variant='secondary' onClick={onCopyPokemons}>Copiar pokemones</Button>
+                <Button variant={'outline'} onClick={onCopyPokemons}>Copiar pokemones</Button>
             </GridContainer>
             <Pokemons>
                 {
@@ -81,6 +70,6 @@ export const PokedexDetailsPage = () => {
                     ))
                 }
             </Pokemons>
-        </Content>
+        </div>
     </Container>)
 };

@@ -1,39 +1,7 @@
 import React from 'react';
-
-
-import styled, {css} from 'styled-components';
-import {Text, Container, Card, mobileMediaQuery} from "@consus/react-ui";
-
-const StyledContainer = styled(Container)`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: column;
-`
-
-const RankRequirementCard = styled(Card)`
-    padding: ${({theme}: any) => theme.spacing.xs}px;
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    align-items: center;
-
-    img {
-        width: 50px;
-        height: auto;
-    }
-`
-
-const RankImage = styled.div`
-    position: relative;
-`
-
-const RankText = styled(Text)`
-    position: absolute;
-    top: 6px;
-    left: 16px;
-    color: white;
-    width: 18px;
-    text-align: center;
-`
+import {Text, Container, Card} from '@consus/react-ui';
+import styles from './BattleRankRequirementsPage.module.css';
+import {cx} from '../../shared/styles/cx';
 
 export interface BattleRankRequirementsPageProps {
     "data-testid"?: string;
@@ -163,19 +131,19 @@ const requirements = [
 ];
 
 export const BattleRankRequirementsPage = ({...props}: BattleRankRequirementsPageProps) => {
-    return (<StyledContainer data-testid={"battle-rank-requirements-page"}
-                             {...props}>
+    return (<Container data-testid={"battle-rank-requirements-page"}
+                             {...props} className={cx(styles.styledContainer, (props as {className?: string}).className)}>
         <Text size={'lg'}>Requisitos para subir de rango</Text>
         {
             requirements.map((requirement) =>
-                <RankRequirementCard key={requirement.rank}>
-                    <RankImage>
+                <Card className={styles.rankRequirementCard} key={requirement.rank}>
+                    <div className={styles.rankImage}>
                         <img src={requirement.image} alt={`Rango ${requirement.rank}`}/>
-                        <RankText weight={'semiBold'}>{requirement.rank}</RankText>
-                    </RankImage>
+                        <Text className={styles.rankText} weight={'semiBold'}>{requirement.rank}</Text>
+                    </div>
                     <Text>{requirement.requirement}</Text>
-                </RankRequirementCard>
+                </Card>
             )
         }
-    </StyledContainer>)
+    </Container>)
 };

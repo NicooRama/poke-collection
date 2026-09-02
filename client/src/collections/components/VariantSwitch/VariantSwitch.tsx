@@ -1,10 +1,5 @@
 import React from 'react';
-import styled from 'styled-components';
 import {Switch, useSingleValueFilter} from "@consus/react-ui";
-import {statusList} from "../../../groups/group.interface";
-
-const Container = styled.div`
-`
 
 export interface VariantSwitchProps {
     "data-testid"?: string;
@@ -30,8 +25,13 @@ export const VariantSwitch = () => {
 
     const checked = variant?.value === 'normal' || variant?.value === undefined;
 
+    /* v5 dejó de dibujar texto adentro del track (`checkedText`/`unCheckedText`
+     * quedaron deprecados y ya no renderizan nada): la etiqueta va como `children`,
+     * a la derecha, y cambia con el estado. */
     return (
-        <Switch checked={checked} onChange={handleChangeStatus} checkedText={'Normal'} unCheckedText={'Shiny'} width={100}/>
+        <Switch checked={checked} onChange={handleChangeStatus}>
+            {checked ? 'Normal' : 'Shiny'}
+        </Switch>
     )
 };
 ;

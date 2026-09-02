@@ -1,0 +1,29 @@
+.collectionCardContainer {
+    padding: 0;
+}
+
+.collectionCardContainer:hover {
+    cursor: pointer;
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.styledLink {
+    height: 100%;
+    width: 100%;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    place-items: center;
+    justify-content: center;
+    transition-duration: 0.3s;
+}
+
+/* El panel de acciones aparece solo al pasar el mouse por la card.
+   `interactive-buttons-panel` es una clase global, no del modulo. */
+.collectionCardContainer:hover :global(.interactive-buttons-panel) {
+    opacity: 1;
+}
+
+.collectionCardContainer:hover :global(.interactive-buttons-panel) svg {
+    display: flex;
+}

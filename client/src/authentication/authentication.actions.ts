@@ -19,7 +19,6 @@ export const sendActivationEmail = async (email: string) => {
     history.push('/cuenta/reenviar-activacion/exito', {message: response.data.message});
 }
 
-
 export const sendRecoverPasswordEmail = async (email: string) => {
     let response;
     try {

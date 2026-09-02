@@ -1,11 +1,11 @@
 import {Container, ErrorPage as ConsusErrorPage} from '@consus/react-ui';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 export const ErrorPage = ({resetErrorBoundary}: any) => {
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const onActionClick = () => {
-        history.push('/');
+        navigate('/');
         resetErrorBoundary();
     }
 

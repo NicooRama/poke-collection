@@ -1,18 +1,8 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
-
-const Container = styled.div`
-    display: flex;
-`
-
-const ItemImage = styled.img`
-    width: 25px;
-    height: 25px;
-`
+import styles from './ItemHeld.module.css';
+import {cx} from '../../../shared/styles/cx';
 
 export interface ItemHeldProps {
     evolutionCondition: EvolutionCondition;
@@ -21,10 +11,10 @@ export interface ItemHeldProps {
 
 export const ItemHeld = ({ evolutionCondition, ...props }: ItemHeldProps) => {
     const tooltipId = `${evolutionCondition.pokemonId}-item-held-${evolutionCondition.heldItem.name}`;
-    return (<Container data-testid={"item-held"}
-        {...props}>
+    return (<div data-testid={"item-held"}
+        {...props} className={cx(styles.container, (props as {className?: string}).className)}>
             <WithTooltip tooltipId={tooltipId} content={evolutionCondition.heldItem.displayName || evolutionCondition.heldItem.name}>
-                <ItemImage src={evolutionCondition.heldItem.image} alt={evolutionCondition.heldItem.name} />
+                <img className={styles.itemImage} src={evolutionCondition.heldItem.image} alt={evolutionCondition.heldItem.name} />
             </WithTooltip>
-    </Container>)
+    </div>)
 };

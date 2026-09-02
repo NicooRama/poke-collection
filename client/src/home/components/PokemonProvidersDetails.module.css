@@ -1,0 +1,44 @@
+.optionLink {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.providerOptions {
+    padding-top: var(--consus-space-4);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: grid;
+    grid-template-columns: auto 80px 80px 20px;
+    grid-gap: var(--consus-space-4);
+    align-items: center;
+}
+
+@media (max-width: 991px) {
+    .providerOptions {
+        display: flex;
+        flex-direction: row;
+        gap: var(--consus-space-4);
+        flex-wrap: wrap;
+    }
+}
+
+.providersCard {
+    background-color: var(--consus-bg-success-soft);
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-4);
+}
+
+.optionLinkContainer {
+    display: flex;
+    gap: var(--consus-space-4);
+    align-items: center;
+}
+
+.pokemonsContainer {
+    display: flex;
+    gap: var(--consus-space-4);
+    margin-left: auto;
+}

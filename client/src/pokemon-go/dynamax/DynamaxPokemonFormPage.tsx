@@ -7,12 +7,12 @@ import { FieldArray, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { DynamaxPokemon } from './dynamaxPokemon.interface';
 import { DynamaxPokemonService } from './dynamaxPokemon.service';
-import { FormContainer, FormRadioGroup } from '@consus/react-forms';
+import {FormContainer} from '@consus/react-forms';
 import { NotifierService } from '../../shared/notifier.service';
 import { history } from '../../shared/history';
 import { displayPokemon } from '../../home/pokemon.utils';
 import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
-import styled from 'styled-components';
+import styles from './DynamaxPokemonFormPage.module.css';
 
 interface FormValues {
     pokemons: DynamaxPokemon[];
@@ -29,10 +29,6 @@ const validationSchema = () => Yup.object().shape({
         })
     ),
 });
-
-const DynamaxContainer = styled(GridContainer)`
-    align-items: center;
-`
 
 export const DynamaxPokemonFormPage = () => {
     const [pokemons, loading] = useAllPokemons();
@@ -73,7 +69,7 @@ export const DynamaxPokemonFormPage = () => {
                         <Form>
                             <FieldArray name="pokemons">
                                 {({ push, remove }) => (
-                                    <FlexContainer direction={'column'} gap={'md'}>
+                                    <FlexContainer direction={'column'} gap={'lg'}>
                                         <PokemonsTypehead
                                             pokemons={pokemons}
                                             onSelectPokemon={(pokemon: Pokemon) => {
@@ -83,7 +79,7 @@ export const DynamaxPokemonFormPage = () => {
                                         />
                                         <Divider />
                                         {values.pokemons.length > 0 && (
-                                            <DynamaxContainer columns={'auto 50px 1fr auto'} gap={'sm'}>
+                                            <GridContainer className={styles.dynamaxContainer} columns={'auto 50px 1fr auto'} gap={'md'}>
                                                 {values.pokemons.map((poke, index) => (
                                                     <React.Fragment key={poke.id + '-' + index}>
                                                         <Text size={'sm'}>#{poke.number}</Text>
@@ -92,7 +88,7 @@ export const DynamaxPokemonFormPage = () => {
                                                         <TrashButton type="button" mini onClick={() => remove(index)} />
                                                     </React.Fragment>
                                                 ))}
-                                            </DynamaxContainer>
+                                            </GridContainer>
                                         )}
                                         <Button type="submit" disabled={values.pokemons.length === 0 || isSubmitting}>Guardar</Button>
                                     </FlexContainer>

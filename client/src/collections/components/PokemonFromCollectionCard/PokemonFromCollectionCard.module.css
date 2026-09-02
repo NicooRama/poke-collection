@@ -1,0 +1,40 @@
+.container {
+    position: relative
+}
+
+.variantsContainer {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: wrap;
+    bottom: 4px;
+    width: 90%;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.styledPokemonPokeballsList {
+    position: absolute;
+    top: 32%;
+    right: var(--consus-space-2);
+}
+
+.quantityText {
+    display: flex;
+    place-content: center;
+    place-items: center;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 18px;
+    height: 18px;
+    margin: 4px;
+    background-color: var(--consus-bg-neutral-solid);
+    border: 2px solid var(--consus-fg-default);
+    border-radius: 20px;
+    color: var(--consus-fg-on-solid);
+    z-index: 1;
+}

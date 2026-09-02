@@ -4,7 +4,7 @@ import {useLocation} from "react-router-dom";
 import {signIn} from "../authentication.actions";
 
 export const SignInPage = () => {
-    const location = useLocation<any>();
+    const location = useLocation();
     const { state }: any = location;
 
     const onSubmit = async ({username, password}: any) => {

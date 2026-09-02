@@ -1,40 +1,9 @@
 import React, {useEffect, useState} from 'react';
-
-import styled, { css } from 'styled-components';
-import {
-    FilterCard,
-    FilterContainer,
-    FilterImage,
-    FilterVariantContainer,
-    ImageFilterCard
-} from "../../components/filter.layout";
+import {FilterImage, FilterVariantContainer, ImageFilterCard} from '../../components/filter.layout';
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
 import {Filter} from "../../goFilter.interface";
-import {Card, CheckOptionsSlider, fontAwesomeToIcon, Icon, mobileMediaQuery} from "@consus/react-ui";
-import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import {NegateCard} from "../../components/NegateCard/NegateCard";
-
-const StyledImageFilterCard = styled(ImageFilterCard)<{isBlankImage: boolean}>`
-    width: auto;
-    user-select: none;
-    
-    ${({isBlankImage}: any) =>
-            isBlankImage &&
-            css`
-                img {
-                    filter: brightness(0.5);
-                }
-            `}
-`
-
-
-
-export const Content = styled.div`
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-`
-
+import styles from "./FilterSingleOptionSection.module.css";
 
 export interface FilterSingleOptionSectionProps {
     title: string;
@@ -99,15 +68,16 @@ export const FilterSingleOptionSection = ({
 
     return (<FilterVariantContainer {...props}>
         <FilterSectionTitle title={title} options={[]}/>
-        <Content>
-            <StyledImageFilterCard
+        <div className={styles.content}>
+            <ImageFilterCard
+                className={styles.imageFilterCard}
                 onClick={onClick}
                 active={active}
-                isBlankImage={isBlankImage}
+                data-blank-image={isBlankImage || undefined}
             >
                 <FilterImage src={image} alt={filter.name}/>
-            </StyledImageFilterCard>
+            </ImageFilterCard>
             <NegateCard active={selected.negated} onClick={onNegateClick} />
-        </Content>
+        </div>
     </FilterVariantContainer>)
 };

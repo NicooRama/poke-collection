@@ -1,29 +1,8 @@
 import Modal from 'react-modal';
-import styled from "styled-components";
-import {mobileMediaQuery, ModalHeader, Text} from "@consus/react-ui";
+import {ModalHeader, Text} from "@consus/react-ui";
 import {ModalContainer, modalStyles} from "./modal.layout";
 import {Variant} from "../../groups/group.interface";
-
-const StyledModalContainer = styled(ModalContainer)`
-  width: fit-content;
-  max-width: 910px;
-`
-
-const ImagesGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-const VariantImage = styled.img`
-  width: 100%;
-  height: auto;
-  border-radius: 4px;
-`
+import styles from "./VariantImagesModal.module.css";
 
 interface Props {
     variant?: Variant;
@@ -39,22 +18,22 @@ export const VariantImagesModal = ({variant, isOpen, onClose}: Props) => {
     >
         {
             variant && (
-                <StyledModalContainer>
+                <ModalContainer className={styles.container}>
                     <ModalHeader onClose={onClose}>
                         <Text size={'md'} weight={'semiBold'}>
                             {variant.name}{variant.code ? ` (${variant.code})` : ''}
                         </Text>
                     </ModalHeader>
-                    <ImagesGrid>
+                    <div className={styles.imagesGrid}>
                         {
                             variant.images
                                 .filter((image) => !!image)
                                 .map((image, index) => (
-                                    <VariantImage key={index} src={image} alt={`${variant.name} ${index + 1}`}/>
+                                    <img className={styles.variantImage} key={index} src={image} alt={`${variant.name} ${index + 1}`}/>
                                 ))
                         }
-                    </ImagesGrid>
-                </StyledModalContainer>
+                    </div>
+                </ModalContainer>
             )
         }
     </Modal>)

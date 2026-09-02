@@ -1,0 +1,25 @@
+.gameImage {
+    width: 25px;
+    height: 25px;
+}
+
+.gameItem {
+    width: 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+.gamesContainer {
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    min-height: 30px;
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-3);
+    min-width: 30px;
+    width: fit-content;
+    margin: 0 auto;
+    column-gap: var(--consus-space-3);
+    row-gap: var(--consus-space-3);
+}

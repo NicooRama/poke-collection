@@ -1,61 +1,16 @@
-import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, mobileMediaQuery, Text} from '@consus/react-ui';
-import styled from 'styled-components';
+import {Fragment} from 'react';
+import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, Text} from '@consus/react-ui';
 import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
-
 
 import {Provider} from "../../providers/provider.interface";
 import {displayPokemon, isIn} from "../pokemon.utils";
 import {Group} from "../../groups/group.interface";
+import styles from "./PokemonProvidersDetails.module.css";
 
 interface Props {
     providers: Provider[];
     group?: Group;
 }
-
-
-const OptionLink = styled.a`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`
-
-const ProviderOptions = styled.div`
-  padding-top: 12px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  display: grid;
-  grid-template-columns: auto 80px 80px 20px;
-  grid-gap: 12px;
-  align-items: center;
-  
-  ${mobileMediaQuery} {
-    display: flex;
-    flex-direction: row;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-`
-
-const ProvidersCard = styled(Card)`
-  background-color: ${({theme}: any) => theme.colors.success.lightest};
-    // background-color: ${({theme}: any) => theme.colors.body};
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 12px;
-`
-
-const OptionLinkContainer = styled.div`
-  display: flex;
-  gap: 12px;
-  align-items: center;
-`
-
-const PokemonsContainer = styled.div`
-  display: flex;
-  gap: 12px;
-  margin-left: auto;
-`
 
 const getPrice = ({price, country}: any) => {
     if (!price) return '';
@@ -69,38 +24,38 @@ const getPrice = ({price, country}: any) => {
 export const PokemonProvidersDetails = ({group, providers}: Props) => {
     return (<>
         <Text size={'sm'} weight={'bold'}>Proveedores</Text>
-        <ProvidersCard>
+        <Card className={styles.providersCard}>
             {
                 providers.map((provider, index) => (
-                    <>
+                    <Fragment key={provider._id ?? index}>
                         <Collapse initialOpen={true} title={() => <Text size={'md'}
                                                                         color={provider.name ? 'solid' : 'fade'}>{provider.name || '(no especificado)'}</Text>}>
-                            <ProviderOptions>
+                            <div className={styles.providerOptions}>
                                 {provider.options.map((option, optionIndex) => (
-                                    <>
-                                        <OptionLinkContainer>
-                                            <OptionLink href={option.link}>Opción {optionIndex + 1}</OptionLink>
+                                    <Fragment key={optionIndex}>
+                                        <div className={styles.optionLinkContainer}>
+                                            <a className={styles.optionLink} href={option.link}>Opción {optionIndex + 1}</a>
                                             {
                                                 group &&
-                                                <PokemonsContainer>{group.pokemons?.map((pokemon: any) =>
-                                                    <Text size={'sm'} weight={isIn(option.pokemons as any, pokemon) ? 'bold' : undefined}>{displayPokemon(pokemon)}</Text>)}
-                                                </PokemonsContainer>
+                                                <div className={styles.pokemonsContainer}>{group.pokemons?.map((pokemon: any) =>
+                                                    <Text key={pokemon.name} size={'sm'} weight={isIn(option.pokemons as any, pokemon) ? 'bold' : undefined}>{displayPokemon(pokemon)}</Text>)}
+                                                </div>
                                             }
-                                        </OptionLinkContainer>
+                                        </div>
                                         <Text size={'md'} weight={'bold'}>{getPrice(option)}</Text>
                                         <Text size={'sm'}>{option.country}</Text>
                                         {
                                             option.favorite &&
-                                            <Icon icon={fontAwesomeToIcon(StarSolid)} color={'warn.dark'}/>
+                                            <Icon icon={fontAwesomeToIcon(StarSolid)} intent={'warning'}/>
                                         }
-                                    </>
+                                    </Fragment>
                                 ))}
-                            </ProviderOptions>
+                            </div>
                         </Collapse>
                         {index < providers.length - 1 && <Divider/>}
-                    </>
+                    </Fragment>
                 ))
             }
-        </ProvidersCard>
+        </Card>
     </>)
 };

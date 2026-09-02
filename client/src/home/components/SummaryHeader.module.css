@@ -1,0 +1,39 @@
+.headerCard {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-6);
+    flex-wrap: wrap;
+    box-shadow: none;
+}
+
+@media (max-width: 991px) {
+    .headerCard {
+        justify-content: center;
+    }
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: var(--consus-space-3) var(--consus-space-6);
+}
+
+.stat {
+    display: flex;
+    align-items: baseline;
+    gap: var(--consus-space-2);
+}
+
+.statValue {
+    font-weight: var(--consus-weight-bold);
+}
+
+.spacer {
+    margin-left: auto;
+}
+
+@media (max-width: 991px) {
+    .spacer {
+        margin-left: 0;
+    }
+}

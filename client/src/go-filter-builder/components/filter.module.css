@@ -1,0 +1,84 @@
+.filterVariantContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    padding: var(--consus-space-4);
+    border-radius: var(--consus-radius-lg);
+}
+
+.filterContainer {
+    display: flex;
+    gap: var(--consus-space-3);
+    align-items: center;
+}
+
+.filterContainer button {
+    width: 90px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.filterImage {
+    width: 50px;
+    height: auto;
+}
+
+.filterCard {
+    padding: var(--consus-space-3);
+    display: flex;
+    gap: var(--consus-space-3);
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: auto;
+    cursor: pointer;
+}
+
+/* El estado seleccionado era un bloque `css` interpolado segun la prop `active`. */
+.filterCard[data-active='true'] {
+    border-color: var(--consus-border-brand);
+    outline: solid var(--consus-bg-brand-solid-hover);
+}
+
+.filterCard:hover {
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.imageFilterCard {
+    flex-direction: column;
+    width: 54px;
+    user-select: none;
+    position: relative;
+}
+
+/*
+ * Clase duplicada a proposito: `consus-swiper` de la libreria fija
+ * `flex-wrap: nowrap` con la misma especificidad, y sin esto el carrusel no
+ * envuelve en escritorio y desborda la pagina.
+ */
+.checkOptionsSlider.checkOptionsSlider {
+    overflow: visible;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 991px) {
+    .checkOptionsSlider.checkOptionsSlider {
+        overflow: auto;
+        padding: var(--consus-space-3);
+        margin: calc(var(--consus-space-3) * -1);
+        flex-wrap: nowrap;
+    }
+}
+
+.sliderContainer {
+    position: relative;
+    width: 80%;
+}
+
+.sliderContainerLarge {
+    width: 95%;
+}

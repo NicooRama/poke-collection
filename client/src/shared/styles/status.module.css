@@ -1,0 +1,46 @@
+/*
+ * Tokens por estado de coleccion.
+ *
+ * Reemplaza a los cuatro `statusColorMap` que se interpolaban dentro de
+ * styled-components. Se aplica como clase junto con `data-status`, y expone
+ * tres custom properties que los componentes consumen sin saber que estado es:
+ *
+ *     <button className={`${status.status} ${styles.tile}`} data-status={pokemon.status}>
+ *     .tile { background: var(--status-bg); border-color: var(--status-solid); }
+ *
+ * Las custom properties cascadean, asi que tambien las ven los descendientes.
+ */
+.status {
+    --status-bg: var(--consus-bg-neutral-soft);
+    --status-solid: var(--consus-bg-neutral-solid);
+    --status-fg: var(--consus-fg-default);
+    --status-border: var(--consus-border-default);
+}
+
+.status[data-status='owned'] {
+    --status-bg: var(--consus-bg-success-soft);
+    --status-solid: var(--consus-bg-success-solid);
+    --status-fg: var(--consus-fg-success);
+    --status-border: var(--consus-border-success);
+}
+
+.status[data-status='shipped'] {
+    --status-bg: var(--consus-bg-warning-soft);
+    --status-solid: var(--consus-bg-warning-solid);
+    --status-fg: var(--consus-fg-warning);
+    --status-border: var(--consus-border-warning);
+}
+
+.status[data-status='pending'] {
+    --status-bg: var(--consus-bg-danger-soft);
+    --status-solid: var(--consus-bg-danger-solid);
+    --status-fg: var(--consus-fg-danger);
+    --status-border: var(--consus-border-danger);
+}
+
+.status[data-status='perfect'] {
+    --status-bg: var(--consus-bg-brand-soft);
+    --status-solid: var(--consus-bg-brand-solid);
+    --status-fg: var(--consus-fg-brand);
+    --status-border: var(--consus-border-brand);
+}

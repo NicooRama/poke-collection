@@ -1,5 +1,5 @@
 import { StrUtils } from "@consus/js-utils";
-import {ThemeColorIndex} from "@consus/react-ui";
+import {ConsusIntent} from "@consus/react-ui";
 import {Group, PokemonFigure, Status} from "../groups/group.interface";
 import {Pokemon, PokemonForm} from "../collections/collection.interface";
 import { config } from "../core/config";
@@ -48,36 +48,26 @@ export const displayPokemon = (pokemon: PokemonFigure | Pokemon | PokemonForm | 
     if(pokemon.name.includes('mega')) return `Mega ${normalizedName.replace('mega', '')}`;
     return normalizedName;
 };
-
-export const statusColorMap: Map<string, ThemeColorIndex> = new Map([
-    ['owned', 'success.lighten'],
-    ['shipped', 'warn.lighten'],
-    ['pending', 'error.lighten'],
-    ['perfect', 'primary.lighten'],
+/**
+ * Intent semantico de cada estado de coleccion.
+ *
+ * Hasta v4 esto eran cuatro mapas (`statusColorMap`, `statusNormalColorMap`,
+ * `statusStrongColorMap`, `statusStrongestColorMap`) que devolvian el mismo
+ * color en cuatro intensidades del theme. v5 no expone intensidades: cada
+ * componente deriva sus tokens (`bg-{intent}-soft`, `fg-{intent}`,
+ * `border-{intent}`...) del intent, asi que alcanza con un mapa.
+ */
+export const statusIntentMap: Map<string, ConsusIntent> = new Map([
+    ['owned', 'success'],
+    ['shipped', 'warning'],
+    ['pending', 'danger'],
+    ['perfect', 'brand'],
 ]);
 
-export const statusNormalColorMap: Map<string, ThemeColorIndex> = new Map([
-    ['owned', 'success.normal'],
-    ['shipped', 'warn.normal'],
-    ['pending', 'error.normal'],
-    ['perfect', 'primary.normal'],
-]);
-
-export const statusStrongColorMap: Map<string, ThemeColorIndex> = new Map([
-    ['owned', 'success.darken'],
-    ['shipped', 'warn.darken'],
-    ['pending', 'error.darken'],
-    ['perfect', 'primary.darken'],
-]);
-
-export const statusStrongestColorMap: Map<string, ThemeColorIndex> = new Map([
-    ['owned', 'success.dark'],
-    ['shipped', 'warn.dark'],
-    ['pending', 'error.dark'],
-    ['perfect', 'primary.dark'],
-]);
+/** Intent de un estado, con `neutral` como fallback para estados desconocidos. */
+export const statusIntent = (status?: string): ConsusIntent =>
+    statusIntentMap.get(status ?? '') ?? 'neutral';
 
 export const getPokemonImageUrl = (id: string | number) => {
     return `${config.pokemonImageBaseUrl}${id}.png`;
 }
-

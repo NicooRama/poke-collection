@@ -1,0 +1,10 @@
+.styledSkeletonSquareCard {
+    grid-area: details;
+    height: 400px;
+}
+
+@media (max-width: 991px) {
+    .styledSkeletonSquareCard {
+        height: 250px;
+    }
+}

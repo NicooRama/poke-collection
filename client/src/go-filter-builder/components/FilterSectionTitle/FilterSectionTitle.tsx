@@ -1,11 +1,6 @@
 import React from 'react';
 import {Text} from '@consus/react-ui';
 
-import styled from 'styled-components';
-
-const Container = styled.div`
-`
-
 export interface FilterSectionTitleProps {
     title: string;
     options: any[];

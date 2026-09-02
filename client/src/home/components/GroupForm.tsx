@@ -1,17 +1,10 @@
 import {Button, LoaderWrapper} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import styled from 'styled-components';
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {Group} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
-
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-`
+import styles from "./GroupForm.module.css";
 
 interface GroupFormProps {
     providers: Provider[];
@@ -59,17 +52,15 @@ export const GroupForm = ({
         enableReinitialize={true}
         onSubmit={handleSubmit}
     >
-        {({
-              handleSubmit,
-              isSubmitting,
+        {({              isSubmitting,
           }) => {
             return (<Form>
-                <Container>
+                <div className={styles.container}>
                     <PokemonProvidersForm providers={providers} pokemonOptions={pokemonOptions} />
                     <LoaderWrapper loading={isSubmitting} center={true}>
-                        <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
+                        <Button type={'submit'}>Guardar</Button>
                     </LoaderWrapper>
-                </Container>
+                </div>
             </Form>)
         }}
     </Formik>

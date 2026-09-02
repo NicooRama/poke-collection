@@ -1,6 +1,5 @@
 import Modal from 'react-modal';
-import styled from "styled-components";
-import {mobileMediaQuery, ModalHeader, Text, ToggleButton} from "@consus/react-ui";
+import {ModalHeader, Text, ToggleButton} from "@consus/react-ui";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
 import {modalStyles} from "./modal.layout";
@@ -11,67 +10,7 @@ import {displayPokemon} from "../pokemon.utils";
 import {PokemonFigure, Status, Variant} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
 import {StatusTagList} from "../../core/components/StatusFilter/StatusTagList";
-
-const Wrapper = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-
-  ${mobileMediaQuery} {
-    width: inherit;
-  }
-`
-
-const Body = styled.div`
-  display: grid;
-  grid-template-columns: 200px 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.lg}px;
-  align-items: start;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-const Left = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
-  padding: ${({theme}: any) => theme.spacing.md}px;
-  border: 1px solid ${({theme}: any) => theme.colors.border};
-  border-radius: ${({theme}: any) => theme.borderRadius}px;
-  background-color: ${({theme}: any) => theme.colors.gray.lightest};
-  position: sticky;
-  top: 0;
-`
-
-const Image = styled.img`
-  width: 150px;
-  height: auto;
-`
-
-const FlagsRow = styled.div`
-  display: flex;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
-  min-height: 16px;
-`
-
-const StatusControl = styled.div`
-  width: 100%;
-`
-
-const Right = styled.div`
-  min-width: 0;
-`
-
-const StyledToggleButton = styled(ToggleButton)`
-  &.with-children {
-    width: fill-available;
-    text-align: center;
-    justify-content: center;
-  }
-`
+import styles from "./PokemonFigureModal.module.css";
 
 interface Props {
     pokemon?: PokemonFigure;
@@ -103,34 +42,34 @@ export const PokemonFigureModal = ({
     >
         {
             pokemon && (
-                <Wrapper>
+                <div className={styles.wrapper}>
                     <ModalHeader onClose={onClose}>
                         <Text size={'md'} weight={'semiBold'}>{displayPokemon(pokemon)}</Text>
                     </ModalHeader>
-                    <Body>
-                        <Left>
-                            <Image src={pokemon.image} alt={pokemon.name}/>
+                    <div className={styles.body}>
+                        <div className={styles.left}>
+                            <img className={styles.image} src={pokemon.image} alt={pokemon.name}/>
                             {
                                 hasFlags(pokemon) &&
-                                <FlagsRow>
+                                <div className={styles.flagsRow}>
                                     <FigureFlags pokemon={pokemon} size={16}/>
-                                </FlagsRow>
+                                </div>
                             }
-                            <StatusControl>
+                            <div className={styles.statusControl}>
                                 <StatusTagList selected={pokemon.status}
                                                size={'xs'}
                                                onChange={(status: any) => onStatusChange(pokemon, status.value)}/>
-                            </StatusControl>
-                            <StyledToggleButton enabled={isFormView}
-                                                enabledIcon={faInfoCircle}
-                                                disabledIcon={faWpforms}
-                                //@ts-ignore
-                                                variant={'secondary'}
-                                                onClick={onChangeFormView}>
+                            </div>
+                            <ToggleButton enabled={isFormView}
+                                          enabledIcon={faInfoCircle}
+                                          disabledIcon={faWpforms}
+                                          className={styles.toggle}
+                                          variant={'outline'}
+                                          onClick={onChangeFormView}>
                                 {isFormView ? 'Ver detalle' : 'Editar'}
-                            </StyledToggleButton>
-                        </Left>
-                        <Right>
+                            </ToggleButton>
+                        </div>
+                        <div className={styles.right}>
                             {
                                 isFormView
                                     ? <PokemonForm pokemon={pokemon} providers={providers} onSubmit={onFormSubmit}/>
@@ -138,9 +77,9 @@ export const PokemonFigureModal = ({
                                                       providers={providers}
                                                       onVariantStatusChange={(variant, status) => onVariantStatusChange(pokemon, variant, status)}/>
                             }
-                        </Right>
-                    </Body>
-                </Wrapper>
+                        </div>
+                    </div>
+                </div>
             )
         }
     </Modal>)

@@ -1,16 +1,8 @@
 
-import {mobileMediaQuery, SkeletonSquareCard} from "@consus/react-ui";
-import styled from 'styled-components';
-
-const StyledSkeletonSquareCard = styled(SkeletonSquareCard)`
-  grid-area: details;
-  height: 400px;
-  ${mobileMediaQuery} {
-    height: 250px;
-  }
-`
+import {SkeletonSquareCard} from '@consus/react-ui';
+import styles from './EventChecklistCardSkeleton.module.css';
 
 export const EventChecklistCardSkeleton = () => {
-    return (<StyledSkeletonSquareCard height={'100%'}>
-    </StyledSkeletonSquareCard>)
+    return (<SkeletonSquareCard className={styles.styledSkeletonSquareCard} height={'100%'}>
+    </SkeletonSquareCard>)
 };

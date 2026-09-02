@@ -1,0 +1,8 @@
+.initButton {
+    min-width: 200px;
+    justify-self: right;
+}
+
+.loaderWrapper {
+    justify-self: right;
+}

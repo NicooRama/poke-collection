@@ -1,7 +1,6 @@
 import {apiAxiosInstance} from "../../core/axios";
 import {NotifierService} from "../../shared/notifier.service";
 import {PvpInfoMessages} from "./pvpInfo.messages";
-import {PokemonWithPvpInfo} from "./pvpInfo.interface";
 import {calculatePosition} from "../../groups/group.service";
 
 const baseUrl = '/go/battle'

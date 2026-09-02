@@ -1,22 +1,6 @@
-import { GuardedRoute } from '@consus/react-ui';
-import { PokemonPokeballsPage } from './PokemonPokeballsPage';
+import {guardedRoutes} from '../core/routing/route.utils';
+import {PokemonPokeballsPage} from './PokemonPokeballsPage';
 
-export const pokemonPokeballsRoutes = (isLoggedIn: boolean, { initialized, loading }: any) => {
-  const key = (index: number) => `pokemonPokeballsRoute-${index}`;
-
-  const additionalProps = {
-    initialized: { initialized, loading },
-    validateInitialized: true,
-  };
-
-  return [
-    <GuardedRoute
-      exact
-      key={key(1)}
-      path="/pokemon-pokeballs"
-      isLoggedIn={isLoggedIn}
-      component={PokemonPokeballsPage}
-      {...additionalProps}
-    />,
-  ];
-};
+export const pokemonPokeballsRoutes = (isLoggedIn: boolean) => [
+    ...guardedRoutes('pokemonPokeballsRoute-1', '/pokemon-pokeballs', isLoggedIn, PokemonPokeballsPage),
+];

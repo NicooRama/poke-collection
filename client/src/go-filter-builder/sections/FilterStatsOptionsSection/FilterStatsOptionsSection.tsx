@@ -1,7 +1,5 @@
 import React, {useEffect, useState} from 'react';
 
-
-import styled, { css } from 'styled-components';
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
 import {
     FilterCard,
@@ -14,25 +12,7 @@ import {FilterSlider} from "../../components/FilterSlider/FilterSlider";
 import {Text} from "@consus/react-ui";
 import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
 import {NegateCard} from "../../components/NegateCard/NegateCard";
-
-const StatFilterCard = styled(FilterCard)`
-    display: flex;
-    flex-direction: column;
-    width: 120px;
-    min-width: 150px;
-
-    cursor: default;
-
-    ${({marks = []}: any) =>
-            marks.length > 0 &&
-            css`
-                padding-bottom: ${({theme}: any) => theme.spacing.lg}px;
-            `}
-`
-
-const StatsFilterConnectorButton = styled(FilterConnectorButton)`
-    height: 58px !important;
-`
+import styles from "./FilterStatsOptionsSection.module.css";
 
 export interface FilterStatValue {value: number, negated: boolean}
 
@@ -110,19 +90,19 @@ export const FilterStatsOptionsSection = ({
         return statsSelected.options.some((selectedOption: any) => selectedOption.id === option.id) && statsSelected.values[option.id].negated
     }
 
-
     return (<FilterVariantContainer>
         <FilterSectionTitle title={title} options={statsSelected.options}/>
         <FilterContainer>
-            <StyledCheckOptionsSlider
-                options={filter.options}
+            <StyledCheckOptionsSlider<any>
+                options={filter.options ?? []}
                 onChange={onStatFilterClick}
                 render={({option, active, onClick}) => {
                     return (
-                        <StatFilterCard
+                        <FilterCard
+                            className={styles.statFilterCard}
                             onClick={onClick}
                             active={active}
-                            marks={option.range.marks}
+                            data-with-marks={(option.range.marks?.length ?? 0) > 0 || undefined}
                         >
                             <NegateCard active={negateActive(option)} onClick={onNegateClick(option)} size={'xs'} onCorner={true} />
                             <Text size={'sm'}>{option.name}</Text>
@@ -139,11 +119,11 @@ export const FilterStatsOptionsSection = ({
                                               }, {})}
                                 />
                             </SliderContainer>
-                        </StatFilterCard>
+                        </FilterCard>
                     )
                 }}/>
-            <StatsFilterConnectorButton connector={statsSelected.connector}
-                                        variant={'secondary'}
+            <FilterConnectorButton className={styles.connectorButton} connector={statsSelected.connector}
+                                        variant={'outline'}
                                         onChange={(updatedConnector) => setStatsSelected({
                                             ...statsSelected,
                                             connector: updatedConnector

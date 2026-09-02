@@ -1,0 +1,17 @@
+.content {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-direction: column;
+}
+
+.filtersContainer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--consus-space-5);
+}
+
+@media (max-width: 991px) {
+    .filtersContainer {
+        grid-template-columns: 1fr;
+    }
+}

@@ -1,52 +1,12 @@
-import {Button, Divider, LoaderWrapper, mobileMediaQuery, Text} from "@consus/react-ui"
+import {Button, Divider, LoaderWrapper, Text} from "@consus/react-ui"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormCheckbox, FormRadioGroup} from "@consus/react-forms";
-import styled from 'styled-components';
 import {statusToDisplay} from "../pokemon.utils";
 import {PokemonProvidersForm} from "./PokemonProvidersForm";
 import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
-
-const FormContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.md}px;
-`
-
-const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.xs}px;
-`
-
-const SectionLabel = styled(Text)`
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-`
-
-const VariantsCheckboxes = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr 1fr;
-  }
-`
-
-const StyledFormCheckbox = styled(FormCheckbox)`
-  flex-grow: 1;
-`
-
-const SaveBar = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  position: sticky;
-  bottom: 0;
-  padding-top: ${({theme}: any) => theme.spacing.xs}px;
-  background-color: ${({theme}: any) => theme.colors.body};
-`
+import styles from "./PokemonForm.module.css";
 
 interface PokemonFormProps {
     pokemon: PokemonFigure;
@@ -86,37 +46,34 @@ export const PokemonForm = ({
         enableReinitialize={true}
         onSubmit={handleSubmit}
     >
-        {({
-              handleSubmit,
-              isSubmitting,
-          }) => (
+        {({isSubmitting}) => (
             <Form>
-                <FormContainer>
-                    <Section>
-                        <SectionLabel size={'xxs'} color={'fade'}>Estado</SectionLabel>
+                <div className={styles.formContainer}>
+                    <div className={styles.section}>
+                        <Text className={styles.sectionLabel} size={'xxs'} color={'fade'}>Estado</Text>
                         <FormRadioGroup
                             name={'status'}
                             options={['pending', 'shipped', 'owned']}
                             render={statusToDisplay}
                         />
-                    </Section>
-                    <Section>
-                        <SectionLabel size={'xxs'} color={'fade'}>Tipos</SectionLabel>
-                        <VariantsCheckboxes>
-                            <StyledFormCheckbox name={'isOriginal'} label={'Es original'}/>
-                            <StyledFormCheckbox name={'isVintage'} label={'Es vintage'}/>
-                            <StyledFormCheckbox name={'withBox'} label={'Con caja'}/>
-                            <StyledFormCheckbox name={'isBootLeg'} label={'Es bootleg'}/>
-                        </VariantsCheckboxes>
-                    </Section>
+                    </div>
+                    <div className={styles.section}>
+                        <Text className={styles.sectionLabel} size={'xxs'} color={'fade'}>Tipos</Text>
+                        <div className={styles.variantsCheckboxes}>
+                            <FormCheckbox className={styles.checkbox} name={'isOriginal'} label={'Es original'}/>
+                            <FormCheckbox className={styles.checkbox} name={'isVintage'} label={'Es vintage'}/>
+                            <FormCheckbox className={styles.checkbox} name={'withBox'} label={'Con caja'}/>
+                            <FormCheckbox className={styles.checkbox} name={'isBootLeg'} label={'Es bootleg'}/>
+                        </div>
+                    </div>
                     <Divider/>
                     <PokemonProvidersForm providers={providers}/>
-                    <SaveBar>
+                    <div className={styles.saveBar}>
                         <LoaderWrapper loading={isSubmitting}>
-                            <Button type={'submit'} onClick={handleSubmit}>Guardar</Button>
+                            <Button type={'submit'}>Guardar</Button>
                         </LoaderWrapper>
-                    </SaveBar>
-                </FormContainer>
+                    </div>
+                </div>
             </Form>
         )}
     </Formik>

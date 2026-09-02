@@ -1,0 +1,14 @@
+.imageFilterCard {
+    width: auto;
+    user-select: none;
+}
+
+.imageFilterCard[data-blank-image='true'] img {
+    filter: brightness(0.5);
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--consus-space-4);
+}

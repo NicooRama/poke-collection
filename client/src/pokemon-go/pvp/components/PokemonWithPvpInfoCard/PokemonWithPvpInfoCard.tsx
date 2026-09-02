@@ -1,90 +1,35 @@
-import React from 'react';
-
-
-import styled, {css} from 'styled-components';
+import {Fragment, ComponentPropsWithoutRef} from 'react';
 import {formatName, getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
 import {PokemonPvpInfo, PokemonWithPvpInfo} from "../../pvpInfo.interface";
 import {PokemonId} from "../../../../pokes/components/PokemonCard/PokemonIdText";
 import {PokemonCardContainer} from "../../../../pokes/components/PokemonCard/PokemonCardContainer";
-import {Text, VerticalDivider, Card} from "@consus/react-ui";
-import {StrUtils, isLastElement} from '@consus/js-utils';
+import {Card, Text, VerticalDivider} from "@consus/react-ui";
+import {isLastElement} from '@consus/js-utils';
 import {PokemonPvpInfoSection} from "../PokemonPvpInfoSection/PokemonPvpInfoSection";
-
-const StyledPokemonCardContainer = styled(PokemonCardContainer)`
-    position: relative;
-    background-color: white;
-    display: grid;
-    grid-template-rows: 1fr auto;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-
-    &:hover {
-        background-color: white;
-        opacity: 1;
-        cursor: default;
-    }
-`
-
-const PokemonName = styled(Text).attrs({size: 'sm'})`
-    text-align: center;
-`
+import {cx} from "../../../../shared/styles/cx";
+import styles from "./PokemonWithPvpInfoCard.module.css";
 
 export interface PokemonWithPvpInfoCardProps {
     pokemon: PokemonWithPvpInfo;
     "data-testid"?: string;
 }
 
-const PokemonHeader = styled.div`
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-    justify-content: space-evenly;
-`
+export interface PokemonLeagueContainerProps extends ComponentPropsWithoutRef<'div'> {
+    clickable?: boolean;
+    shadow?: boolean;
+}
 
-export const PokemonLeagueContainer = styled(Card)<{clickable: boolean}>`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    align-items: center;
-    padding: ${({theme}: any) => theme.spacing.xxs}px;
-    box-shadow: none;
-
-    cursor: pointer;
-
-    ${({theme, clickable}: any) =>
-            clickable &&
-            css`
-                &:hover {
-                    transition-duration: 0.25s;
-                    opacity: 0.8;
-                    background-color: ${theme.colors.primary.normal};
-                }
-            `}
-    
-    ${({shadow}: any) =>
-            shadow &&
-            css`
-                opacity: 0.8;
-                //background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
-                //background-color: violet;
-            `}
-`
-
-const PokemonPvpInfoSections = styled.div`
-    display: flex;
-    justify-content: center;
-    border-radius: ${({theme}: any) => theme.borderRadius}px;
-    
-    & > div:first-child {
-        border-top-left-radius: ${({theme}: any) => theme.borderRadius}px;
-        border-bottom-left-radius: ${({theme}: any) => theme.borderRadius}px;
-    }
-    
-    & > div:nth-child(3) {
-        border-top-right-radius: ${({theme}: any) => theme.borderRadius}px;
-        border-bottom-right-radius: ${({theme}: any) => theme.borderRadius}px;
-    }
-`
+/**
+ * Las dos variantes (`clickable`, `shadow`) van como `data-*` en vez de bloques
+ * `css` interpolados: es el mismo condicional, resuelto por el selector.
+ */
+export const PokemonLeagueContainer = ({clickable, shadow, className, ...props}: PokemonLeagueContainerProps) => (
+    <Card {...props}
+          data-clickable={clickable || undefined}
+          data-shadow={shadow || undefined}
+          className={cx(styles.leagueContainer, className)}/>
+);
 
 const sortShadows = (pvpInfos: PokemonPvpInfo[]) => pvpInfos.sort((a, b) => {
     if (a.shadow === b.shadow) {
@@ -94,26 +39,25 @@ const sortShadows = (pvpInfos: PokemonPvpInfo[]) => pvpInfos.sort((a, b) => {
 });
 
 export const PokemonWithPvpInfoCard = ({pokemon, ...props}: PokemonWithPvpInfoCardProps) => {
-    return (<StyledPokemonCardContainer data-testid={"pokemon-with-pvp-info-card"}
-                                        position={pokemon.position}
-                                        color={'gray.white'}
-                                        withMarginsFix={true}
-                                        {...props}>
-        <PokemonHeader>
+    return (<PokemonCardContainer data-testid={"pokemon-with-pvp-info-card"}
+                                  position={pokemon.position}
+                                  withMarginsFix={true}
+                                  {...props} className={cx(styles.card, (props as {className?: string}).className)}>
+        <div className={styles.pokemonHeader}>
             <PokemonImage src={getPokemonImage(pokemon, 'normal')}
                           alt={pokemon.name}/>
             <PokemonId>{pokemon.specieId || pokemon.id}</PokemonId>
-            <PokemonName>{formatName(pokemon.name)}</PokemonName>
-        </PokemonHeader>
-        <PokemonPvpInfoSections>
+            <Text className={styles.pokemonName} size={'sm'}>{formatName(pokemon.name)}</Text>
+        </div>
+        <div className={styles.pvpInfoSections}>
             {
                 sortShadows(pokemon.pvpInfo).map((pvpInfo, index) => (
-                    <>
-                        <PokemonPvpInfoSection pvpInfo={pvpInfo} key={`${pokemon.name}-pvpInfo-${index}`}/>
+                    <Fragment key={`${pokemon.name}-pvpInfo-${index}`}>
+                        <PokemonPvpInfoSection pvpInfo={pvpInfo}/>
                         {!isLastElement(pokemon.pvpInfo, index) && <VerticalDivider/>}
-                    </>
+                    </Fragment>
                 ))
             }
-        </PokemonPvpInfoSections>
-    </StyledPokemonCardContainer>)
+        </div>
+    </PokemonCardContainer>)
 };

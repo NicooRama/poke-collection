@@ -1,0 +1,14 @@
+.container:hover {
+    cursor: pointer;
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.container.active {
+    background-color: var(--consus-bg-brand-solid);
+}
+
+.image {
+    display: flex;
+    width: 30px;
+    height: auto;
+}

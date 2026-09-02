@@ -1,0 +1,5 @@
+.styledContainer {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-4);
+}

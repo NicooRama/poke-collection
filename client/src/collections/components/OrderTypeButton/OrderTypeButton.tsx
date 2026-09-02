@@ -1,12 +1,9 @@
 import React, {useState} from 'react';
-import styled from 'styled-components';
 import {ToggleButton} from "@consus/react-ui";
 import {faLink, faListOl} from "@fortawesome/free-solid-svg-icons";
 
-const Container = styled.div`
-`
-
 export interface OrderTypeButtonProps {
+    className?: string;
     onChange: (value: boolean) => void;
     "data-testid"?: string;
 }
@@ -27,8 +24,8 @@ export const OrderTypeButton = ({
                           enabledIcon={faLink}
                           disabledIcon={faListOl}
                           onClick={handleChange}
-                          color={'gray.black'}
-                          variant={'tertiary'}
+                          intent={'neutral'}
+                          variant={'ghost'}
                           title={enabled ? 'Ver por evoluciones' : 'Ver por pokedex'}
                           {...props}
     />)

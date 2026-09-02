@@ -1,0 +1,76 @@
+.providerNameSelector {
+    flex-wrap: wrap;
+}
+
+.controlLabelContainer {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    margin-bottom: var(--consus-space-2);
+}
+
+.controlLabelTrash {
+    height: fit-content;
+    align-self: center;
+    grid-row: 1/3;
+    grid-column: 2;
+}
+
+.controlLabelTrash:global(.mini) {
+    padding: 4px 4.75px;
+}
+
+.providerContainer {
+    display: grid;
+    grid-gap: var(--consus-space-3);
+    background-color: var(--consus-bg-canvas);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-sm);
+    padding: var(--consus-space-3);
+}
+
+.optionInputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    grid-gap: var(--consus-space-3);
+    align-items: center;
+}
+
+.linkAndPokemons,
+.nameContainer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-gap: var(--consus-space-3);
+    align-items: flex-end;
+}
+
+@media (max-width: 991px) {
+    .optionInputs,
+    .linkAndPokemons,
+    .nameContainer {
+        grid-template-columns: 1fr;
+    }
+}
+
+.optionsContainer {
+    display: flex;
+    gap: var(--consus-space-3);
+    flex-direction: column;
+}
+
+.optionContainer {
+    display: flex;
+    gap: var(--consus-space-3);
+    flex-direction: column;
+    padding: 0 var(--consus-space-3) var(--consus-space-2);
+}
+
+.providersContainer {
+    display: flex;
+    gap: var(--consus-space-4);
+    flex-direction: column;
+}
+
+.plusButton:global(.with-children) {
+    width: fit-content;
+}

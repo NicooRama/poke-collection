@@ -1,21 +1,10 @@
 import React from 'react';
-import { FlexContainer, Text, Card, mobileMediaQuery, Divider } from "@consus/react-ui";
+import {FlexContainer, Divider} from '@consus/react-ui';
 
 import { PokemonEventList } from '../PokemonEventList/PokemonEventList';
-
-import styled from 'styled-components';
 import { EventPokemon } from '../../../eventChecklists/eventChecklist.interface';
 import { Pokemon } from '../../../../../collections/collection.interface';
-
-const SectionIcon = styled.img`
-    height: 50px;
-    width: 50px;
-    object-fit: contain;
-    align-self: center;
-`
-const StyledPokemonEventList = styled(PokemonEventList)`
-    align-self: center;
-`
+import styles from './WeekEventCardSection.module.css';
 
 export interface WeekEventCardSectionProps {
     "data-testid"?: string;
@@ -27,9 +16,9 @@ export interface WeekEventCardSectionProps {
 
 export const WeekEventCardSection = ({eventPokemons, pokemons, icon, title, ...props }: WeekEventCardSectionProps) => {
     return (<FlexContainer {...props}>
-        <SectionIcon src={icon} alt={title} />
+        <img className={styles.sectionIcon} src={icon} alt={title} />
         <Divider orientation='vertical' />
-        <StyledPokemonEventList
+        <PokemonEventList className={styles.styledPokemonEventList}
             eventPokemons={eventPokemons}
             pokemons={pokemons}
         />

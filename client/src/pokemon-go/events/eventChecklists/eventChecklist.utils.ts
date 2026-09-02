@@ -50,8 +50,6 @@ export const getUserPokemon = (eventPokemon: EventPokemon, userPokes: UserEventP
     return userPokemon;
 }
 
-
-
 const arrayKeys = ['biomes', 'raids', 'eggs'];
 const objectKeys = ['unowns', 'commons'];
 

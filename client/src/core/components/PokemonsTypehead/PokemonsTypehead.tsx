@@ -63,11 +63,11 @@ export const PokemonsTypehead: React.FC<PokemonsTypeheadProps> = ({
             label={label}
             labelKey="name"
             id={id}
-            options={pokemons}
+            options={pokemons as unknown as Record<string, unknown>[]}
             placeholder={placeholder}
-            renderMenu={(results: Pokemon[], menuProps: any) => (
+            renderMenu={(results, menuProps: any) => (
                 <PokemonTypeaheadMenu 
-                    results={results}
+                    results={results as unknown as Pokemon[]}
                     onClick={onSelectPokemon}
                     {...menuProps} 
                 />

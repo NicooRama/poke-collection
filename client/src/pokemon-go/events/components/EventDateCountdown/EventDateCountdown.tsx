@@ -2,10 +2,6 @@ import moment from 'moment';
 import React from 'react';
 import { MonthEvent } from '../../monthEvents/monthEvent.interface';
 import { Text } from '@consus/react-ui';
-import styled from 'styled-components';
-
-const Container = styled.div`
-`
 
 export interface EventDateCountdownProps {
     monthEvent: MonthEvent;

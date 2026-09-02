@@ -1,0 +1,75 @@
+/*
+ * Colores por estado de la lista de tags.
+ *
+ * `TagList` de v5 acepta un solo `intent` para toda la lista, pero acá cada tag
+ * necesita el suyo. Se sigue usando `conditionalClassName` para marcar cada
+ * boton con su estado y el color sale de los tokens semanticos.
+ */
+.list {
+    flex-shrink: 0;
+}
+
+.list :global(button) {
+    color: var(--consus-fg-default);
+}
+
+.list :global(button:hover),
+.list :global(button[aria-pressed='true']) {
+    color: var(--consus-fg-on-solid);
+}
+
+.xs :global(button) {
+    padding: var(--consus-space-2) var(--consus-space-3);
+    font-size: 10px;
+}
+
+.list :global(.owned-tag) {
+    --tag-soft: var(--consus-bg-success-soft);
+    --tag-solid: var(--consus-bg-success-solid);
+    --tag-border: var(--consus-border-success);
+}
+
+.list :global(.shipped-tag) {
+    --tag-soft: var(--consus-bg-warning-soft);
+    --tag-solid: var(--consus-bg-warning-solid);
+    --tag-border: var(--consus-border-warning);
+}
+
+.list :global(.pending-tag) {
+    --tag-soft: var(--consus-bg-danger-soft);
+    --tag-solid: var(--consus-bg-danger-solid);
+    --tag-border: var(--consus-border-danger);
+}
+
+.list :global(.perfect-tag) {
+    --tag-soft: var(--consus-bg-brand-soft);
+    --tag-solid: var(--consus-bg-brand-solid);
+    --tag-border: var(--consus-border-brand);
+}
+
+.list :global(.owned-tag),
+.list :global(.shipped-tag),
+.list :global(.pending-tag),
+.list :global(.perfect-tag) {
+    flex-grow: 1;
+    background-color: var(--tag-soft);
+    border: 1px solid var(--tag-border);
+}
+
+.list :global(.owned-tag:hover),
+.list :global(.owned-tag[aria-pressed='true']),
+.list :global(.shipped-tag:hover),
+.list :global(.shipped-tag[aria-pressed='true']),
+.list :global(.pending-tag:hover),
+.list :global(.pending-tag[aria-pressed='true']),
+.list :global(.perfect-tag:hover),
+.list :global(.perfect-tag[aria-pressed='true']) {
+    background-color: var(--tag-solid);
+}
+
+.list :global(.owned-tag:focus),
+.list :global(.shipped-tag:focus),
+.list :global(.pending-tag:focus),
+.list :global(.perfect-tag:focus) {
+    box-shadow: 0 0 0 0.15rem var(--tag-soft);
+}

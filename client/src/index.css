@@ -1,12 +1,100 @@
-body {
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  /*background-color: hsla(0, 0%, 97%, 1); !** gray.white **!*/
+/* ---------------------------------------------------------------------------
+   Marca de PokeCollection.
+
+   v5 expone la paleta como una rampa `--consus-brand-{50..950}` que por default
+   es azul. Rebrandear es re-apuntar esa rampa: todos los tokens semánticos
+   (`bg-brand-solid`, `border-brand`, `fg-brand`, `nav-*`) derivan de ella, así
+   que este bloque recolorea la librería entera en claro y oscuro.
+
+   La rampa está construida en OKLCH y mapeada a sRGB, anclada en el
+   `primary.normal` del theme v4 (`hsl(35,100%,50%)` = #ff9500, que en OKLCH es
+   L 0.765 / C 0.175 / H 62.6). El paso 500 lo reproduce casi exacto.
+
+   Dos cosas la mantienen naranja y no marrón:
+
+   - El **croma** se sostiene alto en la mitad oscura (0.19 → 0.16 entre 500 y
+     800) en vez de caer. Un naranja oscuro con poco croma es literalmente
+     marrón.
+   - El **hue** casi no deriva: 80 → 38 en toda la rampa, y todavía está en 50
+     al llegar al 800. El theme v4 sí derivaba fuerte (de 35 a 13 en HSL), pero
+     los pasos profundos son los que llevan el texto y los botones de marca, y
+     ahí un naranja corrido al rojo se lee marrón.
+   --------------------------------------------------------------------------- */
+:root {
+    --consus-brand-50: #fff7e9;
+    --consus-brand-100: #ffebcd;
+    --consus-brand-200: #ffd49c;
+    --consus-brand-300: #ffbe6f;
+    --consus-brand-400: #ffa53a;
+    --consus-brand-500: #f99203;
+    --consus-brand-600: #d87701;
+    --consus-brand-700: #b85e01;
+    --consus-brand-800: #9a4600;
+    --consus-brand-900: #7d2f00;
+    --consus-brand-950: #612009;
 }
 
-* {
-  font-family: 'Nunito Sans', sans-serif !important;
-  /* font-family: 'Roboto', sans-serif !important; */
-  /* font-family: 'DM Sans', sans-serif !important; */
+/* ---------------------------------------------------------------------------
+   Legibilidad del texto sobre el naranja.
+
+   `--consus-fg-on-solid` es blanco y lo comparten todos los intents (incluidos
+   los toasts de error y de éxito), así que no se puede oscurecer solo para la
+   marca. Y un naranja lo bastante brillante como para valer de color de marca
+   no aguanta una etiqueta blanca: blanco sobre brand-500 da 2.30:1.
+
+   En vez de oscurecer toda la rampa por un token, se apuntan los dos tokens
+   específicos de marca a pasos más profundos. El extremo brillante queda libre
+   para fondos suaves, bordes e iconos; los botones sólidos y el texto de marca
+   caen en AA:
+     blanco sobre brand-700 ....... 4.53:1
+     blanco sobre brand-800 (hover) 6.46:1
+     brand-800 sobre blanco ....... 6.46:1
+     brand-800 sobre brand-100 .... 5.54:1
+   La última es la del item activo del sidebar, que `AppSidebar` pinta con
+   `bg-brand-soft` y `text-brand-fg`.
+   --------------------------------------------------------------------------- */
+:root:not([data-theme="dark"]) {
+    --consus-bg-brand-solid: var(--consus-brand-700);
+    --consus-bg-brand-solid-hover: var(--consus-brand-800);
+    --consus-bg-brand-solid-active: var(--consus-brand-900);
+    --consus-fg-brand: var(--consus-brand-800);
+}
+
+/* No hay override de `--consus-nav-*`: el shell es `AppSidebar`, que pinta el
+   aside con `bg-surface` y usa la marca solo en el item activo. Los tokens de
+   nav eran del `Sidebar` viejo, que teñía la barra entera de `brand-800`. */
+
+/* ---------------------------------------------------------------------------
+   La paginación de `List` se dibuja en vertical. Es un bug de la librería.
+
+   `List` pone en su contenedor las utilities `[&_ul]:grid [&_ul]:grid-cols-1`
+   (y el div de adentro `[&_ul]:gap-[var(--list-gap)]`) para maquetar el `<ul>`
+   de los items. Pero el selector que genera Tailwind es DESCENDIENTE
+   (`.\[\&_ul\]\:grid ul`), así que también agarra al `<ul class="pagination">`
+   que cuelga de `ListPaginationBar` dentro del mismo contenedor: queda en grid
+   de una columna, un número por fila y cada `<a>` ocupando el ancho entero.
+
+   La librería trae la regla correcta —`.consus-pagination-bar-container
+   .pagination { display: flex }`, que además tiene MÁS especificidad—, pero
+   pierde igual: vive en `@layer components` y las utilities están en
+   `@layer utilities`, que va después. Entre capas gana la última y la
+   especificidad no se mira.
+
+   Por eso el arreglo va acá y SIN capa: el CSS fuera de todo `@layer` le gana a
+   cualquier capa, sin depender del orden de los imports.
+
+   Se puede borrar cuando la librería acote esos selectores al `<ul>` de los
+   items (`[&>ul]` o una clase propia) en vez de a cualquier `ul` descendiente.
+   --------------------------------------------------------------------------- */
+.consus-pagination-bar-container .pagination {
+    display: flex;
+    gap: var(--consus-space-2);
+}
+
+/* Estilos base propios. La tipografía, el fondo y el color de texto los define
+   `@consus/react-ui/styles.css` sobre `body` con los tokens `--consus-*`. */
+body {
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }

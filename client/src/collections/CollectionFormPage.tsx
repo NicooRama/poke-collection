@@ -10,7 +10,7 @@ interface Props {
 }
 
 export const CollectionFormPage = ({editMode = false}: Props) => {
-    const {id} = useParams<{id: string}>();
+    const {id = ''} = useParams<{id: string }>();
     const [collection, isLoading] = useCollection(id);
     const [saveCollection] = useSaveCollection();
     const [updateCollection] = useUpdateCollection();

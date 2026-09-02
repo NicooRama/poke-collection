@@ -1,7 +1,5 @@
-
-import styled from 'styled-components';
 import Modal from 'react-modal';
-import {mobileMediaQuery, ModalHeader, Text, ToggleButton} from '@consus/react-ui';
+import {ModalHeader, Text, ToggleButton} from '@consus/react-ui';
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
 import {GroupForm} from "./GroupForm";
@@ -10,52 +8,7 @@ import {displayPokemon} from "../pokemon.utils";
 import {ModalContainer, modalStyles} from "./modal.layout";
 import {Group, PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
-
-const PokemonImageContainer = styled.div`
-  display: flex;
-  gap: 12px;
-  text-align: center;
-  flex-direction: column;
-`
-
-const PokemonImages = styled.div`
-  display: flex;
-  gap: 12px;
-  flex-direction: column;
-
-  ${mobileMediaQuery} {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-`
-
-const PokemonImage = styled.img`
-  width: 150px;
-  height: auto;
-
-  ${mobileMediaQuery} {
-    width: 100%;
-  }
-`
-
-const GroupModalContentContainer = styled.div`
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-  
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-const StyledToggleButton = styled(ToggleButton)`
-  &.with-children {
-    width: fill-available;
-    text-align: center;
-    justify-content: center;
-  }
-`
-
+import styles from "./GroupModal.module.css";
 
 interface Props {
     group?: Group;
@@ -88,25 +41,25 @@ export const GroupModal = ({
                         <Text size={'md'}
                               weight={'semiBold'}>Evoluciones {displayPokemon(group.pokemons[0] as PokemonFigure)}</Text>
                     </ModalHeader>
-                    <GroupModalContentContainer>
-                        <PokemonImageContainer>
-                            <PokemonImages>
+                    <div className={styles.content}>
+                        <div className={styles.imageContainer}>
+                            <div className={styles.images}>
                                 {
                                     group.pokemons.map((pokemon) => (
-                                        <PokemonImage src={pokemon.image} alt={pokemon.image}/>
+                                        <img key={pokemon.name} className={styles.image} src={pokemon.image} alt={pokemon.image}/>
                                     ))
                                 }
-                            </PokemonImages>
-                            <StyledToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
-                                //@ts-ignore
-                                                variant={'secondary'}
-                                                onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
-                        </PokemonImageContainer>
+                            </div>
+                            <ToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
+                                          className={styles.toggle}
+                                          variant={'outline'}
+                                          onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</ToggleButton>
+                        </div>
                         {
                             isFormView ? <GroupForm group={group} providers={providers} onSubmit={onFormSubmit}/> :
                                 <GroupDetails group={group} providers={providers}/>
                         }
-                    </GroupModalContentContainer>
+                    </div>
                 </ModalContainer>
             }
         </Modal>

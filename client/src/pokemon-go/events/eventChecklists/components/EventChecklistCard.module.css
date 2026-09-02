@@ -1,0 +1,36 @@
+.styledCard {
+    padding: 0;
+}
+
+.container {
+    display: flex;
+    padding: var(--consus-space-5);
+    gap: var(--consus-space-3);
+    flex-direction: column;
+}
+
+.container > div > p {
+    margin: 0;
+}
+
+.headerContainer {
+    display: flex;
+    gap: var(--consus-space-3);
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: var(--consus-space-2);
+}
+
+.headerContainer p {
+    cursor: pointer;
+}
+
+@media (max-width: 991px) {
+    .headerContainer {
+        flex-direction: column;
+        align-items: self-start;
+    }
+    .headerContainer > div {
+        margin-left: 0;
+    }
+}

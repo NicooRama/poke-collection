@@ -1,22 +1,7 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
-import {EventPokemonsForm} from "../EventPokemonsForm/EventPokemonsForm";
 import {GridContainer, FlexContainer, Divider, NewEntityCard, Text, TrashButton} from '@consus/react-ui'
-import {FormRadioGroup} from '@consus/react-forms'
 import { FieldArray, getIn } from 'formik';
-
-const SectionContainer = styled(FlexContainer)`
-    border: 1px solid rgb(224, 224, 224);
-    border-radius: ${({theme}) => theme.borderRadius}px;
-    padding: ${({theme}) => theme.spacing.sm}px;
-`
-
-const StyledTrashButton = styled(TrashButton)`
-    display: flex;
-    height: auto;
-`
+import styles from './EventChecklistFormSection.module.css';
 
 export interface EventChecklistFormSectionProps {
     title: string;
@@ -28,7 +13,7 @@ export interface EventChecklistFormSectionProps {
 }
 
 export const EventChecklistFormSection = ({title, name, addDescription, itemGenerator, children}: EventChecklistFormSectionProps) => {
-    return (<SectionContainer direction={'column'}>
+    return (<FlexContainer className={styles.sectionContainer} direction={'column'}>
         <Text size={'sm'} weight={'semiBold'}>{title}</Text>
         <FieldArray name={name}>
             {({form, push, remove}) => (
@@ -37,7 +22,7 @@ export const EventChecklistFormSection = ({title, name, addDescription, itemGene
                         getIn(form.values, name)?.map((_: any, index: number) => (
                             <FlexContainer direction={'column'} key={index}>
                                 <GridContainer columns={'auto 1fr'} align={'center'}>
-                                    <StyledTrashButton onClick={() => remove(index)}/>
+                                    <TrashButton className={styles.styledTrashButton} onClick={() => remove(index)}/>
                                     {children({index})}
                                 </GridContainer>
                                 <Divider/>
@@ -48,5 +33,5 @@ export const EventChecklistFormSection = ({title, name, addDescription, itemGene
                 </FlexContainer>
             )}
         </FieldArray>
-    </SectionContainer>)
+    </FlexContainer>)
 };

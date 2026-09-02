@@ -1,15 +1,8 @@
 import React, {useState} from 'react';
-
-
-import styled from 'styled-components';
-import {Filter, FilterOption} from "../../goFilter.interface";
+import {Filter} from '../../goFilter.interface';
 import {FilterContainer, FilterVariantContainer, StyledCheckOptionsSlider} from "../../components/filter.layout";
 import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
 import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-
-const Container = styled.div`
-`
-
 
 export interface FilterOptionsSectionProps {
     title: string;
@@ -88,8 +81,8 @@ export const FilterOptionsSection = ({
                                     {...props}>
         <FilterSectionTitle title={title} options={selected.options}/>
         <FilterContainer>
-            <StyledCheckOptionsSlider
-                options={filter.options}
+            <StyledCheckOptionsSlider<any>
+                options={filter.options ?? []}
                 comparator={(option) => (selected) => option.id === selected.id}
                 onChange={handleSelectOptions}
                 render={({option, active, onClick}) => render({
@@ -101,7 +94,7 @@ export const FilterOptionsSection = ({
             }/>
             {
                 showConnectorButton && <FilterConnectorButton connector={selected.connector}
-                                                              variant={'secondary'}
+                                                              variant={'outline'}
                                                               onChange={handleChangeConnector}
                 />
             }

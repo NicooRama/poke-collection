@@ -1,18 +1,12 @@
-import {Button, LoaderWrapper, mobileMediaQuery, Text} from "@consus/react-ui"
+
 import {FormArray, FormArrayRow, FormContainer, FormInput, FormRadioGroup, SubmitButton} from "@consus/react-forms"
 import {Form, Formik} from "formik"
 import * as Yup from 'yup';
-import {Collection, Pokemon, PokemonFromCollection, PokemonVariant} from "../../collection.interface";
-import styled from "styled-components";
+import {PokemonFromCollection} from '../../collection.interface';
 import {statusToDisplay} from "../../../home/pokemon.utils";
+import styles from './PokemonFromCollectionForm.module.css';
 
 const validationSchema = () => Yup.object().shape({});
-
-const StyledFormRadioGroup = styled(FormRadioGroup)`
-    ${mobileMediaQuery} {
-        display: none;
-    }
-`
 
 export interface PokemonFromCollectionFormProps {
     pokemon: PokemonFromCollection,
@@ -51,10 +45,10 @@ export const PokemonFromCollectionForm = ({
                         render={statusToDisplay}
                     />
                     <FormInput label={'Cantidad'} name={'quantity'} type={'number'}/>
-                    <StyledFormRadioGroup name={'quantity'} options={[1,2,3,4,5,6,7,8,9]}/>
+                    <FormRadioGroup className={styles.styledFormRadioGroup} name={'quantity'} options={[1,2,3,4,5,6,7,8,9]}/>
                     <div>
                         <label>Observaciones</label>
-                        <FormArray label={'Observaciones'} name={'observations'} onNewElement={() => ''}>
+                        <FormArray name={'observations'} onNewElement={() => ''}>
                             {FormArrayRow}
                         </FormArray>
                     </div>

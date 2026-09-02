@@ -1,24 +1,11 @@
 import React from 'react';
-
-import styled from 'styled-components';
 import {Card, Text, FlexContainer, InteractiveRemoveButton} from "@consus/react-ui";
 import {FormInput, FormCheckbox} from '@consus/react-forms';
 import {formatName, getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
 import {EventPokemon} from "../../eventChecklists/eventChecklist.interface";
-
-
-const StyledCard = styled(Card)`
-    position: relative;
-`
-
-const StyledFormCheckbox = styled(FormCheckbox)`
-    align-self: flex-start;
-`
-
-const StyledFormInput = styled(FormInput)`
-    width: 100%;
-`
+import styles from './EventPokemonFormCard.module.css';
+import {cx} from '../../../../shared/styles/cx';
 
 export interface EventPokemonFormCardProps {
     eventPokemon: EventPokemon;
@@ -31,19 +18,18 @@ export interface EventPokemonFormCardProps {
 export const EventPokemonFormCard = ({eventPokemon, name, onRemove, children, ...props}: EventPokemonFormCardProps) => {
     const baseName = name.endsWith('.') ? name.slice(0, -1) : name;
     const getName = (key: string) => `${baseName}.${key}`;
-
-    return (<StyledCard data-testid={"event-pokemon-form-card"}
-                        {...props}>
+    return (<Card data-testid={"event-pokemon-form-card"}
+                        {...props} className={cx(styles.styledCard, (props as {className?: string}).className)}>
         <InteractiveRemoveButton onClick={onRemove} onCorner={true}/>
         <FlexContainer direction={'column'} justify={'center'} align={'center'}>
             <PokemonImage src={getPokemonImage(eventPokemon.pokemon!)}
                           alt={eventPokemon.pokemon?.name || ''}
                           size={'small'}/>
             <Text size={'xs'}>{formatName(eventPokemon.pokemon?.name || '')}</Text>
-            <StyledFormInput name={getName('description')} placeholder={'Description'}/>
+            <FormInput className={styles.styledFormInput} name={getName('description')} placeholder={'Description'}/>
             {children}
-            <StyledFormCheckbox name={getName('shinyAvailable')} label={'Shiny disponible'}/>
-            <StyledFormCheckbox name={getName('shinyBoost')} label={'Shiny boost'}/>
+            <FormCheckbox className={styles.styledFormCheckbox} name={getName('shinyAvailable')} label={'Shiny disponible'}/>
+            <FormCheckbox className={styles.styledFormCheckbox} name={getName('shinyBoost')} label={'Shiny boost'}/>
         </FlexContainer>
-    </StyledCard>)
+    </Card>)
 };

@@ -1,0 +1,24 @@
+.styledContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 991px) {
+    .styledContainer {
+        grid-template-columns: 1fr;
+    }
+}
+
+.styledNotFound {
+    margin-top: 0;
+    min-height: calc(400px - 32px);
+}
+
+.styledNotFound p {
+    margin-bottom: 0
+}
+
+.styledNewEntityCard {
+    width: fill-available;
+}

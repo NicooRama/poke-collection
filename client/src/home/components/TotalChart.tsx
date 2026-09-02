@@ -1,19 +1,8 @@
-import {ConsusTheme, Text, ThemeColorIndex} from '@consus/react-ui';
+import {Text, useTokenValue} from '@consus/react-ui';
 import {Cell, Pie, PieChart} from "recharts";
-import {statusNormalColorMap, statusStrongestColorMap} from "../pokemon.utils";
-import styled, {useTheme} from 'styled-components';
-import {getIn} from 'formik';
 import {Status, Summary} from "../../groups/group.interface";
-
-const Container = styled.div`
-  display: flex;
-  gap: 12px;
-  align-items: center;
-`
-
-const StyledText = styled(Text)<{color?: ThemeColorIndex}>`
-    color: ${({theme, color}: any) => getIn(theme.colors, color)};
-`
+import status from "../../shared/styles/status.module.css";
+import styles from "./TotalChart.module.css";
 
 interface Props {
     summary: Summary;
@@ -21,34 +10,36 @@ interface Props {
 }
 
 export const TotalChart = ({summary, className}: Props) => {
-    const theme = useTheme() as ConsusTheme;
-
-    const getColor = (status: Status) => {
-        return getIn(theme.colors, statusNormalColorMap.get(status) as ThemeColorIndex)
-    }
+    /*
+     * Recharts pinta sobre SVG y necesita un color real, no un `var(--consus-*)`.
+     * `useTokenValue` lee el valor computado del token y lo recalcula si cambia
+     * el modo claro/oscuro, que es justamente el caso de uso para el que existe.
+     */
+    const colorByStatus: Record<Status, string> = {
+        owned: useTokenValue('bg-success-solid'),
+        shipped: useTokenValue('bg-warning-solid'),
+        pending: useTokenValue('bg-danger-solid'),
+        perfect: useTokenValue('bg-brand-solid'),
+    };
+    const totalColor = useTokenValue('fg-default');
 
     const {total, owned, shipped, pending, perfect} = {...summary};
 
     const data = [
-        {
-            value: owned,
-            status: 'owned'
-        },
-        {
-            value: shipped,
-            status: 'shipped'
-        },
-        {
-            value: pending,
-            status: 'pending'
-        },
-        {
-            value: perfect,
-            status: 'perfect'
-        }
-    ]
+        {value: owned, status: 'owned'},
+        {value: shipped, status: 'shipped'},
+        {value: pending, status: 'pending'},
+        {value: perfect, status: 'perfect'},
+    ];
 
-    return (<Container className={className}>
+    const legend: [Status, number, string][] = [
+        ['owned', owned, 'conseguidos'],
+        ['shipped', shipped, 'en camino'],
+        ['pending', pending, 'faltantes'],
+        ['perfect', perfect, 'perfectos'],
+    ];
+
+    return (<div className={`${styles.container} ${className || ''}`}>
         <PieChart width={100} height={100} className={'macro-graph'}>
             <Pie
                 data={data}
@@ -61,19 +52,25 @@ export const TotalChart = ({summary, className}: Props) => {
                 dataKey="value"
             >
                 {
-                    data.map((entry, index) => <Cell key={`cell-${index}`} fill={getColor(entry.status as Status)}/>)
+                    data.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={colorByStatus[entry.status as Status]}/>
+                    ))
                 }
             </Pie>
             <text x={"50%"} y={"50%"} dy={8}
-                  fill={"black"} textAnchor="middle"
+                  fill={totalColor} textAnchor="middle"
                   fontWeight={800}
             >{total}</text>
         </PieChart>
         <div>
-            <StyledText size={'xs'} color={statusStrongestColorMap.get('owned') as any}>{owned} conseguidos</StyledText>
-            <StyledText size={'xs'} color={statusStrongestColorMap.get('shipped') as any}>{shipped} en camino</StyledText>
-            <StyledText size={'xs'} color={statusStrongestColorMap.get('pending') as any}>{pending} faltantes</StyledText>
-            <StyledText size={'xs'} color={statusStrongestColorMap.get('perfect') as any}>{perfect} perfectos</StyledText>
+            {
+                legend.map(([key, value, label]) => (
+                    <Text key={key}
+                          className={`${status.status} ${styles.legendItem}`}
+                          data-status={key}
+                          size={'xs'}>{value} {label}</Text>
+                ))
+            }
         </div>
-    </Container>)
+    </div>)
 };

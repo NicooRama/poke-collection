@@ -4,22 +4,8 @@ import { useDynamaxPokemons, useRemoveDynamaxPokemon } from './dynamaxPokemon.ho
 import { DynamaxPokemonCard } from './components/DynamaxPokemonCard';
 import { history } from '../../shared/history';
 import { useAllPokemons } from '../../pokes/pokemon.hooks';
-import styled from 'styled-components';
 import { useState } from 'react';
-
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({ theme }) => theme.spacing.sm}px;
-`
-
-const StyledNewEntityCard = styled(NewEntityCard)`
-    height: 100%;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-`
+import styles from './DynamaxPokemonListPage.module.css';
 
 export const DynamaxPokemonListPage = () => {
     const [dynamaxPokemons, loading] = useDynamaxPokemons();
@@ -31,7 +17,7 @@ export const DynamaxPokemonListPage = () => {
 
     return (
         <Container>
-            <Content>
+            <div className={styles.content}>
                 <Text size={'xlg'} weight={'semiBold'}>Pokémon Dynamax</Text>
                 <Input
                     placeholder={'Buscar Pokémon'}
@@ -50,9 +36,9 @@ export const DynamaxPokemonListPage = () => {
                         />
                     ))}
                     </SkeletonLoader>
-                    <StyledNewEntityCard description={'Agregar Pokémon Dynamax'} onClick={() => history.push(`/go/dynamax/nuevo`)} />
+                    <NewEntityCard className={styles.styledNewEntityCard} description={'Agregar Pokémon Dynamax'} onClick={() => history.push(`/go/dynamax/nuevo`)} />
                 </GridContainer>
-            </Content>
+            </div>
         </Container>
     );
 }; 

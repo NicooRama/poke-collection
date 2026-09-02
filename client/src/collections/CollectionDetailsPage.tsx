@@ -1,19 +1,8 @@
-import styled, {css} from 'styled-components';
 import {useParams} from "react-router-dom";
 import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from "./collection.hooks";
-import {CollectionService} from "./collection.service";
-import {
-    Button,
-    Container,
-    FlexContainer,
-    GridContainer,
-    mobileMediaQuery,
-    Text,
-    useQueryParams,
-    useToggle
-} from "@consus/react-ui";
+import {Button, Container, FlexContainer, GridContainer, Text, useQueryParams, useToggle} from '@consus/react-ui';
 import {useInfinitePokeChains, useInfinitePokes} from "../pokes/pokemon.hooks";
-import {CollectionVariant, Pokemon, PokemonFromCollection, PokemonVariant} from "./collection.interface";
+import {CollectionVariant, Pokemon, PokemonFromCollection} from './collection.interface';
 import {useInView} from "react-intersection-observer";
 import {useEffect, useState} from "react";
 import {Status} from "../groups/group.interface";
@@ -25,68 +14,12 @@ import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
 import {useStickyActive} from "../shared/hooks/useStickyActive";
 import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPanel";
 import { FiltersModal } from './components/FiltersModal/FiltersModal';
-import { usePokemonBalls } from '../pokemon-pokeballs/pokemonPokeballs.hooks';
-import { usePokeballs } from '../pokeballs/pokeball.hooks';
 import { useEvolutionConditions } from "../pokedexs/pokedex.hooks";
-
-const Content = styled.div`
-    display: flex;
-    gap: 16px;
-    flex-direction: column;
-    position: relative;
-`
-
-const StyledViewVariantsPanel = styled(ViewVariantsPanel)`
-    ${mobileMediaQuery} {
-        display: none;
-    }
-    position: absolute;
-    left: -90px;
-    top: 58px;
-`
-
-const StyledOrderTypeButton = styled(OrderTypeButton)`
-    margin-left: auto;
-    width: auto;
-
-    ${mobileMediaQuery} {
-        width: auto;
-    }
-`
-
-const StyledFiltersPanel = styled(FiltersPanel)<{ isSticky: boolean }>`
-    position: sticky;
-    top: 60px;
-    z-index: 2;
-    margin: -${({theme}: any) => theme.spacing.md}px;
-    padding: ${({theme}: any) => theme.spacing.md}px;
-    margin: -${({theme}: any) => theme.spacing.md}px;
-    padding: ${({theme}: any) => theme.spacing.md}px;
-
-    ${mobileMediaQuery} {
-        ${({isSticky}: any) =>
-                isSticky &&
-                css`
-                    box-shadow: 0px 4px 9px -3px rgba(0, 0, 0, 0.25);
-                `}
-    }
-`
-
-const StyledButton = styled(Button)<{ hidden: boolean }>`
-    ${({hidden, theme}: any) =>
-            hidden &&
-            css`
-                visibility: hidden;
-
-                ${mobileMediaQuery({theme})} {
-                    display: none;
-                }
-            `}
-`
-
+import { cx } from "../shared/styles/cx";
+import styles from "./CollectionDetailsPage.module.css";
 
 export const CollectionDetailsPage = () => {
-    const {id} = useParams<{ id: string }>();
+    const {id = ''} = useParams<{id: string }>();
     const {ref: loadMoreRef, inView} = useInView();
 
     const [pokesCollected, loadingCollected] = usePokesCollected(id);
@@ -99,7 +32,7 @@ export const CollectionDetailsPage = () => {
     const [isFormView, setIsFormView] = useState(true);
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
     const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
-    const {variant: variantParam, status} = useQueryParams<{ variant: PokemonVariant }>();
+    const {variant: variantParam, status} = useQueryParams();
     const variant = variantParam || 'normal';
     // For pokedex-based collections, always use pokedex view (not group view)
     const isPokedexCollection = !!collection?.pokedexId;
@@ -182,7 +115,6 @@ export const CollectionDetailsPage = () => {
         fetchingPokedex,
         fetchNextPokedexPage
     ] = useInfinitePokes(!isGroupView);
-
 
     useEffect(() => {
         if (inView) {
@@ -271,8 +203,8 @@ export const CollectionDetailsPage = () => {
                                     variant={variant}
                                     evolutionCondition={pokemon ? evolutionConditions?.get(pokemon.id) : undefined}
         />
-        <Content>
-            <StyledViewVariantsPanel variants={collection.variants} onVariantChange={setShowVariantSelected}/>
+        <div className={styles.content}>
+            <ViewVariantsPanel className={styles.viewVariantsPanel} variants={collection.variants} onVariantChange={setShowVariantSelected}/>
             <GridContainer columns={'1fr auto'}
                            align={'center'}
                            mobile={{columns: 1}}>
@@ -281,20 +213,20 @@ export const CollectionDetailsPage = () => {
                     <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
                 </Text>
                 <FlexContainer>
-                    <StyledButton variant={'secondary'} onClick={turnUtilitiesModalOn} hidden={!showUtilitiesButton}>Abrir
-                        utilidades</StyledButton>
-                    <StyledButton variant={'secondary'} onClick={turnFiltersModalOn}>Filtros</StyledButton>
-                    <StyledButton variant={'secondary'} onClick={handleToggleCardView}>
+                    <Button variant={'outline'} className={cx(!showUtilitiesButton && styles.hiddenButton)} onClick={turnUtilitiesModalOn}>Abrir
+                        utilidades</Button>
+                    <Button variant={'outline'} onClick={turnFiltersModalOn}>Filtros</Button>
+                    <Button variant={'outline'} onClick={handleToggleCardView}>
                         {isLargeCardView ? 'Vista compacta' : 'Vista amplia'}
-                    </StyledButton>
+                    </Button>
                 </FlexContainer>
             </GridContainer>
-            <StyledFiltersPanel isSticky={stickyActive}/>
+            <FiltersPanel className={styles.filtersPanel} data-sticky={stickyActive || undefined}/>
             {!isPokedexCollection && (
                 <FlexContainer align={'center'}>
                     <Text size={'sm'}
                           weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
-                    <StyledOrderTypeButton onChange={handleChangeGroupsView}/>
+                    <OrderTypeButton className={styles.orderTypeButton} onChange={handleChangeGroupsView}/>
                 </FlexContainer>
             )}
             {isPokedexCollection && (
@@ -342,7 +274,6 @@ export const CollectionDetailsPage = () => {
             }
 
             <div ref={loadMoreRef}/>
-
-        </Content>
+        </div>
     </Container>);
 };

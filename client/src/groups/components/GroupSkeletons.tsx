@@ -1,52 +1,25 @@
+import {ComponentProps} from 'react';
 import {SkeletonSquare} from '@consus/react-ui';
-import styled from 'styled-components';
+import {cx} from '../../shared/styles/cx';
+import styles from './GroupSkeletons.module.css';
 
-const height = '119px';
-const mediaHeight = '154px';
+type Props = ComponentProps<typeof SkeletonSquare>;
 
-export const FirstGroupSquare = styled(SkeletonSquare)`
-  margin-right: -8px;
-  width: auto;
-  border-radius: 0;
-  border-top-left-radius: 4px;
-  border-bottom-left-radius: 4px;
-  height: ${height};
+export const FirstGroupSquare = ({className, ...props}: Props) => (
+    <SkeletonSquare {...props} className={cx(styles.square, styles.first, className)}/>
+);
 
-  @media (max-width: 320px) {
-    height: ${mediaHeight};
-  }
-`
-export const MiddleGroupSquare = styled(SkeletonSquare)`
-  margin-left: -8px;
-  margin-right: -8px;
-  width: auto;
-  border-radius: 0;
-  height: ${height};
+export const MiddleGroupSquare = ({className, ...props}: Props) => (
+    <SkeletonSquare {...props} className={cx(styles.square, styles.middle, className)}/>
+);
 
-  @media (max-width: 320px) {
-    height: ${mediaHeight};
-  }
-`
-export const LastGroupSquare = styled(SkeletonSquare)`
-  margin-left: -8px;
-  width: auto;
-  border-radius: 0;
-  border-top-right-radius: 4px;
-  border-bottom-right-radius: 4px;
-  height: ${height};
+export const LastGroupSquare = ({className, ...props}: Props) => (
+    <SkeletonSquare {...props} className={cx(styles.square, styles.last, className)}/>
+);
 
-  @media (max-width: 320px) {
-    height: ${mediaHeight};
-  }
-`
-
-export const UniqueGroupSquare = styled(SkeletonSquare)`
-  height: ${height};
-
-  @media (max-width: 320px) {
-    height: ${mediaHeight};
-  }
-`
+export const UniqueGroupSquare = ({className, ...props}: Props) => (
+    <SkeletonSquare {...props} className={cx(styles.unique, className)}/>
+);
 
 export const GroupSkeletons = () => {
     return (<>

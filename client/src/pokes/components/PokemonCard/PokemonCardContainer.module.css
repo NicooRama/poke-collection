@@ -1,0 +1,73 @@
+/*
+ * Contenedor de una carta de pokemon.
+ *
+ * `position` dice donde cae la carta dentro de una linea evolutiva y controla
+ * como se unen los bordes con las vecinas. Antes eran cuatro bloques `css`
+ * interpolados segun la prop; ahora son selectores sobre `data-position`, que
+ * es la traduccion directa y no necesita CSS-in-JS.
+ *
+ * El color de fondo sale de `--status-bg`, que aporta `status.module.css`.
+ */
+.container {
+    padding: var(--consus-space-5);
+    position: relative;
+    background-color: var(--status-bg);
+}
+
+.container:hover {
+    transition-duration: 0.25s;
+    background-color: var(--consus-bg-canvas);
+    opacity: 0.5;
+    cursor: pointer;
+}
+
+/* --- union de bordes segun la posicion en la linea evolutiva --- */
+.marginsFix[data-position='first'],
+.marginsFix[data-position='middle'] {
+    margin-right: -8px;
+}
+
+.marginsFix[data-position='last'],
+.marginsFix[data-position='middle'] {
+    margin-left: -8px;
+}
+
+.marginsFix[data-position='first'] {
+    border-top-left-radius: var(--consus-radius-sm);
+    border-bottom-left-radius: var(--consus-radius-sm);
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.marginsFix[data-position='last'] {
+    border-top-right-radius: var(--consus-radius-sm);
+    border-bottom-right-radius: var(--consus-radius-sm);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.marginsFix[data-position='middle'] {
+    border-radius: 0;
+}
+
+.container[data-position='unique'] {
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-sm);
+}
+
+.container[data-position='first'] {
+    border-top: 1px solid var(--consus-fg-default);
+    border-left: 1px solid var(--consus-fg-default);
+    border-bottom: 1px solid var(--consus-fg-default);
+}
+
+.container[data-position='last'] {
+    border-top: 1px solid var(--consus-fg-default);
+    border-right: 1px solid var(--consus-fg-default);
+    border-bottom: 1px solid var(--consus-fg-default);
+}
+
+.container[data-position='middle'] {
+    border-top: 1px solid var(--consus-fg-default);
+    border-bottom: 1px solid var(--consus-fg-default);
+}

@@ -3,18 +3,17 @@ import {
     FormRadioGroup,
     SubmitButton,
 } from "@consus/react-forms";
-import { Button, mobileMediaQuery } from "@consus/react-ui";
+import {Button} from '@consus/react-ui';
 import { Form, Formik, useFormikContext } from "formik";
 import moment from "moment";
 import * as Yup from 'yup';
 import { Pokemon } from "../../../../../collections/collection.interface";
 import { MonthEvent } from "../../monthEvent.interface";
-import { EventBonusType, EventCommunityType, EventType, eventTypes } from "../../monthEvent.types";
+import {EventCommunityType, eventTypes} from '../../monthEvent.types';
 import { getMonthEventHandler, renderEventType } from "../../monthEvent.utils";
-import { LegendaryHourForm } from "../LegendaryHourForm/LegendaryHourForm";
 import { mapEventPokemon, mapEventPokemons } from "../../../event.utils";
-import styled from "styled-components";
 import { history } from "../../../../../shared/history";
+import styles from './MonthEventForm.module.css';
 interface MonthEventFormProps {
     monthEvent?: MonthEvent,
     pokemons: Pokemon[],
@@ -81,34 +80,8 @@ const validationSchema = () => Yup.object().shape({
     )
 });
 
-const CreateAnotherButton = styled(Button)`
-    color: ${props => props.theme.colors.primary.normal};
-
-    &:hover {
-        transition: all 0.3s ease;
-        color: white;
-        background-color: ${props => props.theme.colors.primary.normal};
-    }
-`;
-
-const ButtonContainer = styled.div`
-    display: flex;
-    gap: ${props => props.theme.spacing.sm}px;
-    margin-left: auto;
-
-    div.center {
-        margin: 0;
-    }
-
-    ${mobileMediaQuery} {
-        margin-left: 0;
-        flex-direction: column;
-    }
-`;
-
 const initialValues = (monthEvent?: MonthEvent, pokemons: Pokemon[] = []) => {
     const mapEventPokemonCb = mapEventPokemon(pokemons);
-
 
     return {
         name: monthEvent?.name || '',
@@ -161,10 +134,10 @@ const InnerForm = ({ pokemons }: { pokemons: Pokemon[] }) => {
                     />
                 )
             }
-            <ButtonContainer>
-                <CreateAnotherButton variant='secontary' type='button' onClick={handleSaveAndCreateAnother} disabled={isSubmitting}>Guardar y crear otro</CreateAnotherButton>
+            <div className={styles.buttonContainer}>
+                <Button className={styles.createAnotherButton} variant={'outline'} type='button' onClick={handleSaveAndCreateAnother} disabled={isSubmitting}>Guardar y crear otro</Button>
                 <SubmitButton>Guardar Eventos del mes</SubmitButton>
-            </ButtonContainer>
+            </div>
         </FormContainer>
     </Form>
 }

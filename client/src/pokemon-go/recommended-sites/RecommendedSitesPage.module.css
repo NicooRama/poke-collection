@@ -1,0 +1,47 @@
+.styledContainer {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-direction: column;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-auto-rows: 200px;
+    gap: var(--consus-space-5);
+}
+
+@media (max-width: 991px) {
+    .content {
+        grid-auto-rows: 100px;
+    }
+}
+
+.recommendedSiteCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: auto;
+    width: 100%;
+    text-align: center;
+    gap: var(--consus-space-3);
+}
+
+.recommendedSiteCard p {
+    text-align: center;
+}
+
+.recommendedSiteCard img {
+    width: 32px;
+    height: 32px;
+}
+
+.a {
+    display: flex;
+    text-decoration: none;
+}
+
+.a:hover {
+    text-decoration: underline;
+}

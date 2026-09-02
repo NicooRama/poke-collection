@@ -1,7 +1,8 @@
+import '@consus/react-ui/styles.css';
+import '@consus/react-forms/styles.css';
 import './index.css';
 import App from './App';
-import {history} from "./shared/history";
-import {Router} from "react-router-dom";
+import {BrowserRouter} from "react-router-dom";
 import Modal from 'react-modal';
 import { createRoot } from 'react-dom/client';
 import React from "react";
@@ -13,7 +14,6 @@ import {basename} from "./basename";
 
 Modal.setAppElement('#root');
 const domNode: any = document.getElementById('root');
-
 
 i18n
     .use(Backend)
@@ -33,11 +33,10 @@ i18n
         }
     });
 
-
 const root = createRoot(domNode);
 
 root.render(
-    <Router history={history}>
+    <BrowserRouter basename={basename}>
         <App />
-    </Router>
+    </BrowserRouter>
 );

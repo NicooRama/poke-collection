@@ -1,6 +1,4 @@
 import React from 'react';
-import styled from 'styled-components';
-import { HomePageSkeletons } from "../../../home/components/HomePageSkeletons";
 import { Pokemons } from "../../../home/components/homePaye.layout";
 import {
     CollectionVariant,
@@ -20,11 +18,6 @@ import { SkeletonLoader, SkeletonSquare } from "@consus/react-ui";
 import { Status } from "../../../groups/group.interface";
 import { displayPokemon } from '../../../home/pokemon.utils';
 import { isLastElement } from '@consus/js-utils';
-import { usePokemonBalls } from '../../../pokemon-pokeballs/pokemonPokeballs.hooks';
-import { usePokeballs } from '../../../pokeballs/pokeball.hooks';
-
-const Container = styled.div`
-`
 
 export interface PokemonCardsSectionProps {
     groups: PokemonGroup[];

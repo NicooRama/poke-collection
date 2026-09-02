@@ -1,39 +1,11 @@
-import {
-    Button,
-    Card,
-    FlexContainer,
-    InteractiveRemoveButton,
-    LoaderWrapper,
-    NewEntityCard,
-    Text
-} from "@consus/react-ui"
+import {Text} from '@consus/react-ui';
 import { FormArrayCards, FormContainer, FormInput, FormRadioGroup, FormSelect, SubmitButton } from "@consus/react-forms"
-import { FieldArray, Form, Formik, getIn } from "formik"
+import {Form, Formik} from 'formik';
 import * as Yup from 'yup';
 import { Collection } from "../../collection.interface";
-import styled from "styled-components";
 import { numberToRoman, StrUtils } from "@consus/js-utils";
 import { collectionVariant } from "../../collection.utils";
 import { usePokedexes } from "../../../pokedexs/pokedex.hooks";
-
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({ theme }: any) => theme.spacing.md}px;
-`
-
-const VariantCard = styled(Card)`
-    position: relative;
-`
-
-const StyledNewEntityCard = styled(NewEntityCard)`
-    height: auto;
-    display: flex;
-    place-items: center;
-    place-content: center;
-    padding: ${({ theme }: any) => theme.spacing.sm}px ${({ theme }: any) => theme.spacing.xlg}px;
-`
 
 interface CollectionFormProps {
     collection?: Collection,
@@ -144,7 +116,6 @@ export const CollectionForm = ({
                                         label={'Pokédex'} 
                                         options={pokedexes}
                                         render='name'
-                                        isLoading={isLoadingPokedexes}
                                         placeholder="Selecciona un Pokédex"
                                     />
                                 )}

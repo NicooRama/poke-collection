@@ -1,9 +1,8 @@
-import {PlusButton, MinusButton, Divider, FlexContainer, GridContainer, NewEntityCard, Text, VerticalDivider} from "@consus/react-ui"
+import {PlusButton, MinusButton, FlexContainer, Text, VerticalDivider} from '@consus/react-ui';
 import {FieldArray, Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormContainer, FormInput, FormRadioGroup, SubmitButton} from "@consus/react-forms";
-import styled from 'styled-components';
-import {EventChecklist, EventPokemon} from "../../eventChecklist.interface";
+import {EventChecklist} from '../../eventChecklist.interface';
 import {Pokemon} from "../../../../../collections/collection.interface";
 import React from "react";
 import {emptyCommons, emptyEgg, emptyRaid, newBiome} from "../../eventChecklist.utils";
@@ -11,6 +10,7 @@ import {EventPokemonsForm} from "../../../components/EventPokemonsForm/EventPoke
 import {EventChecklistFormSection} from "../../../components/EventChecklistFormSection/EventChecklistFormSection";
 import { mapEventPokemons } from "../../../event.utils";
 import { raidLevels, eggLevels } from "../../../event.utils";
+import styles from './EventChecklistForm.module.css';
 
 interface EventChecklistFormProps {
     pokemons: Pokemon[];
@@ -18,25 +18,10 @@ interface EventChecklistFormProps {
     onSubmit: (values: any) => Promise<void>;
 }
 
-const SectionContainer = styled(FlexContainer)`
-    border: 1px solid rgb(224, 224, 224);
-    border-radius: ${({theme}) => theme.borderRadius}px;
-    padding: ${({theme}) => theme.spacing.sm}px;
-`
-
 const eventPokemonsSchema = Yup.array().of(Yup.object().shape({
     id: Yup.string().required(),
     description: Yup.string(),
 }));
-
-const StyledFormInput = styled(FormInput)`
-    width: 75px;
-    text-align: center;
-    
-    input {
-        text-align: center;
-    }
-`
 
 const validationSchema = () => Yup.object().shape({
     key: Yup.string().required(),
@@ -63,7 +48,6 @@ const validationSchema = () => Yup.object().shape({
         pokemons: eventPokemonsSchema,
     }),
 });
-
 
 const initialValues = (eventChecklist?: EventChecklist, pokemons: Pokemon[] = []) => {
     if(!eventChecklist) {
@@ -108,9 +92,7 @@ const initialValues = (eventChecklist?: EventChecklist, pokemons: Pokemon[] = []
         },
     }
 
-
 }
-
 
 export const EventChecklistForm = ({
                                        pokemons = [],
@@ -137,14 +119,14 @@ export const EventChecklistForm = ({
         {({}) => (
             <Form>
                 <FormContainer>
-                    <SectionContainer direction={'column'}>
+                    <FlexContainer className={styles.sectionContainer} direction={'column'}>
                         <FormInput name="name" label="Título"/>
                         <FormInput name="key" label="Identificador"/>
-                    </SectionContainer>
-                    <SectionContainer direction={'column'}>
+                    </FlexContainer>
+                    <FlexContainer className={styles.sectionContainer} direction={'column'}>
                         <Text size={'sm'} weight={'semiBold'}>Generales</Text>
                         <EventPokemonsForm name={"commons.pokemons"} pokemons={pokemons}/>
-                    </SectionContainer>
+                    </FlexContainer>
                     <EventChecklistFormSection title={'Biomes'} name={'biomes'}
                                                addDescription={"Agregar bioma"}
                                                itemGenerator={newBiome}
@@ -160,10 +142,10 @@ export const EventChecklistForm = ({
                                                     <Text size={'sm'}>Horarios</Text>
                                                     {form.values.biomes[index].schedules.map((_, scheduleIndex) => (
                                                         <>
-                                                            <FlexContainer key={scheduleIndex} align={'center'} gap={'xs'}>
-                                                                <StyledFormInput name={`biomes.${index}.schedules.${scheduleIndex}[0]`} placeholder={'Inicio'}/>
+                                                            <FlexContainer key={scheduleIndex} align={'center'} gap={'sm'}>
+                                                                <FormInput className={styles.styledFormInput} name={`biomes.${index}.schedules.${scheduleIndex}[0]`} placeholder={'Inicio'}/>
                                                                 <Text>-</Text>
-                                                                <StyledFormInput name={`biomes.${index}.schedules.${scheduleIndex}[1]`} placeholder={'Fin'}/>
+                                                                <FormInput className={styles.styledFormInput} name={`biomes.${index}.schedules.${scheduleIndex}[1]`} placeholder={'Fin'}/>
                                                             </FlexContainer>
                                                             <VerticalDivider />
                                                         </>
@@ -206,10 +188,10 @@ export const EventChecklistForm = ({
                             )
                         }
                     </EventChecklistFormSection>
-                    <SectionContainer direction={'column'}>
+                    <FlexContainer className={styles.sectionContainer} direction={'column'}>
                         <Text size={'sm'} weight={'semiBold'}>Unowns</Text>
                         <EventPokemonsForm name={"unowns.pokemons"} pokemons={pokemons}/>
-                    </SectionContainer>
+                    </FlexContainer>
                     <SubmitButton/>
                 </FormContainer>
             </Form>

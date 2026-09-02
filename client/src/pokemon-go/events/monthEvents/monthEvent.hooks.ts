@@ -1,11 +1,11 @@
 import {useMutation, useQuery, useQueryClient} from "react-query";
-import {useQueryParams, useQueryParamValue} from "@consus/react-ui";
+import {useQueryParams} from '@consus/react-ui';
 import { MonthEventService} from "./monthEvent.service";
 import {deleteUndefinedProps, objectToQueryParam} from "@consus/js-utils";
 import {ObjectUtils} from "@consus/js-utils";
 import { MonthEvent } from "./monthEvent.interface";
 import {AxiosResponse} from "axios";
-import {useHistory} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import { MonthEventMessages} from "./monthEvent.messages";
 import {NotifierService} from "../../../shared/notifier.service";
 
@@ -57,12 +57,12 @@ export const useRemoveMonthEvent = (): [(id: string) => Promise<AxiosResponse>, 
 
 export const useUpdateMonthEvent = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(MonthEventService.update, {
         onSuccess: async (res: any) => {
             const monthEvent = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/go/eventos-del-mes/${ monthEvent._id}`);
+            navigate(`/go/eventos-del-mes/${ monthEvent._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;

@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import {VitePWA, VitePWAOptions} from "vite-plugin-pwa";
 import react from '@vitejs/plugin-react'
+import { fileURLToPath } from 'node:url';
 
 const basename = '/poke-collection';
 
@@ -50,6 +51,17 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
 export default defineConfig({
   base: `${basename}/`,
   plugins: [react(), VitePWA(manifestForPlugin)],
+  resolve: {
+    alias: [
+      // Ver src/shims/react-paginate.ts: arregla la interop CJS que rompe las
+      // listas paginadas en dev. El `find` es exacto para que el import profundo
+      // del shim no vuelva a entrar acá.
+      {
+        find: /^react-paginate$/,
+        replacement: fileURLToPath(new URL('./src/shims/react-paginate.ts', import.meta.url)),
+      },
+    ],
+  },
   build: {
     outDir: './build'
   },

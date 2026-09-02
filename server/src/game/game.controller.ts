@@ -23,13 +23,17 @@ const all = async (req: LoggedRequest & MongoRequest, res: Response, next: NextF
     gameLogging.all.finish(req);
 };
 
-const pokedex = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+// El pokedex es publico, asi que `user` puede no venir: en ese caso se devuelve
+// el listado del juego sin progreso.
+type OptionalUserRequest = LoggedRequest & MongoRequest & { user?: UserRequest['user'] };
+
+const pokedex = async (req: OptionalUserRequest, res: Response, next: NextFunction): Promise<void> => {
     pokedexLogging.all.start(req);
 
     const {version} = req.params;
     let entries;
     try {
-        entries = await GameService.pokedexForVersion(req.user._id, version);
+        entries = await GameService.pokedexForVersion(req.user?._id, version);
     } catch (e) {
         pokedexLogging.all.error(req, e);
         return next(e);

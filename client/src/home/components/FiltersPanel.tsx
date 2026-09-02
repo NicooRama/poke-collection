@@ -1,14 +1,10 @@
 
-import styled from 'styled-components';
 import {SearchContainer, VariantsContainer} from "./homePaye.layout";
-import {statusColorMap, statusStrongColorMap, statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
-import { Checkbox, TagList, ThemeColorIndex } from '@consus/react-ui';
-import { getIn } from 'formik';
-import {Status, statusList} from "../../groups/group.interface";
+import {Checkbox} from '@consus/react-ui';
 import {PokemonFilterName} from "../../groups/components/PokemonFilterName";
 import {useFiltersSelected} from "../../groups/group.hooks";
 import {useQueryParams} from "../../core/router.hooks";
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {queryParamsObjectToString} from "../../utils/router.utils";
 import {StatusFilter} from "../../core/components/StatusFilter/StatusFilter";
 
@@ -21,7 +17,7 @@ export const FiltersPanel = () => {
         box
     } = useFiltersSelected();
 
-    const history = useHistory();
+    const navigate = useNavigate();
     const queryParams = useQueryParams();
 
     const changeFilter = (value: any, field: string) =>  {
@@ -31,7 +27,7 @@ export const FiltersPanel = () => {
         } else {
             delete updatedQueryParams[field];
         }
-        history.push({
+        navigate({
             search: queryParamsObjectToString(updatedQueryParams)
         });
     }

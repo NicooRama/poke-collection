@@ -1,8 +1,6 @@
 import moment from "moment";
 import { Pokemon } from "../../collections/collection.interface";
 import { EventPokemon } from "./eventChecklists/eventChecklist.interface";
-import { Text } from "@consus/react-ui";
-import { MonthEvent } from "./monthEvents/monthEvent.interface";
 
 export const mapEventPokemons = (eventPokemons: EventPokemon[], pokemons: Pokemon[]) => {
     return eventPokemons.map(mapEventPokemon(pokemons));

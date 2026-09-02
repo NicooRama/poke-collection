@@ -1,0 +1,25 @@
+.styledPokemonCardsContainer {
+    justify-content: flex-start;
+}
+
+.sectionIcon {
+    width: auto;
+    height: 60px;
+    align-self: center;
+}
+
+.bonusesCard {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.styledPokemonCard {
+    margin: 0;
+}
+
+.styledPokemonCard:hover {
+    opacity: 1;
+    background-color: inherit;
+    cursor: default;
+}

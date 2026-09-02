@@ -1,74 +1,18 @@
-import { Card, Container, FlexContainer, GridContainer, Loader, SkeletonLoader, Text, Input } from '@consus/react-ui';
+import {Card, Container, FlexContainer, GridContainer, SkeletonLoader, Text, Input} from '@consus/react-ui';
 import { useEffect, useMemo, useState } from 'react';
-import styled from 'styled-components';
 import { Pokemon } from '../collections/collection.interface';
-import { PokeballImage } from '../pokeballs/components/PokeballImage';
-import { usePokeballs, usePokeballsMap } from '../pokeballs/pokeball.hooks';
-import { Pokeball } from '../pokeballs/pokeball.interface';
-import { PokemonCard } from '../pokes/components/PokemonCard/PokemonCard';
+import {usePokeballs} from '../pokeballs/pokeball.hooks';
 import { getPokemons } from '../pokes/pokemon.service';
 import { PokemonPokeballForm } from './components/PokemonPokeballForm';
 import { usePokemonBalls, usePokemonPokeballsFor, useRemovePokemonPokeballs, useSavePokemonPokeballs } from './pokemonPokeballs.hooks';
-import { PokemonGender, PokemonPokeballs, PokemonVariant } from './pokemonPokeballs.interface';
-import { findPokemonPokeballs } from './pokemonPokeballs.utils';
+import {PokemonGender, PokemonPokeballs} from './pokemonPokeballs.interface';
 import { PokemonPokeballsList } from './components/PokemonPokeballsList';
 import { displayPokemon } from '../home/pokemon.utils';
 import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
 import { getPokemonImage } from '../pokes/pokemon.utils';
 import {VariantSwitch} from "../collections/components/VariantSwitch/VariantSwitch";
 import {useQueryParams} from "../core/router.hooks";
-
-const PageContainer = styled.div`
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: ${({ theme }: any) => theme.spacing.lg}px;
-`;
-
-const PokemonList = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: ${({ theme }: any) => theme.spacing.sm}px;
-`;
-
-const PokemonId = styled(Text)`
-    position: absolute;
-    top: 4px;
-    left: 4px;
-`;
-
-const Generation = styled(Text)`
-    position: absolute;
-    top: 4px;
-    right: 4px;
-`;
-
-const EvolutionChainId = styled(Text)`
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-`;
-
-const StickyFlexContainer = styled(FlexContainer)`
-    position: sticky;
-    top: 80px;
-`;
-
-const StyledCard = styled(Card)`
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: ${({ theme }: any) => theme.spacing.xs}px;
-    height: auto;
-
-    &:hover {
-        cursor: pointer;
-        opacity: 0.8;
-    }
-`;
-
-const PokemonName = styled(Text)`
-    margin-top: ${({ theme }: any) => theme.spacing.xxs}px;
-`;
+import styles from './PokemonPokeballsPage.module.css';
 
 export const PokemonPokeballsPage = () => {
     const [pokemons, setPokemons] = useState<Pokemon[]>([]);
@@ -100,7 +44,6 @@ export const PokemonPokeballsPage = () => {
 
         loadPokemons();
     }, []);
-
 
     const [currentAssociation, loadingAssociation] = usePokemonPokeballsFor(
         selectedPokemon?.id || null,
@@ -157,12 +100,12 @@ export const PokemonPokeballsPage = () => {
 
     return (
         <Container>
-            <FlexContainer direction='column' gap='md'>
+            <FlexContainer direction='column' gap='lg'>
                 <Text size="lg" weight="semiBold">
                     Selecciona un Pokémon
                 </Text>
-                <PageContainer>
-                    <FlexContainer direction="column" gap="md">
+                <div className={styles.pageContainer}>
+                    <FlexContainer direction="column" gap="lg">
                         <GridContainer columns={'auto 1fr'}>
                             <VariantSwitch />
                             <Input
@@ -173,25 +116,24 @@ export const PokemonPokeballsPage = () => {
                         </GridContainer>
 
                         <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
-                            <PokemonList>
+                            <div className={styles.pokemonList}>
                                 {filteredPokemons.map((pokemon) => (
-                                    <StyledCard onClick={() => setSelectedPokemon(pokemon)} key={pokemon.id}>
-                                        <PokemonId size="xxs" color='gray.darkest'>{pokemon.id}</PokemonId>
-                                        <Generation size="xxs" color='gray.darkest'>{pokemon.generation}</Generation>
-                                        <PokemonName size='xs' textAlign='center'>{displayPokemon(pokemon)}</PokemonName>
+                                    <Card className={styles.styledCard} onClick={() => setSelectedPokemon(pokemon)} key={pokemon.id}>
+                                        <Text className={styles.pokemonId} size="xxs" intent={'neutral'}>{pokemon.id}</Text>
+                                        <Text className={styles.generation} size="xxs" intent={'neutral'}>{pokemon.generation}</Text>
+                                        <Text className={styles.pokemonName} size='xs' textAlign='center'>{displayPokemon(pokemon)}</Text>
                                         <PokemonImage src={getPokemonImage(pokemon, variant)}
                                             alt={pokemon.name}
                                         />
                                         <PokemonPokeballsList pokemon={pokemon} variant={variant} withBorder={false}/>
-                                        <EvolutionChainId size="xxs" color='gray.darkest'>
+                                        <Text className={styles.evolutionChainId} size="xxs" intent={'neutral'}>
                                             {pokemon.evolutionChainId}
-                                        </EvolutionChainId>
-                                    </StyledCard>
+                                        </Text>
+                                    </Card>
                                 ))}
-                            </PokemonList>
+                            </div>
                         </SkeletonLoader>
                     </FlexContainer>
-
                     <div>
                         {!selectedPokemon && (
                             <Text size="sm" color="fade" textAlign='center'>
@@ -199,7 +141,7 @@ export const PokemonPokeballsPage = () => {
                             </Text>
                         )}
                         {(selectedPokemon && initialValues) && (
-                            <StickyFlexContainer direction="column" gap="md">
+                            <FlexContainer className={styles.stickyFlexContainer} direction="column" gap="lg">
                                 <PokemonPokeballForm
                                     pokemon={selectedPokemon}
                                     initialValues={initialValues}
@@ -210,10 +152,10 @@ export const PokemonPokeballsPage = () => {
                                     onFormChange={setFormName}
                                     onVariantChange={setVariantOverride}
                                 />
-                            </StickyFlexContainer>
+                            </FlexContainer>
                         )}
                     </div>
-                </PageContainer>
+                </div>
             </FlexContainer>
         </Container>
 

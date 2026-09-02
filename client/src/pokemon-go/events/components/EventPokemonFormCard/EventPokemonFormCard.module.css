@@ -1,0 +1,11 @@
+.styledCard {
+    position: relative;
+}
+
+.styledFormCheckbox {
+    align-self: flex-start;
+}
+
+.styledFormInput {
+    width: 100%;
+}

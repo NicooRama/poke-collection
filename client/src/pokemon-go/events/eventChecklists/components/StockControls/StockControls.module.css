@@ -1,0 +1,17 @@
+.container {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.quantityText {
+    min-width: 24px;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+@media (max-width: 991px) {
+    .quantityText {
+        font-size: var(--consus-text-md);
+    }
+}

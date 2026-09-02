@@ -90,6 +90,7 @@ const Chance = styled.span`
 const MoreButton = styled.button`
     align-self: flex-start;
     margin-top: 8px;
+    margin-bottom: 8px;
     padding: 5px 10px;
     border: 1px solid ${design.moreBorder};
     background: ${design.moreBg};

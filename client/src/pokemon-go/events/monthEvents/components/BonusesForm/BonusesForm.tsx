@@ -4,11 +4,7 @@ import { FormContainer, FormInput } from "@consus/react-forms";
 import { Text, Button, GridContainer, TrashButton } from "@consus/react-ui";
 import { eventBonusTypes, renderBonusType } from "../../monthEvent.utils";
 import { MonthEventFormSelect } from "../MonthEventForm.layout";
-import styled from "styled-components";
-
-const StyledFormInput = styled(FormInput)`
-    width: 100%;
-`
+import styles from './BonusesForm.module.css';
 
 export interface BonusesFormProps {
     name?: string;
@@ -33,7 +29,7 @@ export const BonusesForm = ({ name = "bonuses" }: BonusesFormProps) => {
                                     placeholder={'Tipo'} 
                                 />
                                 <Text textAlign='center'>x</Text>
-                                <StyledFormInput 
+                                <FormInput className={styles.styledFormInput} 
                                     name={`${name}.${index}.multiplier`}
                                     type="number"
                                     placeholder={'Multiplicador'} 

@@ -1,20 +1,13 @@
-import { mobileMediaQuery } from "@consus/react-ui"
-import styled from "styled-components"
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../shared/styles/cx';
+import styles from './modal.module.css';
 
 export const modalStyles = {
     content: {
         width: 'fit-content'
     }
-}
+};
 
-export const ModalContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-  width: 910px;
-
-  ${mobileMediaQuery} {
-    width: inherit;
-  }
-`
-
+export const ModalContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.container, className)}/>
+);

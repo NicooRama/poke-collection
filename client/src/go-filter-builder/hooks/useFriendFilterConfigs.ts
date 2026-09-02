@@ -5,7 +5,6 @@ import {buildSingleOptionStatement, buildSliderStatement, createShortcut} from "
 import { TFunction } from "i18next";
 import {FilterSliderOptionsSection} from "../sections/FilterSliderOptionsSection/FilterSliderOptionsSection";
 import {FilterSliderCard} from "../components/FilterSliderCard/FilterSliderCard";
-import {FilterCpShortcutCard} from "../components/FilterCpShortcutCard/FilterCpShortcutCard";
 import {FilterFriendLevelShortcutCard} from "../components/FilterFriendLevelShortcutCard/FilterFriendLevelShortcutCard";
 
 export const createInteractableFilter = (t: TFunction): Filter => {

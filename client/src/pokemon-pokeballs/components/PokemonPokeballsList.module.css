@@ -1,0 +1,14 @@
+.container {
+    justify-content: center;
+    align-items: center;
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.withBorder {
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-3);
+    min-height: 30px;
+    min-width: 30px;
+}

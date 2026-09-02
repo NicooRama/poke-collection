@@ -1,0 +1,32 @@
+.gamesGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: var(--consus-space-3);
+}
+
+.gameOption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-2);
+    padding: var(--consus-space-3);
+    border: 2px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-lg);
+    background: transparent;
+    cursor: pointer;
+    min-width: 70px;
+}
+
+.gameOption[data-selected='true'] {
+    border-color: var(--consus-border-brand);
+    background: var(--consus-bg-brand-soft);
+}
+
+.gameOption:hover {
+    border-color: var(--consus-border-brand);
+}
+
+.gameIcon {
+    width: 30px;
+    height: 30px;
+}

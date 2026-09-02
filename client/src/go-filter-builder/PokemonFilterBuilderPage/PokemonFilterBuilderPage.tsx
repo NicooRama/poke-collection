@@ -1,6 +1,4 @@
 import React, {useMemo} from 'react';
-
-import styled from 'styled-components';
 import {Container} from "@consus/react-ui";
 import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
 import {isLastElement} from "@consus/js-utils";
@@ -9,18 +7,7 @@ import {FilterPreview} from "../components/FilterPreview/FilterPreview";
 import {buildFilter} from "../goFilter.builders";
 import {useConnectors} from "../hooks/useConnectors";
 import {useFiltersSelected} from "../hooks/useFiltersSelected";
-
-const Content = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    flex-direction: column;
-`
-
-const FiltersContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    flex-direction: column;
-`
+import styles from './PokemonFilterBuilderPage.module.css';
 
 export interface GoFilterBuilderPageProps {
     "data-testid"?: string;
@@ -40,8 +27,8 @@ export const PokemonFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) =
             <FilterPreview filter={filter} />
             <Container data-testid={"go-filter-builder-page"}
                        {...props}>
-                <Content>
-                    <FiltersContainer>
+                <div className={styles.content}>
+                    <div className={styles.filtersContainer}>
                         {
                             filterConfigKeys.map((key, index) => {
                                 const {filter, component: Component, componentProps = {}} = filtersConfig[key];
@@ -57,8 +44,8 @@ export const PokemonFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) =
                                 </>
                             })
                         }
-                    </FiltersContainer>
-                </Content>
+                    </div>
+                </div>
             </Container>
         </>
     )

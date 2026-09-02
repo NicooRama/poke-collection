@@ -1,0 +1,12 @@
+/* Solo los <p> anidados dentro de otro <p> llevan sangria, como en el original. */
+.section p > p {
+    margin-left: var(--consus-space-5);
+}
+
+.section p span:global(.bold) {
+    font-weight: 600;
+}
+
+.title {
+    text-align: center;
+}

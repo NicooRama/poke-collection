@@ -1,5 +1,4 @@
 
-import styled from 'styled-components';
 import { useParams } from "react-router-dom";
 import { useSelectedMonthEvent } from "./monthEvent.hooks";
 import { If, Container, Text, FlexContainer, Card, Divider } from "@consus/react-ui";
@@ -9,8 +8,7 @@ import { StrUtils } from '@consus/js-utils';
 import { faCalendar } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { PokemonCardsContainer } from '../../../core/components/PokemonCardsContainer/PokemonsCardsContainer';
-import { useAllPokemons, usePokesByIds } from '../../../pokes/pokemon.hooks';
-import { EventCheckPokemonCard } from '../components/EventCheckPokemonCard/EventCheckPokemonCard';
+import {usePokesByIds} from '../../../pokes/pokemon.hooks';
 import { getPokemonsIds } from './monthEvent.utils';
 import RaidImage from '../../../collections/assets/raid.png';
 import WildIcon from '../../../../public/assets/go/others/wild.png';
@@ -23,39 +21,22 @@ import { EventPokemon } from '../eventChecklists/eventChecklist.interface';
 import { UserEventPokemon } from '../eventChecklists/userEventChecklist.interface';
 import { PokemonCard } from '../../../pokes/components/PokemonCard/PokemonCard';
 import { Pokemon } from '../../../collections/collection.interface';
+import {ComponentPropsWithoutRef, ComponentProps} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './MonthEventDetailsPage.module.css';
 
-export const StyledPokemonCardsContainer = styled(PokemonCardsContainer)`
-    justify-content: flex-start;
-`
+export const StyledPokemonCardsContainer = ({className, ...props}: ComponentProps<typeof PokemonCardsContainer>) => (
+    <PokemonCardsContainer {...props} className={cx(styles.styledPokemonCardsContainer, className)}/>
+);export const SectionIcon = ({className, ...props}: ComponentPropsWithoutRef<'img'>) => (
+    <img {...props} className={cx(styles.sectionIcon, className)}/>
+);
 
-export const SectionIcon = styled.img`
-    width: auto;
-    height: 60px;
-    align-self: center;
-`
-
-const BonusesCard = styled(Card)`
-    display: flex;
-    flex-direction: column;
-    gap: ${({ theme }: any) => theme.spacing.xxs}px;
-`
-const StyledPokemonCard = styled(PokemonCard)`
-    margin: 0;
-
-    &:hover {
-        opacity: 1;
-        background-color: inherit;
-        cursor: default;
-    }
-`
-
-const PokemonCardItem = ({ pokemon }: { pokemon: Pokemon }) => <StyledPokemonCard pokemon={pokemon} size={'small'} />;
+const PokemonCardItem = ({ pokemon }: { pokemon: Pokemon }) => <PokemonCard className={styles.styledPokemonCard} pokemon={pokemon} size={'small'} />;
 
 export const MonthEventDetailsPage = () => {
-    const { id } = useParams<{ id: string }>();
+    const {id = ''} = useParams<{id: string }>();
     const [monthEvent] = useSelectedMonthEvent(id);
     const [pokes, loadingPokes] = usePokesByIds(getPokemonsIds(monthEvent));
-
 
     if (!monthEvent || loadingPokes) return <div></div>;
 
@@ -82,20 +63,20 @@ export const MonthEventDetailsPage = () => {
                 </FlexContainer>
             </Card>
             <If condition={monthEvent.bonuses.length > 0}>
-                <BonusesCard>
+                <Card className={styles.bonusesCard}>
                     <Text size={'sm'} weight='semiBold'>Bonus</Text>
                     <FlexContainer>
                         {monthEvent.bonuses.map((bonus, index) => (
                             <>
-                                <Text as='span'>
-                                    <Text size={'sm'} as="span">{renderBonusType(bonus.type)}{' '}</Text>
-                                    <Text size='md' weight='semiBold' as="span">x{bonus.multiplier}</Text>
+                                <Text tag='span'>
+                                    <Text size={'sm'} tag="span">{renderBonusType(bonus.type)}{' '}</Text>
+                                    <Text size='md' weight='semiBold' tag="span">x{bonus.multiplier}</Text>
                                 </Text>
                                 {index < monthEvent.bonuses.length - 1 && <Divider orientation='vertical' />}
                             </>
                         ))}
                     </FlexContainer>
-                </BonusesCard>
+                </Card>
             </If>
             <If condition={monthEvent.pokemons.length > 0}>
                 <Card>

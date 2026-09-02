@@ -1,8 +1,5 @@
 import React from 'react';
-import { FlexContainer, Text, Card, mobileMediaQuery, Divider } from "@consus/react-ui";
-
-import styled from 'styled-components';
-import { PokemonPreviewsList } from '../../../components/PokemonPreviewsList/PokemonPreviewsList';
+import {FlexContainer, Text, Card, Divider} from '@consus/react-ui';
 import { EventDateCountdown } from '../../../components/EventDateCountdown/EventDateCountdown';
 import { StrUtils } from '@consus/js-utils';
 import moment from 'moment';
@@ -11,33 +8,11 @@ import { getMonthEventHandler, renderBonus } from '../../monthEvent.utils';
 import { EventType } from '../../monthEvent.types';
 import { Pokemon } from '../../../../../collections/collection.interface';
 import { PokemonEventList } from '../PokemonEventList/PokemonEventList';
-
-const StyledCard = styled(Card)`
-    height: auto;
-    .eventSeparator {
-        display: none;
-        ${mobileMediaQuery} {
-            display: block;
-        }
-    }
-
-    ${mobileMediaQuery} {
-        width: -webkit-fill-available;
-        width: -moz-available;
-    }
-`
-
-const Title = styled(Text)`
-    ${mobileMediaQuery} {
-        text-align: center;
-    }
-`
-
-const StyledFlexContainer = styled(FlexContainer)`
-    justify-content: space-around;
-`
+import styles from './HourEventCard.module.css';
+import {cx} from '../../../../../shared/styles/cx';
 
 export interface HourEventCardProps {
+    className?: string;
     "data-testid"?: string;
     monthEvents: MonthEvent[];
     type: EventType;
@@ -53,16 +28,16 @@ export const HourEventCard = ({ monthEvents, type, pokemons, ...props }: HourEve
     const hasBonuses = filteredMonthEvents.some(monthEvent => monthEvent.bonuses.length > 0);
 
     return (
-        <StyledCard {...props}>
-        <FlexContainer direction='column' gap='xs'>
-            <Title size='md' weight='bold'>{handler.monthTitle}</Title>
+        <Card {...props} className={cx(styles.styledCard, (props as {className?: string}).className)}>
+        <FlexContainer direction='column' gap='sm'>
+            <Text className={styles.title} size='md' weight='bold'>{handler.monthTitle}</Text>
             <Divider/>
-            <StyledFlexContainer mobile={{ direction: 'column' }}>
+            <FlexContainer className={styles.styledFlexContainer} mobile={{ direction: 'column' }}>
                 {
                     filteredMonthEvents.map((monthEvent, index) => (
                         <>
                             <FlexContainer direction='column' align='center' wrap='wrap'>
-                                <FlexContainer direction='column' gap='xxs' align='center'>
+                                <FlexContainer direction='column' gap='xs' align='center'>
                                     <Text size='xs'>{StrUtils.firstCapitalize(moment(monthEvent.startDate).format('dddd DD'))}</Text>
                                     <EventDateCountdown size='xs' short={true} monthEvent={monthEvent} />
                                 </FlexContainer>
@@ -79,8 +54,8 @@ export const HourEventCard = ({ monthEvents, type, pokemons, ...props }: HourEve
                         </>
                     ))
                 }
-            </StyledFlexContainer>
+            </FlexContainer>
         </FlexContainer>
-    </StyledCard>
+    </Card>
     )
 };

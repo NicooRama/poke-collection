@@ -1,0 +1,33 @@
+.square {
+    height: 119px;
+    width: auto;
+    border-radius: 0;
+}
+
+.first {
+    margin-right: -8px;
+    border-top-left-radius: var(--consus-radius-sm);
+    border-bottom-left-radius: var(--consus-radius-sm);
+}
+
+.middle {
+    margin-left: -8px;
+    margin-right: -8px;
+}
+
+.last {
+    margin-left: -8px;
+    border-top-right-radius: var(--consus-radius-sm);
+    border-bottom-right-radius: var(--consus-radius-sm);
+}
+
+.unique {
+    height: 119px;
+}
+
+@media (max-width: 320px) {
+    .square,
+    .unique {
+        height: 154px;
+    }
+}

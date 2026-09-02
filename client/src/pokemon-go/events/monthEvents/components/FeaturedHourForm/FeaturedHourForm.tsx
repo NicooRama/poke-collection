@@ -11,7 +11,6 @@ import { featuredHourBonuses, renderFeaturedHourBonus } from '../../monthEvent.u
 import { newEventPokemon } from '../../../eventChecklists/eventChecklist.utils';
 import { SectionContainer } from '../MonthEventForm.layout';
 
-
 export interface FeaturedHourFormProps {
     "data-testid"?: string;
     pokemons: Pokemon[];
@@ -35,9 +34,8 @@ export const FeaturedHourForm = ({ pokemons, ...props }: FeaturedHourFormProps) 
         <EventDateInputs />
         <FormRadioGroup 
             name="bonuses.0.type" 
-            options={featuredHourBonuses} 
-            placeholder={'Tipo de bonus'} 
-            render={renderFeaturedHourBonus}
+            options={featuredHourBonuses}
+                        render={renderFeaturedHourBonus}
         />
         <SectionContainer>
             <MonthEventPokemonsForm 

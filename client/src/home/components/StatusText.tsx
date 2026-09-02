@@ -1,18 +1,12 @@
 import {Text} from '@consus/react-ui';
-import styled from 'styled-components';
-import { getIn } from 'formik';
-import {statusStrongestColorMap, statusToDisplay} from "../pokemon.utils";
+import {statusIntent, statusToDisplay} from "../pokemon.utils";
 
-
-
-const StyledText = styled(Text)`
-    &.status-text{
-      color: ${({theme, color}: any) => getIn(theme.colors, color)};
-    }
-`
-
-export const StatusText = ({status, ...props}: any) => {
-    return (
-        <StyledText className={'status-text'} size={'sm'} weight={'bold'} color={statusStrongestColorMap.get(status) as any} {...props}>{statusToDisplay(status)}</StyledText>
-    )
-};
+/**
+ * El color ya no se resuelve interpolando el theme: `intent` deriva los tokens
+ * del estado (`--consus-fg-success`, `--consus-fg-danger`, ...).
+ */
+export const StatusText = ({status, ...props}: any) => (
+    <Text size={'sm'} weight={'bold'} intent={statusIntent(status)} {...props}>
+        {statusToDisplay(status)}
+    </Text>
+);

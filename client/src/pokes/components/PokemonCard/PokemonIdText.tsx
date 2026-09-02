@@ -1,9 +1,8 @@
+import {ComponentProps} from "react";
 import {Text} from "@consus/react-ui";
-import styled from "styled-components";
+import {cx} from "../../../shared/styles/cx";
+import styles from "./PokemonIdText.module.css";
 
-export const PokemonId = styled(Text).attrs({size: 'xxs'})`
-    position: absolute;
-    top: 4px;
-    right: 4px;
-    color: ${({theme}: any) => theme.colors.gray.darkest};
-`
+export const PokemonId = ({className, ...props}: ComponentProps<typeof Text>) => (
+    <Text size={'xxs'} {...props} className={cx(styles.pokemonId, className)}/>
+);

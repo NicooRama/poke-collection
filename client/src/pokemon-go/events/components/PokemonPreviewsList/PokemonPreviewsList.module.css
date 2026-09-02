@@ -1,0 +1,22 @@
+.container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--consus-space-3);
+}
+
+/* `preview-image` la ponen los hijos como clase global para poder solaparse. */
+.container :global(.preview-image):not(:first-of-type) {
+    margin-left: -20px;
+}
+
+.morePokemonsIndicator {
+    border: 1px solid var(--consus-fg-muted);
+    border-radius: 100%;
+    background-color: white;
+    width: 55px;
+    height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}

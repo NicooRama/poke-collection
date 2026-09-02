@@ -1,34 +1,8 @@
-import React from 'react';
-import styled from 'styled-components';
 import {CollectionVariant} from "../../collection.interface";
 import {Status} from "../../../groups/group.interface";
-import {statusColorMap} from "../../../home/pokemon.utils";
-import {ThemeColorIndex} from "@consus/react-ui";
-import { getIn } from 'formik';
 import {getNextStatus, variantIconMap} from "../../collection.utils";
-
-const Container = styled.div<{color: string}>`
-    display: flex;
-    border-radius: 100%;
-    width: 18px;
-    height: 18px;
-    border: 2px solid ${({theme}) => theme.colors.gray.black};
-    align-items: center;
-    place-content: center;
-    background-color: ${({theme, color}) => getIn(theme.colors,color)};
-    cursor: pointer;
-    
-    &:hover {
-        background-color: white;
-    }
-`
-
-const iconSize = 16;
-
-const Icon = styled.img`
-    width: ${iconSize}px;
-    height: ${iconSize}px;
-`
+import status from "../../../shared/styles/status.module.css";
+import styles from "./VariantIcon.module.css";
 
 export interface VariantIconProps {
     variant: CollectionVariant;
@@ -37,15 +11,16 @@ export interface VariantIconProps {
     "data-testid"?: string;
 }
 
-export const VariantIcon = ({variant, onClick, status = 'pending', ...props}: VariantIconProps) => {
+export const VariantIcon = ({variant, onClick, status: statusValue = 'pending', ...props}: VariantIconProps) => {
     const handleStatusChange = () => {
-        onClick(getNextStatus(status), variant);
+        onClick(getNextStatus(statusValue), variant);
     }
 
-    return (<Container data-testid={"variant-icon"}
-                       color={statusColorMap.get(status) as ThemeColorIndex}
-                       onClick={handleStatusChange}
-                       {...props}>
-        <Icon src={variantIconMap[variant.type]} alt={variant.name} title={variant.name} />
-    </Container>)
+    return (<div data-testid={"variant-icon"}
+                 className={`${status.status} ${styles.container}`}
+                 data-status={statusValue}
+                 onClick={handleStatusChange}
+                 {...props}>
+        <img className={styles.icon} src={variantIconMap[variant.type]} alt={variant.name} title={variant.name}/>
+    </div>)
 };

@@ -1,4 +1,4 @@
-import { FormContainer, FormSelect } from '@consus/react-forms';
+import {FormContainer} from '@consus/react-forms';
 import { useFormikContext } from 'formik';
 import moment from 'moment';
 import { useEffect } from 'react';
@@ -9,7 +9,6 @@ import { MonthEvent } from '../../monthEvent.interface';
 import { EventDateInputs } from '../EventDateInputs';
 import { MonthEventPokemonsForm } from '../MonthEventPokemonsForm/MonthEventPokemonsForm';
 import { SectionContainer, MonthEventFormSelect } from '../MonthEventForm.layout';
-
 
 export interface LegendaryHourFormProps {
     "data-testid"?: string;
@@ -39,4 +38,3 @@ export const LegendaryHourForm = ({ pokemons, ...props }: LegendaryHourFormProps
         </SectionContainer>
     </FormContainer>)
 };
-

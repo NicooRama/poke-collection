@@ -1,0 +1,32 @@
+.styledCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding: var(--consus-space-2);
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    border-radius: 6px;
+    background-color: var(--consus-bg-canvas);
+    cursor: pointer;
+}
+
+.emptyThumb {
+    width: 96px;
+    height: 96px;
+    border-radius: 6px;
+    border: 1px dashed var(--consus-border-default);
+}
+
+/* El panel de acciones aparece solo al pasar el mouse por la card.
+   `interactive-buttons-panel` es una clase global, no del modulo. */
+.styledCard:hover :global(.interactive-buttons-panel) {
+    opacity: 1;
+}

@@ -20,7 +20,6 @@ export const ContactPage = () => {
         });
     }, [])
 
-
     const sendClaim = async (contact: any) => {
         let response;
         try {

@@ -1,4 +1,4 @@
-import {fontAwesomeToIcon, Icon, ThemeColorIndex} from "@consus/react-ui";
+import {ConsusIntent, fontAwesomeToIcon, Icon} from "@consus/react-ui";
 import {faBox, faBug, faStar} from "@fortawesome/free-solid-svg-icons";
 import {faVimeoV} from "@fortawesome/free-brands-svg-icons";
 import {PokemonFigure} from "../../groups/group.interface";
@@ -6,15 +6,15 @@ import {PokemonFigure} from "../../groups/group.interface";
 interface Props {
     pokemon: PokemonFigure;
     size?: number;
-    color?: ThemeColorIndex;
+    intent?: ConsusIntent;
 }
 
-export const FigureFlags = ({pokemon, size = 12, color = 'gray.black'}: Props) => {
+export const FigureFlags = ({pokemon, size = 12, intent = 'neutral'}: Props) => {
     return (<>
-        {pokemon.isOriginal && <Icon icon={fontAwesomeToIcon(faStar)} width={size} height={size} color={color}/>}
-        {pokemon.isVintage && <Icon icon={fontAwesomeToIcon(faVimeoV)} width={size} height={size} color={color}/>}
-        {pokemon.withBox && <Icon icon={fontAwesomeToIcon(faBox)} width={size} height={size} color={color}/>}
-        {pokemon.isBootLeg && <Icon icon={fontAwesomeToIcon(faBug)} width={size} height={size} color={color}/>}
+        {pokemon.isOriginal && <Icon icon={fontAwesomeToIcon(faStar)} width={size} height={size} intent={intent}/>}
+        {pokemon.isVintage && <Icon icon={fontAwesomeToIcon(faVimeoV)} width={size} height={size} intent={intent}/>}
+        {pokemon.withBox && <Icon icon={fontAwesomeToIcon(faBox)} width={size} height={size} intent={intent}/>}
+        {pokemon.isBootLeg && <Icon icon={fontAwesomeToIcon(faBug)} width={size} height={size} intent={intent}/>}
     </>)
 };
 

@@ -44,3 +44,28 @@ export const validateTokenOrApiKey = async (
     (req as UserRequest).user = user;
     return next();
 };
+
+const hasBearerToken = (req: Request): boolean => {
+    const header = req.headers.authorization;
+    // Al cerrar sesion el front deja el header en `Bearer ` (vacio) en vez de
+    // borrarlo, asi que no alcanza con chequear que exista.
+    return !!header && header.replace(/^Bearer\s*/i, '').trim().length > 0;
+};
+
+/**
+ * Igual que `validateTokenOrApiKey` pero para endpoints publicos que ademas
+ * personalizan la respuesta si hay sesion: sin credenciales sigue como anonimo,
+ * y con credenciales invalidas o vencidas tampoco corta el request — deja
+ * `req.user` sin definir y el controller decide que devolver.
+ */
+export const optionalTokenOrApiKey = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+): Promise<void> => {
+    if (!getApiKey(req) && !hasBearerToken(req)) {
+        return next();
+    }
+
+    return validateTokenOrApiKey(req, res, () => next());
+};

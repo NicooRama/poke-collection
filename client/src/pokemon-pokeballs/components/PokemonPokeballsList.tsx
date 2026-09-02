@@ -4,25 +4,10 @@ import { usePokemonBalls } from "../pokemonPokeballs.hooks";
 import { findPokemonPokeballs } from "../pokemonPokeballs.utils";
 import { PokeballImage } from "../../pokeballs/components/PokeballImage";
 import { FlexContainer } from "@consus/react-ui";
-import styled, { css } from "styled-components";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faQuestion } from "@fortawesome/free-solid-svg-icons";
-
-const Container = styled(FlexContainer) <{ withBorder?: boolean }>`
-    justify-content: center;
-    align-items: center;
-    width: fit-content;
-    margin: 0 auto;
-    
-
-    ${({ withBorder }: any) => withBorder && css`
-        border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-        border-radius: ${({ theme }: any) => theme.borderRadius}px;
-        padding: ${({ theme }: any) => theme.spacing.xs}px;
-        min-height: 30px;
-    min-width: 30px;
-    `}
-`;
+import { cx } from "../../shared/styles/cx";
+import styles from "./PokemonPokeballsList.module.css";
 
 export interface PokemonPokeballsListProps {
     pokemon: Pokemon;
@@ -38,24 +23,25 @@ export const PokemonPokeballsList = ({ pokemon, variant, formName, withBorder = 
     const [pokeballsMap] = usePokeballsMap();
 
     const foundPokeballs = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant, formName);
+    const containerClass = cx(styles.container, withBorder && styles.withBorder, className);
 
     if (!foundPokeballs) {
         if(onlyBest) {
             return undefined;
         }
 
-        return <Container direction="row" gap="xs" withBorder={withBorder} className={className}>
+        return <FlexContainer direction="row" gap="sm" className={containerClass}>
             <FontAwesomeIcon icon={faQuestion} />
-        </Container>
+        </FlexContainer>
     };
 
     const pokeballKeys = onlyBest ? foundPokeballs.pokeballKeys.slice(0, 1) : foundPokeballs.pokeballKeys;
 
     return (
-        <Container direction="row" gap="xs" className={className} withBorder={withBorder}>
+        <FlexContainer direction="row" gap="sm" className={containerClass}>
             {pokeballKeys.map((pokemonPokeball) => (
-                <PokeballImage pokeball={pokeballsMap.get(pokemonPokeball)!} />
+                <PokeballImage key={pokemonPokeball} pokeball={pokeballsMap.get(pokemonPokeball)!} />
             ))}
-        </Container>
+        </FlexContainer>
     )
 }

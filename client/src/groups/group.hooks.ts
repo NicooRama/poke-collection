@@ -27,7 +27,6 @@ export const useGroupParams = () => {
         'pokemons.isBootLeg': bootleg || undefined,
     });
 
-
     const pageParam = !page ? 1 : Number(page);
 
     const params: any = deleteUndefinedProps({

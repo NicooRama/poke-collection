@@ -1,4 +1,4 @@
-import {theme} from "../theme";
+import {resolveToken} from "@consus/react-ui";
 import {authAxiosInstance, deleteAuthorizationHeader, setAuthorizationHeader} from "../core/axios";
 import {basename} from "../basename";
 
@@ -57,5 +57,4 @@ const AuthenticationService = (activateBaseUrl: string, changePasswordBaseUrl: s
 });
 
 const baseUrl = `${window.location.protocol}//${window.location.host}${basename}`;
-
-export const authenticationService = AuthenticationService(`${baseUrl}/cuenta/activar`, `${baseUrl}/cuenta/cambiar-contrasena`, theme.colors.primary.normal);
+export const authenticationService = AuthenticationService(`${baseUrl}/cuenta/activar`, `${baseUrl}/cuenta/cambiar-contrasena`, resolveToken('bg-brand-solid'));

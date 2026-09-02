@@ -1,5 +1,8 @@
 {
   "sidebar": {
+    "mainSection": {
+      "title": "General"
+    },
     "goSection": {
       "title": "Pokémon GO",
       "pokemonFilters": "Filtros de Pokémon",
@@ -65,7 +68,6 @@
         "and": "y",
         "or": "o"
       },
-
       "interactable": {
         "name": "Interacción",
         "key": "interacción"
@@ -104,7 +106,6 @@
         "name": "Con Suerte",
         "key": "suerte"
       },
-
       "type": {
         "name": "Tipo",
         "key": "tipo",

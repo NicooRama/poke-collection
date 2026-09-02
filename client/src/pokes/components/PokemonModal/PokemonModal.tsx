@@ -1,45 +1,20 @@
 import React from 'react';
-import styled from 'styled-components';
-import {mobileMediaQuery, ModalHeader, ToggleButton, Text} from "@consus/react-ui";
+import {ModalHeader, ToggleButton, Text} from '@consus/react-ui';
 import {ModalContainer, modalStyles} from "../../../home/components/modal.layout";
 import {displayPokemon} from "../../../home/pokemon.utils";
-import {PokemonForm} from "../../../home/components/PokemonForm";
-import {PokemonDetails} from "../../../home/components/PokemonDetails";
 import {PokemonFigure} from "../../../groups/group.interface";
 import {Pokemon} from "../../../collections/collection.interface";
 import Modal from 'react-modal';
 import {getPokemonImage} from "../../pokemon.utils";
 import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
 import {faWpforms} from "@fortawesome/free-brands-svg-icons";
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './PokemonModal.module.css';
 
-const PokemonImageContainer = styled.div`
-  text-align: center;
-`
-
-const PokemonImage = styled.img`
-  width: 150px;
-  height: auto;
-`
-
-export const PokemonModalContentContainer = styled.div`
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.md}px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-const StyledToggleButton = styled(ToggleButton)`
-  &.with-children {
-    width: fill-available;
-    text-align: center;
-    justify-content: center;
-  }
-`
-
-export interface PokemonModalProps {
+export const PokemonModalContentContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.pokemonModalContentContainer, className)}/>
+);export interface PokemonModalProps {
     pokemon?: PokemonFigure | Pokemon,
     isOpen: boolean,
     onClose: () => void,
@@ -77,13 +52,13 @@ export const PokemonModal = ({
                         <Text size={'md'} weight={'semiBold'}>{displayPokemon(pokemon)}</Text>
                     </ModalHeader>
                     <PokemonModalContentContainer>
-                        <PokemonImageContainer>
-                            <PokemonImage src={getPokemonImage(pokemon, imageVariant)} alt={pokemon.name}/>
-                            <StyledToggleButton enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
+                        <div className={styles.pokemonImageContainer}>
+                            <img className={styles.pokemonImage} src={getPokemonImage(pokemon, imageVariant)} alt={pokemon.name}/>
+                            <ToggleButton className={styles.styledToggleButton} enabled={isFormView} enabledIcon={faInfoCircle} disabledIcon={faWpforms}
                                 //@ts-ignore
-                                                variant={'secondary'}
-                                                onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</StyledToggleButton>
-                        </PokemonImageContainer>
+                                                variant={'outline'}
+                                                onClick={onChangeFormView}>{isFormView ? 'Ver detalle' : 'Editar'}</ToggleButton>
+                        </div>
                         {
                             isFormView ? FormComponent : DetailsComponent
                         }

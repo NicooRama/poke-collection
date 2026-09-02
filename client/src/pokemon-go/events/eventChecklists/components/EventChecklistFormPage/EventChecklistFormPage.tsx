@@ -11,7 +11,7 @@ export interface EventChecklistFormPageProps {
 }
 
 export const EventChecklistFormPage = ({...props}:EventChecklistFormPageProps) => {
-    const {id} = useParams<{ id: string }>();
+    const {id = ''} = useParams<{id: string }>();
     const [eventChecklist, loadingChecklist] = useEventChecklist(id);
     const [saveEventChecklist] = useSaveEventChecklist();
     const [updateEventChecklist] = useUpdateEventChecklist();

@@ -1,40 +1,32 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { ObservationFilter } from '../ObservationFilter/ObservationFilter';
 import { GenderFilter } from '../GenderFilter/GenderFilter';
 import { VariantFilters } from '../FiltersPanel/FiltersPanel';
 import { VariantFilter } from '../VariantFilter/VariantFilter';
 import { GameFilter } from '../GameFilter/GameFilter';
-import { mobileMediaQuery, RadioButtonGroup } from '@consus/react-ui'
+import {RadioButtonGroup} from '@consus/react-ui';
 import { Collection } from '../../collection.interface';
 import Modal from "react-modal";
 import { FlexContainer, ModalHeader, Text, Button } from '@consus/react-ui';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useRegions } from '../../../pokes/pokemon.hooks';
 import { renderForm, renderRegion, SpecialForm, specialForms } from '../../../pokes/pokemon.utils';
 import { useQueryParams } from '../../../core/router.hooks';
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './FiltersModal.module.css';
 
-export const Content = styled.div`
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
+export const Content = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.content, className)}/>
+);
 
-    ${mobileMediaQuery} {
-        grid-template-columns: 1fr;
-        justify-content: stretch;
-    }
-`
-
-const styles = {
+const modalStyle = {
     content: {
         width: 'auto',
         maxWidth: '80%',
         margin: '0 auto'
     }
 }
-
 
 export interface FiltersModalProps {
     collection: Collection;
@@ -44,40 +36,40 @@ export interface FiltersModalProps {
 }
 
 export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersModalProps) => {
-    const history = useHistory();
+    const navigate = useNavigate();
     const [regions, isLoadingRegions] = useRegions();
     const { region, isMega, isGigantamax } = useQueryParams();
 
     const handleRegionChange = (region: string) => {
-        history.replace({
+        navigate({
             search: `region=${region}`
-        });
+        }, {replace: true});
     }
 
     const selectedForm = isMega ? SpecialForm.mega : isGigantamax ? SpecialForm.gmax : null;
 
     const handleFormChange = (form: string) => {
         if(form === SpecialForm.mega) {
-            history.replace({
+            navigate({
                 search: `isMega=true`
-            });
+            }, {replace: true});
         } else if(form === SpecialForm.gmax) {
-            history.replace({
+            navigate({
                 search: `isGigantamax=true`
-            });
+            }, {replace: true});
         }
     }
 
     const cleanFilters = () => {
-        history.replace({
+        navigate({
             search: ''
-        });
+        }, {replace: true});
     }
 
     return (<Modal
         isOpen={isOpen}
         onRequestClose={onClose}
-        style={styles}
+        style={modalStyle}
         {...props}
     >
         <FlexContainer direction={'column'}>
@@ -103,7 +95,7 @@ export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersM
                     options={specialForms}
                     render={renderForm}
                     onCheck={handleFormChange}
-                    selected={selectedForm}
+                    selected={selectedForm ?? undefined}
                 />
             </FlexContainer>
             <FlexContainer direction={'column'}>
@@ -121,8 +113,8 @@ export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersM
                 </VariantFilters>
             </FlexContainer>
             <FlexContainer>
-                <Button variant={'primary'} onClick={onClose}>Aceptar</Button>
-                <Button variant={'secondary'} onClick={cleanFilters}>Limpiar</Button>
+                <Button variant={'solid'} onClick={onClose}>Aceptar</Button>
+                <Button variant={'outline'} onClick={cleanFilters}>Limpiar</Button>
             </FlexContainer>
         </FlexContainer>
     </Modal>)

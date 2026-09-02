@@ -1,35 +1,12 @@
 import React, {useState} from 'react';
-
-
-import styled from 'styled-components';
-import {findUserPokemonCb, getSectionName, getUserPokemon, scheduleToString} from "../../eventChecklist.utils";
+import {getSectionName, getUserPokemon, scheduleToString} from '../../eventChecklist.utils';
 import {Card, Divider, FlexContainer, TagList, Text, Collapse} from "@consus/react-ui";
 import {EventPokemon} from "../../eventChecklist.interface";
 import {Pokemon} from "../../../../../collections/collection.interface";
 import {UserEventPokemon} from "../../userEventChecklist.interface";
 import {EventCheckPokemonCard} from "../../../components/EventCheckPokemonCard/EventCheckPokemonCard";
 import { PokemonCardsContainer } from '../../../../shared/components/styled';
-
-const SectionContainer = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: column;
-`
-
-const PokemonSectionHeader = styled.div`
-    display: flex;
-    align-items: center;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    justify-content: space-between;
-`
-
-const Content = styled.div`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: column;
-    padding-top: ${({theme}: any) => theme.spacing.sm}px;
-
-`
+import styles from './EventPokemonsSection.module.css';
 
 export interface EventPokemonsSectionProps {
     pokes: { [id: number]: Pokemon };
@@ -54,29 +31,27 @@ export const EventPokemonsSection = ({
                                          onUpdateUserPoke,
                                          loadingUserPoke,
                                      }: EventPokemonsSectionProps) => {
-    const [collapse, setCollapse] = useState(false);
 
     if (pokemonsSection.length === 0) {
         return null;
     }
 
     return (<>
-        <Collapse title={title} titleProps={{size: 'lg', weight: 'regular'}} open={collapse}
-                  onToggle={() => setCollapse(!collapse)}>
-            <Content>
+        <Collapse title={title} titleProps={{size: 'lg', weight: 'regular'}} initialOpen={false}>
+            <div className={styles.content}>
                 <Divider/>
-                {pokemonsSection.length > 0 && <SectionContainer>
+                {pokemonsSection.length > 0 && <div className={styles.sectionContainer}>
                     {
                         pokemonsSection.map(section => {
                             const sectionName = getSectionName(section as any, type);
                             const hasSchedules = section.schedules && section.schedules?.length > 0;
 
                             return (<Card>
-                                <FlexContainer direction={'column'} gap={'sm'}>
-                                    {(sectionName || hasSchedules) && <PokemonSectionHeader>
+                                <FlexContainer direction={'column'} gap={'md'}>
+                                    {(sectionName || hasSchedules) && <div className={styles.pokemonSectionHeader}>
                                         <Text size={'sm'} weight={'semiBold'}>{sectionName}</Text>
-                                        {hasSchedules && <TagList items={section.schedules} render={scheduleToString}/>}
-                                    </PokemonSectionHeader>}
+                                        {hasSchedules && <TagList items={section.schedules ?? []} render={scheduleToString}/>}
+                                    </div>}
                                     <PokemonCardsContainer>
                                         {section.pokemons.map(sectionPoke => (
                                             <EventCheckPokemonCard pokemon={pokes[sectionPoke.id]}
@@ -91,8 +66,8 @@ export const EventPokemonsSection = ({
                             </Card>)
                         })
                     }
-                </SectionContainer>}
-            </Content>
+                </div>}
+            </div>
         </Collapse>
     </>)
 };

@@ -1,10 +1,9 @@
-import {Card, Container, List, mobileMediaQuery, NewEntityCard, NotFound,
-    SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare} from "@consus/react-ui";
+import {Card, Container, List, NewEntityCard, NotFound, SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare} from '@consus/react-ui';
 import {Provider} from "./provider.interface";
 import {ProviderCard} from "./components/ProviderCard";
 import {ProviderForm} from "./components/ProviderForm";
 import {ProviderDetails} from "./components/ProviderDetails";
-import {useHistory} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import {useParams} from "react-router-dom";
 import {
     useProviders,
@@ -13,49 +12,25 @@ import {
     useSelectedProvider,
     useUpdateProvider
 } from "./provider.hooks";
-import styled from "styled-components";
-
-const StyledContainer = styled(Container)`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-const StyledNotFound = styled(NotFound)`
-  margin-top: 0;
-  min-height: calc(400px - ${({theme}: any) => theme.spacing.md * 2}px);
-
-  p {
-    margin-bottom: 0
-  }
-`
+import styles from './ProvidersPage.module.css';
 
 interface Props {
     formView: boolean;
 }
 
-const StyledNewEntityCard = styled(NewEntityCard)`
-  width: fill-available;
-`
-
 export const ProvidersPage = ({formView = false}: Props) => {
     const params = useParams<{ id: string }>();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const [providers, loading] = useProviders();
 
     const [saveProvider] = useSaveProvider();
     const [removeProvider] = useRemoveProvider();
     const [updateProvider] = useUpdateProvider(true);
-
-    const [selectedProvider, loadingProvider, providerError] = useSelectedProvider(params.id);
+    const [selectedProvider, loadingProvider, providerError] = useSelectedProvider(params.id ?? '');
 
     const selectProvider = (provider: Provider) => {
-        history.push(`/proveedores/${provider._id}`);
+        navigate(`/proveedores/${provider._id}`);
     }
 
     const handleSubmitForm = async (provider: Provider) => {
@@ -65,7 +40,7 @@ export const ProvidersPage = ({formView = false}: Props) => {
         } else {
             response = await handleUpdateProvider(provider);
         }
-        history.push(`/proveedores/${response.data.data._id}`)
+        navigate(`/proveedores/${response.data.data._id}`)
     }
 
     const handleSaveProvider = async (provider: Provider) => {
@@ -79,19 +54,19 @@ export const ProvidersPage = ({formView = false}: Props) => {
     const handleRemoveProvider = async (event: Event, provider: Provider) => {
         event.stopPropagation();
         await removeProvider(provider._id as string);
-        history.push('/proveedores');
+        navigate('/proveedores');
     }
 
     const renderProviders: any[] = [{type: 'form'}, ...providers]
 
     const switchToFormMode = () => {
-        history.push('/proveedores/nuevo')
+        navigate('/proveedores/nuevo')
     }
 
     const handleShowEditForm = () => {
-        history.push(`/proveedores/${selectedProvider._id}/editar`)
+        navigate(`/proveedores/${selectedProvider._id}/editar`)
     }
-    return (<StyledContainer>
+    return (<Container className={styles.styledContainer}>
         <SkeletonLoader loading={loading} skeleton={<SkeletonList cardQuantity={5} cardWidth={'88px'}/>}>
             <List items={renderProviders}
                   activeItem={selectedProvider}
@@ -101,7 +76,7 @@ export const ProvidersPage = ({formView = false}: Props) => {
                   }}
                   render={((provider: any) => {
                       return (provider.type === 'form') ?
-                          <StyledNewEntityCard description={'Crear un nuevo proveedor'}
+                          <NewEntityCard className={styles.styledNewEntityCard} description={'Crear un nuevo proveedor'}
                                                onClick={switchToFormMode}/> :
                           <ProviderCard
                               provider={provider}
@@ -125,7 +100,7 @@ export const ProvidersPage = ({formView = false}: Props) => {
                                 <ProviderDetails provider={selectedProvider} onEditClick={handleShowEditForm}/>
                             </Card> :
                             providerError ? <Card>
-                                <StyledNotFound message={'No pudimos encontrar el proveedor que estas buscando'}
+                                <NotFound className={styles.styledNotFound} message={'No pudimos encontrar el proveedor que estas buscando'}
                                                 showButton={false}
                                                 onClick={() => {
                                                 }}
@@ -135,6 +110,5 @@ export const ProvidersPage = ({formView = false}: Props) => {
                 </SkeletonLoader>
             )
         }
-
-    </StyledContainer>)
+    </Container>)
 };

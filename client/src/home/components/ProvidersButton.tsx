@@ -1,21 +1,8 @@
-
-
-import {Button } from "@consus/react-ui";
-import styled from "styled-components";
-import { Link } from "react-router-dom";
+import {Button} from "@consus/react-ui";
+import {Link} from "react-router-dom";
 import {PokemonFigure} from "../../groups/group.interface";
 import {Provider} from "../../providers/provider.interface";
-
-const Container = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  flex-direction: row;
-  
-  a {
-    text-decoration: none;
-  }
-`
+import styles from "./ProvidersButton.module.css";
 
 interface Props {
     providers: Provider[],
@@ -23,15 +10,16 @@ interface Props {
 }
 
 export const ProvidersButton = ({providers, pokemon}: Props) => {
-    return (<Container>
+    return (<div className={styles.container}>
         {
             providers.map((provider) => (
-                <Link to={{pathname: provider.searchPage?.replace('$name$', pokemon.name) as string}}
+                <Link key={provider._id ?? provider.name}
+                      to={provider.searchPage?.replace('$name$', pokemon.name) as string}
                       target={'_blank'}>
-                    <Button variant={'secondary'} onClick={() => {
+                    <Button variant={'outline'} onClick={() => {
                     }}>{provider.name}</Button>
                 </Link>
             ))
         }
-    </Container>)
+    </div>)
 };

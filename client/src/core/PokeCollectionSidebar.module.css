@@ -1,0 +1,19 @@
+.styledSidebar {
+    /* sin estilos propios: el shell lo resuelve `AppSidebar` */
+}
+
+/* El pie apila el selector de idioma, la donación y el panel de cuenta.
+   En riel el `AppSidebar` ya achica el padding del contenedor, así que acá
+   solo hace falta el espaciado vertical. */
+.footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+.brandLogo {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: var(--consus-radius-sm);
+}

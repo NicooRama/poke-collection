@@ -1,0 +1,78 @@
+.content {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-direction: column;
+    position: relative;
+}
+
+.leftColumn {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-gap: var(--consus-space-4);
+    width: fit-content;
+    position: fixed;
+    left: 5%;
+}
+
+@media (max-width: 1880px) {
+    .leftColumn {
+        display: none;
+    }
+}
+
+.variantsContainer {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    grid-gap: var(--consus-space-4);
+    align-items: center;
+}
+
+.searchContainer {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--consus-space-4);
+}
+
+@media (max-width: 991px) {
+    .variantsContainer {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .searchContainer {
+        grid-template-columns: 1fr;
+        justify-content: stretch;
+    }
+}
+
+.pokemons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--consus-space-5);
+}
+
+.pokemonsLarge {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.pageContent {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-6);
+    padding-bottom: var(--consus-space-8);
+}
+
+.toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: var(--consus-space-4) 0;
+    background-color: var(--consus-bg-canvas);
+    border-bottom: 1px solid var(--consus-border-default);
+}
+
+.groupGrid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--consus-space-5);
+    align-items: start;
+}

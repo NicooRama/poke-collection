@@ -1,0 +1,20 @@
+/* `entity-card-content` es una clase interna de EntityListCard. */
+.styledEntityListCard :global(.entity-card-content) {
+    justify-content: center;
+}
+
+.content {
+    display: flex;
+    gap: var(--consus-space-4);
+    flex-direction: column;
+    place-items: center;
+}
+
+/*
+ * `EntityListCard` de v5 no tiene prop `active`: el estado seleccionado se
+ * expresa con una clase propia y los tokens de marca.
+ */
+.active {
+    border-color: var(--consus-border-brand);
+    background-color: var(--consus-bg-brand-soft);
+}

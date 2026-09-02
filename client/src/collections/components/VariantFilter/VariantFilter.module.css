@@ -1,0 +1,15 @@
+.container {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-3);
+    justify-content: center;
+}
+
+/*
+.container :global(.status-tag-list) {
+    flex-wrap: nowrap;
+}
+*/

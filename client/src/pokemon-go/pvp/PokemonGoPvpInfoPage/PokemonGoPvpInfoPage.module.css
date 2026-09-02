@@ -1,0 +1,16 @@
+.pokemonsContainer {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-wrap: wrap;
+}
+
+.pokemonsContainer > div {
+    flex-grow: 1;
+}
+
+.content {
+    display: flex;
+    gap: 16px;
+    flex-direction: column;
+    position: relative;
+}

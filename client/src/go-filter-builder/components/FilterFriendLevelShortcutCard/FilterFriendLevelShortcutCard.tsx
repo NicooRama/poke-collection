@@ -2,14 +2,7 @@ import React from 'react';
 
 import {FilterShortcut} from "../../goFilter.interface";
 import {FilterImage, ImageFilterCard} from "../filter.layout";
-import styled from "styled-components";
-
-const StyledImageFilterCard = styled(ImageFilterCard)`
-    width: auto;
-    img {
-        width: 80px;
-    }
-`
+import styles from './FilterFriendLevelShortcutCard.module.css';
 
 export interface FilterFriendLevelShortcutCardProps {
     active: boolean;
@@ -26,10 +19,10 @@ export const FilterFriendLevelShortcutCard = ({
                                                   onClick,
                                                   ...props
                                               }: FilterFriendLevelShortcutCardProps) => {
-    return (<StyledImageFilterCard
+    return (<ImageFilterCard className={styles.styledImageFilterCard}
         active={active}
         onClick={() => onClick(shortcut)}
         {...props}>
         <FilterImage src={`/poke-collection/assets/go/friend/level${shortcut.id}.png`} alt={shortcut.label}/>
-    </StyledImageFilterCard>)
+    </ImageFilterCard>)
 };

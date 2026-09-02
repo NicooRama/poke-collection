@@ -1,11 +1,11 @@
 import {useMutation, useQuery, useQueryClient} from "react-query";
-import {useQueryParams, useQueryParamValue} from "@consus/react-ui";
+import {useQueryParams} from '@consus/react-ui';
 import { EventChecklistService} from "./eventChecklist.service";
 import {deleteUndefinedProps, objectToQueryParam} from "@consus/js-utils";
 import {ObjectUtils} from "@consus/js-utils";
 import { EventChecklist } from "./eventChecklist.interface";
 import {AxiosResponse} from "axios";
-import {useHistory} from "react-router-dom";
+import {useNavigate} from "react-router-dom";
 import { EventChecklistMessages} from "./eventChecklist.messages";
 import {NotifierService} from "../../../shared/notifier.service";
 
@@ -21,12 +21,12 @@ export const useEventChecklist = (id: string): [EventChecklist, boolean] => {
 
 export const useSaveEventChecklist = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(EventChecklistService.create, {
         onSuccess: async (res) => {
             const eventChecklist = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/go/event-checklist/${eventChecklist._id}`);
+            navigate(`/go/event-checklist/${eventChecklist._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
@@ -59,12 +59,12 @@ export const useRemoveEventChecklist = (): [(id: string) => Promise<AxiosRespons
 
 export const useUpdateEventChecklist = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(EventChecklistService.update, {
         onSuccess: async (res) => {
             const eventChecklist = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/go/event-checklist/${ eventChecklist._id}`);
+            navigate(`/go/event-checklist/${ eventChecklist._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;

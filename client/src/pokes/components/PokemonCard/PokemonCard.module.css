@@ -1,0 +1,20 @@
+.description {
+    position: absolute;
+    width: 80%;
+    text-align: center;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 1px solid var(--consus-fg-muted);
+    border-radius: var(--consus-radius-lg);
+    background-color: var(--consus-bg-surface-sunken);
+    padding: 2px 6px;
+}
+
+.femaleImg {
+    width: 25px;
+    height: 25px;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+}

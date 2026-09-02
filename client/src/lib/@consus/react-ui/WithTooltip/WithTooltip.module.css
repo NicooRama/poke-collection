@@ -1,0 +1,6 @@
+.tooltip {
+    z-index: 2;
+    max-width: 250px;
+    text-align: center;
+    text-transform: capitalize;
+}

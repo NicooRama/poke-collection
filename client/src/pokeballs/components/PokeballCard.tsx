@@ -1,7 +1,7 @@
 import { Pokeball } from '../pokeball.interface';
 import { EntityListCard, Text, FlexContainer } from '@consus/react-ui';
-import styled from 'styled-components';
 import { PokeballImage } from './PokeballImage';
+import styles from './PokeballCard.module.css';
 
 interface Props {
     pokeball: Pokeball;
@@ -9,14 +9,6 @@ interface Props {
     onClickRemove: (event: any) => void;
     [props: string]: any;
 }
-
-const Content = styled.div`
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: ${props => props.theme.spacing.sm}px;
-`;
 
 export const PokeballCard = ({ pokeball, onClickRemove, className = '', ...props }: Props) => {
     return (
@@ -26,9 +18,9 @@ export const PokeballCard = ({ pokeball, onClickRemove, className = '', ...props
             onClickRemove={onClickRemove}
             {...props}
         >
-            <Content>
+            <div className={styles.content}>
                 <PokeballImage pokeball={pokeball} />
-                <FlexContainer align={'center'} gap='xxs'>
+                <FlexContainer align={'center'} gap='xs'>
                     <Text size="sm" weight="semiBold">
                         {pokeball.name}
                     </Text>
@@ -36,7 +28,7 @@ export const PokeballCard = ({ pokeball, onClickRemove, className = '', ...props
                         ({pokeball.key})
                     </Text>
                 </FlexContainer>
-            </Content>
+            </div>
         </EntityListCard>
     );
 };

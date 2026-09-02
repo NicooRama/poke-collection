@@ -1,0 +1,39 @@
+.styledCard {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: var(--consus-space-4);
+    padding: var(--consus-space-4) var(--consus-space-5);
+}
+
+.styledCard:hover {
+    cursor: pointer;
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.buttonsPanel {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+}
+
+.styledLink {
+    width: 100%;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    place-items: center;
+    justify-content: center;
+    transition-duration: 0.3s;
+}
+
+/* El panel de acciones aparece solo al pasar el mouse por la card.
+   `interactive-buttons-panel` es una clase global, no del modulo. */
+.styledCard:hover :global(.interactive-buttons-panel) {
+    opacity: 1;
+}
+
+.styledCard:hover :global(.interactive-buttons-panel) svg {
+    display: flex;
+}

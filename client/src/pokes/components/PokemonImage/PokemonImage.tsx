@@ -1,8 +1,7 @@
-
-import { css } from 'styled-components';
-import styled from 'styled-components';
-import { useState } from 'react';
+import {CSSProperties, useState} from 'react';
+import {cx} from '../../../shared/styles/cx';
 import loadingImg from './defaultPokemon.png';
+import styles from './PokemonImage.module.css';
 
 type Size = 'small' | 'medium';
 
@@ -10,38 +9,14 @@ interface Props {
     src: string | undefined;
     alt: string;
     size?: Size | number;
+    className?: string;
 }
 
-const sizeCss = (size: Size | number) =>{
-    const sizePx = typeof size === 'number' ? `${size}px` : size === 'medium' ? '85px' : '60px';
+const sizeVar = (size: Size | number): CSSProperties => ({
+    ['--size' as string]: typeof size === 'number' ? `${size}px` : size === 'medium' ? '85px' : '60px',
+});
 
-    return  css`
-        height: ${sizePx};
-        min-width: ${sizePx};
-        max-width: ${sizePx};
-
-        @media (max-width: 320px) {
-            height: 120px;
-            width: 120px;
-            max-width: 120px;
-        }
-    `
-}
-
-const LoadingImage = styled.img<{size: Size | number}>`
-  display: flex;
-  margin: 0 auto;
-  filter: brightness(3) grayscale(1);
-  ${({size}) => sizeCss(size)};
-`
-
-const PokeImage = styled.img<{size : Size | number,loaded: boolean}>`
-  ${({size}) => sizeCss(size)};
-  display: ${({loaded}) => loaded ? 'flex' : 'none'};
-  margin: 0 auto;
-`
-
-export const PokemonImage = ({src, alt, size = 'medium', ...props}: Props) => {
+export const PokemonImage = ({src, alt, size = 'medium', className, ...props}: Props) => {
     const [loaded, setLoaded] = useState(false);
 
     const handleImageLoad = () => {
@@ -49,13 +24,17 @@ export const PokemonImage = ({src, alt, size = 'medium', ...props}: Props) => {
     };
 
     return (<>
-        {!loaded && <LoadingImage src={loadingImg} size={size} alt="Cargando pokemon..." {...props}/>}
-        <PokeImage
+        {!loaded && <img className={cx(styles.image, styles.loading, className)}
+                         style={sizeVar(size)}
+                         src={loadingImg}
+                         alt="Cargando pokemon..."
+                         {...props}/>}
+        <img
+            className={cx(styles.image, loaded ? styles.loaded : styles.hidden, className)}
+            style={sizeVar(size)}
             src={src}
             alt={alt}
-            size={size}
             onLoad={handleImageLoad}
-            loaded={loaded}
             {...props}
         />
     </>)

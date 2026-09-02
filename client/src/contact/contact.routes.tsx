@@ -1,12 +1,8 @@
-import { Route } from "react-router-dom";
-import { ContactPage } from "./ContactPage";
-import {ContactPageSuccess} from "./ContactPageSuccess";
+import {publicRoutes} from '../core/routing/route.utils';
+import {ContactPage} from './ContactPage';
+import {ContactPageSuccess} from './ContactPageSuccess';
 
-export const contactRoutes = () => {
-    const key = (index: number) => `contactRoute-${index}`;
-
-    return([
-        <Route key={key(1)} exact path='/contacto' component={ContactPage}/>,
-        <Route key={key(2)} exact path='/contacto/exito' component={ContactPageSuccess}/>
-    ])
-}
+export const contactRoutes = () => [
+    ...publicRoutes('contactRoute-1', '/contacto', ContactPage),
+    ...publicRoutes('contactRoute-2', '/contacto/exito', ContactPageSuccess),
+];

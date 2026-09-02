@@ -1,0 +1,32 @@
+/*
+ * El tamano llega como custom property (`--size`) en vez de generar una clase
+ * por valor: `size` acepta un numero arbitrario de px, asi que no hay un
+ * conjunto cerrado de clases posible.
+ */
+.image {
+    height: var(--size);
+    min-width: var(--size);
+    max-width: var(--size);
+    margin: 0 auto;
+}
+
+@media (max-width: 320px) {
+    .image {
+        height: 120px;
+        width: 120px;
+        max-width: 120px;
+    }
+}
+
+.loading {
+    display: flex;
+    filter: brightness(3) grayscale(1);
+}
+
+.loaded {
+    display: flex;
+}
+
+.hidden {
+    display: none;
+}

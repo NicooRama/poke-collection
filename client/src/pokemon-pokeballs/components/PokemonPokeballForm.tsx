@@ -1,8 +1,7 @@
 import { Button, Card, FlexContainer, LoaderWrapper, Text, Divider } from '@consus/react-ui';
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
-import styled from 'styled-components';
-import { useState, useEffect, useRef } from 'react';
+import {useState, useEffect} from 'react';
 import { Pokeball } from '../../pokeballs/pokeball.interface';
 import { PokemonPokeballs, PokemonGender, PokemonVariant } from '../pokemonPokeballs.interface';
 import { PokeballImage } from '../../pokeballs/components/PokeballImage';
@@ -10,72 +9,7 @@ import { Pokemon } from '../../collections/collection.interface';
 import { displayPokemon } from '../../home/pokemon.utils';
 import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
 import { PokemonForm } from '../../collections/collection.interface';
-
-const Container = styled.div`
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: ${({ theme }: any) => theme.spacing.md}px;
-`;
-
-const StyledPokemonImage = styled(PokemonImage)`
-    margin: 0;
-`;
-
-const FieldRow = styled(FlexContainer)`
-  align-items: center;
-`;
-
-const PokeballsGrid = styled.div`
-  display: flex;
-  gap: ${({ theme }: any) => theme.spacing.md}px;
-  flex-wrap: wrap;
-`;
-
-const FormOption = styled.div<{ active: boolean }>`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: ${({ theme }: any) => theme.spacing.xxs}px;
-  padding: ${({ theme }: any) => theme.spacing.xs}px;
-  border: 2px solid ${({ active, theme }: any) => active ? theme.colors.primary.normal : theme.colors.border};
-  border-radius: ${({ theme }: any) => theme.borderRadius}px;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
-  background-color: ${({ active, theme }: any) => active ? theme.colors.primary.lighten : 'transparent'};
-
-  &:hover {
-    border-color: ${({ theme }: any) => theme.colors.primary.normal};
-  }
-`;
-
-const FormImageContainer = styled(PokemonImage)`
-  margin: 0;
-  width: 48px;
-  height: 48px;
-`;
-
-const RecentPokeballsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${({ theme }: any) => theme.spacing.xs}px;
-`;
-
-const RecentPokeballRow = styled.div`
-  display: flex;
-  align-items: center;
-    justify-content: center;
-  gap: ${({ theme }: any) => theme.spacing.xs}px;
-  padding: ${({ theme }: any) => theme.spacing.xs}px;
-  border: 1px solid ${({ theme }: any) => theme.colors.border};
-  border-radius: ${({ theme }: any) => theme.borderRadius}px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-
-  &:hover {
-      background-color: ${({ theme }: any) => theme.colors.primary.normal};
-  }
-`;
-
+import styles from './PokemonPokeballForm.module.css';
 interface Props {
   pokemon: Pokemon;
   initialValues: PokemonPokeballs;
@@ -89,7 +23,7 @@ interface Props {
 
 const validationSchema = Yup.object().shape({
   variant: Yup.mixed<PokemonVariant>().oneOf(['normal', 'shiny']).required(),
-  gender: Yup.mixed<PokemonGender>().nullable(),
+  gender: Yup.mixed<NonNullable<PokemonGender>>().nullable(),
   formName: Yup.string().nullable(),
   pokeballKeys: Yup.array().of(Yup.string().required()).min(1, 'Elegí al menos una pokeball'),
 });
@@ -138,7 +72,7 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
         validationSchema={validationSchema}
         onSubmit={handleSubmit}
       >
-        {({ values, setFieldValue, handleSubmit, isSubmitting }) => {
+        {({ values, setFieldValue, isSubmitting }) => {
           useEffect(() => {
             onFormChange?.(values.formName || null);
           }, [values.formName]);
@@ -149,9 +83,9 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
 
           return (
           <Form>
-            <FlexContainer direction='column' gap='xs'>
-              <FlexContainer direction="row" gap="xs" align='center'>
-                <StyledPokemonImage src={
+            <FlexContainer direction='column' gap='sm'>
+              <FlexContainer direction="row" gap="sm" align='center'>
+                <PokemonImage className={styles.pokemonImage} src={
                   pokemon.forms?.find(f => f.name === values.formName)?.image?.[values.variant]
                   || pokemon.image[values.variant]
                 } alt={pokemon.name} size='small' />
@@ -160,13 +94,13 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                 </Text>
               </FlexContainer>
               <Divider />
-              <Container>
-                <FieldRow direction="row" gap="md">
-                  <FlexContainer direction="column" gap="xxs">
+              <div className={styles.container}>
+                <FlexContainer className={styles.fieldRow} direction="row" gap="lg">
+                  <FlexContainer direction="column" gap="xs">
                     <Text size="sm">
                       Género
                     </Text>
-                    <FlexContainer direction="row" gap="xs">
+                    <FlexContainer direction="row" gap="sm">
                       <Button
                         type="button"
                         variant={values.gender == null ? 'primary' : 'secondary'}
@@ -190,13 +124,13 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                       </Button>
                     </FlexContainer>
                   </FlexContainer>
-                </FieldRow>
-                <FieldRow direction="row" gap="md">
-                  <FlexContainer direction="column" gap="xxs">
+                </FlexContainer>
+                <FlexContainer className={styles.fieldRow} direction="row" gap="lg">
+                  <FlexContainer direction="column" gap="xs">
                     <Text size="sm">
                       Variante
                     </Text>
-                    <FlexContainer direction="row" gap="xs">
+                    <FlexContainer direction="row" gap="sm">
                       <Button
                         type="button"
                         variant={values.variant === 'normal' ? 'primary' : 'secondary'}
@@ -213,34 +147,33 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                       </Button>
                     </FlexContainer>
                   </FlexContainer>
-                </FieldRow>
+                </FlexContainer>
                 {pokemon.forms?.length > 1 && (
-                  <FlexContainer direction="column" gap="xxs">
+                  <FlexContainer direction="column" gap="xs">
                     <Text size="sm">Forma</Text>
-                    <FlexContainer direction="row" gap="xs" wrap="wrap">
+                    <FlexContainer direction="row" gap="sm" wrap="wrap">
                       {pokemon.forms.map((form: PokemonForm) => {
                         const formImage = form.image?.[values.variant] || pokemon.image[values.variant];
                         const isActive = values.formName === form.name;
                         return (
-                          <FormOption
+                          <div className={styles.formOption}
                             key={form.name}
-                            active={isActive}
+                            data-active={isActive || undefined}
                             onClick={() => setFieldValue('formName', form.name)}
                           >
-                            <FormImageContainer src={formImage} alt={form.name} size='small' />
+                            <PokemonImage className={styles.formImage} src={formImage} alt={form.name} size='small' />
                             <Text size="xxs" textAlign="center">{displayPokemon(form)}</Text>
-                          </FormOption>
+                          </div>
                         );
                       })}
                     </FlexContainer>
                   </FlexContainer>
                 )}
-
-                <FlexContainer direction="column" gap="xxs">
+                <FlexContainer direction="column" gap="xs">
                   <Text size="sm" weight="semiBold">
                     Pokeballs
                   </Text>
-                  <PokeballsGrid>
+                  <div className={styles.pokeballsGrid}>
                     {pokeballs.map((pokeball) => {
                       const index = values.pokeballKeys.findIndex((key) => key === pokeball.key);
                       const onClick = () => {
@@ -250,21 +183,20 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                         <PokeballImage pokeball={pokeball} onClick={onClick} active={index !== -1} order={index + 1} />
                       );
                     })}
-                  </PokeballsGrid>
+                  </div>
                 </FlexContainer>
-
                 {recents.length > 0 && (
-                  <FlexContainer direction="column" gap="xxs">
+                  <FlexContainer direction="column" gap="xs">
                     <Text size="xs" weight="semiBold">
                       Recientes
                     </Text>
-                    <RecentPokeballsContainer>
+                    <div className={styles.recentPokeballs}>
                       {recents.map((recentPokeballKeys, index) => {
                         const onClick = () => {
                           setFieldValue('pokeballKeys', recentPokeballKeys);
                         };
                         return (
-                          <RecentPokeballRow key={index} onClick={onClick}>
+                          <div className={styles.recentPokeballRow} key={index} onClick={onClick}>
                             {recentPokeballKeys.map((pokeballKey) => {
                               const pokeball = pokeballs.find(p => p.key === pokeballKey);
                               return pokeball ? (
@@ -277,14 +209,13 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                                 />
                               ) : null;
                             })}
-                          </RecentPokeballRow>
+                          </div>
                         );
                       })}
-                    </RecentPokeballsContainer>
+                    </div>
                   </FlexContainer>
                 )}
-
-                <FlexContainer direction="row" justify="space-between" gap="md">
+                <FlexContainer direction="row" justify="space-between" gap="lg">
                   {onDelete && values._id && (
                     <Button
                       type="button"
@@ -297,12 +228,12 @@ export const PokemonPokeballForm = ({ pokemon, initialValues, pokeballs, loading
                     </Button>
                   )}
                   <LoaderWrapper loading={isSubmitting || loading} center>
-                    <Button type="submit" onClick={handleSubmit}>
+                    <Button type="submit">
                       Guardar asociación
                     </Button>
                   </LoaderWrapper>
                 </FlexContainer>
-              </Container>
+              </div>
             </FlexContainer>
           </Form>
         )}}

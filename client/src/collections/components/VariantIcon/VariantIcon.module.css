@@ -1,0 +1,20 @@
+.container {
+    display: flex;
+    border-radius: 100%;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--consus-fg-default);
+    align-items: center;
+    place-content: center;
+    background-color: var(--status-bg);
+    cursor: pointer;
+}
+
+.container:hover {
+    background-color: var(--consus-bg-surface);
+}
+
+.icon {
+    width: 16px;
+    height: 16px;
+}

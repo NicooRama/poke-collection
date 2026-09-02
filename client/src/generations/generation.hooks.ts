@@ -1,6 +1,6 @@
 import {AxiosResponse} from "axios";
-import {useMutation, useQuery, useQueryClient} from "react-query";
-import {useHistory} from "react-router-dom";
+import {useMutation, useQuery} from 'react-query';
+import {useNavigate} from "react-router-dom";
 import {getGenerations, initGeneration, isInitialized} from "../pokes/pokemon.service";
 
 const key = 'generations';
@@ -17,14 +17,14 @@ export const useIsInitialized = () => {
 }
 
 export const useInitGeneration = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const mutation = useMutation(initGeneration, {
         onSuccess: async () => {
             window.location.href = '/';
         },
         onError: async () => {
-            history.push('/inicializar/error')
+            navigate('/inicializar/error')
         }
     });
 

@@ -1,19 +1,11 @@
-import { GuardedRoute } from "@consus/react-ui";
-import { ProvidersPage } from "./ProvidersPage";
+import {guardedRoutes} from '../core/routing/route.utils';
+import {ProvidersPage} from './ProvidersPage';
 
-export const providerRoutes = (isLoggedIn: boolean, {initialized, loading}: any) => {
-    const key = (index : number) => `providerRoute-${index}`;
+const baseUrl = `/proveedores`;
 
-    const additionalProps = {
-        initialized: {initialized, loading},
-        validateInitialized: true
-    }
-
-    return([
-        <GuardedRoute exact key={key(1)} path='/proveedores' isLoggedIn={isLoggedIn} component={ProvidersPage} {...additionalProps}/>,
-        <GuardedRoute exact key={key(2)} path='/proveedores/nuevo' isLoggedIn={isLoggedIn} component={ProvidersPage}
-                      componentProps={{formView: true}} {...additionalProps}/>,
-        <GuardedRoute exact key={key(3)} path='/proveedores/:id' isLoggedIn={isLoggedIn} component={ProvidersPage} {...additionalProps}/>,
-        <GuardedRoute exact key={key(4)} path='/proveedores/:id/editar' isLoggedIn={isLoggedIn} component={ProvidersPage} componentProps={{formView: true}} {...additionalProps}/>,
-    ])
-}
+export const providerRoutes = (isLoggedIn: boolean) => [
+    ...guardedRoutes('providerRoute-1', baseUrl, isLoggedIn, ProvidersPage),
+    ...guardedRoutes('providerRoute-2', `${baseUrl}/nuevo`, isLoggedIn, ProvidersPage, {formView: true}),
+    ...guardedRoutes('providerRoute-3', `${baseUrl}/:id`, isLoggedIn, ProvidersPage),
+    ...guardedRoutes('providerRoute-4', `${baseUrl}/:id/editar`, isLoggedIn, ProvidersPage, {formView: true}),
+];

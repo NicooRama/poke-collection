@@ -1,32 +1,12 @@
 import React, {useState} from 'react';
-import styled from 'styled-components';
-import {ModalContainer, modalStyles} from "../../../home/components/modal.layout";
+import {ModalContainer} from '../../../home/components/modal.layout';
 import Modal from 'react-modal';
 import {Button, Card, Divider, FlexContainer, GridContainer, Input, ModalHeader} from "@consus/react-ui";
 import {Text} from "@consus/react-ui";
 import {useGetEvolutionChainIds} from "../../collection.hooks";
 import {CollectionService} from "../../collection.service";
-
-const StyledFlexContainer = styled(FlexContainer)`
-  justify-content: space-between;
-  width: 100%;
-`
-
-const ExportSelect = styled.select`
-    height: 36px;
-    padding: 0 8px;
-    border: 1px solid ${({theme}: any) => theme.colors.gray.darkest};
-    border-radius: ${({theme}: any) => theme.borderRadius}px;
-    background: transparent;
-    cursor: pointer;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-`
-
-const styles = {
+import styles from './CollectionUtilitiesModal.module.css';
+const modalStyle = {
     content: {
         width: 'auto',
         maxWidth: '80%',
@@ -75,7 +55,7 @@ export const CollectionUtilitiesModal = ({
     return (<Modal
         isOpen={isOpen}
         onRequestClose={onClose}
-        style={styles}
+        style={modalStyle}
         {...props}
     >
         <GridContainer columns={1}>
@@ -85,13 +65,13 @@ export const CollectionUtilitiesModal = ({
                     <FlexContainer direction={'column'} align={'start'}>
                         <Text size={'xs'} weight={'semiBold'}>Cadenas de busqueda</Text>
                         <Divider/>
-                        <StyledFlexContainer>
-                            <Button variant={'secondary'} onClick={searchIds}>Buscar ids de pokemones</Button>
+                        <FlexContainer className={styles.styledFlexContainer}>
+                            <Button variant={'outline'} onClick={searchIds}>Buscar ids de pokemones</Button>
                             {
-                                ids && <Button variant={'secondary'} onClick={copyToClipboard}>Copiar</Button>
+                                ids && <Button variant={'outline'} onClick={copyToClipboard}>Copiar</Button>
                             }
-                        </StyledFlexContainer>
-                        <Input tag={'textarea'} rows={12} value={ids}/>
+                        </FlexContainer>
+                        <Input tag={'textarea'} className={styles.idsTextarea} value={ids}/>
                     </FlexContainer>
                 </Card>
                 <Card>
@@ -99,7 +79,7 @@ export const CollectionUtilitiesModal = ({
                         <Text size={'xs'} weight={'semiBold'}>Exportar colección</Text>
                         <Divider/>
                         <FlexContainer>
-                            <ExportSelect
+                            <select className={styles.exportSelect}
                                 value={exportFormat}
                                 onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx' | 'gsheet')}
                                 disabled={isExporting}
@@ -108,8 +88,8 @@ export const CollectionUtilitiesModal = ({
                                 <option value="csv">CSV</option>
                                 <option value="xlsx">Excel</option>
                                 <option value="gsheet">Google Sheets</option>
-                            </ExportSelect>
-                            <Button variant={'secondary'} onClick={handleExport} disabled={isExporting}>
+                            </select>
+                            <Button variant={'outline'} onClick={handleExport} disabled={isExporting}>
                                 {isExporting ? 'Exportando...' : 'Exportar'}
                             </Button>
                         </FlexContainer>

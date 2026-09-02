@@ -1,0 +1,51 @@
+.pageContainer {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: var(--consus-space-6);
+}
+
+.pokemonList {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--consus-space-4);
+}
+
+.pokemonId {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+}
+
+.generation {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+}
+
+.evolutionChainId {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+}
+
+.stickyFlexContainer {
+    position: sticky;
+    top: 80px;
+}
+
+.styledCard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    height: auto;
+}
+
+.styledCard:hover {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.pokemonName {
+    margin-top: var(--consus-space-2);
+}

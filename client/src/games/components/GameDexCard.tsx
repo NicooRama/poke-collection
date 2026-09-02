@@ -12,6 +12,7 @@ const Card = styled.div<{ $caught: boolean }>`
     overflow: hidden;
     opacity: ${({$caught}) => ($caught ? 0.72 : 1)};
     transition: opacity 140ms ease;
+    height: 100%;
 `;
 
 const Head = styled.div`
@@ -65,6 +66,21 @@ const NameRow = styled.div`
     gap: 8px;
 `;
 
+/** Atajo a la búsqueda "How to get X in Y" en YouTube. */
+const YoutubeLink = styled.a`
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    color: ${design.textGhost};
+    transition: color 120ms ease;
+
+    &:hover {
+        color: #FF0033;
+    }
+`;
+
 const Name = styled.span`
     font-size: 17px;
     font-weight: 800;
@@ -114,7 +130,13 @@ const HeadlineMeta = styled.span`
     white-space: nowrap;
 `;
 
-export const CheckIcon = ({caught, size = 15}: { caught: boolean; size?: number }) => (
+const YoutubeIcon = () => (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden={'true'}>
+        <path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2C2 8.82 2 12 2 12s0 3.18.4 4.8a2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77C22 15.18 22 12 22 12s0-3.18-.4-4.8ZM10 15.2V8.8L15.5 12 10 15.2Z"/>
+    </svg>
+);
+
+export const CheckIcon =({caught, size = 15}: { caught: boolean; size?: number }) => (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
          stroke={caught ? design.white : 'transparent'}
          strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round">
@@ -124,23 +146,41 @@ export const CheckIcon = ({caught, size = 15}: { caught: boolean; size?: number 
 
 interface Props {
     entry: GameDexEntry;
+    gameName?: string;
+    /** Sin sesión no hay progreso que marcar, así que el check no se dibuja. */
+    canTrack?: boolean;
     onToggle: (pokemonId: number, caught: boolean) => void;
 }
 
-export const GameDexCard = ({entry, onToggle}: Props) => {
+const youtubeSearchUrl = (pokemonName: string, gameName?: string) => {
+    const query = `How to get ${pokemonName} in Pokemon ${gameName ?? 'Pokemon'}`;
+    return `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`;
+};
+
+export const GameDexCard = ({entry, gameName, canTrack = true, onToggle}: Props) => {
     const best = entry.encounters[0];
 
     return (
         <Card $caught={entry.caught}>
             <Head>
-                <Mark $caught={entry.caught} onClick={() => onToggle(entry.pokemonId, !entry.caught)}>
-                    <CheckIcon caught={entry.caught}/>
-                </Mark>
+                {canTrack && (
+                    <Mark $caught={entry.caught} onClick={() => onToggle(entry.pokemonId, !entry.caught)}>
+                        <CheckIcon caught={entry.caught}/>
+                    </Mark>
+                )}
                 <Sprite src={entry.image.normal} alt={entry.pokemonName} loading={'lazy'}/>
                 <Info>
                     <NameRow>
                         <Name>{entry.pokemonName}</Name>
                         <Number>#{String(entry.entryNumber).padStart(3, '0')}</Number>
+                        <YoutubeLink
+                            href={youtubeSearchUrl(entry.pokemonName, gameName)}
+                            target={'_blank'}
+                            rel={'noopener noreferrer'}
+                            title={`Cómo conseguir ${entry.pokemonName}${gameName ? ` en ${gameName}` : ''} (YouTube)`}
+                        >
+                            <YoutubeIcon/>
+                        </YoutubeLink>
                     </NameRow>
                     <HeadlineRow>
                         {/* Resumen de una línea: la mejor ubicación, o el hecho

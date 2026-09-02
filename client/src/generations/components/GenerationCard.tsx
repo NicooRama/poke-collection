@@ -1,20 +1,8 @@
 import {EntityListCard, Text} from '@consus/react-ui';
-import styled from 'styled-components';
+import {cx} from "../../shared/styles/cx";
 import {Generation} from "../generation.interface";
 import {numberToRoman} from "@consus/js-utils";
-
-const StyledEntityListCard = styled(EntityListCard)`
-  .entity-card-content {
-    justify-content: center;   
-  }
-`
-
-const Content = styled.div`
-  display: flex;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
-  flex-direction: column;
-  place-items: center;
-`
+import styles from './GenerationCard.module.css';
 
 interface Props {
     generation: Generation;
@@ -23,11 +11,11 @@ interface Props {
 
 export const GenerationCard = ({generation, active}: Props) => {
     return (
-        <StyledEntityListCard active={active}>
-            <Content>
+        <EntityListCard className={cx(styles.styledEntityListCard, active && styles.active)}>
+            <div className={styles.content}>
                 <Text size={'lg'} weight={'semiBold'}>{numberToRoman(generation.number)}</Text>
                 <Text size={'sm'}>Hasta el {generation.lastPokemon}</Text>
-            </Content>
-        </StyledEntityListCard>
+            </div>
+        </EntityListCard>
     )
 };

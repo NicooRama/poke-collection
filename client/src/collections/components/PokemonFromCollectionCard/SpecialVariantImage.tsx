@@ -1,28 +1,19 @@
-import styled, {css} from "styled-components";
+import {ComponentPropsWithoutRef} from "react";
+import {cx} from "../../../shared/styles/cx";
+import styles from "./SpecialVariantImage.module.css";
 
-export const SpecialVariantImage = styled.img<{ on: boolean }>`
-    width: 25px;
-    height: 25px;
-    position: absolute;
-    opacity: 0.2;
-    ${({on}: any) => on && css`
-        opacity: 1;
-    `}
+export interface SpecialVariantImageProps extends ComponentPropsWithoutRef<'img'> {
+    on?: boolean;
+}
 
-    cursor: pointer;
-    transition-duration: 0.3s;
+export const SpecialVariantImage = ({on, className, ...props}: SpecialVariantImageProps) => (
+    <img {...props} data-on={on || undefined} className={cx(styles.image, className)}/>
+);
 
-    &:hover {
-        opacity: 1;
-    }
-`;
+export const IsFromGoImage = ({className, ...props}: SpecialVariantImageProps) => (
+    <SpecialVariantImage {...props} className={cx(styles.fromGo, className)}/>
+);
 
-export const IsFromGoImage = styled(SpecialVariantImage)`
-    top: 10px;
-    left: 10px;
-`
-
-export const IsAlphaImage = styled(SpecialVariantImage)`
-    top: 35px;
-    left: 10px;
-`
+export const IsAlphaImage = ({className, ...props}: SpecialVariantImageProps) => (
+    <SpecialVariantImage {...props} className={cx(styles.alpha, className)}/>
+);

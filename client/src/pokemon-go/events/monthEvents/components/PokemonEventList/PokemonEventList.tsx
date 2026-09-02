@@ -1,28 +1,17 @@
 
-
-import styled from 'styled-components';
 import { Pokemon } from '../../../../../collections/collection.interface';
 import { PokemonCardsContainer } from '../../../../../core/components/PokemonCardsContainer/PokemonsCardsContainer';
-import { PokemonCard } from '../../../../../pokes/components/PokemonCard/PokemonCard';
 import { EventPokemon } from '../../../eventChecklists/eventChecklist.interface';
 import { Tooltip } from 'react-tooltip';
 import { displayPokemon } from '../../../../../home/pokemon.utils';
 import { EventCheckPokemonCard } from '../../../components/EventCheckPokemonCard/EventCheckPokemonCard';
-import { UserEventPokemon } from '../../../eventChecklists/userEventChecklist.interface';
+import {ComponentProps} from 'react';
+import {cx} from '../../../../../shared/styles/cx';
+import styles from './PokemonEventList.module.css';
 
-export const StyledPokemonCardsContainer = styled(PokemonCardsContainer)`
-    justify-content: flex-start;
-`
-
-const StyledPokemonCard = styled(PokemonCard)`
-    margin: 0;
-    padding: 0;
-
-    &:hover {
-        opacity: 1;
-        background-color: inherit;
-    }
-`
+export const StyledPokemonCardsContainer = ({className, ...props}: ComponentProps<typeof PokemonCardsContainer>) => (
+    <PokemonCardsContainer {...props} className={cx(styles.styledPokemonCardsContainer, className)}/>
+);
 
 const PokemonCardItem = ({ pokemon, eventPokemon, ...props }: { pokemon: Pokemon, eventPokemon: EventPokemon }) => {
     return (
@@ -37,6 +26,7 @@ const PokemonCardItem = ({ pokemon, eventPokemon, ...props }: { pokemon: Pokemon
 }
 
 export interface PokemonEventListProps {
+    className?: string;
     eventPokemons: EventPokemon[];
     pokemons: Pokemon[];
     "data-testid"?: string;

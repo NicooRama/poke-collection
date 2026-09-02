@@ -1,31 +1,14 @@
-import {Card, mobileMediaQuery, Text} from '@consus/react-ui';
-
-import styled from 'styled-components';
-
-const StyledCard = styled(Card)`
-  width: fill-available;
-  min-height: 310px;
-  display: flex;
-  place-items: center;
-  place-content: center;
-  
-  p {
-    text-align: center;
-  }
-  
-  ${mobileMediaQuery} {
-    min-height: initial;
-  }
-`
+import {Card, Text} from '@consus/react-ui';
+import styles from './EmptyMessage.module.css';
 
 interface Props {
     message: string;
 }
 
 export const EmptyMessage = ({message}: Props) => {
-    return (<StyledCard>
+    return (<Card className={styles.styledCard}>
         <Text size={'md'} weight={'semiBold'} color={'fade'}>
             {message}
         </Text>
-    </StyledCard>)
+    </Card>)
 };

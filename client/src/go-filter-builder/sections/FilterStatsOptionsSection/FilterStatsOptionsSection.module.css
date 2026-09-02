@@ -1,0 +1,16 @@
+.statFilterCard {
+    display: flex;
+    flex-direction: column;
+    width: 120px;
+    min-width: 150px;
+    cursor: default;
+}
+
+/* Con marcas visibles hace falta aire abajo para las etiquetas del slider. */
+.statFilterCard[data-with-marks='true'] {
+    padding-bottom: var(--consus-space-6);
+}
+
+.connectorButton {
+    height: 58px !important;
+}

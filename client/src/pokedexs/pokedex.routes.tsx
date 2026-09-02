@@ -1,14 +1,10 @@
-import { PokedexPage } from "./PokedexPage";
-import { PokedexDetailsPage } from "./PokedexDetailsPage";
-import { Route } from "react-router-dom";
+import {publicRoutes} from '../core/routing/route.utils';
+import {PokedexPage} from './PokedexPage';
+import {PokedexDetailsPage} from './PokedexDetailsPage';
 
 const baseUrl = `/pokedexes`;
 
-export const pokedexRoutes = () => {
-    const key = (index : number) => `PokedexRoute-${index}`;
-
-    return ([
-        <Route key={key(1)} exact path={`${baseUrl}`} component={ PokedexPage} />,
-        <Route key={key(3)} exact path={`${baseUrl}/:id`} component={ PokedexDetailsPage} />,
-    ])
-}
+export const pokedexRoutes = () => [
+    ...publicRoutes('PokedexRoute-1', baseUrl, PokedexPage),
+    ...publicRoutes('PokedexRoute-2', `${baseUrl}/:id`, PokedexDetailsPage),
+];

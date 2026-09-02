@@ -1,18 +1,7 @@
-import styled from "styled-components";
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './ListCardsContainer.module.css';
 
-export const ListCardsContainer = styled.div`
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 300px));
-    grid-auto-rows: 150px;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    justify-content: center;
-    position: relative;
-
-    & > div {
-        height: auto;
-        display: flex;
-        flex-direction: column;
-        place-items: center;
-        place-content: center;
-    }
-`
+export const ListCardsContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.listCardsContainer, className)}/>
+);

@@ -1,4 +1,3 @@
-import styled from 'styled-components';
 import { FlexContainer, GridContainer, Text } from '@consus/react-ui';
 import { Pokemon, EvolutionCondition } from '../../collection.interface';
 import { PokemonVariant } from '../../../pokemon-pokeballs/pokemonPokeballs.interface';
@@ -6,21 +5,8 @@ import { PokemonPokeballsList } from '../../../pokemon-pokeballs/components/Poke
 import { GamesList } from '../GamesList/GamesList';
 import { EvolutionDetails } from '../../../pokedexs/components/EvolutionDetails/EvolutionDetails';
 import { displayPokemon } from '../../../home/pokemon.utils';
-
-const InformationSquare = styled(FlexContainer)`
-    border: 1px solid ${({ theme }: any) => theme.colors.gray.darkest};
-    border-radius: ${({ theme }: any) => theme.borderRadius}px;
-    padding: ${({ theme }: any) => theme.spacing.xxs}px;
-    justify-content: center;
-`;
-
-const EvolutionInformationSquare = styled(InformationSquare)`
-    width: fit-content;
-    align-self: center;
-    padding: ${({ theme }: any) => theme.spacing.xxs}px ${({ theme }: any) => theme.spacing.xs}px;
-    min-height: 19px;
-    align-items: center;
-`;
+import { cx } from '../../../shared/styles/cx';
+import styles from './PokemonDetailsInfo.module.css';
 
 export interface PokemonDetailsInfoProps {
     pokemon: Pokemon;
@@ -32,7 +18,7 @@ export const PokemonDetailsInfo = ({ pokemon, variant, evolutionCondition }: Pok
     const formName = pokemon.form || pokemon.forms?.[0]?.name;
 
     return (
-        <FlexContainer direction="column" gap="xs">
+        <FlexContainer direction="column" gap="sm">
             <Text size="xs" textAlign="center">Best pokeballs</Text>
             <PokemonPokeballsList pokemon={pokemon} variant={variant} formName={formName} />
 
@@ -44,28 +30,28 @@ export const PokemonDetailsInfo = ({ pokemon, variant, evolutionCondition }: Pok
                     ? `Evoluciona de ${displayPokemon({ name: evolutionCondition.ancestorPokemonName } as Pokemon)} al`
                     : 'Evolución'}
             </Text>
-            <EvolutionInformationSquare>
+            <FlexContainer className={cx(styles.informationSquare, styles.evolutionSquare)}>
                 <EvolutionDetails evolutionCondition={evolutionCondition!} />
-            </EvolutionInformationSquare>
+            </FlexContainer>
 
             <Text size="xs" textAlign="center">Information</Text>
             <GridContainer columns={4}>
-                <InformationSquare direction="column" gap="xs">
+                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
                     <Text size="xxs" textAlign="center">ID</Text>
                     <Text size="xs" textAlign="center">{pokemon.id}</Text>
-                </InformationSquare>
-                <InformationSquare direction="column" gap="xs">
+                </FlexContainer>
+                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
                     <Text size="xxs" textAlign="center">Specie ID</Text>
                     <Text size="xs" textAlign="center">{pokemon.specieId}</Text>
-                </InformationSquare>
-                <InformationSquare direction="column" gap="xs">
+                </FlexContainer>
+                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
                     <Text size="xxs" textAlign="center">Ev. ID</Text>
                     <Text size="xs" textAlign="center">{pokemon.evolutionChainId}</Text>
-                </InformationSquare>
-                <InformationSquare direction="column" gap="xs">
+                </FlexContainer>
+                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
                     <Text size="xxs" textAlign="center">Gen</Text>
                     <Text size="xs" textAlign="center">{pokemon.generation}</Text>
-                </InformationSquare>
+                </FlexContainer>
             </GridContainer>
         </FlexContainer>
     );

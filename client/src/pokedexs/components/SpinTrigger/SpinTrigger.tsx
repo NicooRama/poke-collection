@@ -1,7 +1,4 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import { faFan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -15,7 +12,7 @@ export interface SpinTriggerProps {
 
 export const SpinTrigger = ({ evolutionCondition, ...props }: SpinTriggerProps) => {
     const tooltipId = `${evolutionCondition.pokemonId}-spin-trigger`;
-    return (<FlexContainer align={'baseline'} gap={'xxs'} {...props}>
+    return (<FlexContainer align={'baseline'} gap={'xs'} {...props}>
         <WithTooltip tooltipId={tooltipId} content={"Spin"}>
             <FontAwesomeIcon size='xs' icon={faFan} />
         </WithTooltip>

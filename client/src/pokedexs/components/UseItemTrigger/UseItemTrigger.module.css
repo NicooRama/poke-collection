@@ -1,0 +1,8 @@
+.container {
+    display: flex;
+}
+
+.itemImage {
+    width: 25px;
+    height: 25px;
+}

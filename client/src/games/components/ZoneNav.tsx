@@ -134,12 +134,14 @@ const Bar = styled.span<{ $percent: number }>`
 interface Props {
     zones: ZoneProgress[];
     selected: string;
+    /** Sin sesión no hay progreso: la lista queda como navegación por zona. */
+    showProgress?: boolean;
     onSelect: (zone: string) => void;
 }
 
-export const ZoneNav = ({zones, selected, onSelect}: Props) => (
+export const ZoneNav = ({zones, selected, showProgress = true, onSelect}: Props) => (
     <Nav>
-        <Title>Progreso por zona</Title>
+        <Title>{showProgress ? 'Progreso por zona' : 'Zonas'}</Title>
         {zones.map((zone) => (
             <Zone
                 key={zone.name}
@@ -149,9 +151,9 @@ export const ZoneNav = ({zones, selected, onSelect}: Props) => (
             >
                 <Head>
                     <Name>{zone.name}</Name>
-                    <Count>{zone.caught}/{zone.total}</Count>
+                    <Count>{showProgress ? `${zone.caught}/${zone.total}` : zone.total}</Count>
                 </Head>
-                <Track><Bar $percent={zone.percent}/></Track>
+                {showProgress && <Track><Bar $percent={zone.percent}/></Track>}
             </Zone>
         ))}
     </Nav>

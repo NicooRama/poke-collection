@@ -1,14 +1,10 @@
 import { FormContainer } from '@consus/react-forms';
-import { useFormikContext } from 'formik';
 import moment from 'moment';
-import { useEffect } from 'react';
 import EggIcon from '../../../../../../public/assets/go/others/egg.png';
 import { Pokemon } from '../../../../../collections/collection.interface';
-import { MonthEvent } from '../../monthEvent.interface';
 import { EventDateInputs } from '../EventDateInputs';
 import { MonthEventPokemonsForm } from '../MonthEventPokemonsForm/MonthEventPokemonsForm';
 import { SectionContainer, MonthEventFormSelect } from '../MonthEventForm.layout';
-import { BonusesForm } from '../BonusesForm/BonusesForm';
 import { eggLevels } from '../../../event.utils';
 import { useThreeHoursEvent } from '../../hooks/useThreeHoursEvent';
 

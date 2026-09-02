@@ -13,14 +13,10 @@ import IncenseIcon from '../../../../../../public/assets/go/others/incense.png';
 import LureIcon from '../../../../../../public/assets/go/others/lure.png';
 import FieldResearchIcon from '../../../../../../public/assets/go/others/fieldResearch.png';
 import { newEventPokemon } from "../../../eventChecklists/eventChecklist.utils";
-import styled from "styled-components";
 import { BonusesForm } from "../BonusesForm/BonusesForm";
 import moment from "moment";
 import { useEffect } from "react";
-
-const StyledFormInput = styled(FormInput)`
-    width: 100%;
-`
+import styles from './WeekEventForm.module.css';
 
 export interface WeekEventFormProps {
     pokemons: Pokemon[];
@@ -32,7 +28,7 @@ export const WeekEventForm = ({ pokemons }: WeekEventFormProps) => {
     useEffect(() => {
         setFieldValue('startDate', moment().hour(10).minute(0).second(0).toDate());
     }, []);
-    
+
     useEffect(() => {
         if (values.startDate) {
             setFieldValue('endDate', moment(values.startDate).add(3, 'days').add(10, 'hours').toDate());
@@ -89,7 +85,7 @@ export const WeekEventForm = ({ pokemons }: WeekEventFormProps) => {
         <SectionContainer>
             <MonthEventPokemonsForm name={"fieldResearches"} icon={FieldResearchIcon} pokemons={pokemons}>
                 {({index}) => (
-                    <StyledFormInput name={`fieldResearches.${index}.research`} placeholder={'Investigación'} />
+                    <FormInput className={styles.styledFormInput} name={`fieldResearches.${index}.research`} placeholder={'Investigación'} />
                 )}  
             </MonthEventPokemonsForm>
         </SectionContainer>

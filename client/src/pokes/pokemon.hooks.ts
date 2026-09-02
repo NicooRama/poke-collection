@@ -59,7 +59,7 @@ export const usePokeParams = () => {
 }
 
 export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
-    const {id} = useParams<{id: string}>();
+    const {id = ''} = useParams<{id: string }>();
     const {params} = usePokeParams();
 
     if(!fetch) {
@@ -98,7 +98,7 @@ export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolea
 }
 
 export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
-    const {id} = useParams<{id: string}>();
+    const {id = ''} = useParams<{id: string }>();
     const {params} = usePokeParams();
 
     if(!fetch) {
@@ -140,4 +140,3 @@ export const useRegions = () => {
     const {data, isLoading} = useQuery([key, 'regions'], () => getRegions());
     return [data, isLoading]
 }
-

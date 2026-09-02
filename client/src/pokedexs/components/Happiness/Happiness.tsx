@@ -1,7 +1,4 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import { faSmileBeam } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -18,7 +15,7 @@ export const Happiness = ({ evolutionCondition, ...props }: HappinessProps) => {
     const tooltipId = `${evolutionCondition.pokemonId}-happiness-${evolutionCondition.happiness}`;
     return (<FlexContainer data-testid={"happiness"}
         align={'center'}
-        gap='xxs'
+        gap='xs'
         {...props}>
         <FontAwesomeIcon size='xs' icon={faSmileBeam} />
         <WithTooltip tooltipId={tooltipId} content={"Happiness"}>

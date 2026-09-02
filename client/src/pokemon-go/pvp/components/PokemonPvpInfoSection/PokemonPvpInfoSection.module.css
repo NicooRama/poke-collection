@@ -1,0 +1,17 @@
+.container {
+    display: flex;
+    gap: var(--consus-space-2);
+    flex-direction: column;
+    padding: var(--consus-space-3);
+}
+
+.container[data-shadow='true'] {
+    background: center / contain no-repeat url('/poke-collection/assets/go/variants/shadow.png');
+}
+
+.leagueRanking {
+    display: flex;
+    gap: var(--consus-space-2);
+    align-items: center;
+    justify-content: center;
+}

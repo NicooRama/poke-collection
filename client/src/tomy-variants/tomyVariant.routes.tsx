@@ -1,15 +1,11 @@
-import {GuardedRoute} from '@consus/react-ui';
+import {guardedRoutes} from '../core/routing/route.utils';
 import {TomyVariantListPage} from './TomyVariantListPage';
 import {TomyVariantFormPage} from './TomyVariantFormPage';
 
 const baseUrl = `/tomy-variants`;
 
-export const tomyVariantRoutes = (isLoggedIn: boolean) => {
-    const key = (index: number) => `TomyVariantRoute-${index}`;
-
-    return [
-        <GuardedRoute key={key(1)} exact path={`${baseUrl}`} isLoggedIn={isLoggedIn} component={TomyVariantListPage}/>,
-        <GuardedRoute key={key(2)} exact path={`${baseUrl}/nuevo`} isLoggedIn={isLoggedIn} component={TomyVariantFormPage}/>,
-        <GuardedRoute key={key(3)} exact path={`${baseUrl}/:id/editar`} isLoggedIn={isLoggedIn} component={TomyVariantFormPage}/>,
-    ];
-};
+export const tomyVariantRoutes = (isLoggedIn: boolean) => [
+    ...guardedRoutes('TomyVariantRoute-1', baseUrl, isLoggedIn, TomyVariantListPage),
+    ...guardedRoutes('TomyVariantRoute-2', `${baseUrl}/nuevo`, isLoggedIn, TomyVariantFormPage),
+    ...guardedRoutes('TomyVariantRoute-3', `${baseUrl}/:id/editar`, isLoggedIn, TomyVariantFormPage),
+];

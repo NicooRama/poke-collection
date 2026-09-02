@@ -2,13 +2,7 @@ import { Button, LoaderWrapper, Text } from '@consus/react-ui';
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { FormInput } from '@consus/react-forms';
-import styled from 'styled-components';
-
-const Container = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({ theme }: any) => theme.spacing.md}px;
-`;
+import styles from './PokeballForm.module.css';
 
 interface PokeballFormProps {
     pokeball?: any;
@@ -46,9 +40,9 @@ export const PokeballForm = ({ pokeball, onSubmit }: PokeballFormProps) => {
             enableReinitialize={true}
             onSubmit={handleSubmit}
         >
-            {({ handleSubmit, isSubmitting }) => (
+            {({isSubmitting }) => (
                 <Form>
-                    <Container>
+                    <div className={styles.container}>
                         <Text size={'md'} weight={'semiBold'}>
                             {!pokeball ? 'Nueva Pokeball' : 'Editar Pokeball'}
                         </Text>
@@ -56,11 +50,11 @@ export const PokeballForm = ({ pokeball, onSubmit }: PokeballFormProps) => {
                         <FormInput label={'Clave'} name={'key'} />
                         <FormInput label={'Imagen'} name={'image'} />
                         <LoaderWrapper loading={isSubmitting} center={true}>
-                            <Button type={'submit'} onClick={handleSubmit}>
+                            <Button type={'submit'}>
                                 Guardar
                             </Button>
                         </LoaderWrapper>
-                    </Container>
+                    </div>
                 </Form>
             )}
         </Formik>

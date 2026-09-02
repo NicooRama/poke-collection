@@ -1,33 +1,14 @@
 import {Container} from '@consus/react-ui';
-import styled from 'styled-components';
 import React from 'react';
-
-const Section = styled.div`
-  p {
-    > p {
-      margin-left: ${({theme}:any) => theme.spacing.md}px;
-    }
-    span.bold {
-      font-weight: 600
-    }
-  }
-`
-
-const SectionText = styled.div`
-
-`
-
-const Title = styled.h2`
-    text-align: center;
-`
+import styles from './TermsAndConditionsPage.module.css';
 
 export const TermsAndConditionsPage = () => (
     <Container>
-        <Title>TÉRMINOS Y CONDICIONES DEL SITIO DE INTERNET</Title>
-        <Title>nutrition.kaizen-record.com</Title>
-        <Section>
+        <h2 className={styles.title}>TÉRMINOS Y CONDICIONES DEL SITIO DE INTERNET</h2>
+        <h2 className={styles.title}>nutrition.kaizen-record.com</h2>
+        <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(1)</span>. Definiciones</h3>
-            <SectionText>
+            <div>
                 <p>AAIP: Agencia de Acceso a la Información Pública creada por la Ley N° 27.275.</p>
                 <p>Acceder: una o más acciones del Usuario necesarias: tratándose del Sitio, para el Acceso del Sitio;
                     o, tratándose de un Sitio de Tercero, para abrir conforme al protocolo de Internet denominado
@@ -131,11 +112,11 @@ export const TermsAndConditionsPage = () => (
                     goza
                     de capacidad civil para Acceder al Sitio, Permanecer en el Sitio y realizar la Actividad en el Sitio
                     cumpliendo los TyC.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(2)</span>. Finalidad de los TyC</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> Los TyC:
                     <p>
                         <span className="bold">(I)</span> se aplican y, por lo tanto, detallan la relación contractual
@@ -158,11 +139,11 @@ export const TermsAndConditionsPage = () => (
                     en
                     el Sitio para Acceder a dicho Sitio de Tercero se rige especialmente por lo dispuesto en la Cláusula
                     Sitios de Terceros.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(3)</span>. Consecuencias de Acceder al Sitio</h3>
-            <SectionText>
+            <div>
                 <p>
                     <span className="bold">(a)</span> Cada Acceso del Sitio automáticamente representa:
                     <p><span className="bold">(I)</span> para el Usuario:
@@ -185,11 +166,11 @@ export const TermsAndConditionsPage = () => (
                     Permanencia en el Sitio salvo indicación expresa en contrario del Administrador en el Sitio y/o por
                     correo electrónico enviado al Usuario.
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(4)</span>. Manifestaciones del Usuario</h3>
-            <SectionText>
+            <div>
                 <p>
                     El Usuario manifiesta:
                     <p>
@@ -255,11 +236,11 @@ export const TermsAndConditionsPage = () => (
                             consentimiento.</p>
                     </p>
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(5)</span>. Derechos del Usuario</h3>
-            <SectionText>
+            <div>
                 <p>
                     Además de sus otros derechos establecidos por los TyC y la legislación aplicable, el Usuario tiene
                     derecho también a:
@@ -305,11 +286,11 @@ export const TermsAndConditionsPage = () => (
                         final a
                         todos los efectos legales que corresponda.</p>
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (6). Obligaciones del Usuario</h3>
-            <SectionText>
+            <div>
                 <p>
                     Además de sus otras obligaciones establecidas por los TyC y la legislación aplicable, el Usuario se
                     obliga también a:
@@ -402,11 +383,11 @@ export const TermsAndConditionsPage = () => (
                             que fuere.</p>
                     </p>
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (7). Requisitos para la Actividad en el Sitio</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Administrador podrá en cualquier momento solicitar al Usuario, en el Sitio y/o por correo
                     electrónico enviado al Usuario, de manera previa y expresa:
                     <p><span className="bold">(I)</span> la aceptación expresa, sin condiciones y total de uno o más términos y condiciones:
@@ -434,11 +415,11 @@ export const TermsAndConditionsPage = () => (
                     de
                     Registro del Usuario.
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (8). Cuenta de Registro del Usuario</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Administrador podrá en cualquier momento solicitar al Usuario, en el Sitio y/o por correo
                     electrónico enviado al Usuario, de manera previa y expresa, la creación de una o más cuentas de
                     registro, a nombre exclusivo del Usuario y con Credencial de Seguridad, como requisito para:
@@ -471,11 +452,11 @@ export const TermsAndConditionsPage = () => (
                     dicha comunicación frustrare la eficacia de la suspensión o eliminación, según el caso, de dicha
                     cuenta
                     de registro.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (9). Derechos del Administrador</h3>
-            <SectionText>
+            <div>
                 <p>Además de sus otros derechos establecidos por los TyC y la legislación aplicable, el Administrador
                     tiene
                     derecho también a:
@@ -490,11 +471,11 @@ export const TermsAndConditionsPage = () => (
                         Actividad en
                         el Sitio.</p>
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (10). Modificaciones y Otras Situaciones</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Administrador:
                     <p><span className="bold">(I)</span> podrá a su exclusivo criterio, en cualquier momento y sin necesidad de dar aviso o
                         explicación al
@@ -547,11 +528,11 @@ export const TermsAndConditionsPage = () => (
                     <p><span className="bold">(IV)</span> no deberá Permanecer en el Sitio o realizar la Actividad en el Sitio si no hubiera cumplido
                         con lo
                         dispuesto en el sub-apartado (II).</p></p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (11). Sitios de Terceros</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Sitio podrá en cualquier momento, temporaria o definitivamente, incluir y habilitar uno o más
                     enlaces a uno o más Sitios de Terceros.</p>
                 <p><span className="bold">(b)</span> Ningún Sitio de Tercero será considerado de propiedad del Administrador o licenciado al
@@ -631,11 +612,11 @@ export const TermsAndConditionsPage = () => (
                             y</p>
                         <p><span className="bold">(3)</span> la aceptación o el rechazo de los términos y condiciones de un Sitio de Tercero.</p></p>
                 </p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (12). Propiedad Intelectual</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Sitio:
                     <p><span className="bold">(I)</span> es íntegramente de propiedad del Administrador o está licenciado al Administrador salvo
                         indicación
@@ -683,11 +664,11 @@ export const TermsAndConditionsPage = () => (
                         Administrador; estipulándose, no obstante, que el Administrador no utilizará dicho contenido
                         para una
                         finalidad ilícita.</p></p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (13). Exclusión de Responsabilidad</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Usuario reconoce y acepta que el Acceso del Sitio, la Permanencia en el Sitio y la Actividad
                     en
                     el Sitio:
@@ -756,11 +737,11 @@ export const TermsAndConditionsPage = () => (
                     Usuario considerare necesario o conveniente conforme a sus circunstancias salvo indicación expresa
                     en
                     contrario del Administrador en el Sitio y/o por correo electrónico enviado al Usuario.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (14). Privacidad y Protección de Datos Personales</h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Sitio ha sido desarrollado con respeto por la privacidad del Usuario en Internet y
                     considerando
                     el deber del Administrador de proteger, conforme a la Ley 25326, cualesquiera Datos Personales que
@@ -881,13 +862,13 @@ export const TermsAndConditionsPage = () => (
                     denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento
                     de
                     las normas vigentes en materia de protección de Datos Personales.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>
                 CLÁUSULA (15). Comunicaciones
             </h3>
-            <SectionText>
+            <div>
                 <p><span className="bold">(a)</span> El Usuario podrá comunicarse con el Administrador:
                     <p><span className="bold">(I)</span> en el Sitio; o</p>
                     <p><span className="bold">(II)</span> sólo durante el tiempo que razones técnicas le impidieren transmitir en el Sitio la
@@ -915,48 +896,48 @@ export const TermsAndConditionsPage = () => (
                     Administrador y el Usuario y serán confidenciales respecto de toda otra persona humana o jurídica
                     salvo
                     una Autoridad Pública en ejercicio de sus funciones.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (16). Cesión</h3>
-            <SectionText>
+            <div>
                 <p>El Usuario no se obligará a ceder ni cederá a tercero alguno:
                     <p><span className="bold">(a)</span> su posición contractual en los TyC; o</p>
                     <p><span className="bold">(b)</span> cualquiera de las obligaciones que le atribuyen los TyC o de los derechos que pudiere tener
                         frente
                         al Administrador por causa de los TyC o la legislación aplicable al Sitio.</p></p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (17). Validez</h3>
-            <SectionText>
+            <div>
                 <p>La invalidez de una o más Cláusulas (pero no de los TyC en su totalidad) que sobrevenga después de su
                     publicación en el Sitio por una causa que no fuere imputable al Administrador o al Usuario o a ambos
                     no
                     afectará la validez de las restantes Cláusulas.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (18). Domicilio Especial</h3>
-            <SectionText>
+            <div>
                 <p>El Administrador constituye domicilio en la siguiente dirección: Pergamino 375 PA, Ciudad Autónoma de
                     Buenos Aires.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (19). Ley Aplicable</h3>
-            <SectionText>
+            <div>
                 <p>Los TyC se rigen exclusivamente por la ley de la República Argentina.</p>
-            </SectionText>
-        </Section>
-        <Section>
+            </div>
+        </div>
+        <div className={styles.section}>
             <h3>CLÁUSULA (20). Tribunales Judiciales Competentes</h3>
-            <SectionText>
+            <div>
                 <p>Toda cuestión (litigiosa o no) relacionada con los TyC será resuelta exclusivamente por los
                     tribunales
                     judiciales competentes por razón de la materia con asiento en la Ciudad Autónoma de Buenos
                     Aires.</p>
-            </SectionText>
-        </Section>
+            </div>
+        </div>
     </Container>
 )

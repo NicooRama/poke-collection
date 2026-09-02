@@ -7,12 +7,13 @@ import { FieldArray, Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import { ShadowPokemon } from './shadowPokemon.interface';
 import { ShadowPokemonService } from './shadowPokemon.service';
-import { FormContainer, FormRadioGroup } from '@consus/react-forms';
+import {FormContainer} from '@consus/react-forms';
 import { NotifierService } from '../../shared/notifier.service';
 import { history } from '../../shared/history';
 import { displayPokemon } from '../../home/pokemon.utils';
 import { PokemonImage } from '../../pokes/components/PokemonImage/PokemonImage';
-import styled from 'styled-components';
+
+import styles from './ShadowPokemonFormPage.module.css';
 
 interface FormValues {
     pokemons: ShadowPokemon[];
@@ -28,10 +29,6 @@ const validationSchema = () => Yup.object().shape({
         })
     ),
 });
-
-const ShadowContainer = styled(GridContainer)`
-    align-items: center;
-`
 
 export const ShadowPokemonFormPage = () => {
     const [pokemons, loading] = useAllPokemons();
@@ -71,7 +68,7 @@ export const ShadowPokemonFormPage = () => {
                         <Form>
                             <FieldArray name="pokemons">
                                 {({ push, remove }) => (
-                                    <FlexContainer direction={'column'} gap={'md'}>
+                                    <FlexContainer direction={'column'} gap={'lg'}>
                                         <PokemonsTypehead
                                             pokemons={pokemons}
                                             onSelectPokemon={(pokemon: Pokemon) => {
@@ -81,7 +78,7 @@ export const ShadowPokemonFormPage = () => {
                                         />
                                         <Divider />
                                         {values.pokemons.length > 0 && (
-                                            <ShadowContainer columns={'auto 50px 1fr auto'} gap={'sm'}>
+                                            <GridContainer className={styles.shadowContainer} columns={'auto 50px 1fr auto'} gap={'md'}>
                                                 {values.pokemons.map((poke, index) => (
                                                     <React.Fragment key={poke.id + '-' + index}>
                                                         <Text size={'sm'}>#{poke.number}</Text>
@@ -90,7 +87,7 @@ export const ShadowPokemonFormPage = () => {
                                                         <TrashButton type="button" mini onClick={() => remove(index)} />
                                                     </React.Fragment>
                                                 ))}
-                                            </ShadowContainer>
+                                            </GridContainer>
                                         )}
                                         <Button type="submit" disabled={values.pokemons.length === 0 || isSubmitting}>Guardar</Button>
                                     </FlexContainer>

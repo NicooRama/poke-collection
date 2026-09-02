@@ -1,13 +1,7 @@
 
-import styled from 'styled-components';
 import {Container, ProgressBar, Text} from '@consus/react-ui';
 import {useEffect, useState } from 'react';
-
-const StyledContainer = styled(Container)`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-`
+import styles from './InitializingPage.module.css';
 
 export const InitializingPage = () => {
     const [progress, setProgress] = useState(0);
@@ -28,11 +22,9 @@ export const InitializingPage = () => {
             clearInterval(interval);
         };
     }, []);
-
-
-    return (<StyledContainer>
+    return (<Container className={styles.styledContainer}>
         <Text size={'xlg'} weight={'semiBold'}>Iniciando colección</Text>
         <Text size={'md'}>Estamos iniciando tu colección por favor espera, este proceso puede tardar unos minutos</Text>
-        <ProgressBar color={'primary.normal'} completed={progress}/>
-    </StyledContainer>)
+        <ProgressBar intent={'brand'} completed={progress}/>
+    </Container>)
 };

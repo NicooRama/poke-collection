@@ -1,16 +1,11 @@
-import React from 'react';
-import {ThemeProvider} from "styled-components";
-import {theme} from "./theme";
 import {ToastContainer} from "react-toastify";
-import {ConsusGlobalStyles, SidebarProvider, toastContainerConfig} from "@consus/react-ui";
-import {ConsusFormGlobalStyles} from "@consus/react-forms";
+import {ErrorPage, SidebarProvider, toastContainerConfig} from "@consus/react-ui";
 import {Routes} from './routes';
-import 'react-toastify/dist/ReactToastify.css';
 import './shared/dateformat.spanish';
 import {PokeCollectionSidebar} from "./core/PokeCollectionSidebar";
 import {QueryClient, QueryClientProvider} from 'react-query';
 import {ErrorBoundary} from 'react-error-boundary';
-import {ErrorPage} from "@consus/react-ui";
+import {NavigationBridge} from "./core/routing/NavigationBridge";
 import "./core/moment.config";
 
 const queryClient = new QueryClient({
@@ -26,24 +21,28 @@ const queryClient = new QueryClient({
 function App() {
     return (
         <div>
-            <ThemeProvider theme={theme}>
-                <QueryClientProvider client={queryClient}>
-                    <SidebarProvider>
-                        <PokeCollectionSidebar />
-                        <ToastContainer {...toastContainerConfig as any} />
-                        <ConsusGlobalStyles/>
-                        <ConsusFormGlobalStyles/>
+            <QueryClientProvider client={queryClient}>
+                <NavigationBridge />
+                <SidebarProvider>
+                    <ToastContainer {...toastContainerConfig as any} />
+                    {/*
+                      * El contenido va DENTRO del sidebar a propósito: `AppSidebar`
+                      * arma una fila flex con la navegación y su contenido. Como
+                      * hermano posterior, el `<Routes/>` caía debajo del aside
+                      * sticky y quedaba fuera de la ventana.
+                      */}
+                    <PokeCollectionSidebar>
                         <ErrorBoundary
-                            FallbackComponent={ErrorPage}
+                            FallbackComponent={({resetErrorBoundary}) => <ErrorPage onClick={resetErrorBoundary}/>}
                             onReset={() => {
                                 // reset the state of your app so the error doesn't happen again
                             }}
                         >
                             <Routes/>
                         </ErrorBoundary>
-                    </SidebarProvider>
-                </QueryClientProvider>
-            </ThemeProvider>
+                    </PokeCollectionSidebar>
+                </SidebarProvider>
+            </QueryClientProvider>
         </div>
     );
 }

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { AxiosResponse } from 'axios';
-import { useHistory } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { PokeballService } from './pokeball.service';
 import { Pokeball } from './pokeball.interface';
 import { PokeballMessages } from './pokeball.messages';
@@ -19,12 +19,12 @@ export const usePokeball = (id: string): [Pokeball, boolean, boolean] => {
 
 export const useSavePokeball = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(PokeballService.create, {
         onSuccess: async (res) => {
             const pokeball = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/pokeballs/${pokeball._id}`);
+            navigate(`/pokeballs/${pokeball._id}`);
         },
         onError: async () => {
             NotifierService.showError(PokeballMessages.SAVE_ERROR);
@@ -51,13 +51,13 @@ export const useRemovePokeball = (): [(id: string) => Promise<AxiosResponse>, bo
 
 export const useUpdatePokeball = (redirect = true): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(PokeballService.update, {
         onSuccess: async (res) => {
             const pokeball = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
             if (redirect) {
-                history.push(`/pokeballs/${pokeball._id}`);
+                navigate(`/pokeballs/${pokeball._id}`);
             } else {
                 NotifierService.showSuccess(res.data.message);
             }

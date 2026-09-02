@@ -4,22 +4,9 @@ import { useShadowPokemons, useRemoveShadowPokemon } from './shadowPokemon.hooks
 import { ShadowPokemonCard } from './components/ShadowPokemonCard';
 import { history } from '../../shared/history';
 import { useAllPokemons } from '../../pokes/pokemon.hooks';
-import styled from 'styled-components';
 import { useState } from 'react';
 
-const Content = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({ theme }) => theme.spacing.sm}px;
-`
-
-const StyledNewEntityCard = styled(NewEntityCard)`
-    height: 100%;
-    box-sizing: border-box;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-`
+import styles from './ShadowPokemonListPage.module.css';
 
 export const ShadowPokemonListPage = () => {
     const [shadowPokemons, loading] = useShadowPokemons();
@@ -31,7 +18,7 @@ export const ShadowPokemonListPage = () => {
 
     return (
         <Container>
-            <Content>
+            <div className={styles.content}>
                 <Text size={'xlg'} weight={'semiBold'}>Pokémon Sombra</Text>
                 <Input
                     placeholder={'Buscar Pokémon'}
@@ -50,9 +37,9 @@ export const ShadowPokemonListPage = () => {
                         />
                     ))}
                     </SkeletonLoader>
-                    <StyledNewEntityCard description={'Agregar Pokémon Sombra'} onClick={() => history.push(`/go/shadow/nuevo`)} />
+                    <NewEntityCard className={styles.styledNewEntityCard} description={'Agregar Pokémon Sombra'} onClick={() => history.push(`/go/shadow/nuevo`)} />
                 </GridContainer>
-            </Content>
+            </div>
         </Container>
     );
 };

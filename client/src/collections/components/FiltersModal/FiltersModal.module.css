@@ -1,0 +1,12 @@
+.content {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+}
+
+@media (max-width: 991px) {
+    .content {
+        grid-template-columns: 1fr;
+        justify-content: stretch;
+    }
+}

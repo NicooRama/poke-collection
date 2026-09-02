@@ -1,0 +1,24 @@
+.styledFlexContainer {
+    justify-content: space-between;
+    width: 100%;
+}
+
+.exportSelect {
+    height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-lg);
+    background: transparent;
+    cursor: pointer;
+}
+
+.exportSelect:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Sustituye al atributo `rows={12}`: v5 tipa Input sobre <input>, que no lo tiene. */
+.idsTextarea {
+    min-height: 18em;
+    width: 100%;
+}

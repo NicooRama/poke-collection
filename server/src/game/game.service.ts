@@ -37,8 +37,11 @@ const findGameByVersion = async (version: string): Promise<Game | null> => {
  * Pokedex del juego con el progreso del usuario mezclado. Los encuentros se
  * filtran a la version elegida: dentro de un mismo version-group, Sword y
  * Shield tienen exclusivos distintos.
+ *
+ * Sin `userId` (la pantalla es publica) se devuelve el pokedex igual, con todo
+ * en `caught: false`, y no se consulta el progreso.
  */
-const pokedexForVersion = async (userId: string, version: string): Promise<GameDexEntryWithProgress[] | null> => {
+const pokedexForVersion = async (userId: string | undefined, version: string): Promise<GameDexEntryWithProgress[] | null> => {
     const game = await findGameByVersion(version);
     if (!game) {
         return null;
@@ -46,7 +49,7 @@ const pokedexForVersion = async (userId: string, version: string): Promise<GameD
 
     const [entries, progress] = await Promise.all([
         GameDexEntryModel.find({versionGroup: game.versionGroup}).sort({entryNumber: 1}).lean(),
-        GameProgressModel.find({userId, version, caught: true}).lean(),
+        userId ? GameProgressModel.find({userId, version, caught: true}).lean() : [],
     ]);
 
     const caughtIds = new Set(progress.map((p) => p.pokemonId));

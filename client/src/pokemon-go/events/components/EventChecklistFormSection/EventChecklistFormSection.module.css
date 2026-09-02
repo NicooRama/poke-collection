@@ -1,0 +1,10 @@
+.sectionContainer {
+    border: 1px solid rgb(224, 224, 224);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-4);
+}
+
+.styledTrashButton {
+    display: flex;
+    height: auto;
+}

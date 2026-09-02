@@ -1,11 +1,11 @@
 import {useMutation, useQuery, useQueryClient} from "react-query";
-import {useQueryParams, useQueryParamValue} from "@consus/react-ui";
+import {useQueryParams} from '@consus/react-ui';
 import {CollectionService} from "./collection.service";
 import {deleteUndefinedProps, objectToQueryParam} from "@consus/js-utils";
 import {ObjectUtils} from "@consus/js-utils";
 import {Collection, PokemonFromCollection} from "./collection.interface";
 import {AxiosResponse} from "axios";
-import {useHistory,useParams} from "react-router-dom";
+import {useNavigate,useParams} from "react-router-dom";
 import {NotifierService} from "../shared/notifier.service";
 import {CollectionMessages} from "./collection.messages";
 import {useCallback} from 'react';
@@ -54,7 +54,7 @@ export const usePokesCollected = (id: string): [Map<String, PokemonFromCollectio
 
 export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) => Promise<void>, boolean] => {
     const queryClient = useQueryClient();
-    const {id} = useParams<{id: string}>();
+    const {id = ''} = useParams<{id: string }>();
     const mutation = useMutation((values: PokemonFromCollection) => CollectionService.updatePokemon(id, values.id, values), {
         onSuccess: async (res: AxiosResponse<{data: PokemonFromCollection, message: string}>) => {
             const pokemonSaved = res.data.data;
@@ -74,12 +74,12 @@ export const useUpdatePokemonCollected = (): [(values: PokemonFromCollection) =>
 
 export const useSaveCollection = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(CollectionService.create, {
         onSuccess: async (res) => {
             const collection = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/colecciones/${collection._id}`);
+            navigate(`/colecciones/${collection._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;
@@ -112,12 +112,12 @@ export const useRemoveCollection = (): [(id: string) => Promise<AxiosResponse>, 
 
 export const useUpdateCollection = (): [(values: any) => Promise<AxiosResponse>, boolean] => {
     const queryClient = useQueryClient();
-    const history = useHistory();
+    const navigate = useNavigate();
     const mutation = useMutation(CollectionService.update, {
         onSuccess: async (res) => {
             const collection = res.data.data;
             queryClient.invalidateQueries({ queryKey: [key] });
-            history.push(`/colecciones/${collection._id}`);
+            navigate(`/colecciones/${collection._id}`);
         },
         onError: async(error: any) => {
             const invalidBodyAttributes = error?.response?.data?.invalidBodyAttributes;

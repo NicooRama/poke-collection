@@ -46,7 +46,6 @@ export interface FilterConfigs {
     };
 }
 
-
 // https://niantic.helpshift.com/hc/en/6-pokemon-go/faq/1486-searching-filtering-your-pokemon-inventory/
 
 //TODO

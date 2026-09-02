@@ -1,14 +1,6 @@
 import React from 'react';
-import {Tooltip} from "react-tooltip";
-
-import styled from 'styled-components';
-
-const StyledTooltip = styled(Tooltip)`
-    z-index: 2;
-    max-width: 250px;
-    text-align: center;
-    text-transform: capitalize;
-`;
+import {Tooltip} from 'react-tooltip';
+import styles from './WithTooltip.module.css';
 
 export interface WithTooltipProps {
     tooltipId: string;
@@ -16,14 +8,14 @@ export interface WithTooltipProps {
     children: any;
 }
 
-export const WithTooltip = ({tooltipId, content, children}:WithTooltipProps) => {
+export const WithTooltip = ({tooltipId, content, children}: WithTooltipProps) => {
     const modifiedChildren = React.cloneElement(children, {
         ['data-tooltip-id']: tooltipId,
         ['data-tooltip-content']: content,
     });
 
     return (<>
-        <StyledTooltip id={tooltipId}/>
+        <Tooltip id={tooltipId} className={styles.tooltip}/>
         {modifiedChildren}
-    </>)
+    </>);
 };

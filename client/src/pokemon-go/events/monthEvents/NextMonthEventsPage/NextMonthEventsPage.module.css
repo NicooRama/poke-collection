@@ -1,0 +1,9 @@
+.content {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-5);
+}
+
+.content > div {
+    flex-grow: 1;
+}

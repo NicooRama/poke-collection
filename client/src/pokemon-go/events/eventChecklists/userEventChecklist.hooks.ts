@@ -1,4 +1,4 @@
-import {EventChecklistService} from "./eventChecklist.service";
+
 import {useMutation, useQuery, useQueryClient} from "react-query";
 import {NotifierService} from "../../../shared/notifier.service";
 import {EventChecklistMessages} from "./eventChecklist.messages";

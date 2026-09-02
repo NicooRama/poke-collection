@@ -1,18 +1,9 @@
-import { mobileMediaQuery } from "@consus/react-ui"
-import styled from "styled-components"
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../shared/styles/cx';
+import styles from './SelectGenerationPage.layout.module.css';
 
-export const CardsContainer = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, auto));
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`
-
-export const Content = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: ${({theme}: any) => theme.spacing.sm}px;
-`
+export const CardsContainer = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.cardsContainer, className)}/>
+);export const Content = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.content, className)}/>
+);

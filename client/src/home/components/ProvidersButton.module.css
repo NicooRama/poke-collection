@@ -1,0 +1,10 @@
+.container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-4);
+    flex-direction: row;
+}
+
+.container a {
+    text-decoration: none;
+}

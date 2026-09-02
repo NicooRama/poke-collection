@@ -1,7 +1,9 @@
-import styled from "styled-components";
-import { makeFormInputInline } from "./formStyles";
-import {FormRadioGroup} from "@consus/react-forms";
+import {ComponentProps} from 'react';
+import {FormRadioGroup} from '@consus/react-forms';
+import styles from './inlineFormControl.module.css';
 
-export const InlineFormRadioGroup = styled(FormRadioGroup)`
-    ${makeFormInputInline}
-`
+type Props = ComponentProps<typeof FormRadioGroup>;
+
+export const InlineFormRadioGroup = ({className, ...props}: Props) => (
+    <FormRadioGroup {...props} className={[styles.inline, className].filter(Boolean).join(' ')} />
+);

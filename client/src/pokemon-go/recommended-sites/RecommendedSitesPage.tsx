@@ -1,57 +1,11 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
-import {Text, Container, Card, mobileMediaQuery} from "@consus/react-ui";
-
-const StyledContainer = styled(Container)`
-    display: flex;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    flex-direction: column;
-`
+import {Text, Container, Card} from '@consus/react-ui';
+import styles from './RecommendedSitesPage.module.css';
+import {cx} from '../../shared/styles/cx';
 
 export interface PokemonGoHomeProps {
     "data-testid"?: string;
 }
-
-const Content = styled.div`
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    grid-auto-rows: 200px;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-    
-    ${mobileMediaQuery} {
-        grid-auto-rows: 100px;
-    }
-`
-
-const RecommendedSiteCard = styled(Card)`
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: auto;
-    width: 100%;
-    text-align: center;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-    
-    p {
-        text-align: center;
-    }
-    
-    img {
-        width: 32px;
-        height: 32px;
-    }
-`
-
-const A = styled.a`
-    display: flex;
-    text-decoration: none;
-    &:hover {
-        text-decoration: underline;
-    }
-`
 
 const recommendedSites = [
     {
@@ -82,20 +36,20 @@ const recommendedSites = [
 ]
 
 export const RecommendedSitesPage = ({...props}: PokemonGoHomeProps) => {
-    return (<StyledContainer data-testid={"pokemon-go-home"}
-                             {...props}>
+    return (<Container data-testid={"pokemon-go-home"}
+                             {...props} className={cx(styles.styledContainer, (props as {className?: string}).className)}>
         <Text size={'lg'}>Sitios recomendados</Text>
-        <Content>
+        <div className={styles.content}>
             {
                 recommendedSites.map((site) =>
-                    <A href={site.url} target={"_blank"}>
-                        <RecommendedSiteCard>
+                    <a className={styles.a} href={site.url} target={"_blank"}>
+                        <Card className={styles.recommendedSiteCard}>
                             <img src={site.image} alt={site.name}/>
                             <Text>{site.name}</Text>
-                        </RecommendedSiteCard>
-                    </A>
+                        </Card>
+                    </a>
                 )
             }
-        </Content>
-    </StyledContainer>)
+        </div>
+    </Container>)
 };

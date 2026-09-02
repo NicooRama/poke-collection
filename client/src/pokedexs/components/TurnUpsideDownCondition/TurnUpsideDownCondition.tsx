@@ -1,18 +1,10 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import { FlexContainer } from '@consus/react-ui';
 import { faMobileAlt } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
-const Container = styled.div`
-`
-
-const StyledFontAwesomeIcon = styled(FontAwesomeIcon)`
-    transform: rotate(180deg);
-`
+import styles from './TurnUpsideDownCondition.module.css';
 
 export interface TurnUpsideDownConditionProps {
     evolutionCondition: EvolutionCondition;
@@ -24,7 +16,7 @@ export const TurnUpsideDownCondition = ({evolutionCondition, ...props}:TurnUpsid
     return (<FlexContainer data-testid={"turn-upside-down-condition"}
         {...props}>
             <WithTooltip tooltipId={tooltipId} content={"Turn upside down (invert the screen)"}>
-                <StyledFontAwesomeIcon size='lg' icon={faMobileAlt} />
+                <FontAwesomeIcon className={styles.styledFontAwesomeIcon} size='lg' icon={faMobileAlt} />
             </WithTooltip>
     </FlexContainer>)
 };

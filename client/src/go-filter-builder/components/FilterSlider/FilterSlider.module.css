@@ -1,0 +1,35 @@
+/*
+ * Skin de rc-slider con los tokens de marca. Los selectores van en :global
+ * porque las clases las genera la libreria, no este modulo.
+ */
+.slider :global(.rc-slider-handle) {
+    border-color: var(--consus-bg-brand-solid-hover);
+}
+
+.slider :global(.rc-slider-handle:hover) {
+    border-color: var(--consus-bg-brand-solid-active);
+}
+
+.slider :global(.rc-slider-handle:active),
+.slider :global(.rc-slider-handle:focus-visible) {
+    border-color: var(--consus-bg-brand-solid-active);
+    box-shadow: 0 0 5px var(--consus-bg-brand-solid-active);
+}
+
+.slider :global(.rc-slider-dot-active) {
+    border-color: var(--consus-bg-brand-solid-hover);
+}
+
+.slider :global(.rc-slider-track) {
+    background-color: var(--consus-bg-brand-soft);
+}
+
+/* Este selector triplicado es correcto: la libreria lo implementa asi. */
+.slider :global(.rc-slider-handle-dragging.rc-slider-handle-dragging.rc-slider-handle-dragging) {
+    border-color: var(--consus-bg-brand-solid-active);
+    box-shadow: 0 0 5px var(--consus-bg-brand-solid-active);
+}
+
+.slider[data-hide-mark-labels='true'] :global(.rc-slider-mark-text) {
+    display: none;
+}

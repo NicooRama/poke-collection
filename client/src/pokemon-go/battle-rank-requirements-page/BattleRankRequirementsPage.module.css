@@ -1,0 +1,30 @@
+.styledContainer {
+    display: flex;
+    gap: var(--consus-space-5);
+    flex-direction: column;
+}
+
+.rankRequirementCard {
+    padding: var(--consus-space-3);
+    display: flex;
+    gap: var(--consus-space-5);
+    align-items: center;
+}
+
+.rankRequirementCard img {
+    width: 50px;
+    height: auto;
+}
+
+.rankImage {
+    position: relative;
+}
+
+.rankText {
+    position: absolute;
+    top: 6px;
+    left: 16px;
+    color: white;
+    width: 18px;
+    text-align: center;
+}

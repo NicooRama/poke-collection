@@ -1,0 +1,10 @@
+.sectionIcon {
+    height: 50px;
+    width: 50px;
+    object-fit: contain;
+    align-self: center;
+}
+
+.styledPokemonEventList {
+    align-self: center;
+}

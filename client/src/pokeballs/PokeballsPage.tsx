@@ -1,7 +1,5 @@
-import { Card, Container, List, mobileMediaQuery, NewEntityCard, NotFound,
-    SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare } from '@consus/react-ui';
-import { useHistory, useParams } from 'react-router-dom';
-import styled from 'styled-components';
+import {Card, Container, List, NewEntityCard, NotFound, SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare} from '@consus/react-ui';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Pokeball } from './pokeball.interface';
 import { PokeballCard } from './components/PokeballCard';
 import { PokeballForm } from './components/PokeballForm';
@@ -13,48 +11,25 @@ import {
     useSelectedPokeball,
     useUpdatePokeball,
 } from './pokeball.hooks';
-
-const StyledContainer = styled(Container)`
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-
-  ${mobileMediaQuery} {
-    grid-template-columns: 1fr;
-  }
-`;
-
-const StyledNotFound = styled(NotFound)`
-  margin-top: 0;
-  min-height: calc(400px - ${({ theme }: any) => theme.spacing.md * 2}px);
-
-  p {
-    margin-bottom: 0;
-  }
-`;
+import styles from './PokeballsPage.module.css';
 
 interface Props {
     formView?: boolean;
 }
 
-const StyledNewEntityCard = styled(NewEntityCard)`
-  width: fill-available;
-`;
-
 export const PokeballsPage = ({ formView = false }: Props) => {
     const params = useParams<{ id: string }>();
-    const history = useHistory();
+    const navigate = useNavigate();
 
     const [pokeballs, loading] = usePokeballs();
 
     const [savePokeball] = useSavePokeball();
     const [removePokeball] = useRemovePokeball();
     const [updatePokeball] = useUpdatePokeball(true);
-
-    const [selectedPokeball, loadingPokeball, pokeballError] = useSelectedPokeball(params.id);
+    const [selectedPokeball, loadingPokeball, pokeballError] = useSelectedPokeball(params.id ?? '');
 
     const selectPokeball = (pokeball: Pokeball) => {
-        history.push(`/pokeballs/${pokeball._id}`);
+        navigate(`/pokeballs/${pokeball._id}`);
     };
 
     const handleSubmitForm = async (pokeball: Pokeball) => {
@@ -64,7 +39,7 @@ export const PokeballsPage = ({ formView = false }: Props) => {
         } else {
             response = await handleUpdatePokeball(pokeball);
         }
-        history.push(`/pokeballs/${response.data.data._id}`);
+        navigate(`/pokeballs/${response.data.data._id}`);
     };
 
     const handleSavePokeball = async (pokeball: Pokeball) => {
@@ -78,21 +53,21 @@ export const PokeballsPage = ({ formView = false }: Props) => {
     const handleRemovePokeball = async (event: Event, pokeball: Pokeball) => {
         event.stopPropagation();
         await removePokeball(pokeball._id as string);
-        history.push('/pokeballs');
+        navigate('/pokeballs');
     };
 
     const renderPokeballs: any[] = [{ type: 'form' }, ...pokeballs];
 
     const switchToFormMode = () => {
-        history.push('/pokeballs/nuevo');
+        navigate('/pokeballs/nuevo');
     };
 
     const handleShowEditForm = () => {
-        history.push(`/pokeballs/${selectedPokeball._id}/editar`);
+        navigate(`/pokeballs/${selectedPokeball._id}/editar`);
     };
 
     return (
-        <StyledContainer>
+        <Container className={styles.styledContainer}>
             <SkeletonLoader loading={loading} skeleton={<SkeletonList cardQuantity={5} cardWidth={'88px'} />}>
                 <List
                     items={renderPokeballs}
@@ -104,7 +79,7 @@ export const PokeballsPage = ({ formView = false }: Props) => {
                     }}
                     render={((pokeball: any) => {
                         return pokeball.type === 'form' ? (
-                            <StyledNewEntityCard description={'Crear una nueva pokeball'} onClick={switchToFormMode} />
+                            <NewEntityCard className={styles.styledNewEntityCard} description={'Crear una nueva pokeball'} onClick={switchToFormMode} />
                         ) : (
                             <PokeballCard
                                 pokeball={pokeball}
@@ -131,7 +106,7 @@ export const PokeballsPage = ({ formView = false }: Props) => {
                         </Card>
                     ) : pokeballError ? (
                         <Card>
-                            <StyledNotFound
+                            <NotFound className={styles.styledNotFound}
                                 message={'No pudimos encontrar la pokeball que estas buscando'}
                                 showButton={false}
                                 onClick={() => {}}
@@ -142,6 +117,6 @@ export const PokeballsPage = ({ formView = false }: Props) => {
                     )}
                 </SkeletonLoader>
             )}
-        </StyledContainer>
+        </Container>
     );
 };

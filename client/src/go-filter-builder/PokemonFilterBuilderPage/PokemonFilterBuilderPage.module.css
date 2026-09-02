@@ -1,0 +1,11 @@
+.content {
+    display: flex;
+    gap: var(--consus-space-4);
+    flex-direction: column;
+}
+
+.filtersContainer {
+    display: flex;
+    gap: var(--consus-space-4);
+    flex-direction: column;
+}

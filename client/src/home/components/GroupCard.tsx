@@ -1,51 +1,9 @@
-import styled from "styled-components";
 import {Card, IconButton, Text} from "@consus/react-ui";
 import {faInfo, faPlus} from "@fortawesome/free-solid-svg-icons";
 import {Group, PokemonFigure, Status} from "../../groups/group.interface";
 import {displayPokemon, hasProviders} from "../pokemon.utils";
 import {FigureTile} from "./FigureTile";
-
-const Container = styled(Card)`
-  display: flex;
-  flex-direction: column;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
-  padding: ${({theme}: any) => theme.spacing.sm}px;
-  height: 100%;
-  transition: box-shadow 0.15s ease;
-    box-sizing: border-box;
-
-  &:hover {
-    box-shadow: ${({theme}: any) => theme.boxShadow};
-  }
-`
-
-const Header = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: ${({theme}: any) => theme.spacing.xs}px;
-`
-
-const FamilyName = styled(Text)`
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-`
-
-const HeaderButton = styled(IconButton as any)`
-  flex-shrink: 0;
-
-  &.mini {
-    padding: 4px 4.75px;
-  }
-`
-
-const Figures = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  justify-content: center;
-  gap: ${({theme}: any) => theme.spacing.sm}px;
-`
+import styles from "./GroupCard.module.css";
 
 interface Props {
     group: Group;
@@ -58,19 +16,22 @@ interface Props {
 export const GroupCard = ({group, onFigureOpen, onGroupOpen, onStatusChange, onFigureRightClick}: Props) => {
     const first = group.pokemons[0];
 
-    return (<Container>
-        <Header>
-            <FamilyName size={'sm'} weight={'semiBold'}>{first && displayPokemon(first as PokemonFigure)}</FamilyName>
-            <HeaderButton icon={hasProviders(group) ? faInfo : faPlus}
-                          color={'gray.darkest'}
-                          circle
-                          mini
-                          variant={'secondary'}
-                          type={'button'}
-                          title={'Proveedores del grupo'}
-                          onClick={() => onGroupOpen(group)}/>
-        </Header>
-        <Figures>
+    return (<Card className={styles.container}>
+        <div className={styles.header}>
+            <Text className={styles.familyName} size={'sm'} weight={'semiBold'}>
+                {first && displayPokemon(first as PokemonFigure)}
+            </Text>
+            <IconButton icon={hasProviders(group) ? faInfo : faPlus}
+                        className={styles.headerButton}
+                        intent={'neutral'}
+                        circle
+                        mini
+                        variant={'outline'}
+                        type={'button'}
+                        title={'Proveedores del grupo'}
+                        onClick={() => onGroupOpen(group)}/>
+        </div>
+        <div className={styles.figures}>
             {
                 group.pokemons.map((pokemon) => (
                     <FigureTile key={pokemon.name}
@@ -80,6 +41,6 @@ export const GroupCard = ({group, onFigureOpen, onGroupOpen, onStatusChange, onF
                                 onRightClick={() => onFigureRightClick(pokemon as PokemonFigure, group)}/>
                 ))
             }
-        </Figures>
-    </Container>)
+        </div>
+    </Card>)
 };

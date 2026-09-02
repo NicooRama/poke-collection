@@ -1,15 +1,11 @@
-import { GuardedRoute } from '@consus/react-ui';
-import { PokemonFormListPage } from './PokemonFormListPage';
-import { PokemonFormFormPage } from './PokemonFormFormPage';
+import {guardedRoutes} from '../core/routing/route.utils';
+import {PokemonFormListPage} from './PokemonFormListPage';
+import {PokemonFormFormPage} from './PokemonFormFormPage';
 
 const baseUrl = `/pokemon-forms`;
 
-export const pokemonFormRoutes = (isLoggedIn: boolean) => {
-    const key = (index: number) => `PokemonFormRoute-${index}`;
-
-    return [
-        <GuardedRoute key={key(1)} exact path={`${baseUrl}`} isLoggedIn={isLoggedIn} component={PokemonFormListPage} />,
-        <GuardedRoute key={key(2)} exact path={`${baseUrl}/nuevo`} isLoggedIn={isLoggedIn} component={PokemonFormFormPage} />,
-        <GuardedRoute key={key(3)} exact path={`${baseUrl}/:id/editar`} isLoggedIn={isLoggedIn} component={PokemonFormFormPage} />,
-    ];
-};
+export const pokemonFormRoutes = (isLoggedIn: boolean) => [
+    ...guardedRoutes('PokemonFormRoute-1', baseUrl, isLoggedIn, PokemonFormListPage),
+    ...guardedRoutes('PokemonFormRoute-2', `${baseUrl}/nuevo`, isLoggedIn, PokemonFormFormPage),
+    ...guardedRoutes('PokemonFormRoute-3', `${baseUrl}/:id/editar`, isLoggedIn, PokemonFormFormPage),
+];

@@ -26,7 +26,7 @@ const validationSchema = Yup.object().shape({
 });
 
 export const PokemonFormFormPage = () => {
-    const { id } = useParams<{ id?: string }>();
+    const {id = ''} = useParams<{id: string }>();
     const isEditing = !!id;
     const [existingForm, loadingForm] = usePokemonForm(id as string);
     const [pokemons] = useAllPokemons();
@@ -76,7 +76,7 @@ export const PokemonFormFormPage = () => {
                 <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit} enableReinitialize>
                     {({ values, isSubmitting, setFieldValue }) => (
                         <Form>
-                            <FlexContainer direction={'column'} gap={'md'}>
+                            <FlexContainer direction={'column'} gap={'lg'}>
                                 <PokemonsTypehead
                                     pokemons={pokemons}
                                     onSelectPokemon={(pokemon: Pokemon) => handleSelectPokemon(pokemon, setFieldValue)}

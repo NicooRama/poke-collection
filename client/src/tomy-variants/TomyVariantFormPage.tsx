@@ -1,60 +1,16 @@
 import {useState} from 'react';
 import {Container, Text} from '@consus/react-ui';
 import {FormContainer} from '@consus/react-forms';
-import styled from 'styled-components';
 import {useParams} from 'react-router-dom';
 import {history} from '../shared/history';
 import {TomyVariant} from './tomyVariant.interface';
 import {useInfiniteTomyVariants, useSaveTomyVariant, useTomyVariant, useUpdateTomyVariant} from './tomyVariant.hooks';
 import {TomyVariantForm} from './components/TomyVariantForm';
-import {TomyVariantCard} from './components/TomyVariantCard';
+
 import {useRemoveTomyVariant} from './tomyVariant.hooks';
 import { TomyTinyVariantCard } from './components/TomyTinyVariantCard';
 
-const PageLayout = styled.div`
-    display: flex;
-    align-items: flex-start;
-    gap: ${({theme}: any) => theme.spacing.lg}px;
-
-    @media (max-width: 1024px) {
-        flex-direction: column;
-    }
-`;
-
-const StyledContainer = styled(Container)`
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}: any) => theme.spacing.md}px;
-`;
-
-const FormColumn = styled.div`
-    flex: 1;
-    min-width: 0;
-`;
-
-const SidebarColumn = styled.div`
-    width: 200px;
-    flex-shrink: 0;
-    position: sticky;
-    top: ${({theme}: any) => theme.spacing.md}px;
-    max-height: 80vh;
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    overflow: hidden;
-
-    @media (max-width: 1024px) {
-        display: none;
-    }
-`;
-
-const VariantsGrid = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: ${({theme}: any) => theme.spacing.xs}px;
-    overflow-y: auto;
-    flex: 1;
-`;
+import styles from './TomyVariantFormPage.module.css';
 
 const emptyVariant: TomyVariant = {
     region: null,
@@ -67,7 +23,7 @@ const emptyVariant: TomyVariant = {
 };
 
 export const TomyVariantFormPage = () => {
-    const {id} = useParams<{ id?: string }>();
+    const {id = ''} = useParams<{id: string }>();
     const isEdit = !!id;
     const [formKey, setFormKey] = useState(0);
     const [selectedPokemonNumber, setSelectedPokemonNumber] = useState<number | null>(null);
@@ -102,27 +58,27 @@ export const TomyVariantFormPage = () => {
     }
 
     return (
-        <StyledContainer>
+        <Container className={styles.styledContainer}>
             <Text size={'xlg'} weight={'semiBold'}>
                 {isEdit ? 'Editar variante Tomy' : 'Agregar variante Tomy'}
             </Text>
-            <PageLayout>
+            <div className={styles.pageLayout}>
             {selectedPokemonNumber && existingVariants.length > 0 && (
-                    <SidebarColumn>
+                    <div className={styles.sidebarColumn}>
                         <Text size={'sm'} weight={'semiBold'}>
                             Variantes existentes ({existingVariants.length})
                         </Text>
-                        <VariantsGrid>
+                        <div className={styles.variantsGrid}>
                             {existingVariants.map((v) => (
                                 <TomyTinyVariantCard
                                     key={v._id}
                                     variant={v}
                                 />
                             ))}
-                        </VariantsGrid>
-                    </SidebarColumn>
+                        </div>
+                    </div>
                 )}
-                <FormColumn>
+                <div className={styles.formColumn}>
                     <FormContainer>
                         <TomyVariantForm
                             key={formKey}
@@ -133,8 +89,8 @@ export const TomyVariantFormPage = () => {
                             onPokemonChange={setSelectedPokemonNumber}
                         />
                     </FormContainer>
-                </FormColumn>
-            </PageLayout>
-        </StyledContainer>
+                </div>
+            </div>
+        </Container>
     );
 };

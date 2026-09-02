@@ -1,0 +1,3 @@
+.styledSelect > button:global(.select) {
+    width: 45px;
+}

@@ -1,15 +1,12 @@
 
-import styled from 'styled-components';
 import {SkeletonSquare} from "@consus/react-ui";
-
-const Container = styled.div`
-`
+import styles from './MonthEventFormSkeleton.module.css';
 
 interface Props {
 }
 
 export const MonthEventFormSkeleton = ({}: Props) => {
-    return (<Container>
+    return (<div className={styles.container}>
         <SkeletonSquare height={'500px'}/>
-    </Container>)
+    </div>)
 };

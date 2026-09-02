@@ -1,0 +1,18 @@
+.styledPokemonCardContainer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+}
+
+.femaleImg {
+    width: 25px;
+    height: 25px;
+    position: absolute;
+    top: 10px;
+    right: 15px;
+}
+
+.nameContainer {
+    flex: 1;
+    justify-content: center;
+}

@@ -1,0 +1,14 @@
+.sectionContainer {
+    border: 1px solid rgb(224, 224, 224);
+    border-radius: var(--consus-radius-lg);
+    padding: var(--consus-space-4);
+}
+
+.styledFormInput {
+    width: 75px;
+    text-align: center;
+}
+
+.styledFormInput input {
+    text-align: center;
+}

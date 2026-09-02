@@ -2,50 +2,21 @@ import React from 'react';
 import {PokemonFilterName} from "../../../groups/components/PokemonFilterName";
 import {StatusFilter} from "../../../core/components/StatusFilter/StatusFilter";
 import {VariantSwitch} from "../VariantSwitch/VariantSwitch";
-import {cssHorizontalScroll, mobileMediaQuery} from "@consus/react-ui";
-import styled from "styled-components";
-import {ObservationFilter} from "../ObservationFilter/ObservationFilter";
-import {VariantFilter} from "../VariantFilter/VariantFilter";
-import { GenderFilter } from '../GenderFilter/GenderFilter';
+import {ComponentPropsWithoutRef} from 'react';
+import {cx} from '../../../shared/styles/cx';
+import styles from './FiltersPanel.module.css';
 
-export const Content = styled.div`
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-
-    ${mobileMediaQuery} {
-        grid-template-columns: 1fr;
-        justify-content: stretch;
-    }
-`
-
-export const Icon = styled.img`
-    width: 30px;
-    height: 30px;
-    display: flex;
-    align-self: center;
-`
-
-export const FiltersHeader = styled.div`
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 12px;
-`
-
-export const Container = styled.div`
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 12px;
-    background-color: ${({theme}) => theme.colors.body}
-`
-
-export const VariantFilters = styled.div`
-    display: grid;
-    gap: ${({theme}: any) => theme.spacing.sm}px;
-    grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
-`
-
-export const FiltersPanel = ({className = ''}) => {
+export const Content = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.content, className)}/>
+);export const Icon = ({className, ...props}: ComponentPropsWithoutRef<'img'>) => (
+    <img {...props} className={cx(styles.icon, className)}/>
+);export const FiltersHeader = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.filtersHeader, className)}/>
+);export const Container = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.container, className)}/>
+);export const VariantFilters = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
+    <div {...props} className={cx(styles.variantFilters, className)}/>
+);export const FiltersPanel = ({className = ''}) => {
     return (<Container className={className}>
         <Content>
             <FiltersHeader>

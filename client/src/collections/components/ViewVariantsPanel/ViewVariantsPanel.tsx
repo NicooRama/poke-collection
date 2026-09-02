@@ -1,17 +1,12 @@
 import React, {useState} from 'react';
-
-import styled from 'styled-components';
 import {FlexContainer} from '@consus/react-ui';
 import {CollectionVariant} from "../../collection.interface";
 import {ViewVariantCard} from "../ViewVariantCard/ViewVariantCard";
-
-const Container = styled(FlexContainer)`
-    width: fit-content;
-    width: -moz-fit-content;
-    flex-direction: column;
-`
+import styles from './ViewVariantsPanel.module.css';
+import {cx} from '../../../shared/styles/cx';
 
 export interface ViewVariantsPanelProps {
+    className?: string;
     variants: CollectionVariant[];
     onVariantChange: (variant: CollectionVariant) => void;
     "data-testid"?: string;
@@ -25,9 +20,8 @@ export const ViewVariantsPanel = ({variants, onVariantChange, ...props}: ViewVar
         setActiveVariant(newActiveVariant);
         onVariantChange(newActiveVariant);
     }
-
-    return (<Container data-testid={"view-variants-panel"}
-                       {...props}>
+    return (<FlexContainer data-testid={"view-variants-panel"}
+                       {...props} className={cx(styles.container, (props as {className?: string}).className)}>
         {
             variants.map((variant) => {
                 return <ViewVariantCard variant={variant} key={variant.name} active={activeVariant === variant}
@@ -35,5 +29,5 @@ export const ViewVariantsPanel = ({variants, onVariantChange, ...props}: ViewVar
                 />
             })
         }
-    </Container>)
+    </FlexContainer>)
 };

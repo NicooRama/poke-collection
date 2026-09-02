@@ -1,13 +1,8 @@
 import React from 'react';
-
-import styled from 'styled-components';
 import {FilterImage, ImageFilterCard} from "../filter.layout";
 import {FilterShortcut} from "../../goFilter.interface";
 import {Text} from "@consus/react-ui";
-
-const StyledImageFilterCard = styled(ImageFilterCard)`
-    width: 90px;
-`
+import styles from './FilterAgeShortcutCard.module.css';
 
 export interface FilterAgeShortcutCardProps {
     active: boolean;
@@ -18,12 +13,12 @@ export interface FilterAgeShortcutCardProps {
 }
 
 export const FilterAgeShortcutCard = ({shortcut, active, onClick, ...props}:FilterAgeShortcutCardProps) => {
-    return (<StyledImageFilterCard
+    return (<ImageFilterCard className={styles.styledImageFilterCard}
         active={active}
         onClick={() => onClick(shortcut)}
         {...props}>
         <FilterImage src={`/poke-collection/assets/go/age/${shortcut.key}.png`} alt={shortcut.label}/>
         <Text size={'xxs'}>{shortcut.label}</Text>
         <Text size={'xxs'}>{shortcut.value}</Text>
-    </StyledImageFilterCard>)
+    </ImageFilterCard>)
 };

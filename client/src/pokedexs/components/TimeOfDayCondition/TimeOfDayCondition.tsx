@@ -1,14 +1,9 @@
 import React from 'react';
-
-
-import styled from 'styled-components';
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import { FlexContainer } from '@consus/react-ui';
 import { faSun, faMoon } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
-const Container = styled.div`
-`
 
 export interface TimeOfDayConditionProps {
     evolutionCondition: EvolutionCondition;
