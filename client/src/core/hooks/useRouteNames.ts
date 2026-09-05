@@ -13,9 +13,7 @@ export const useRouteNames = () => {
         go: {
             pokemonFilters: t('routes.go.pokemonFilters'),
             friendFilters: t('routes.go.friendFilters'),
-            pvpRanksRequirements: t('routes.go.pvpRanksRequirements'),
             recommendedSites: t('routes.go.recommendedSites'),
-            pvpInfo: t('routes.go.pvpInfo'),
         }
     }
 }

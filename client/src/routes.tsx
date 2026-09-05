@@ -4,18 +4,14 @@ import {useLoggedIn} from './authentication/authentication.hooks';
 import {authenticationRoutes} from './authentication/authentication.routes';
 import {generationRoutes} from './generations/generation.routes';
 import {contactRoutes} from './contact/contact.routes';
-import {providerRoutes} from './providers/provider.routes';
 import {pokeballRoutes} from './pokeballs/pokeball.routes';
 import {pokemonPokeballsRoutes} from './pokemon-pokeballs/pokemonPokeballs.routes';
 import {collectionRoutes} from './collections/collection.routes';
 import {RecommendedSitesPage} from './pokemon-go/recommended-sites/RecommendedSitesPage';
-import {BattleRankRequirementsPage} from './pokemon-go/battle-rank-requirements-page/BattleRankRequirementsPage';
 import {useRouteNames} from './core/hooks/useRouteNames';
 import {PokemonFilterBuilderPage} from './go-filter-builder/PokemonFilterBuilderPage/PokemonFilterBuilderPage';
 import {FriendFilterBuilderPage} from './go-filter-builder/FriendFilterBuilderPage/FriendFilterBuilderPage';
-import {PokemonGoPvpInfoPage} from './pokemon-go/pvp/PokemonGoPvpInfoPage/PokemonGoPvpInfoPage';
 import {eventChecklistRoutes} from './pokemon-go/events/eventChecklists/eventChecklist.routes';
-import {monthEventRoutes} from './pokemon-go/events/monthEvents/monthEvent.routes';
 import {pokedexRoutes} from './pokedexs/pokedex.routes';
 import {dynamaxPokemonRoutes} from './pokemon-go/dynamax/dynamaxPokemon.routes';
 import {shadowPokemonRoutes} from './pokemon-go/shadow/shadowPokemon.routes';
@@ -37,15 +33,11 @@ export const Routes = () => {
                 {publicRoutes('go-recommendedSites', go.recommendedSites, RecommendedSitesPage)}
                 {publicRoutes('go-pokemonFilters', ['/poke-collection', '/', go.pokemonFilters], PokemonFilterBuilderPage)}
                 {publicRoutes('go-friendFilters', go.friendFilters, FriendFilterBuilderPage)}
-                {publicRoutes('go-pvpRanks', go.pvpRanksRequirements, BattleRankRequirementsPage)}
-                {publicRoutes('go-pvpInfo', go.pvpInfo, PokemonGoPvpInfoPage)}
                 {pokedexRoutes()}
                 {eventChecklistRoutes(isLoggedIn)}
-                {monthEventRoutes(isLoggedIn)}
                 {authenticationRoutes()}
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
-                {providerRoutes(isLoggedIn)}
                 {pokeballRoutes(isLoggedIn)}
                 {pokemonPokeballsRoutes(isLoggedIn)}
                 {dynamaxPokemonRoutes(isLoggedIn)}
@@ -54,7 +46,7 @@ export const Routes = () => {
                 {tomyVariantRoutes(isLoggedIn)}
                 {apiKeyRoutes(isLoggedIn)}
                 {gameRoutes()}
-                <Route path="*" element={<Navigate to={go.pvpInfo} replace />} />
+                <Route path="*" element={<Navigate to={go.pokemonFilters} replace />} />
             </RouterRoutes>
         </main>
     );

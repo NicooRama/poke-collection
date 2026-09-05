@@ -16,9 +16,6 @@ import {useLocation} from 'react-router-dom';
 import {useLoggedIn, useUserData} from "../authentication/authentication.hooks";
 import {useIsAdmin} from "../authentication/role/role.hooks";
 import {
-    faCalendarDay,
-    faCalendarDays,
-    faCalendarPlus,
     faCubes,
     faExpand,
     faFilter,
@@ -29,11 +26,8 @@ import {
     faListCheck,
     faMask,
     faPaw,
-    faRankingStar,
     faRightLeft,
     faShapes,
-    faShieldHalved,
-    faStore,
     faTableList,
     faUserGroup,
 } from '@fortawesome/free-solid-svg-icons';
@@ -204,12 +198,6 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                 },
                 ...gamesItems,
                 {
-                    id: 'providers',
-                    to: '/proveedores',
-                    label: 'Proveedores',
-                    icon: fontAwesomeToIcon(faStore),
-                },
-                {
                     id: 'pokeballs',
                     to: '/pokeballs',
                     label: 'Pokeballs',
@@ -265,40 +253,10 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     icon: fontAwesomeToIcon(faLink),
                 },
                 {
-                    id: 'go-rank',
-                    to: go.pvpRanksRequirements,
-                    label: t('sidebar.goSection.battleRequirements'),
-                    icon: fontAwesomeToIcon(faRankingStar),
-                },
-                {
-                    id: 'go-pvp-info',
-                    to: go.pvpInfo,
-                    label: t('sidebar.goSection.pvpInfo'),
-                    icon: fontAwesomeToIcon(faShieldHalved),
-                },
-                {
                     id: 'go-event-checklist',
                     to: '/go/event-checklist',
                     label: "Event checklist",
                     icon: fontAwesomeToIcon(faListCheck),
-                },
-                {
-                    id: 'go-month-events',
-                    to: '/go/eventos-del-mes',
-                    label: "Eventos del mes",
-                    icon: fontAwesomeToIcon(faCalendarDays),
-                },
-                {
-                    id: 'go-current-month-events',
-                    to: '/go/eventos-del-mes/actual',
-                    label: "Eventos del mes actual",
-                    icon: fontAwesomeToIcon(faCalendarDay),
-                },
-                {
-                    id: 'go-next-month-events',
-                    to: '/go/eventos-del-mes/siguiente',
-                    label: "Eventos del mes siguiente",
-                    icon: fontAwesomeToIcon(faCalendarPlus),
                 },
                 {
                     id: 'go-dynamax',
@@ -345,7 +303,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     sections={visibleSections}
                     brand={{
                         name: 'PokeCollection',
-                        to: go.pvpInfo,
+                        to: go.pokemonFilters,
                         logo: <img className={styles.brandLogo}
                                    src={`${basename}/icons/favicon-196.png`}
                                    alt=""/>,

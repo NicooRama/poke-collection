@@ -1,6 +1,0 @@
-.container {
-    border: 1px solid var(--consus-fg-muted);
-    border-radius: 100%;
-    padding: var(--consus-space-2);
-    background-color: white;
-}

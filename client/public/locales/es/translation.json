@@ -7,8 +7,7 @@
       "title": "Pokémon GO",
       "pokemonFilters": "Filtros de Pokémon",
       "friendFilters": "Filtros de Amistad",
-      "sites": "Sitios recomendados",
-      "battleRequirements": "Requisitos por rango"
+      "sites": "Sitios recomendados"
     }
   },
   "lang": {
@@ -27,7 +26,6 @@
     "go": {
       "pokemonFilters": "/go/filtros/pokemon",
       "friendFilters": "/go/filtros/amistad",
-      "pvpRanksRequirements": "/go/pvp/rangos/requisitos",
       "recommendedSites": "/go/recomendados/sitios"
     },
     "authentication": {

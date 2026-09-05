@@ -7,9 +7,7 @@
       "title": "Pokemon GO",
       "pokemonFilters": "Pokemon Filters",
       "friendFilters": "Friend Filters",
-      "sites": "Recommended sites",
-      "battleRequirements": "Battle requirements",
-      "pvpInfo": "PVP Info"
+      "sites": "Recommended sites"
     }
   },
   "lang": {
@@ -28,8 +26,6 @@
     "go": {
       "pokemonFilters": "/go/filters/pokemon",
       "friendFilters": "/go/filters/friend",
-      "pvpRanksRequirements": "/go/pvp/ranks/requirements",
-      "pvpInfo": "/go/pvp/info",
       "recommendedSites": "/go/recommended/sites"
     },
     "authentication": {

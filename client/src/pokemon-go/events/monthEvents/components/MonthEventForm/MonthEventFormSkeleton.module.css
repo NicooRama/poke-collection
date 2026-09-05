@@ -1,5 +1,0 @@
-/* El styled-component original no declaraba reglas; la clase se mantiene
-   como punto de extension y para que el import siga siendo valido. */
-.container {
-    /* sin estilos propios */
-}
