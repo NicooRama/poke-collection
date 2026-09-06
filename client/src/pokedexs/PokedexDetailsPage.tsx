@@ -1,11 +1,13 @@
 
 import { useParams } from "react-router-dom";
 import { useEvolutionConditions, useSelectedPokedex } from "./pokedex.hooks";
-import { Container, Text, Switch } from "@consus/react-ui";
+import {Text, Switch} from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import { PokedexEntryCard } from './components/PokedexEntryCard/PokedexEntryCard';
 import { PokemonEntry } from './pokedex.interface';
 import { useEffect, useState } from 'react';
-import { Input, GridContainer, Button } from '@consus/react-ui';
+import { Input, Button } from "@consus/react-ui";
+import {GridContainer} from "../lib/@consus/react-ui/legacy";
 import { NotifierService } from '../shared/notifier.service';
 import {ComponentPropsWithoutRef} from 'react';
 import {cx} from '../shared/styles/cx';

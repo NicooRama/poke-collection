@@ -3,7 +3,7 @@ import { usePokeballsMap } from "../../pokeballs/pokeball.hooks";
 import { usePokemonBalls } from "../pokemonPokeballs.hooks";
 import { findPokemonPokeballs } from "../pokemonPokeballs.utils";
 import { PokeballImage } from "../../pokeballs/components/PokeballImage";
-import { FlexContainer } from "@consus/react-ui";
+import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faQuestion } from "@fortawesome/free-solid-svg-icons";
 import { cx } from "../../shared/styles/cx";

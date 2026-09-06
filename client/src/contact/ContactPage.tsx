@@ -1,4 +1,4 @@
-import { Container } from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import {useUserData} from "../authentication/authentication.hooks";
 import {ContactForm} from "./ContactForm";
 import {useEffect, useState} from "react";

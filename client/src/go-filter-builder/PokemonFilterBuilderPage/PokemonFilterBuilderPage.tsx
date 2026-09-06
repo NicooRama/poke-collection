@@ -1,52 +1,25 @@
-import React, {useMemo} from 'react';
-import {Container} from "@consus/react-ui";
-import {FilterConnectorButton} from "../components/FilterConnectorButton/FilterConnectorButton";
-import {isLastElement} from "@consus/js-utils";
-import {usePokemonFilterConfigs} from "../hooks/usePokemonFilterConfigs";
-import {FilterPreview} from "../components/FilterPreview/FilterPreview";
-import {buildFilter} from "../goFilter.builders";
-import {useConnectors} from "../hooks/useConnectors";
-import {useFiltersSelected} from "../hooks/useFiltersSelected";
-import styles from './PokemonFilterBuilderPage.module.css';
+import {useTranslation} from 'react-i18next';
+import {FilterBuilderPage} from '../FilterBuilderPage/FilterBuilderPage';
+import {usePokemonFilterConfigs} from '../hooks/usePokemonFilterConfigs';
 
 export interface GoFilterBuilderPageProps {
-    "data-testid"?: string;
+    'data-testid'?: string;
 }
 
-export const PokemonFilterBuilderPage = ({...props}: GoFilterBuilderPageProps) => {
-    const configs = usePokemonFilterConfigs();
-    const filtersConfig = useMemo(() => configs, Object.values(configs).map((c) => c.filter.id));
-    const {connectors, updateConnector} = useConnectors(Object.keys(configs).length);
-    const {filtersSelected, handleFilterChange} = useFiltersSelected(filtersConfig);
-
-    const filterConfigKeys = Object.keys(filtersConfig);
-    const filter = buildFilter(filtersConfig, filtersSelected, connectors);
+/**
+ * El armador de filtros de pokémon. Es la pantalla de entrada de la app.
+ *
+ * Toda la mecánica vive en `FilterBuilderPage`, que comparte con la de amigos:
+ * lo único propio de esta pantalla es qué filtros ofrece y cómo se presenta.
+ */
+export const PokemonFilterBuilderPage = (props: GoFilterBuilderPageProps) => {
+    const {t} = useTranslation();
 
     return (
-        <>
-            <FilterPreview filter={filter} />
-            <Container data-testid={"go-filter-builder-page"}
-                       {...props}>
-                <div className={styles.content}>
-                    <div className={styles.filtersContainer}>
-                        {
-                            filterConfigKeys.map((key, index) => {
-                                const {filter, component: Component, componentProps = {}} = filtersConfig[key];
-                                return <>
-                                    <Component key={filter.name}
-                                               title={filter.name}
-                                               filter={filter}
-                                               onChange={handleFilterChange(key)}
-                                               {...componentProps}/>
-                                    {!isLastElement(filterConfigKeys, index) &&
-                                        <FilterConnectorButton connector={connectors[index]}
-                                                               onChange={updateConnector(index)}/>}
-                                </>
-                            })
-                        }
-                    </div>
-                </div>
-            </Container>
-        </>
-    )
+        <FilterBuilderPage data-testid={'go-filter-builder-page'}
+                           configs={usePokemonFilterConfigs()}
+                           title={t('go.filter.page.pokemon.title')}
+                           subtitle={t('go.filter.page.pokemon.subtitle')}
+                           {...props}/>
+    );
 };

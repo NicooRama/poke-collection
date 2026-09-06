@@ -1,5 +1,6 @@
 import React from 'react';
-import {PlusButton, SkeletonLoader, SkeletonText, SubstractButton, Text, useOriginalDimensions} from '@consus/react-ui';
+import {PlusButton, SkeletonLoader, SkeletonText, Text, useOriginalDimensions} from "@consus/react-ui";
+import {SubstractButton} from "../../../../../lib/@consus/react-ui/legacy";
 import styles from './StockControls.module.css';
 import {cx} from '../../../../../shared/styles/cx';
 

@@ -1,5 +1,7 @@
-.container {
-    width: fit-content;
-    width: -moz-fit-content;
-    flex-direction: column;
+/* El icono de la variante dentro del chip. Decorativo: la etiqueta ya la nombra. */
+.icon {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+    display: block;
 }

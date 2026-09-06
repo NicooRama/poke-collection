@@ -1,5 +1,5 @@
 import { SignInForm } from "@consus/react-forms";
-import { Container } from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import {useLocation} from "react-router-dom";
 import {signIn} from "../authentication.actions";
 

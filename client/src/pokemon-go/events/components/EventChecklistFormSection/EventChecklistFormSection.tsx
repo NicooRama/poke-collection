@@ -1,5 +1,6 @@
 import React from 'react';
-import {GridContainer, FlexContainer, Divider, NewEntityCard, Text, TrashButton} from '@consus/react-ui'
+import {Divider, NewEntityCard, Text, TrashButton} from "@consus/react-ui";
+import {GridContainer, FlexContainer} from "../../../../lib/@consus/react-ui/legacy";
 import { FieldArray, getIn } from 'formik';
 import styles from './EventChecklistFormSection.module.css';
 

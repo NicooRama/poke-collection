@@ -1,44 +1,60 @@
-.content {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`.
+ */
+.page {
     display: flex;
-    gap: var(--consus-space-5);
+    flex: 1 0 auto;
     flex-direction: column;
-    position: relative;
 }
 
-.viewVariantsPanel {
-    position: absolute;
-    left: -90px;
-    top: 58px;
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
 }
 
-.orderTypeButton {
-    margin-left: auto;
-    width: auto;
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
 }
 
-.filtersPanel {
-    position: sticky;
-    top: 60px;
-    z-index: 2;
-    margin: calc(var(--consus-space-5) * -1);
-    padding: var(--consus-space-5);
+.search {
+    width: 220px;
 }
 
-/* Solo en mobile el panel proyecta sombra cuando queda pegado arriba. */
-@media (max-width: 991px) {
-    .viewVariantsPanel {
-        display: none;
+/* Los filtros de contenido a la izquierda; los de presentación, a la derecha. */
+.filters {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-5);
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.viewControls {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    flex-wrap: wrap;
+}
+
+@media (max-width: 767px) {
+    /*
+     * En un teléfono todo se apila y el buscador se lleva el renglón: el
+     * segmentado de normal/shiny al lado lo dejaba sin ancho para escribir.
+     */
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
     }
 
-    .filtersPanel[data-sticky='true'] {
-        box-shadow: 0 4px 9px -3px rgba(0, 0, 0, 0.25);
+    .search {
+        width: 100%;
     }
 
-    .hiddenButton {
-        display: none;
+    .filters,
+    .viewControls {
+        width: 100%;
+        gap: var(--consus-space-3);
     }
-}
-
-.hiddenButton {
-    visibility: hidden;
 }

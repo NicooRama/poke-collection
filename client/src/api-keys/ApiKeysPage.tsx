@@ -1,16 +1,6 @@
 import {useState} from 'react';
-import {
-    Button,
-    ConfirmationPopoverButton,
-    Container,
-    FlexContainer,
-    Input,
-    SimpleTable,
-    SkeletonLoader,
-    Tag,
-    Text,
-    TrashButton,
-} from '@consus/react-ui';
+import {Button, ConfirmationPopoverButton, Input, SkeletonLoader, Tag, Text, TrashButton} from "@consus/react-ui";
+import {Container, FlexContainer, SimpleTable} from "../lib/@consus/react-ui/legacy";
 import {ApiKey, CreatedApiKey} from './apiKey.interface';
 import {useApiKeys, useCreateApiKey, useRevokeApiKey} from './apiKey.hooks';
 import {NewApiKeyPanel} from './components/NewApiKeyPanel';

@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {ModalContainer} from '../../../home/components/modal.layout';
 import Modal from 'react-modal';
-import {Button, Card, Divider, FlexContainer, GridContainer, Input, ModalHeader} from "@consus/react-ui";
+import {Button, Card, Divider, Input, ModalHeader} from "@consus/react-ui";
+import {FlexContainer, GridContainer} from "../../../lib/@consus/react-ui/legacy";
 import {Text} from "@consus/react-ui";
 import {useGetEvolutionChainIds} from "../../collection.hooks";
 import {CollectionService} from "../../collection.service";

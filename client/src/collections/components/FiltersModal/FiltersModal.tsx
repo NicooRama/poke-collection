@@ -1,121 +1,132 @@
-import React from 'react';
-import { ObservationFilter } from '../ObservationFilter/ObservationFilter';
-import { GenderFilter } from '../GenderFilter/GenderFilter';
-import { VariantFilters } from '../FiltersPanel/FiltersPanel';
-import { VariantFilter } from '../VariantFilter/VariantFilter';
-import { GameFilter } from '../GameFilter/GameFilter';
-import {RadioButtonGroup} from '@consus/react-ui';
-import { Collection } from '../../collection.interface';
-import Modal from "react-modal";
-import { FlexContainer, ModalHeader, Text, Button } from '@consus/react-ui';
-import { useNavigate } from 'react-router-dom';
-import { useRegions } from '../../../pokes/pokemon.hooks';
-import { renderForm, renderRegion, SpecialForm, specialForms } from '../../../pokes/pokemon.utils';
-import { useQueryParams } from '../../../core/router.hooks';
-import {ComponentPropsWithoutRef} from 'react';
-import {cx} from '../../../shared/styles/cx';
+import {AutoGrid, Button, ChipGroup, Modal, Overline, ToggleChip} from '@consus/react-ui';
+import {useNavigate} from 'react-router-dom';
+import {ObservationFilter} from '../ObservationFilter/ObservationFilter';
+import {GenderFilter} from '../GenderFilter/GenderFilter';
+import {VariantFilter} from '../VariantFilter/VariantFilter';
+import {GameFilter} from '../GameFilter/GameFilter';
+import {Collection} from '../../collection.interface';
+import {useRegions} from '../../../pokes/pokemon.hooks';
+import {renderForm, renderRegion, SpecialForm, specialForms} from '../../../pokes/pokemon.utils';
+import {useQueryParams} from '../../../core/router.hooks';
+import {queryParamsObjectToString} from '../../../utils/router.utils';
 import styles from './FiltersModal.module.css';
-
-export const Content = ({className, ...props}: ComponentPropsWithoutRef<'div'>) => (
-    <div {...props} className={cx(styles.content, className)}/>
-);
-
-const modalStyle = {
-    content: {
-        width: 'auto',
-        maxWidth: '80%',
-        margin: '0 auto'
-    }
-}
 
 export interface FiltersModalProps {
     collection: Collection;
     isOpen: boolean;
     onClose: () => void;
-    "data-testid"?: string;
+    'data-testid'?: string;
 }
 
-export const FiltersModal = ({ collection, isOpen, onClose, ...props }: FiltersModalProps) => {
+/**
+ * Los filtros que no entran en el encabezado: observación, género, región, forma
+ * especial, juego y estado por variante.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Usa el `Modal` de la librería en vez de `react-modal` con un objeto de
+ *   estilos inline. La trampa de foco, Escape y el fondo inerte los pone
+ *   `<dialog>`; el ancho lo pone `size`.
+ * · Región y forma eran `RadioButtonGroup` (borrado de la librería en 5.0.8, hoy
+ *   sostenido por el shim de compatibilidad). Ahora son chips, que es lo mismo
+ *   que usa el resto de la pantalla.
+ * · Elegir una región ya no PISA el resto de los filtros. `handleRegionChange`
+ *   hacía `search: \`region=${region}\``, tirando a la basura el nombre, el
+ *   estado y todo lo demás que hubiera en la URL.
+ * · Volver a tocar la región o la forma elegida la desmarca. Antes no había
+ *   forma de sacarlas sin usar "Limpiar", que borra todo.
+ */
+export const FiltersModal = ({collection, isOpen, onClose, ...props}: FiltersModalProps) => {
     const navigate = useNavigate();
-    const [regions, isLoadingRegions] = useRegions();
-    const { region, isMega, isGigantamax } = useQueryParams();
-
-    const handleRegionChange = (region: string) => {
-        navigate({
-            search: `region=${region}`
-        }, {replace: true});
-    }
+    /* `useQuery` devuelve `undefined` hasta que responde: sin el default, el
+       `.map` de abajo se cae en el primer render. */
+    const [regions = []] = useRegions();
+    const queryParams = useQueryParams();
+    const {region, isMega, isGigantamax} = queryParams;
 
     const selectedForm = isMega ? SpecialForm.mega : isGigantamax ? SpecialForm.gmax : null;
 
+    const apply = (updated: Record<string, unknown>) =>
+        navigate({search: queryParamsObjectToString(updated)}, {replace: true});
+
+    const handleRegionChange = (value: string) => {
+        const updated: Record<string, unknown> = {...queryParams};
+        if (region === value) delete updated.region;
+        else updated.region = value;
+        apply(updated);
+    };
+
     const handleFormChange = (form: string) => {
-        if(form === SpecialForm.mega) {
-            navigate({
-                search: `isMega=true`
-            }, {replace: true});
-        } else if(form === SpecialForm.gmax) {
-            navigate({
-                search: `isGigantamax=true`
-            }, {replace: true});
+        const updated: Record<string, unknown> = {...queryParams};
+        delete updated.isMega;
+        delete updated.isGigantamax;
+        if (selectedForm !== form) {
+            if (form === SpecialForm.mega) updated.isMega = 'true';
+            if (form === SpecialForm.gmax) updated.isGigantamax = 'true';
         }
-    }
+        apply(updated);
+    };
 
-    const cleanFilters = () => {
-        navigate({
-            search: ''
-        }, {replace: true});
-    }
+    return (
+        <Modal open={isOpen}
+               onClose={onClose}
+               title={'Filtros'}
+               size={'lg'}
+               footer={
+                   <>
+                       <Button variant={'ghost'} intent={'neutral'} onClick={() => apply({})}>Limpiar</Button>
+                       <Button variant={'solid'} intent={'brand'} onClick={onClose}>Listo</Button>
+                   </>
+               }
+               {...props}>
+            <div className={styles.sections}>
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Buscar</Overline>
+                    <div className={styles.row}>
+                        <ObservationFilter/>
+                        <GenderFilter/>
+                    </div>
+                </section>
 
-    return (<Modal
-        isOpen={isOpen}
-        onRequestClose={onClose}
-        style={modalStyle}
-        {...props}
-    >
-        <FlexContainer direction={'column'}>
-            <ModalHeader onClose={onClose}>
-                <Text size={'lg'}>Filtros</Text>
-            </ModalHeader>
-            <Content>
-                <ObservationFilter />
-                <GenderFilter />
-            </Content>
-            <FlexContainer direction={'column'}>
-                <Text size={'sm'}>Formas regionales</Text>
-                <RadioButtonGroup
-                    options={regions}
-                    render={renderRegion}
-                    onCheck={handleRegionChange}
-                    selected={region}
-                />
-            </FlexContainer>
-            <FlexContainer direction={'column'}>
-                <Text size={'sm'}>Mostrar solo</Text>
-                <RadioButtonGroup
-                    options={specialForms}
-                    render={renderForm}
-                    onCheck={handleFormChange}
-                    selected={selectedForm ?? undefined}
-                />
-            </FlexContainer>
-            <FlexContainer direction={'column'}>
-                <Text size={'sm'}>Juego</Text>
-                <GameFilter />
-            </FlexContainer>
-            <FlexContainer direction={'column'}>
-                <Text size={'sm'}>Variantes</Text>
-                <VariantFilters>
-                    {
-                        collection.variants.map((variant) => {
-                            return <VariantFilter variant={variant} key={variant.type} />
-                        })
-                    }
-                </VariantFilters>
-            </FlexContainer>
-            <FlexContainer>
-                <Button variant={'solid'} onClick={onClose}>Aceptar</Button>
-                <Button variant={'outline'} onClick={cleanFilters}>Limpiar</Button>
-            </FlexContainer>
-        </FlexContainer>
-    </Modal>)
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Formas regionales</Overline>
+                    <ChipGroup label={'Formas regionales'} scrollOnMobile={true}>
+                        {regions.map((item: string) => (
+                            <ToggleChip key={item}
+                                        label={renderRegion(item)}
+                                        selected={region === item}
+                                        onClick={() => handleRegionChange(item)}/>
+                        ))}
+                    </ChipGroup>
+                </section>
+
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Mostrar solo</Overline>
+                    <ChipGroup label={'Formas especiales'}>
+                        {specialForms.map((form) => (
+                            <ToggleChip key={form}
+                                        label={renderForm(form)}
+                                        selected={selectedForm === form}
+                                        onClick={() => handleFormChange(form)}/>
+                        ))}
+                    </ChipGroup>
+                </section>
+
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Juego</Overline>
+                    <GameFilter/>
+                </section>
+
+                {collection.variants.length > 0 && (
+                    <section className={styles.section}>
+                        <Overline tag={'h3'}>Variantes</Overline>
+                        <AutoGrid minItemWidth={275} gap={'md'}>
+                            {collection.variants.map((variant) => (
+                                <VariantFilter variant={variant} key={variant.type}/>
+                            ))}
+                        </AutoGrid>
+                    </section>
+                )}
+            </div>
+        </Modal>
+    );
 };

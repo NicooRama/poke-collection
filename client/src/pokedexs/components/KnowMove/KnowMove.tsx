@@ -2,7 +2,7 @@ import { faGraduationCap } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Text } from '@consus/react-ui';
 import React from 'react';
-import { FlexContainer } from '@consus/react-ui';
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { EvolutionCondition } from '../../../collections/collection.interface';
 import styles from './KnowMove.module.css';
 

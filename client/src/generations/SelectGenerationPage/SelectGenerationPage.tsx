@@ -1,4 +1,5 @@
-import {Button, ButtonWrapper, Container, LoaderWrapper, SkeletonLoader, Text} from '@consus/react-ui';
+import {Button, ButtonWrapper, LoaderWrapper, SkeletonLoader, Text} from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import {useGenerations, useInitGeneration} from "../generation.hooks";
 import {GenerationCard} from "../components/GenerationCard";
 import {Generation} from "../generation.interface";

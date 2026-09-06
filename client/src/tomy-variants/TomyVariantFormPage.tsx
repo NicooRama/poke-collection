@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Container, Text} from '@consus/react-ui';
+import {Text} from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import {FormContainer} from '@consus/react-forms';
 import {useParams} from 'react-router-dom';
 import {history} from '../shared/history';

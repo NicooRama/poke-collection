@@ -1,5 +1,5 @@
 import { PasswordForm } from "@consus/react-forms";
-import { Container } from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import { useParams } from "react-router-dom";
 import {changePassword} from "../authentication.actions";
 

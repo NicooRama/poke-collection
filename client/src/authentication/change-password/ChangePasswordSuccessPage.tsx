@@ -1,7 +1,7 @@
 import {ChangePasswordSuccessPage as ChangePasswordSuccess} from '@consus/react-forms';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {LocationDescriptorObject} from "history";
-import { Container } from '@consus/react-ui';
+import {Container} from "../../lib/@consus/react-ui/legacy";
 
 export const ChangePasswordSuccessPage = () => {
     const location: LocationDescriptorObject<{message: string}> = useLocation();

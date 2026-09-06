@@ -1,103 +1,99 @@
-import React, {useState} from 'react';
-import {Filter} from '../../goFilter.interface';
-import {FilterContainer, FilterVariantContainer, StyledCheckOptionsSlider} from "../../components/filter.layout";
-import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
-import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
+import {useState} from 'react';
+import {SegmentedControl} from '@consus/react-ui';
+import {useTranslation} from 'react-i18next';
+import {Filter, FilterOption as FilterOptionType} from '../../goFilter.interface';
+import {FilterCard, FilterOption, FilterOptions} from '../../components/filter.layout';
 
 export interface FilterOptionsSectionProps {
     title: string;
     filter: Filter;
-    "data-testid"?: string;
-    initialConnector?: ',' | '&';
+    hidden?: boolean;
     showConnectorButton?: boolean;
-    onChange: (selected: { options: string[], connector: string }) => void;
-    render: any;
+    /** De dónde sale la imagen de cada opción. Sin esto el chip va sin icono. */
+    imageFor?: (option: any) => string;
+    onChange: (selected: {options: string[], connector: string}) => void;
 }
 
+/**
+ * Un filtro de varias opciones excluyentes entre sí sólo por elección: tipo, IV.
+ *
+ * ─── El conector es LOCAL ────────────────────────────────────────────────────
+ * El `Y`/`O` del encabezado junta las opciones DE ESTE filtro entre sí ("agua o
+ * fuego"), no este filtro con los demás. Ese otro conector vive en la barra de
+ * resultado, junto al filtro que arma. Mezclarlos era la razón por la que había
+ * diecisiete botones `Y`/`O` sueltos repartidos por la página.
+ *
+ * Aparece recién con dos opciones elegidas: con una sola no hay nada que juntar.
+ *
+ * ─── Cómo se guarda la negación ──────────────────────────────────────────────
+ * En el propio valor, con un `!` adelante (`!agua`), porque es así como lo
+ * espera la barra de búsqueda del juego y como lo concatena `buildOptionsStatement`.
+ */
 export const FilterOptionsSection = ({
                                          title,
                                          filter,
-                                         initialConnector = ',',
-                                         render,
+                                         hidden,
+                                         imageFor,
                                          showConnectorButton = true,
                                          onChange,
-                                         ...props
                                      }: FilterOptionsSectionProps) => {
-    const [selected, setSelected] = useState<any>({options: [], connector: ','});
+    const {t} = useTranslation();
+    const [options, setOptions] = useState<string[]>([]);
+    const [connector, setConnector] = useState(',');
 
-    //quedo muy engorroso
-    const handleSelectOptions = (selectedOptions) => {
-        const actualValues: string[] = selected.options;
-        const updatedValues = selectedOptions.map(option => option.value)
-            .map(updatedValue => {
-                const isNegated = actualValues.some(value => value === `!${updatedValue}`);
-                if(isNegated) {
-                    return `!${updatedValue}`;
-                }
-                return updatedValue;
-            })
-        ;
-        const updatedSelected = {
-            ...selected,
-            options: updatedValues,
-        }
-        setSelected(updatedSelected);
-        onChange(updatedSelected);
-    }
+    const update = (nextOptions: string[], nextConnector = connector) => {
+        setOptions(nextOptions);
+        setConnector(nextConnector);
+        onChange({options: nextOptions, connector: nextConnector});
+    };
 
-    const handleChangeConnector = (updatedConnector) => {
-        const updatedSelected = {
-            ...selected,
-            connector: updatedConnector
-        }
-        setSelected(updatedSelected);
-        onChange(updatedSelected);
-    }
+    /** El valor elegido, con o sin `!`, o `undefined` si la opción está apagada. */
+    const valueOf = (option: any) =>
+        options.find((current) => current === option.value || current === `!${option.value}`);
 
-    //quedo muy engorroso
-    const onNegateClick = (option) => (e) => {
-        e.stopPropagation();
-        const actualValues: string[] = [...selected.options];
-        const index = actualValues.findIndex(value => option.value === value || `!${option.value}` === value);
-        if(index < 0) {
-            return;
-        }
+    const toggle = (option: any) => {
+        const current = valueOf(option);
+        update(current
+            ? options.filter((value) => value !== current)
+            : [...options, option.value]);
+    };
 
-        actualValues[index] = actualValues[index] === option.value ? `!${option.value}` : option.value;
+    const negate = (option: any) => {
+        const current = valueOf(option);
+        if (!current) return;
+        update(options.map((value) => value === current
+            ? (value === option.value ? `!${option.value}` : option.value)
+            : value));
+    };
 
-        const updatedSelected = {
-            ...selected,
-            options: actualValues,
-        }
-        setSelected(updatedSelected);
-        onChange(updatedSelected);
-    }
-
-    const isNegateActive = (option) => {
-        return selected.options.some(value => value === `!${option.value}`);
-    }
-
-    return (<FilterVariantContainer data-testid={"filter-options-section"}
-                                    {...props}>
-        <FilterSectionTitle title={title} options={selected.options}/>
-        <FilterContainer>
-            <StyledCheckOptionsSlider<any>
-                options={filter.options ?? []}
-                comparator={(option) => (selected) => option.id === selected.id}
-                onChange={handleSelectOptions}
-                render={({option, active, onClick}) => render({
-                    option,
-                    active,
-                    onClick,
-                    negateActive: isNegateActive(option),
-                    onNegateClick: onNegateClick(option)})
-            }/>
-            {
-                showConnectorButton && <FilterConnectorButton connector={selected.connector}
-                                                              variant={'outline'}
-                                                              onChange={handleChangeConnector}
-                />
-            }
-        </FilterContainer>
-    </FilterVariantContainer>)
+    return (
+        <FilterCard title={title}
+                    count={options.length}
+                    hidden={hidden}
+                    aside={showConnectorButton && options.length > 1 && (
+                        <SegmentedControl label={`Cómo se combinan las opciones de ${title}`}
+                                          size={'sm'}
+                                          value={connector}
+                                          onChange={(next) => update(options, next)}
+                                          options={[
+                                              {value: '&', label: t('go.filter.connectors.and')},
+                                              {value: ',', label: t('go.filter.connectors.or')},
+                                          ]}/>
+                    )}>
+            <FilterOptions label={title}>
+                {(filter.options ?? []).map((option: FilterOptionType) => {
+                    const current = valueOf(option);
+                    return (
+                        <FilterOption key={(option as any).id}
+                                      label={(option as any).label ?? (option as any).name}
+                                      image={imageFor?.(option)}
+                                      selected={!!current}
+                                      negated={current?.startsWith('!')}
+                                      onToggle={() => toggle(option)}
+                                      onNegate={() => negate(option)}/>
+                    );
+                })}
+            </FilterOptions>
+        </FilterCard>
+    );
 };

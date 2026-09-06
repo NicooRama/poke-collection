@@ -1,84 +1,321 @@
-.filterVariantContainer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--consus-space-3);
-    border: 1px solid var(--consus-border-default);
-    padding: var(--consus-space-4);
-    border-radius: var(--consus-radius-lg);
+/*
+ * Piezas del armador de filtros de Pokémon GO.
+ *
+ * Lo que se puede resolver con un componente de `@consus/react-ui` no está acá:
+ * la tarjeta es `Card`, el chip es `ToggleChip`, el rótulo es `Overline`. Este
+ * módulo cubre lo que la librería no tiene — la imagen dentro del chip, el skin
+ * de `rc-slider` y el ocultamiento por búsqueda.
+ */
+
+/*
+ * Ocultar sin desmontar.
+ *
+ * Cada sección guarda su propia selección en un `useState`. Sacarla del árbol al
+ * buscar la remontaría en su estado inicial y, como varias avisan su estado en
+ * un `useEffect` de montaje, BORRARÍA el filtro que ya estaba elegido. Así que
+ * lo que no matchea la búsqueda se oculta, no se desmonta.
+ *
+ * Va con `!important` porque pisa el `display:flex` que `Card` trae de la
+ * librería, y el atributo `hidden` acompaña para que el lector tampoco lo vea.
+ */
+.hidden {
+    display: none !important;
 }
 
-.filterContainer {
-    display: flex;
-    gap: var(--consus-space-3);
-    align-items: center;
-}
-
-.filterContainer button {
-    width: 90px;
-    height: 80px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-}
-
-.filterImage {
-    width: 50px;
-    height: auto;
-}
+/* --- Tarjeta de un filtro ------------------------------------------------ */
 
 .filterCard {
-    padding: var(--consus-space-3);
-    display: flex;
-    gap: var(--consus-space-3);
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    height: auto;
-    cursor: pointer;
-}
-
-/* El estado seleccionado era un bloque `css` interpolado segun la prop `active`. */
-.filterCard[data-active='true'] {
-    border-color: var(--consus-border-brand);
-    outline: solid var(--consus-bg-brand-solid-hover);
-}
-
-.filterCard:hover {
-    background-color: var(--consus-bg-brand-soft);
-}
-
-.imageFilterCard {
-    flex-direction: column;
-    width: 54px;
-    user-select: none;
-    position: relative;
+    gap: var(--consus-space-4);
+    height: 100%;
 }
 
 /*
- * Clase duplicada a proposito: `consus-swiper` de la libreria fija
- * `flex-wrap: nowrap` con la misma especificidad, y sin esto el carrusel no
- * envuelve en escritorio y desborda la pagina.
+ * El alto está reservado, no lo decide el contenido.
+ *
+ * Los controles de la derecha aparecen y desaparecen según el estado: el `Y`/`O`
+ * sale con la segunda opción elegida, la pastilla del contador con la primera.
+ * Sin un alto fijo, la cabecera crecía al aparecer el primero y empujaba toda la
+ * fila de chips ocho píxeles hacia abajo — con el mouse todavía sobre el chip
+ * recién tocado. `--consus-control-h-sm` es el alto de esos controles, así que la
+ * cabecera ya mide lo que va a medir cuando estén.
  */
-.checkOptionsSlider.checkOptionsSlider {
-    overflow: visible;
+.filterCardHeader {
+    display: flex;
+    align-items: center;
+    min-height: var(--consus-control-h-sm);
+    gap: var(--consus-space-3);
     flex-wrap: wrap;
 }
 
-@media (max-width: 991px) {
-    .checkOptionsSlider.checkOptionsSlider {
-        overflow: auto;
-        padding: var(--consus-space-3);
-        margin: calc(var(--consus-space-3) * -1);
-        flex-wrap: nowrap;
+/* Empuja los controles del encabezado (conector, excluir) contra el borde. */
+.filterCardAside {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.filterCardTitle {
+    display: flex;
+    align-items: baseline;
+    gap: var(--consus-space-2);
+    min-width: 0;
+}
+
+/* --- Opciones ------------------------------------------------------------ */
+
+/*
+ * El chip excluido.
+ *
+ * `ToggleChip` no tiene un estado "negado" —no es un concepto suyo—, así que el
+ * tercer estado se pinta desde acá sobre el chip ya seleccionado. La clase del
+ * módulo va después del CSS de la librería en la hoja final, así que le gana sin
+ * necesidad de `!important`.
+ *
+ * NADA de esto cambia el tamaño del chip: es todo color y decoración de texto.
+ * Un chip que crece al cambiar de estado corre a los dieciocho que tiene al lado.
+ */
+.option[data-state='excluded'] {
+    border-color: var(--consus-border-danger);
+    background-color: var(--consus-bg-danger-solid);
+    color: var(--consus-fg-on-solid);
+}
+
+/*
+ * El tachado es la señal que NO depende del color. El `span` es la etiqueta que
+ * `ToggleChip` dibuja como hijo directo; la imagen del tipo es un `img` y no la
+ * toca.
+ */
+.option[data-state='excluded'] > span {
+    text-decoration: line-through;
+}
+
+.optionImage {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+}
+
+/*
+ * Los iconos de rareza y de evento vienen en blanco sobre transparente: sobre la
+ * superficie clara del chip son invisibles. `brightness(0.5)` los baja a un gris
+ * que se lee en los dos temas.
+ */
+.optionImage[data-blank='true'] {
+    filter: brightness(0.5);
+}
+
+/* --- Deslizador ---------------------------------------------------------- */
+
+.sliderField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.sliderRow {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+}
+
+.sliderLabel {
+    flex: 0 0 auto;
+    min-width: 76px;
+}
+
+/*
+ * El deslizador necesita aire a los costados: rc-slider dibuja los tiradores
+ * centrados sobre los extremos de la pista, así que la mitad de cada uno queda
+ * fuera. Y abajo, para las etiquetas de las marcas.
+ */
+.sliderTrack {
+    flex: 1;
+    min-width: 0;
+    padding-inline: var(--consus-space-3);
+}
+
+.sliderTrack[data-with-marks='true'] {
+    padding-bottom: var(--consus-space-6);
+}
+
+.sliderTrack[data-disabled='true'] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+/* --- Cadena de conectores del resultado ---------------------------------- */
+
+.chain {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.chainTerm {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: var(--consus-text-xs);
+    padding: 2px var(--consus-space-2);
+    border-radius: var(--consus-radius-sm);
+    background: var(--consus-bg-surface-sunken);
+    color: var(--consus-fg-default);
+    white-space: nowrap;
+}
+
+/* --- Barra de resultado -------------------------------------------------- */
+
+.result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    width: 100%;
+    min-width: 0;
+}
+
+.resultRow {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    min-width: 0;
+}
+
+.resultInput {
+    flex: 1;
+    min-width: 0;
+}
+
+/* El filtro es una cadena de búsqueda del juego: se lee mejor monoespaciada. */
+.resultInput input {
+    font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+.resultActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    flex: 0 0 auto;
+}
+
+@media (max-width: 767px) {
+    .resultActions {
+        /* Con dos botones al lado del campo no queda ancho para escribir. */
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .resultRow {
+        flex-wrap: wrap;
     }
 }
 
-.sliderContainer {
-    position: relative;
-    width: 80%;
+/* --- Acciones del encabezado --------------------------------------------- */
+
+/*
+ * Limpiar y Filtros guardados.
+ *
+ * Tienen su propia clase y no la de la barra de resultado —que es de donde
+ * salieron por copiar—: aquella se estira al 100% y empuja su contenido a la
+ * derecha, que en la barra tiene sentido pero acá dejaba los dos botones
+ * flotando en el margen derecho con media pantalla vacía a la izquierda y el
+ * título alineado del otro lado.
+ */
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    flex: 0 0 auto;
 }
 
-.sliderContainerLarge {
-    width: 95%;
+@media (max-width: 767px) {
+    /* Debajo del título, alineados con él: son acciones sobre lo que nombra. */
+    .headerActions {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+/* --- Filtros guardados --------------------------------------------------- */
+
+.savedList {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.savedItem {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding: var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+}
+
+.savedText {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: inherit;
+}
+
+.savedActions {
+    display: flex;
+    gap: var(--consus-space-2);
+    flex: 0 0 auto;
+}
+
+/* --- Cuerpo de la página ------------------------------------------------- */
+
+/*
+ * La página llena el alto disponible y el cuerpo se come el sobrante, para que
+ * la barra de resultado quede apoyada en el pie de la pantalla y no flotando
+ * después del último filtro. En pantallas altas la página entra entera y no hay
+ * scroll: ahí `position: sticky` no tiene nada que hacer, y sin este reparto la
+ * barra quedaba a doscientos píxeles del fondo.
+ *
+ * Depende de que el `<main>` llene el shell. Ver `src/routes.module.css`.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--consus-space-6);
+    padding-block: var(--consus-space-5);
+}
+
+/*
+ * `display:grid` y no un div a secas: así la tarjeta de adentro se estira hasta
+ * el alto de la celda y las de una misma fila terminan a la misma altura.
+ */
+.gridItem {
+    display: grid;
+    height: 100%;
+}
+
+/* Un filtro con muchas opciones se lleva la fila entera de la grilla. */
+.wide {
+    grid-column: 1 / -1;
+}
+
+/*
+ * Las tarjetas de una fila conservan su alto natural. Estirándolas, una de
+ * cinco chips al lado de una de tres deslizadores queda con medio recuadro
+ * vacío, y la fila se lee como si faltara contenido.
+ */
+.sectionGrid {
+    align-items: start;
 }

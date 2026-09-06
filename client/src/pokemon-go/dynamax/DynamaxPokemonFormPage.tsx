@@ -1,5 +1,6 @@
 import React from 'react';
-import { Container, FlexContainer, GridContainer, Text, Button, TrashButton, Divider } from '@consus/react-ui';
+import {Text, Button, TrashButton, Divider} from "@consus/react-ui";
+import {Container, FlexContainer, GridContainer} from "../../lib/@consus/react-ui/legacy";
 import { useAllPokemons } from '../../pokes/pokemon.hooks';
 import { Pokemon } from '../../collections/collection.interface';
 import { PokemonsTypehead } from '../../core/components/PokemonsTypehead/PokemonsTypehead';

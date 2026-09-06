@@ -1,0 +1,17 @@
+/*
+ * El área de contenido llena el alto del shell.
+ *
+ * `AppSidebar` arma una fila flex de `min-h-[100dvh]` y adentro una columna
+ * `flex-1` con el contenido, pero el `<main>` de acá y las páginas que cuelgan
+ * de él quedaban con su alto natural. Cuando una página entra entera en la
+ * pantalla, el sobrante quedaba abajo, vacío — y una `StickyActionBar` no se
+ * pegaba al pie del viewport sino al final del contenido, flotando en el medio.
+ *
+ * `flex: 1 0 auto` y no `flex: 1`: con `flex-basis: 0` el contenido puede
+ * comprimirse por debajo de su alto real en páginas largas.
+ */
+.main {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}

@@ -8,8 +8,9 @@
     justify-content: center;
 }
 
-/*
-.container :global(.status-tag-list) {
-    flex-wrap: nowrap;
+.icon {
+    width: 30px;
+    height: 30px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
-*/

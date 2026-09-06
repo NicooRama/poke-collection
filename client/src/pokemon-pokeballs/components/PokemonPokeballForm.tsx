@@ -1,4 +1,5 @@
-import { Button, Card, FlexContainer, LoaderWrapper, Text, Divider } from '@consus/react-ui';
+import {Button, Card, LoaderWrapper, Text, Divider} from "@consus/react-ui";
+import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
 import { Form, Formik } from 'formik';
 import * as Yup from 'yup';
 import {useState, useEffect} from 'react';

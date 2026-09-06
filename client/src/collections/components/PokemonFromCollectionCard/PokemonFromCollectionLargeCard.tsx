@@ -1,4 +1,5 @@
-import {FlexContainer, Text} from "@consus/react-ui";
+import {Text} from "@consus/react-ui";
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import {displayPokemon} from "../../../home/pokemon.utils";
 import {PokemonVariant} from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 import {PokemonCardContainer} from "../../../pokes/components/PokemonCard/PokemonCardContainer";

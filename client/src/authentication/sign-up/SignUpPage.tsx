@@ -1,5 +1,5 @@
 import { SignUpForm } from "@consus/react-forms";
-import { Container } from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import {signUp} from "../authentication.actions";
 
 export const SignUpPage = () => {

@@ -1,4 +1,5 @@
-import {Container, GridContainer, Input, NewEntityCard, SkeletonLoader, Text} from '@consus/react-ui';
+import {Input, NewEntityCard, SkeletonLoader, Text} from "@consus/react-ui";
+import {Container, GridContainer} from "../lib/@consus/react-ui/legacy";
 import {useEffect, useState} from 'react';
 import {useInView} from 'react-intersection-observer';
 import {StrUtils} from '@consus/js-utils';

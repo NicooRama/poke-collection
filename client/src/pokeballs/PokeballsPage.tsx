@@ -1,4 +1,5 @@
-import {Card, Container, List, NewEntityCard, NotFound, SelectEntityCard, SkeletonList, SkeletonLoader, SkeletonSquare} from '@consus/react-ui';
+import {Card, List, NewEntityCard, NotFound, SkeletonList, SkeletonLoader, SkeletonSquare} from "@consus/react-ui";
+import {Container, SelectEntityCard} from "../lib/@consus/react-ui/legacy";
 import { useNavigate, useParams } from 'react-router-dom';
 import { Pokeball } from './pokeball.interface';
 import { PokeballCard } from './components/PokeballCard';

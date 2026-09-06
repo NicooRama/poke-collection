@@ -1,5 +1,6 @@
 
-import { FlexContainer, Text } from '@consus/react-ui';
+import {Text} from "@consus/react-ui";
+import {FlexContainer} from "../../../../lib/@consus/react-ui/legacy";
 import { FieldArray, getIn } from 'formik';
 import { Pokemon } from "../../../../collections/collection.interface";
 import { PokemonsTypehead } from '../../../../core/components/PokemonsTypehead/PokemonsTypehead';

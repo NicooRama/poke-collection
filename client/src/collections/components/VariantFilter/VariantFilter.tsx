@@ -1,26 +1,27 @@
-import React from 'react';
-import {CollectionVariant} from "../../collection.interface";
-import {variantIconMap} from "../../collection.utils";
-import {objectStatusList, StatusTagList} from "../../../core/components/StatusFilter/StatusTagList";
-import {Icon} from "../FiltersPanel/FiltersPanel";
 import {useSingleValueFilter} from '@consus/react-ui';
+import {CollectionVariant} from '../../collection.interface';
+import {variantIconMap} from '../../collection.utils';
+import {objectStatusList, StatusTagList} from '../../../core/components/StatusFilter/StatusTagList';
 import styles from './VariantFilter.module.css';
-import {cx} from '../../../shared/styles/cx';
 
 export interface VariantFilterProps {
     variant: CollectionVariant;
-    "data-testid"?: string;
+    'data-testid'?: string;
 }
 
-export const VariantFilter = ({variant, ...props}:VariantFilterProps) => {
+/** Filtra por el estado de UNA variante de la colección (shadow, lucky, …). */
+export const VariantFilter = ({variant, ...props}: VariantFilterProps) => {
     const [status, changeFilter] = useSingleValueFilter(objectStatusList, `variants.${variant.type}`, 'value');
 
-    const onVariantStatusChange = (status) => {
-        changeFilter()(status);
-    }
-    return (<div data-testid={"variant-filter"}
-        {...props} className={cx(styles.container, (props as {className?: string}).className)}>
-        <Icon src={variantIconMap[variant.type]} alt={variant.name} title={variant.name}/>
-        <StatusTagList selected={status?.value ?? ''} onChange={onVariantStatusChange} size={'xs'} />
-    </div>)
+    return (
+        <div className={styles.container} data-testid={'variant-filter'} {...props}>
+            {/* El icono vivía en `FiltersPanel`, que era un cajón de componentes
+                sueltos sin relación entre sí. Acá está donde se usa. */}
+            <img className={styles.icon}
+                 src={variantIconMap[variant.type as keyof typeof variantIconMap]}
+                 alt={variant.name}
+                 title={variant.name}/>
+            <StatusTagList selected={status?.value ?? ''} onChange={(next) => changeFilter()(next)} size={'xs'}/>
+        </div>
+    );
 };

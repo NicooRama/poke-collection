@@ -3,7 +3,7 @@ import { EvolutionCondition } from '../../../collections/collection.interface';
 import { faFan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
-import { FlexContainer } from '@consus/react-ui';
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 
 export interface SpinTriggerProps {
     evolutionCondition: EvolutionCondition;

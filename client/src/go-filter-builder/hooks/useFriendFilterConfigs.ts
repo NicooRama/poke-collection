@@ -1,11 +1,9 @@
 import { useTranslation } from "react-i18next";
-import {Filter, FilterConfigs} from "../goFilter.interface";
+import {Filter, FilterConfigs, FilterShortcut} from "../goFilter.interface";
 import {FilterSingleOptionSection} from "../sections/FilterSingleOptionSection/FilterSingleOptionSection";
 import {buildSingleOptionStatement, buildSliderStatement, createShortcut} from "../goFilter.builders";
 import { TFunction } from "i18next";
 import {FilterSliderOptionsSection} from "../sections/FilterSliderOptionsSection/FilterSliderOptionsSection";
-import {FilterSliderCard} from "../components/FilterSliderCard/FilterSliderCard";
-import {FilterFriendLevelShortcutCard} from "../components/FilterFriendLevelShortcutCard/FilterFriendLevelShortcutCard";
 
 export const createInteractableFilter = (t: TFunction): Filter => {
     return {
@@ -56,6 +54,8 @@ export const useFriendFilterConfigs = (): FilterConfigs => {
     const {t} = useTranslation();
 
     const interactable = {
+        section: 'friendState',
+        layout: 'toggle' as const,
         filter: createInteractableFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -66,6 +66,8 @@ export const useFriendFilterConfigs = (): FilterConfigs => {
     }
 
     const giftable = {
+        section: 'friendState',
+        layout: 'toggle' as const,
         filter: createGiftable(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -76,6 +78,8 @@ export const useFriendFilterConfigs = (): FilterConfigs => {
     }
 
     const lucky = {
+        section: 'friendState',
+        layout: 'toggle' as const,
         filter: createFriendLucky(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -88,13 +92,14 @@ export const useFriendFilterConfigs = (): FilterConfigs => {
     const friendLevelFilter = createFriendLevelFilter(t);
 
     const friendLevel = {
+        section: 'friendLevel',
+        layout: 'card' as const,
         filter: friendLevelFilter,
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
-            render: FilterSliderCard,
-            renderShortcut: FilterFriendLevelShortcutCard,
-            shortcuts: friendLevelFilter.shortcuts
+            shortcuts: friendLevelFilter.shortcuts,
+            shortcutImageFor: (shortcut: FilterShortcut) => `/poke-collection/assets/go/friend/level${shortcut.id}.png`,
         },
         buildValue: buildSliderStatement,
     }

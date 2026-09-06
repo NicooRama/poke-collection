@@ -1,5 +1,5 @@
 import {useEventChecklist} from "./eventChecklist.hooks";
-import {Container} from '@consus/react-ui';
+import {Container} from "../../../lib/@consus/react-ui/legacy";
 import {useParams} from "react-router-dom";
 import {usePokesByIds} from "../../../pokes/pokemon.hooks";
 import {filterEventChecklist, getPokemonIds} from './eventChecklist.utils';

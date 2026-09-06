@@ -1,118 +1,122 @@
-import React, {useEffect, useState} from 'react';
-import {FilterContainer, FilterVariantContainer} from '../../components/filter.layout';
-import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-import {Filter, FilterShortcut} from "../../goFilter.interface";
-import {FilterSliderCard} from "../../components/FilterSliderCard/FilterSliderCard";
-import {swiperScrollBar} from '@consus/react-ui';
-import {StyledCheckOptionsSlider} from "../../components/filter.layout";
-import {cx} from "../../../shared/styles/cx";
-import styles from "./FilterSliderOptionsSection.module.css";
-import {FilterSliderUtils} from "../../components/FilterSlider/filterSlider.utils";
+import {useState} from 'react';
+import {Button, Switch} from '@consus/react-ui';
+import {Filter, FilterShortcut} from '../../goFilter.interface';
+import {FilterCard, FilterOption, FilterOptions, SliderField} from '../../components/filter.layout';
+import {FilterSliderUtils} from '../../components/FilterSlider/filterSlider.utils';
 
 export interface FilterSliderOptionsSectionProps {
     title: string;
     filter: Filter;
-    initialConnector?: ',' | '&';
-    onChange: (selected: { options: [], value: string, connector: string }) => void;
+    hidden?: boolean;
     shortcuts?: FilterShortcut[];
-    renderShortcut?: any;
-    render?: any;
-    "data-testid"?: string;
+    /** De dónde sale la imagen de cada atajo. Sin esto el atajo va sin icono. */
+    shortcutImageFor?: (shortcut: FilterShortcut) => string;
+    onChange: (selected: {options: any[], value: string, connector: string, negated: boolean}) => void;
 }
 
-const defaultValue = (filter: Filter) => {
-    return `${filter.key}${FilterSliderUtils.rangeToValue(filter.range?.defaultValue as [number, number])}`
-}
+const rangeValue = (filter: Filter, range: [number, number]) =>
+    `${filter.key}${FilterSliderUtils.rangeToValue(range)}`;
 
+/**
+ * Un filtro de rango: PC, año, antigüedad, nivel de mega o de compañero.
+ *
+ * ─── Mover el deslizador ahora prende el filtro ──────────────────────────────
+ * Antes había que clickear la tarjeta para "activarla" y ADEMÁS mover el
+ * deslizador: mover el deslizador solo no cambiaba el filtro generado, porque
+ * `buildSliderStatement` sólo emite algo si hay opciones elegidas. Un control
+ * que se puede arrastrar sin que pase nada es un control roto, así que ahora
+ * arrastrar lo prende — y el interruptor del encabezado queda para apagarlo.
+ *
+ * ─── Los atajos ──────────────────────────────────────────────────────────────
+ * "Liga Grande", "Se puede transferir": son rangos con nombre. Elegir uno pisa
+ * el rango; mover el deslizador suelta el atajo, porque ya no es ese rango.
+ */
 export const FilterSliderOptionsSection = ({
                                                title,
                                                filter,
-                                               initialConnector = ',',
-                                               render = FilterSliderCard,
-                                               renderShortcut,
-                                               onChange,
+                                               hidden,
                                                shortcuts = [],
-                                               ...props
+                                               shortcutImageFor,
+                                               onChange,
                                            }: FilterSliderOptionsSectionProps) => {
-    const [selected, setSelected] = useState<any>({options: [], value: defaultValue(filter), connector: ',', negated: false});
-    //TODO: por ahora solo se puede un valor
-    const [selectedShortcuts, setSelectedShortcuts] = useState<FilterShortcut[]>([]);
+    const [selected, setSelected] = useState({
+        options: [] as any[],
+        value: rangeValue(filter, filter.range?.defaultValue as [number, number]),
+        connector: ',',
+        negated: false,
+    });
+    const [shortcut, setShortcut] = useState<FilterShortcut | undefined>(undefined);
 
-    useEffect(() => {
-        onChange(selected);
-    }, [selected]);
+    const active = selected.options.length > 0;
+
+    const update = (next: typeof selected, nextShortcut?: FilterShortcut) => {
+        setSelected(next);
+        setShortcut(nextShortcut);
+        onChange(next);
+    };
 
     const handleSliderChange = (value: string) => {
-        setSelected(selected => ({
-            ...selected,
-            value: `${filter.key}${value}`,
-        }));
-        setSelectedShortcuts([]);
-    }
+        update({...selected, options: [filter], value: `${filter.key}${value}`});
+    };
 
-    const onOptionClick = (selectedOptions) => {
-        setSelected({
-            ...selected,
-            options: selectedOptions,
-        });
-        setSelectedShortcuts([]);
-    }
-
-    const onShortcutClick = (shortcut) => {
-        if (!selectedShortcuts.some(s => s.key === shortcut.key)) {
-            setSelectedShortcuts([shortcut]);
-            setSelected({
-                ...selected,
-                options: [shortcut],
-                value: `${filter.key}${shortcut.value}`,
-            });
-        } else {
-            setSelectedShortcuts([]);
-            setSelected({
-                ...selected,
-                options: [],
-                value: ``,
-            });
+    const handleShortcutClick = (option: FilterShortcut) => {
+        if (shortcut?.key === option.key) {
+            update({...selected, options: [], value: ''});
+            return;
         }
-    }
+        update({...selected, options: [option], value: `${filter.key}${option.value}`}, option);
+    };
 
-    const onNegateClick = () => (e) => {
-        e.stopPropagation();
-        setSelected({
-            ...selected,
-            negated: !selected.negated,
-        });
-    }
+    const toggle = (checked: boolean) => {
+        update(checked
+            ? {...selected, options: [filter]}
+            : {...selected, options: [], negated: false});
+    };
 
-    const isNegateActive = () => {
-        return selected.options.length > 0 && selected.negated;
-    }
-
-    return (<FilterVariantContainer {...props}>
-        <FilterSectionTitle title={title} options={[]}/>
-        {
-            shortcuts.length > 0 && <div className={cx(styles.shortcuts, swiperScrollBar())}>
-                {
-                    shortcuts.map(shortcut => renderShortcut({
-                        shortcut,
-                        active: selectedShortcuts.some(s => s.key === shortcut.key),
-                        onClick: onShortcutClick
-                    }))
-                }
-            </div>
-        }
-        <FilterContainer>
-            <StyledCheckOptionsSlider<any> className={styles.optionsSlider}
-                options={[filter]}
-                onChange={onOptionClick}
-                render={({option, active, onClick}) => render({
-                    option,
-                    active,
-                    onClick,
-                    onChange: handleSliderChange,
-                    negateActive: isNegateActive(),
-                    onNegateClick: onNegateClick(),
-                })}/>
-        </FilterContainer>
-    </FilterVariantContainer>)
+    return (
+        <FilterCard title={title}
+                    hidden={hidden}
+                    aside={
+                        <>
+                            {/* Siempre presente, deshabilitado mientras el filtro
+                                está apagado: montarlo recién al prenderlo corría
+                                el interruptor hacia la izquierda justo después de
+                                tocarlo. Acá el lugar es gratis — es una fila de
+                                encabezado, no una grilla apretada de chips. */}
+                            <Button iconOnly={true}
+                                    size={'sm'}
+                                    variant={'outline'}
+                                    intent={selected.negated ? 'danger' : 'neutral'}
+                                    pressed={selected.negated}
+                                    disabled={!active}
+                                    onClick={() => update({...selected, negated: !selected.negated})}
+                                    aria-label={selected.negated ? `Dejar de excluir ${title}` : `Excluir ${title}`}
+                                    title={selected.negated ? `Dejar de excluir ${title}` : `Excluir ${title}`}>
+                                !
+                            </Button>
+                            <Switch checked={active}
+                                    onChange={toggle}
+                                    aria-label={`Usar el filtro ${title}`}/>
+                        </>
+                    }>
+            {shortcuts.length > 0 && (
+                <FilterOptions label={`Atajos de ${title}`}>
+                    {shortcuts.map((option) => (
+                        <FilterOption key={option.key}
+                                      label={option.label}
+                                      image={shortcutImageFor?.(option)}
+                                      selected={shortcut?.key === option.key}
+                                      onToggle={() => handleShortcutClick(option)}/>
+                    ))}
+                </FilterOptions>
+            )}
+            <SliderField min={filter.range!.start}
+                         max={filter.range!.end}
+                         step={filter.range!.step}
+                         dots={filter.range!.dots}
+                         marks={filter.range!.marks}
+                         defaultValue={filter.range!.defaultValue}
+                         onChange={handleSliderChange}/>
+        </FilterCard>
+    );
 };

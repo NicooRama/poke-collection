@@ -1,5 +1,6 @@
 
-import {Container, ProgressBar, Text} from '@consus/react-ui';
+import {ProgressBar, Text} from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import {useEffect, useState } from 'react';
 import styles from './InitializingPage.module.css';
 

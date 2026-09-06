@@ -1,279 +1,277 @@
-import {useParams} from "react-router-dom";
-import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from "./collection.hooks";
-import {Button, Container, FlexContainer, GridContainer, Text, useQueryParams, useToggle} from '@consus/react-ui';
-import {useInfinitePokeChains, useInfinitePokes} from "../pokes/pokemon.hooks";
-import {CollectionVariant, Pokemon, PokemonFromCollection} from './collection.interface';
-import {useInView} from "react-intersection-observer";
-import {useEffect, useState} from "react";
-import {Status} from "../groups/group.interface";
-import {PokemonFromCollectionModal} from "./components/PokemonFromCollectionModal/PokemonFromCollectionModal";
-import {FiltersPanel} from "./components/FiltersPanel/FiltersPanel";
-import {CollectionUtilitiesModal} from "./components/CollectionUtilitiesModal/CollectionUtilitiesModal";
-import {PokemonCardsSection} from "../pokes/components/PokemonCardsSection/PokemonCardsSection";
-import {OrderTypeButton} from "./components/OrderTypeButton/OrderTypeButton";
-import {useStickyActive} from "../shared/hooks/useStickyActive";
-import {ViewVariantsPanel} from "./components/ViewVariantsPanel/ViewVariantsPanel";
-import { FiltersModal } from './components/FiltersModal/FiltersModal';
-import { useEvolutionConditions } from "../pokedexs/pokedex.hooks";
-import { cx } from "../shared/styles/cx";
-import styles from "./CollectionDetailsPage.module.css";
+import {useEffect, useState} from 'react';
+import {useParams} from 'react-router-dom';
+import {
+    Button,
+    LabeledControl,
+    PageContainer,
+    PageHeaderBar,
+    PageHeaderRow,
+    PageHeaderTitle,
+    SegmentedControl,
+    useQueryParams,
+    useToggle,
+} from '@consus/react-ui';
+import {faFilter, faScrewdriverWrench} from '@fortawesome/free-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {useInView} from 'react-intersection-observer';
+import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} from './collection.hooks';
+import {useInfinitePokeChains, useInfinitePokes} from '../pokes/pokemon.hooks';
+import {CollectionVariant, Pokemon, PokemonFromCollection, PokemonVariant} from './collection.interface';
+import {Status} from '../groups/group.interface';
+import {PokemonFromCollectionModal} from './components/PokemonFromCollectionModal/PokemonFromCollectionModal';
+import {CollectionUtilitiesModal} from './components/CollectionUtilitiesModal/CollectionUtilitiesModal';
+import {PokemonCardsSection} from '../pokes/components/PokemonCardsSection/PokemonCardsSection';
+import {ViewVariantsPanel} from './components/ViewVariantsPanel/ViewVariantsPanel';
+import {VariantSwitch} from './components/VariantSwitch/VariantSwitch';
+import {FiltersModal} from './components/FiltersModal/FiltersModal';
+import {PokemonFilterName} from '../groups/components/PokemonFilterName';
+import {StatusChips} from '../core/components/StatusFilter/StatusChips';
+import {useQueryFilters} from '../core/hooks/useQueryFilters';
+import {useEvolutionConditions} from '../pokedexs/pokedex.hooks';
+import styles from './CollectionDetailsPage.module.css';
 
+type GroupBy = 'evolution' | 'pokedex';
+type Density = 'compact' | 'large';
+
+/**
+ * El detalle de una colección: la grilla de pokémon que se van marcando.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · El nombre de la colección es el `<h1>` de la pantalla. Era un `Text` que
+ *   decía "Colección de X", con el nombre en semibold — sin encabezado, para un
+ *   lector la pantalla no tenía título.
+ * · La barra de filtros ya no se pega a mano. Tenía `position: sticky; top: 60px`,
+ *   los 60px de la barra superior del sidebar viejo que la v5 de la librería ya
+ *   no dibuja: quedaba un hueco muerto arriba. `PageHeaderBar` lo resuelve solo.
+ * · Las variantes a marcar se ven en un teléfono. `ViewVariantsPanel` era un
+ *   `position: absolute` en `left: -90px` —fuera del ancho de la página— que
+ *   además se ocultaba por debajo de 991px: la función no existía en mobile.
+ * · Agrupar y densidad son segmentados en vez de un botón que cicla y otro que
+ *   cambia de texto. Los dos mostraban el estado ACTUAL en vez de las opciones,
+ *   así que para saber qué había del otro lado había que tocarlos.
+ */
 export const CollectionDetailsPage = () => {
-    const {id = ''} = useParams<{id: string }>();
+    const {id = ''} = useParams<{id: string}>();
     const {ref: loadMoreRef, inView} = useInView();
 
-    const [pokesCollected, loadingCollected] = usePokesCollected(id);
+    const [pokesCollected] = usePokesCollected(id);
     const [collection] = useSelectedCollection(id);
+    const [savePokeCollected] = useUpdatePokemonCollected();
+    const [evolutionConditions] = useEvolutionConditions('1');
+
+    const {variant: variantParam, status} = useQueryParams();
+    /* La URL puede traer cualquier cosa; sólo `shiny` cambia la vista. */
+    const variant: PokemonVariant = variantParam === 'shiny' ? 'shiny' : 'normal';
+    const {selectFilter} = useQueryFilters();
+
     const [isPokemonModalOpen, {turnOn: turnPokemonModalOn, turnOff: turnPokemonModalOff}]: any = useToggle(false);
-    const [isUtilitiesModalOpen, {
-        turnOn: turnUtilitiesModalOn,
-        turnOff: turnUtilitiesModalOff
-    }]: any = useToggle(false);
+    const [isUtilitiesModalOpen, {turnOn: turnUtilitiesModalOn, turnOff: turnUtilitiesModalOff}]: any = useToggle(false);
+    const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
+
     const [isFormView, setIsFormView] = useState(true);
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
-    const [savePokeCollected, loadingSavePokeCollected] = useUpdatePokemonCollected();
-    const {variant: variantParam, status} = useQueryParams();
-    const variant = variantParam || 'normal';
-    // For pokedex-based collections, always use pokedex view (not group view)
-    const isPokedexCollection = !!collection?.pokedexId;
-    const [isGroupView, setIsGroupView] = useState(!isPokedexCollection);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
-    const [isFiltersModalOpen, {turnOn: turnFiltersModalOn, turnOff: turnFiltersModalOff}]: any = useToggle(false);
-    const [isLargeCardView, setIsLargeCardView] = useState(false);
-    const [evolutionConditions] = useEvolutionConditions("1");
+    const [density, setDensity] = useState<Density>('compact');
 
-    const showUtilitiesButton = !!variant;
-
-    const stickyActive = useStickyActive(60);
-
-    const handleChangeFormView = () => {
-        setIsFormView(!isFormView)
-    }
-
-    const handleUpdatePokemon = async (pokemon: PokemonFromCollection) => {
-        await savePokeCollected(pokemon);
-        turnPokemonModalOff();
-    }
-
-    const handlePokemonRightClick = async (pokemon: PokemonFromCollection) => {
-        if(!showVariantSelected) {
-            return await updatePokemonAsOwned(pokemon);
-        }
-        return await handleVariantChange(pokemon, 'owned', showVariantSelected);
-    }
-
-    const updatePokemonAsOwned = async (pokemon: PokemonFromCollection) => {
-        const updatedPokemon = {
-            ...pokemon,
-            status: 'owned' as Status
-        }
-        await savePokeCollected(updatedPokemon);
-    }
-
-    const handleVariantChange = async (pokemon: PokemonFromCollection, status: Status, variant: CollectionVariant) => {
-        const variants = pokemon.variants || {};
-        variants[variant.type] = status;
-        const updatedPokemon = {
-            ...pokemon,
-            status: pokemon.status || 'pending',
-            variants,
-        }
-        await savePokeCollected(updatedPokemon);
-    }
-
-    const handleFromGoChange = async (pokemon: PokemonFromCollection) => {
-        const updatedPokemon = {
-            ...pokemon,
-            isFromGo: !pokemon.isFromGo
-        }
-        await savePokeCollected(updatedPokemon);
-    }
-
-    const handleAlphaChange = async (pokemon: PokemonFromCollection) => {
-        const updatedPokemon = {
-            ...pokemon,
-            alpha: !pokemon.alpha
-        }
-        await savePokeCollected(updatedPokemon);
-    }
-
-    const handlePokemonClick = (pokemon: Pokemon) => {
-        setPokemon(pokemon);
-        turnPokemonModalOn();
-    }
+    /* Una colección basada en una pokédex no tiene cadenas evolutivas que
+       agrupar: siempre se ve en el orden de la pokédex. */
+    const isPokedexCollection = !!collection?.pokedexId;
+    const [groupBy, setGroupBy] = useState<GroupBy>('evolution');
+    const isGroupView = !isPokedexCollection && groupBy === 'evolution';
 
     const [
         evolutionChainGroups,
         loadingEvolutionChains,
         fetchingEvolutionChains,
-        fetchNextEvolutionChainPage
+        fetchNextEvolutionChainPage,
     ] = useInfinitePokeChains(isGroupView);
 
     const [
         pokedexGroups,
         loadingPokedex,
         fetchingPokedex,
-        fetchNextPokedexPage
+        fetchNextPokedexPage,
     ] = useInfinitePokes(!isGroupView);
 
     useEffect(() => {
-        if (inView) {
-            if (isGroupView) {
-                fetchNextEvolutionChainPage();
-            } else {
-                fetchNextPokedexPage();
-            }
-        }
+        if (!inView) return;
+        if (isGroupView) fetchNextEvolutionChainPage();
+        else fetchNextPokedexPage();
     }, [inView, isGroupView]);
 
-    useEffect(() => {
-    }, [showVariantSelected]);
+    const handleUpdatePokemon = async (updated: PokemonFromCollection) => {
+        await savePokeCollected(updated);
+        turnPokemonModalOff();
+    };
 
-    // Update isGroupView when collection changes (for pokedex collections)
-    useEffect(() => {
-        if (collection) {
-            const isPokedexColl = !!collection.pokedexId;
-            if (isPokedexColl) {
-                setIsGroupView(false); // Force pokedex view for pokedex collections
-            }
-        }
-    }, [collection]);
+    const updatePokemonAsOwned = (poke: PokemonFromCollection) =>
+        savePokeCollected({...poke, status: 'owned' as Status});
 
-    if (!collection) return <div></div>;
+    const handleVariantChange = async (poke: PokemonFromCollection, nextStatus: Status, target: CollectionVariant) => {
+        const variants = poke.variants || {};
+        variants[target.type] = nextStatus;
+        await savePokeCollected({...poke, status: poke.status || 'pending', variants});
+    };
 
-    const handleChangeGroupsView = (value: boolean) => {
-        setIsGroupView(value);
-    }
+    const handlePokemonRightClick = async (poke: PokemonFromCollection) => {
+        if (!showVariantSelected) return updatePokemonAsOwned(poke);
+        return handleVariantChange(poke, 'owned', showVariantSelected);
+    };
 
-    const handleToggleCardView = () => {
-        setIsLargeCardView(!isLargeCardView);
-    }
+    const handleFromGoChange = (poke: PokemonFromCollection) =>
+        savePokeCollected({...poke, isFromGo: !poke.isFromGo});
 
-    const findPokeCollected = (foundPokemon = pokemon): PokemonFromCollection => {
-        if (!foundPokemon) return {
-            _id: '',
-            userId: '',
-            collectionId: '',
-            id: 0,
-            region: '',
-            variant: variant,
+    const handleAlphaChange = (poke: PokemonFromCollection) =>
+        savePokeCollected({...poke, alpha: !poke.alpha});
+
+    const handlePokemonClick = (clicked: Pokemon) => {
+        setPokemon(clicked);
+        turnPokemonModalOn();
+    };
+
+    /** Lo que hay cargado de este pokémon, o un registro vacío listo para crear. */
+    const findPokeCollected = (found = pokemon): PokemonFromCollection => {
+        const empty = {
+            variant,
             variants: {},
             quantity: 0,
             observations: [],
             status: '' as Status,
-            gender: 'male',
             isFromGo: false,
-            alpha: false
+            alpha: false,
+        };
+
+        if (!found) {
+            return {...empty, _id: '', userId: '', collectionId: '', id: 0, region: '', gender: 'male'};
         }
-        const key = `${foundPokemon.id}-${foundPokemon.region}-${variant}-${foundPokemon.gender}${foundPokemon.form ? `-${foundPokemon.form}` : ''}`;
-        const pokeCollected = pokesCollected.get(key);
-        if (pokeCollected) return pokeCollected;
+
+        const key = `${found.id}-${found.region}-${variant}-${found.gender}${found.form ? `-${found.form}` : ''}`;
+        const collected = pokesCollected.get(key);
+        if (collected) return collected;
+
         return {
+            ...empty,
             _id: undefined as unknown as string,
             userId: undefined as unknown as string,
             collectionId: id,
-            id: foundPokemon.id,
-            region: foundPokemon.region,
-            variant: variant,
-            variants: {},
-            quantity: 0,
-            observations: [],
-            status: '' as Status,
-            gender: foundPokemon.gender,
-            form: foundPokemon.form,
-            isFromGo: false,
-            alpha: false
-        }
-    }
+            id: found.id,
+            region: found.region,
+            gender: found.gender,
+            form: found.form,
+        };
+    };
 
-    return (<Container>
-        <CollectionUtilitiesModal isOpen={isUtilitiesModalOpen} onClose={turnUtilitiesModalOff}
-                                  collectionId={id} collectionName={collection.name}
-        />
-        <FiltersModal isOpen={isFiltersModalOpen} onClose={turnFiltersModalOff}
-                      collection={collection}
-        />
-        <PokemonFromCollectionModal pokemon={pokemon}
-                                    pokemonCollected={findPokeCollected()}
-                                    isOpen={isPokemonModalOpen}
-                                    onClose={turnPokemonModalOff}
-                                    onFormSubmit={handleUpdatePokemon}
-                                    isFormView={isFormView}
-                                    onChangeFormView={handleChangeFormView}
-                                    variant={variant}
-                                    evolutionCondition={pokemon ? evolutionConditions?.get(pokemon.id) : undefined}
-        />
-        <div className={styles.content}>
-            <ViewVariantsPanel className={styles.viewVariantsPanel} variants={collection.variants} onVariantChange={setShowVariantSelected}/>
-            <GridContainer columns={'1fr auto'}
-                           align={'center'}
-                           mobile={{columns: 1}}>
-                <Text tag={'span'}>
-                    <Text size={'md'} tag={'span'}>Colección de </Text>
-                    <Text size={'md'} tag={'span'} weight={'semiBold'}>{collection.name}</Text>
-                </Text>
-                <FlexContainer>
-                    <Button variant={'outline'} className={cx(!showUtilitiesButton && styles.hiddenButton)} onClick={turnUtilitiesModalOn}>Abrir
-                        utilidades</Button>
-                    <Button variant={'outline'} onClick={turnFiltersModalOn}>Filtros</Button>
-                    <Button variant={'outline'} onClick={handleToggleCardView}>
-                        {isLargeCardView ? 'Vista compacta' : 'Vista amplia'}
-                    </Button>
-                </FlexContainer>
-            </GridContainer>
-            <FiltersPanel className={styles.filtersPanel} data-sticky={stickyActive || undefined}/>
-            {!isPokedexCollection && (
-                <FlexContainer align={'center'}>
-                    <Text size={'sm'}
-                          weight={'semiBold'}>{isGroupView ? 'Vista por evoluciones' : 'Vista por pokedex'}</Text>
-                    <OrderTypeButton className={styles.orderTypeButton} onChange={handleChangeGroupsView}/>
-                </FlexContainer>
-            )}
-            {isPokedexCollection && (
-                <FlexContainer align={'center'}>
-                    <Text size={'sm'} weight={'semiBold'}>Vista por pokédex</Text>
-                </FlexContainer>
-            )}
+    if (!collection) return <div/>;
 
-            {
-                isGroupView ? (
-                    <PokemonCardsSection
-                        groups={evolutionChainGroups}
-                        findPokeCollected={findPokeCollected}
-                        onPokemonClick={handlePokemonClick}
-                        onPokemonRightClick={handlePokemonRightClick}
-                        onVariantChange={handleVariantChange}
-                        onFromGoChange={handleFromGoChange}
-                        onAlphaChange={handleAlphaChange}
-                        variant={variant}
-                        variantToShow={showVariantSelected}
-                        variants={collection.variants}
-                        fetching={fetchingEvolutionChains}
-                        loading={loadingEvolutionChains}
-                        cardType={isLargeCardView ? 'large' : 'compact'}
-                        evolutionConditions={evolutionConditions}
-                    />
-                ) : (
-                    <PokemonCardsSection
-                        groups={pokedexGroups}
-                        findPokeCollected={findPokeCollected}
-                        onPokemonClick={handlePokemonClick}
-                        onPokemonRightClick={handlePokemonRightClick}
-                        onVariantChange={handleVariantChange}
-                        onFromGoChange={handleFromGoChange}
-                        onAlphaChange={handleAlphaChange}
-                        variant={variant}
-                        variantToShow={showVariantSelected}
-                        variants={collection.variants}
-                        fetching={fetchingPokedex}
-                        loading={loadingPokedex}
-                        cardType={isLargeCardView ? 'large' : 'compact'}
-                        evolutionConditions={evolutionConditions}
-                    />
-                )
-            }
+    const groups = isGroupView ? evolutionChainGroups : pokedexGroups;
+    const loading = isGroupView ? loadingEvolutionChains : loadingPokedex;
+    const fetching = isGroupView ? fetchingEvolutionChains : fetchingPokedex;
 
-            <div ref={loadMoreRef}/>
-        </div>
-    </Container>);
+    return (
+        <PageContainer rhythm={'none'} className={styles.page}>
+            <PageHeaderBar>
+                <PageHeaderRow align={'end'}>
+                    <PageHeaderTitle title={collection.name}
+                                     subtitle={collection.description}/>
+                    <div className={styles.headerActions}>
+                        <VariantSwitch/>
+                        <div className={styles.search}><PokemonFilterName/></div>
+                    </div>
+                </PageHeaderRow>
+
+                <PageHeaderRow>
+                    <div className={styles.filters}>
+                        <LabeledControl label={'Estado'}>
+                            <StatusChips selected={status as string}
+                                         onChange={(next) => selectFilter('status', next ?? '')}/>
+                        </LabeledControl>
+
+                        {collection.variants.length > 0 && (
+                            <LabeledControl label={'Marcar'}>
+                                <ViewVariantsPanel variants={collection.variants}
+                                                   onVariantChange={setShowVariantSelected}/>
+                            </LabeledControl>
+                        )}
+                    </div>
+
+                    <div className={styles.viewControls}>
+                        {!isPokedexCollection && (
+                            <LabeledControl label={'Agrupar'}>
+                                <SegmentedControl label={'Cómo se agrupan los pokémon'}
+                                                  size={'sm'}
+                                                  value={groupBy}
+                                                  onChange={setGroupBy}
+                                                  options={[
+                                                      {value: 'evolution', label: 'Evoluciones'},
+                                                      {value: 'pokedex', label: 'Pokédex'},
+                                                  ]}/>
+                            </LabeledControl>
+                        )}
+
+                        <LabeledControl label={'Vista'}>
+                            <SegmentedControl label={'Densidad de la grilla'}
+                                              size={'sm'}
+                                              value={density}
+                                              onChange={setDensity}
+                                              options={[
+                                                  {value: 'compact', label: 'Compacta'},
+                                                  {value: 'large', label: 'Amplia'},
+                                              ]}/>
+                        </LabeledControl>
+
+                        <Button variant={'outline'}
+                                size={'sm'}
+                                onClick={turnFiltersModalOn}
+                                iconStart={<FontAwesomeIcon icon={faFilter}/>}>
+                            Filtros
+                        </Button>
+
+                        <Button variant={'ghost'}
+                                intent={'neutral'}
+                                size={'sm'}
+                                onClick={turnUtilitiesModalOn}
+                                iconStart={<FontAwesomeIcon icon={faScrewdriverWrench}/>}>
+                            Utilidades
+                        </Button>
+                    </div>
+                </PageHeaderRow>
+            </PageHeaderBar>
+
+            <div className={styles.body}>
+                <PokemonCardsSection groups={groups}
+                                     findPokeCollected={findPokeCollected}
+                                     onPokemonClick={handlePokemonClick}
+                                     onPokemonRightClick={handlePokemonRightClick}
+                                     onVariantChange={handleVariantChange}
+                                     onFromGoChange={handleFromGoChange}
+                                     onAlphaChange={handleAlphaChange}
+                                     variant={variant}
+                                     variantToShow={showVariantSelected}
+                                     variants={collection.variants}
+                                     fetching={fetching}
+                                     loading={loading}
+                                     cardType={density}
+                                     evolutionConditions={evolutionConditions}/>
+
+                <div ref={loadMoreRef}/>
+            </div>
+
+            <CollectionUtilitiesModal isOpen={isUtilitiesModalOpen}
+                                      onClose={turnUtilitiesModalOff}
+                                      collectionId={id}
+                                      collectionName={collection.name}/>
+
+            <FiltersModal isOpen={isFiltersModalOpen} onClose={turnFiltersModalOff} collection={collection}/>
+
+            <PokemonFromCollectionModal pokemon={pokemon}
+                                        pokemonCollected={findPokeCollected()}
+                                        isOpen={isPokemonModalOpen}
+                                        onClose={turnPokemonModalOff}
+                                        onFormSubmit={handleUpdatePokemon}
+                                        isFormView={isFormView}
+                                        onChangeFormView={() => setIsFormView(!isFormView)}
+                                        variant={variant}
+                                        evolutionCondition={pokemon ? evolutionConditions?.get(pokemon.id) : undefined}/>
+        </PageContainer>
+    );
 };

@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import {getSectionName, getUserPokemon, scheduleToString} from '../../eventChecklist.utils';
-import {Card, Divider, FlexContainer, TagList, Text, Collapse} from "@consus/react-ui";
+import {Card, Divider, TagList, Text, Collapse} from "@consus/react-ui";
+import {FlexContainer} from "../../../../../lib/@consus/react-ui/legacy";
 import {EventPokemon} from "../../eventChecklist.interface";
 import {Pokemon} from "../../../../../collections/collection.interface";
 import {UserEventPokemon} from "../../userEventChecklist.interface";

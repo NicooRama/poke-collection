@@ -1,4 +1,4 @@
-import {FlexContainer} from '@consus/react-ui';
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { pokedexEntriesToGames } from "../../../pokedexs/pokedex.utils";
 import { gameToIcon } from "../../../pokedexs/pokedex.utils";
 import { Pokemon } from "../../collection.interface";

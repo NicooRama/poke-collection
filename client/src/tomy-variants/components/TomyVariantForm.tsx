@@ -1,4 +1,5 @@
-import {Button, Divider, IconButton, LoaderWrapper, PlusButton, Text, FlexContainer} from "@consus/react-ui";
+import {Button, Divider, IconButton, LoaderWrapper, PlusButton, Text} from "@consus/react-ui";
+import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
 import {FieldArray, Form, Formik} from "formik";
 import * as Yup from "yup";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";

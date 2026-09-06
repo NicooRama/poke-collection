@@ -20,13 +20,14 @@ import {tomyVariantRoutes} from './tomy-variants/tomyVariant.routes';
 import {apiKeyRoutes} from './api-keys/apiKey.routes';
 import {gameRoutes} from './games/game.routes';
 import {guardedRoutes, publicRoutes} from './core/routing/route.utils';
+import styles from './routes.module.css';
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
     const {go} = useRouteNames();
 
     return (
-        <main>
+        <main className={styles.main}>
             <RouterRoutes>
                 {collectionRoutes(isLoggedIn)}
                 {guardedRoutes('home', '/pokes', isLoggedIn, HomePage)}

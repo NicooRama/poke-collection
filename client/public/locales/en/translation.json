@@ -41,13 +41,15 @@
         "build": "Filter built",
         "copy": {
           "error": "An error occurred while copying the filter to the clipboard",
-          "success": "Filter copied to the clipboard"
+          "success": "Filter copied to the clipboard",
+          "action": "Copy"
         },
         "save": {
           "empty": "Cannot save an empty filter",
           "error": "An error occurred while saving the filter",
           "success": "Filter saved successfully",
-          "notLoggedIn": "You must be logged in to save filters"
+          "notLoggedIn": "You must be logged in to save filters",
+          "action": "Save"
         },
         "saved": {
           "title": "Saved Filters",
@@ -58,8 +60,36 @@
           },
           "delete": {
             "error": "An error occurred while deleting the filter",
-            "success": "Filter deleted successfully"
-          }
+            "success": "Filter deleted successfully",
+            "action": "Delete"
+          },
+          "emptyHint": "Save the filter you are building and it will show up here."
+        },
+        "pokemon": {
+          "title": "Filter builder",
+          "subtitle": "Pick what you are looking for and copy the filter into the game search bar."
+        },
+        "friend": {
+          "title": "Friend filters",
+          "subtitle": "Build the filter for your friend list and copy it into the game search bar."
+        },
+        "search": "Search a filter…",
+        "clear": "Clear",
+        "chain": "Combined as",
+        "placeholder": "Pick filters above, or type your own",
+        "hint": "Nothing picked yet — turn a filter on and the string builds itself.",
+        "sectionCount_one": "{{count}} on",
+        "sectionCount_other": "{{count}} on",
+        "view": {
+          "label": "View",
+          "all": "All",
+          "active": "Active"
+        },
+        "empty": {
+          "title": "No filter matches",
+          "search": "Try another name.",
+          "active": "You have not turned any on yet.",
+          "action": "Show all"
         }
       },
       "connectors": {
@@ -317,6 +347,17 @@
             "key": "hp"
           }
         }
+      },
+      "sections": {
+        "combat": "Combat",
+        "caught": "When you caught it",
+        "variants": "Variants",
+        "rarity": "Rarity",
+        "size": "Size",
+        "others": "Other",
+        "levels": "Levels",
+        "friendState": "Friendship",
+        "friendLevel": "Level"
       }
     }
   }

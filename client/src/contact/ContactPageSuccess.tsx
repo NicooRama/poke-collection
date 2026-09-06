@@ -1,4 +1,5 @@
-import {Container, fontAwesomeToIcon, FormFrame, Text} from "@consus/react-ui";
+import {fontAwesomeToIcon, FormFrame, Text} from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import {faCheckCircle} from "@fortawesome/free-regular-svg-icons";
 import styles from './ContactPageSuccess.module.css';
 

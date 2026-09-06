@@ -1,4 +1,5 @@
-import { FlexContainer, GridContainer, Text } from '@consus/react-ui';
+import {Text} from "@consus/react-ui";
+import {FlexContainer, GridContainer} from "../../../lib/@consus/react-ui/legacy";
 import { Pokemon, EvolutionCondition } from '../../collection.interface';
 import { PokemonVariant } from '../../../pokemon-pokeballs/pokemonPokeballs.interface';
 import { PokemonPokeballsList } from '../../../pokemon-pokeballs/components/PokemonPokeballsList';

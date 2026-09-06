@@ -1,16 +1,23 @@
-.statFilterCard {
-    display: flex;
-    flex-direction: column;
-    width: 120px;
-    min-width: 150px;
-    cursor: default;
+/*
+ * Una fila por estadística: el interruptor con su nombre, el rango, y el botón
+ * de excluir. La columna del interruptor tiene ancho fijo para que los tres
+ * deslizadores arranquen en la misma vertical — si no, "Ataque" y "PS" los
+ * corren y la tarjeta se lee desalineada.
+ */
+.statRow {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--consus-space-3);
 }
 
-/* Con marcas visibles hace falta aire abajo para las etiquetas del slider. */
-.statFilterCard[data-with-marks='true'] {
-    padding-bottom: var(--consus-space-6);
-}
+@media (max-width: 767px) {
+    /* Con 110px de rótulo, el rango se queda sin ancho útil en un teléfono. */
+    .statRow {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
 
-.connectorButton {
-    height: 58px !important;
+    .statRow > :first-child {
+        grid-column: 1 / -1;
+    }
 }

@@ -1,4 +1,5 @@
-import { Container, FlexContainer, Text, Button } from '@consus/react-ui';
+import {Text, Button} from "@consus/react-ui";
+import {Container, FlexContainer} from "../lib/@consus/react-ui/legacy";
 import { useAllPokemons } from '../pokes/pokemon.hooks';
 import { Pokemon } from '../collections/collection.interface';
 import { PokemonsTypehead } from '../core/components/PokemonsTypehead/PokemonsTypehead';

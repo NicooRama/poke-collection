@@ -1,0 +1,16 @@
+/*
+ * La grilla de miniaturas de pokémon.
+ *
+ * Vivía en `home/components/homePage.module.css` junto con el layout de /pokes.
+ * Cuando esa pantalla pasó a `AutoGrid`, el único que seguía usándola era este
+ * componente, así que se mudó al lado de su consumidor.
+ */
+.pokemons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: var(--consus-space-5);
+}
+
+.pokemonsLarge {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}

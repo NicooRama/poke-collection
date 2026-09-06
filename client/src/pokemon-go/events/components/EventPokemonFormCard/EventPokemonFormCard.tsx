@@ -1,5 +1,6 @@
 import React from 'react';
-import {Card, Text, FlexContainer, InteractiveRemoveButton} from "@consus/react-ui";
+import {Card, Text} from "@consus/react-ui";
+import {FlexContainer, InteractiveRemoveButton} from "../../../../lib/@consus/react-ui/legacy";
 import {FormInput, FormCheckbox} from '@consus/react-forms';
 import {formatName, getPokemonImage} from "../../../../pokes/pokemon.utils";
 import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";

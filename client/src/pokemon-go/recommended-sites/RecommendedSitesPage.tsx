@@ -1,5 +1,6 @@
 import React from 'react';
-import {Text, Container, Card} from '@consus/react-ui';
+import {Text, Card} from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import styles from './RecommendedSitesPage.module.css';
 import {cx} from '../../shared/styles/cx';
 

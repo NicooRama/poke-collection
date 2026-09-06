@@ -1,20 +1,16 @@
 import {useTranslation} from "react-i18next";
-import {Filter, FilterConfigs} from "../goFilter.interface";
+import {Filter, FilterConfigs, FilterShortcut} from "../goFilter.interface";
 import {TFunction} from "i18next";
+import {StrUtils} from "@consus/js-utils";
 import {FilterOptionsSection} from "../sections/FilterOptionsSection/FilterOptionsSection";
-import {FilterTypeCard} from "../components/FilterTypeCard/FilterTypeCard";
 import {
     buildOptionsStatement,
     buildSingleOptionStatement,
     buildSliderStatement,
     buildStatsStatement, createOptionWithLabel, createOptionWithNameAndKey, createShortcut
 } from "../goFilter.builders";
-import {FilterRatingCard} from "../components/FilterRatingCard/FilterRatingCard";
 import {FilterStatsOptionsSection} from "../sections/FilterStatsOptionsSection/FilterStatsOptionsSection";
 import {FilterSliderOptionsSection} from "../sections/FilterSliderOptionsSection/FilterSliderOptionsSection";
-import {FilterSliderCard} from "../components/FilterSliderCard/FilterSliderCard";
-import {FilterCpShortcutCard} from "../components/FilterCpShortcutCard/FilterCpShortcutCard";
-import {FilterAgeShortcutCard} from "../components/FilterAgeShortcutCard/FilterAgeShortcutCard";
 import {FilterSingleOptionSection} from "../sections/FilterSingleOptionSection/FilterSingleOptionSection";
 
 const createRatingFilter = (t: TFunction): Filter => {
@@ -251,27 +247,34 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     const {t} = useTranslation();
 
     const type = {
+        section: 'combat',
+        layout: 'card' as const,
         filter: createTypeFilter(t),
         initialState: {options: [], connector: ','},
         component: FilterOptionsSection,
         componentProps: {
-            render: FilterTypeCard,
+            imageFor: (option: any) => `/poke-collection/assets/go/types/${option.id}.png`,
         },
         buildValue: buildOptionsStatement,
     }
 
     const rating = {
+        section: 'combat',
+        layout: 'card' as const,
         filter: createRatingFilter(t),
         initialState: {options: [], connector: ','},
         component: FilterOptionsSection,
         componentProps: {
-            render: FilterRatingCard,
+            // El valor lleva el sufijo que espera el juego (`3*`); el archivo es `3.png`.
+            imageFor: (option: any) => `/poke-collection/assets/go/rating/${StrUtils.removeLastChar(option.value)}.png`,
             showConnectorButton: true,
         },
         buildValue: buildOptionsStatement,
     }
 
     const stats = {
+        section: 'combat',
+        layout: 'card' as const,
         filter: createStatsFilter(t),
         initialState: {options: [], connector: '&', values: {attack: 0, defense: 0, hp: 0}},
         component: FilterStatsOptionsSection,
@@ -282,13 +285,14 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     const cpFilter = createCpFilter(t);
 
     const cp = {
+        section: 'combat',
+        layout: 'card' as const,
         filter: cpFilter,
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
-            render: FilterSliderCard,
-            renderShortcut: FilterCpShortcutCard,
-            shortcuts: cpFilter.shortcuts
+            shortcuts: cpFilter.shortcuts,
+            shortcutImageFor: (shortcut: FilterShortcut) => `/poke-collection/assets/go/pvp/${shortcut.id}.png`,
         },
         buildValue: buildSliderStatement,
     };
@@ -296,12 +300,13 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     const yearFilter =  createYearFilter(t);
 
     const year = {
+        section: 'caught',
+        layout: 'card' as const,
         filter: yearFilter,
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             shortcuts: yearFilter.shortcuts,
-            render: FilterSliderCard,
         },
         buildValue: buildSliderStatement,
     }
@@ -309,18 +314,21 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     const ageFilter = createAgeFilter(t);
 
     const age = {
+        section: 'caught',
+        layout: 'card' as const,
         filter: ageFilter,
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
         componentProps: {
             shortcuts: ageFilter.shortcuts,
-            render: FilterSliderCard,
-            renderShortcut: FilterAgeShortcutCard,
+            shortcutImageFor: (shortcut: FilterShortcut) => `/poke-collection/assets/go/age/${shortcut.key}.png`,
         },
         buildValue: buildSliderStatement,
     }
 
     const shadow = {
+        section: 'variants',
+        layout: 'toggle' as const,
         filter: createShadowFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -331,6 +339,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const shiny = {
+        section: 'variants',
+        layout: 'toggle' as const,
         filter: createShinyFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -341,6 +351,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const purified = {
+        section: 'variants',
+        layout: 'toggle' as const,
         filter: createPurifiedFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -351,6 +363,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const legendary = {
+        section: 'rarity',
+        layout: 'toggle' as const,
         filter: createLegendaryFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -362,6 +376,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const mythical = {
+        section: 'rarity',
+        layout: 'toggle' as const,
         filter: createMythicalFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -373,6 +389,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const ultraBeast = {
+        section: 'rarity',
+        layout: 'toggle' as const,
         filter: createUltraBeastFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -383,6 +401,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const xxs = {
+        section: 'size',
+        layout: 'toggle' as const,
         filter: createXxsFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -393,6 +413,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const xxl = {
+        section: 'size',
+        layout: 'toggle' as const,
         filter: createXxlFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -403,6 +425,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const event = {
+        section: 'others',
+        layout: 'toggle' as const,
         filter: createEventFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -414,6 +438,8 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
     }
 
     const evolveNew = {
+        section: 'others',
+        layout: 'toggle' as const,
         filter: createEvolveNewFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSingleOptionSection,
@@ -424,22 +450,22 @@ export const usePokemonFilterConfigs = (): FilterConfigs => {
         buildValue: buildSingleOptionStatement,
     }
     const megaLevel = {
+        section: 'levels',
+        layout: 'card' as const,
         filter: createMegaFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
-        componentProps: {
-            render: FilterSliderCard,
-        },
+        componentProps: {},
         buildValue: buildSliderStatement,
     }
 
     const buddyLevel = {
+        section: 'levels',
+        layout: 'card' as const,
         filter: createBuddyFilter(t),
         initialState: {options: [], value: '', connector: ',', negated: false},
         component: FilterSliderOptionsSection,
-        componentProps: {
-            render: FilterSliderCard,
-        },
+        componentProps: {},
         buildValue: buildSliderStatement,
     }
 

@@ -1,4 +1,5 @@
-import { Container, GridContainer, NewEntityCard, SkeletonLoader, Text, Input } from '@consus/react-ui';
+import {NewEntityCard, SkeletonLoader, Text, Input} from "@consus/react-ui";
+import {Container, GridContainer} from "../../lib/@consus/react-ui/legacy";
 import { DynamaxPokemon } from './dynamaxPokemon.interface';
 import { useDynamaxPokemons, useRemoveDynamaxPokemon } from './dynamaxPokemon.hooks';
 import { DynamaxPokemonCard } from './components/DynamaxPokemonCard';

@@ -1,5 +1,6 @@
 import { Pokeball } from '../pokeball.interface';
-import { HeaderTitleCard, Text, FlexContainer } from '@consus/react-ui';
+import {Text} from "@consus/react-ui";
+import {HeaderTitleCard, FlexContainer} from "../../lib/@consus/react-ui/legacy";
 import { PokeballImage } from './PokeballImage';
 import styles from './PokeballDetails.module.css';
 

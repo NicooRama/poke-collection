@@ -1,4 +1,4 @@
-import {Container} from '@consus/react-ui';
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import React from 'react';
 import styles from './TermsAndConditionsPage.module.css';
 

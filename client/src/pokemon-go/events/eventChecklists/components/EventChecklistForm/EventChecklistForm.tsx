@@ -1,4 +1,5 @@
-import {PlusButton, MinusButton, FlexContainer, Text, VerticalDivider} from '@consus/react-ui';
+import {PlusButton, MinusButton, Text, VerticalDivider} from "@consus/react-ui";
+import {FlexContainer} from "../../../../../lib/@consus/react-ui/legacy";
 import {FieldArray, Form, Formik} from "formik"
 import * as Yup from 'yup';
 import {FormContainer, FormInput, FormRadioGroup, SubmitButton} from "@consus/react-forms";

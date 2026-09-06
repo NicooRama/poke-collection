@@ -1,134 +1,110 @@
-import React, {useEffect, useState} from 'react';
+import {useState} from 'react';
+import {Button, SegmentedControl, Switch} from '@consus/react-ui';
+import {useTranslation} from 'react-i18next';
+import {Filter} from '../../goFilter.interface';
+import {FilterCard, SliderField} from '../../components/filter.layout';
+import styles from './FilterStatsOptionsSection.module.css';
 
-import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-import {
-    FilterCard,
-    FilterContainer,
-    FilterVariantContainer, SliderContainer,
-    StyledCheckOptionsSlider
-} from "../../components/filter.layout";
-import {Filter} from "../../goFilter.interface";
-import {FilterSlider} from "../../components/FilterSlider/FilterSlider";
-import {Text} from "@consus/react-ui";
-import {FilterConnectorButton} from "../../components/FilterConnectorButton/FilterConnectorButton";
-import {NegateCard} from "../../components/NegateCard/NegateCard";
-import styles from "./FilterStatsOptionsSection.module.css";
-
-export interface FilterStatValue {value: number, negated: boolean}
-
-export interface FilterStatsOptionsSectionProps {
-    "data-testid"?: string;
-    filter: Filter,
-    title: string,
-    onChange: (selected: { options: Filter[], values: {atk: FilterStatValue, def: FilterStatValue, hp: FilterStatValue}, connector: string }) => void;
-
+export interface FilterStatValue {
+    value: number | string;
+    negated: boolean;
 }
 
+export interface FilterStatsOptionsSectionProps {
+    title: string;
+    filter: Filter;
+    hidden?: boolean;
+    onChange: (selected: {options: Filter[], values: Record<string, FilterStatValue>, connector: string}) => void;
+}
+
+const EMPTY_VALUE: FilterStatValue = {value: 0, negated: false};
+
+/**
+ * Ataque, defensa y PS, cada uno con su rango.
+ *
+ * Los tres viven en UNA tarjeta y no en tres: son la misma pregunta ("¿qué IV
+ * busco?") y casi siempre se eligen juntos. Antes eran tres tarjetas de 120px
+ * en un carrusel horizontal, cada una con su deslizador apretado adentro.
+ *
+ * El `Y`/`O` del encabezado los junta ENTRE SÍ ("ataque 4 y defensa 4"), igual
+ * que en el filtro de tipos.
+ */
 export const FilterStatsOptionsSection = ({
-    filter,
                                               title,
-                                             onChange
-                                         }: FilterStatsOptionsSectionProps) => {
-    const [statsSelected, setStatsSelected] = useState({
-        options: [], connector: '&', values: {
-            atk: {
-                value: 0,
-                negated: false,
-            },
-            def: {
-                value: 0,
-                negated: false,
-            },
-            hp: {
-                value: 0,
-                negated: false,
-            },
-        }
+                                              filter,
+                                              hidden,
+                                              onChange,
+                                          }: FilterStatsOptionsSectionProps) => {
+    const {t} = useTranslation();
+    const [selected, setSelected] = useState({
+        options: [] as Filter[],
+        connector: '&',
+        values: (filter.options ?? []).reduce((acc: Record<string, FilterStatValue>, option: any) => {
+            acc[option.id] = {...EMPTY_VALUE};
+            return acc;
+        }, {}),
     });
 
-    useEffect(() => {
-        onChange(statsSelected);
-    }, [statsSelected]);
+    const update = (next: typeof selected) => {
+        setSelected(next);
+        onChange(next);
+    };
 
-    const handleSliderChange = (id: string) => {
-        return (value: string) => {
-            setStatsSelected(statsSelected => ({
-                ...statsSelected,
-                values: {
-                    ...statsSelected.values,
-                    [id]: {
-                        ...statsSelected.values[id],
-                        value: value
-                    }
-                }
-            }))
-        }
-    }
+    const isOn = (option: any) => selected.options.some((current: any) => current.id === option.id);
 
-    const onNegateClick = (option) => (e) => {
-        e.stopPropagation();
-        setStatsSelected(statsSelected => ({
-            ...statsSelected,
-            values: {
-                ...statsSelected.values,
-                [option.id]: {
-                    ...statsSelected.values[option.id],
-                    negated: !statsSelected.values[option.id].negated,
-                }
-            }
-        }))
-    }
+    const toggle = (option: any, checked: boolean) => update({
+        ...selected,
+        options: checked
+            ? [...selected.options, option]
+            : selected.options.filter((current: any) => current.id !== option.id),
+    });
 
-    const onStatFilterClick = (selectedOptions) => {
-        setStatsSelected({
-            ...statsSelected,
-            options: selectedOptions,
-        });
-    }
+    const patchValue = (option: any, patch: Partial<FilterStatValue>, turnOn = false) => update({
+        ...selected,
+        options: turnOn && !isOn(option) ? [...selected.options, option] : selected.options,
+        values: {...selected.values, [option.id]: {...selected.values[option.id], ...patch}},
+    });
 
-    const negateActive = (option) => {
-        return statsSelected.options.some((selectedOption: any) => selectedOption.id === option.id) && statsSelected.values[option.id].negated
-    }
-
-    return (<FilterVariantContainer>
-        <FilterSectionTitle title={title} options={statsSelected.options}/>
-        <FilterContainer>
-            <StyledCheckOptionsSlider<any>
-                options={filter.options ?? []}
-                onChange={onStatFilterClick}
-                render={({option, active, onClick}) => {
-                    return (
-                        <FilterCard
-                            className={styles.statFilterCard}
-                            onClick={onClick}
-                            active={active}
-                            data-with-marks={(option.range.marks?.length ?? 0) > 0 || undefined}
-                        >
-                            <NegateCard active={negateActive(option)} onClick={onNegateClick(option)} size={'xs'} onCorner={true} />
-                            <Text size={'sm'}>{option.name}</Text>
-                            <SliderContainer onClick={e => e.stopPropagation()}>
-                                <FilterSlider onChange={handleSliderChange(option.id)}
-                                              defaultValue={option.range.defaultValue}
-                                              min={option.range.start}
-                                              max={option.range.end}
-                                              step={option.range.step}
-                                              dots={option.range.dots}
-                                              marks={option.range.marks?.reduce((acc, mark) => {
-                                                  acc[mark] = mark;
-                                                  return acc;
-                                              }, {})}
-                                />
-                            </SliderContainer>
-                        </FilterCard>
-                    )
-                }}/>
-            <FilterConnectorButton className={styles.connectorButton} connector={statsSelected.connector}
-                                        variant={'outline'}
-                                        onChange={(updatedConnector) => setStatsSelected({
-                                            ...statsSelected,
-                                            connector: updatedConnector
-                                        })}
-            />
-        </FilterContainer>
-    </FilterVariantContainer>)
+    return (
+        <FilterCard title={title}
+                    count={selected.options.length}
+                    hidden={hidden}
+                    aside={selected.options.length > 1 && (
+                        <SegmentedControl label={`Cómo se combinan las estadísticas`}
+                                          size={'sm'}
+                                          value={selected.connector}
+                                          onChange={(connector) => update({...selected, connector})}
+                                          options={[
+                                              {value: '&', label: t('go.filter.connectors.and')},
+                                              {value: ',', label: t('go.filter.connectors.or')},
+                                          ]}/>
+                    )}>
+            {(filter.options ?? []).map((option: any) => (
+                <div className={styles.statRow} key={option.id}>
+                    <Switch checked={isOn(option)}
+                            onChange={(checked) => toggle(option, checked)}>
+                        {option.name}
+                    </Switch>
+                    <SliderField min={option.range.start}
+                                 max={option.range.end}
+                                 step={option.range.step}
+                                 dots={option.range.dots}
+                                 marks={option.range.marks}
+                                 defaultValue={option.range.defaultValue}
+                                 onChange={(value) => patchValue(option, {value}, true)}/>
+                    <Button iconOnly={true}
+                            size={'sm'}
+                            variant={'outline'}
+                            intent={selected.values[option.id]?.negated ? 'danger' : 'neutral'}
+                            pressed={selected.values[option.id]?.negated}
+                            disabled={!isOn(option)}
+                            onClick={() => patchValue(option, {negated: !selected.values[option.id]?.negated})}
+                            aria-label={`Excluir ${option.name}`}
+                            title={`Excluir ${option.name}`}>
+                        !
+                    </Button>
+                </div>
+            ))}
+        </FilterCard>
+    );
 };

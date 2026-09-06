@@ -1,5 +1,6 @@
 
-import {Card, CardFooter, Text} from '@consus/react-ui';
+import {Card, Text} from "@consus/react-ui";
+import {CardFooter} from "../../../../lib/@consus/react-ui/legacy";
 import { EventChecklist } from '../eventChecklist.interface';
 import styles from './EventChecklistCard.module.css';
 

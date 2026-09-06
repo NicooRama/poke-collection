@@ -1,4 +1,4 @@
-import { FlexContainer } from "@consus/react-ui";
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { Text } from "@consus/react-ui";
 import { LevelUpTrigger } from "../LevelUpTrigger/LevelUpTrigger";
 import { TradeTrigger } from "../TradeTrigger/TradeTrigger";

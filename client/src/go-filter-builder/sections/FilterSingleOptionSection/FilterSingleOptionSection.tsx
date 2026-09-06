@@ -1,83 +1,65 @@
-import React, {useEffect, useState} from 'react';
-import {FilterImage, FilterVariantContainer, ImageFilterCard} from '../../components/filter.layout';
-import {FilterSectionTitle} from "../../components/FilterSectionTitle/FilterSectionTitle";
-import {Filter} from "../../goFilter.interface";
-import {NegateCard} from "../../components/NegateCard/NegateCard";
-import styles from "./FilterSingleOptionSection.module.css";
+import {useState} from 'react';
+import {Filter} from '../../goFilter.interface';
+import {FilterOption} from '../../components/filter.layout';
 
 export interface FilterSingleOptionSectionProps {
     title: string;
     filter: Filter;
-    onChange: (selected: { options: Filter[] | string[], value: string, connector: string }) => void;
     image: string;
     isBlankImage?: boolean;
-    "data-testid"?: string;
+    hidden?: boolean;
+    onChange: (selected: {options: Filter[], value: string, connector: string, negated: boolean}) => void;
 }
 
+const EMPTY = {options: [] as Filter[], value: '', connector: ',', negated: false};
+
+/**
+ * Un filtro de sí/no: shiny, legendario, XXL.
+ *
+ * ─── Por qué ya no trae recuadro ─────────────────────────────────────────────
+ * Antes cada uno era un `FilterVariantContainer` con su título arriba y una
+ * tarjeta con la imagen adentro. Diez de estos, uno abajo del otro, eran diez
+ * recuadros con un interruptor cada uno: el 60% de la pantalla para el 10% de
+ * las decisiones.
+ *
+ * Ahora renderiza SÓLO el chip; quien lo usa (`PokemonFilterBuilderPage`) mete
+ * todos los de una sección en una misma tarjeta. El título del filtro pasó a ser
+ * la etiqueta del chip, que es donde la persona lo estaba leyendo igual.
+ *
+ * ─── El estado no se avisa al montar ─────────────────────────────────────────
+ * La versión anterior llamaba a `onChange` desde un `useEffect` sin guardas, así
+ * que al montarse pisaba lo que hubiera en el padre. Acá se avisa sólo cuando
+ * alguien toca algo.
+ */
 export const FilterSingleOptionSection = ({
                                               title,
                                               filter,
-                                              onChange,
                                               image,
                                               isBlankImage,
-                                              ...props
+                                              hidden,
+                                              onChange,
                                           }: FilterSingleOptionSectionProps) => {
-    const [selected, setSelected] = useState<any>({options: [], value: '', connector: ',', negated: false});
+    const [selected, setSelected] = useState(EMPTY);
     const active = selected.options.length > 0;
 
-    useEffect(() => {
-        onChange(selected);
-    }, [selected]);
+    const update = (next: typeof EMPTY) => {
+        setSelected(next);
+        onChange(next);
+    };
 
-    const getActivateStatus = () => {
-        return {
-            ...selected,
-            options: [filter] as Filter[],
-        }
-    }
+    const toggle = () => update(active ? EMPTY : {...EMPTY, options: [filter]});
 
-    const getDeactivateStatus = () => {
-        return {
-            options: [] as Filter[],
-            value: '',
-            connector: ',',
-            negated: false,
-        }
-    }
+    /* Excluir implica prenderlo: "no shiny" es un filtro, "nada" no lo es. */
+    const negate = () => update({...EMPTY, options: [filter], negated: !selected.negated});
 
-    const onClick = () => {
-        const updatedSelected = !active ?  getActivateStatus(): getDeactivateStatus();
-        setSelected(updatedSelected);
-    }
-
-    const onNegateClick = () => {
-        const updatedNegated = !selected.negated
-        if(updatedNegated) {
-            setSelected({
-                ...getActivateStatus(),
-                negated: updatedNegated
-            });
-            return;
-        }
-
-        setSelected({
-            ...selected,
-            negated: updatedNegated
-        });
-    }
-
-    return (<FilterVariantContainer {...props}>
-        <FilterSectionTitle title={title} options={[]}/>
-        <div className={styles.content}>
-            <ImageFilterCard
-                className={styles.imageFilterCard}
-                onClick={onClick}
-                active={active}
-                data-blank-image={isBlankImage || undefined}
-            >
-                <FilterImage src={image} alt={filter.name}/>
-            </ImageFilterCard>
-            <NegateCard active={selected.negated} onClick={onNegateClick} />
-        </div>
-    </FilterVariantContainer>)
+    return (
+        <FilterOption label={title}
+                      image={image}
+                      blankImage={isBlankImage}
+                      selected={active}
+                      negated={selected.negated}
+                      onToggle={toggle}
+                      onNegate={negate}
+                      hidden={hidden}/>
+    );
 };

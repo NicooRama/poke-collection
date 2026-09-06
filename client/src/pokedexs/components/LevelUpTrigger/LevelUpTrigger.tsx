@@ -1,6 +1,7 @@
 import React from 'react';
 import { EvolutionCondition } from '../../../collections/collection.interface';
-import { FlexContainer, Text } from '@consus/react-ui';
+import {Text} from "@consus/react-ui";
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons';
 import styles from './LevelUpTrigger.module.css';

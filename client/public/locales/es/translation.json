@@ -41,13 +41,15 @@
         "build": "Filtro construido",
         "copy": {
           "error": "Ocurrió un error al copiar el filtro al portapapeles",
-          "success": "Filtro copiado al portapapeles"
+          "success": "Filtro copiado al portapapeles",
+          "action": "Copiar"
         },
         "save": {
           "empty": "No se puede guardar un filtro vacío",
           "error": "Ocurrió un error al guardar el filtro",
           "success": "Filtro guardado exitosamente",
-          "notLoggedIn": "Debes iniciar sesión para guardar filtros"
+          "notLoggedIn": "Debes iniciar sesión para guardar filtros",
+          "action": "Guardar"
         },
         "saved": {
           "title": "Filtros Guardados",
@@ -58,8 +60,36 @@
           },
           "delete": {
             "error": "Ocurrió un error al eliminar el filtro",
-            "success": "Filtro eliminado exitosamente"
-          }
+            "success": "Filtro eliminado exitosamente",
+            "action": "Eliminar"
+          },
+          "emptyHint": "Guardá el filtro que estás armando y va a aparecer acá."
+        },
+        "pokemon": {
+          "title": "Armador de filtros",
+          "subtitle": "Elegí lo que buscás y copiá el filtro a la barra de búsqueda del juego."
+        },
+        "friend": {
+          "title": "Filtros de amigos",
+          "subtitle": "Armá el filtro para la lista de amigos y copialo a la barra de búsqueda del juego."
+        },
+        "search": "Buscar un filtro…",
+        "clear": "Limpiar",
+        "chain": "Se combinan así",
+        "placeholder": "Elegí filtros arriba, o escribí el tuyo",
+        "hint": "Todavía no elegiste nada: prendé un filtro y la cadena se arma sola.",
+        "sectionCount_one": "{{count}} activo",
+        "sectionCount_other": "{{count}} activos",
+        "view": {
+          "label": "Ver",
+          "all": "Todos",
+          "active": "Activos"
+        },
+        "empty": {
+          "title": "Ningún filtro coincide",
+          "search": "Probá con otro nombre.",
+          "active": "Todavía no prendiste ninguno.",
+          "action": "Ver todos"
         }
       },
       "connectors": {
@@ -317,6 +347,17 @@
             "key": "ps"
           }
         }
+      },
+      "sections": {
+        "combat": "Combate",
+        "caught": "Cuándo lo capturaste",
+        "variants": "Variantes",
+        "rarity": "Rareza",
+        "size": "Tamaño",
+        "others": "Otros",
+        "levels": "Niveles",
+        "friendState": "Estado de la amistad",
+        "friendLevel": "Nivel"
       }
     }
   }

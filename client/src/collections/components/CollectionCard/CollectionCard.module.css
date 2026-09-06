@@ -1,0 +1,84 @@
+.card {
+    /* Ancla el enlace estirado. Sin `overflow: hidden`: ver el comentario del
+       componente — recortaba el panel del menú. */
+    position: relative;
+    gap: var(--consus-space-3);
+}
+
+.head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+}
+
+.title {
+    min-width: 0;
+}
+
+/*
+ * El enlace del título cubre la tarjeta entera.
+ *
+ * Es un `<a>` de verdad —se abre en otra pestaña, lo ve el buscador, lo alcanza
+ * el teclado— y además toda la superficie es clickeable, que es lo que la gente
+ * espera de una tarjeta. El pseudo-elemento es lo que estira el área sin anidar
+ * la tarjeta dentro del enlace, que metería el menú adentro de un `<a>`.
+ */
+.link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+
+/*
+ * El menú va POR ENCIMA del enlace estirado y de las tarjetas vecinas.
+ *
+ * Lo primero, porque si no, tocar "⋯" navegaría a la colección en vez de abrir
+ * las acciones. Lo segundo, porque las tarjetas son `position: relative` y sin
+ * z-index las que vienen después en el DOM pintan arriba: el panel desplegado
+ * quedaba tapado por la tarjeta de al lado.
+ */
+.menu {
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+}
+
+/*
+ * El "⋯", a escala del título.
+ *
+ * `IconButton` con `iconOnly` fija `min-width: var(--consus-control-h-md)` (42px)
+ * y `aspect-square`, y `mini` NO lo pisa —sólo baja el padding y la tipografía—:
+ * quedaba una caja de 42px para un icono de 10px, al lado de un título de 18px.
+ * Como la caja estaba vacía y el glifo va centrado, además se veía hundido
+ * respecto del título en vez de alineado con él.
+ *
+ * Achicar lo que se VE no achica lo que se TOCA: `Button` trae la clase
+ * `touch-target`, que dibuja un `::after` de 44x44 centrado. El recuadro mide
+ * 28px, el objetivo táctil sigue midiendo 44.
+ */
+.menuButton {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+    /* Sube el glifo hasta el centro del primer renglón del título: la fila
+       alinea por arriba para que un título de dos líneas no corra el botón. */
+    margin-top: -5px;
+}
+
+/* Empuja el tipo de colección al pie, para que los pies de una fila alineen. */
+.foot {
+    margin-top: auto;
+    padding-top: var(--consus-space-2);
+}

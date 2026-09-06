@@ -1,6 +1,7 @@
 import {useEventChecklists} from "./eventChecklist.hooks";
 import {EventChecklist} from "./eventChecklist.interface";
-import {Container, NewEntityCard, SkeletonLoader} from '@consus/react-ui';
+import {NewEntityCard, SkeletonLoader} from "@consus/react-ui";
+import {Container} from "../../../lib/@consus/react-ui/legacy";
 import {history} from "../../../shared/history";
 import {ListCardsContainer} from "../../../core/components/ListCardsContainer/ListCardsContainer";
 import { EventChecklistCard } from "../components/EventChecklistCard/EventChecklistCard";

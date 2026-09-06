@@ -1,12 +1,23 @@
-.content {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
+.sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-6);
 }
 
-@media (max-width: 991px) {
-    .content {
-        grid-template-columns: 1fr;
-        justify-content: stretch;
-    }
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+/* El buscador se lleva el ancho y el checkbox queda a su derecha. */
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    flex-wrap: wrap;
+}
+
+.row > :first-child {
+    flex: 1 1 240px;
 }

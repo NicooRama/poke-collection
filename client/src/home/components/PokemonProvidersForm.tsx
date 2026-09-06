@@ -1,5 +1,6 @@
 import {FormCheckbox, FormCheckOptionSelector, FormInput} from "@consus/react-forms";
-import {Divider, IconButton, OptionSelector, PlusButton, Text} from "@consus/react-ui";
+import {Divider, IconButton, PlusButton, Text} from "@consus/react-ui";
+import {OptionSelector} from "../../lib/@consus/react-ui/legacy";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
 import {Option} from "../pokemon.interface";

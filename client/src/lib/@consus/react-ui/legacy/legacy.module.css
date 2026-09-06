@@ -1,0 +1,191 @@
+/*
+ * Estilos del shim de compatibilidad. Ver `index.ts`.
+ *
+ * La librería borró estos componentes Y su CSS (`components.css` perdió 441
+ * líneas en 5.0.8), así que acá no se puede reusar ninguna clase `consus-*`:
+ * cada regla se reescribe con los tokens, que sí siguen publicados.
+ */
+
+.container {
+    margin: var(--consus-space-3) auto;
+    max-width: 1128px;
+    padding-inline: var(--consus-space-3);
+}
+
+.flex {
+    display: flex;
+}
+
+.grid {
+    display: grid;
+}
+
+.slider {
+    display: flex;
+}
+
+/* --- SimpleTable --------------------------------------------------------- */
+
+.tableContainer {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.tableContainer table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tableContainer th {
+    text-align: left;
+    padding: var(--consus-space-3);
+    border-bottom: 1px solid var(--consus-border-default);
+    color: var(--consus-fg-muted);
+    font-weight: 600;
+}
+
+/* --- SelectEntityCard ---------------------------------------------------- */
+
+.selectEntityCard {
+    align-items: center;
+    justify-content: center;
+    min-height: 120px;
+    text-align: center;
+}
+
+/* --- RadioButtonGroup ---------------------------------------------------- */
+
+.radioGroup {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
+}
+
+.radio {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    padding: var(--consus-space-2) var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    cursor: pointer;
+}
+
+.radio[data-checked='true'] {
+    border-color: var(--consus-border-brand);
+    background: var(--consus-bg-brand-soft);
+    color: var(--consus-fg-brand);
+}
+
+.radio[data-disabled='true'] {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.radioBox {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    border: 1px solid var(--consus-border-default);
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+}
+
+.radio[data-checked='true'] .radioBox {
+    border-color: var(--consus-border-brand);
+}
+
+.radio[data-checked='true'] .radioBox::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--consus-bg-brand-solid);
+}
+
+/* --- OptionSelector ------------------------------------------------------ */
+
+.optionSelector {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
+}
+
+/* --- InteractiveButtonsPanel --------------------------------------------- */
+
+/*
+ * El panel se revelaba con el hover del padre. La clase del padre la exporta
+ * `interactiveButtonsPanelParentStyles`; sin ella el panel queda siempre
+ * visible, que es el comportamiento seguro (nunca inalcanzable en touch).
+ */
+.interactiveParent {
+    position: relative;
+}
+
+.interactivePanel {
+    position: absolute;
+    top: var(--consus-space-2);
+    right: var(--consus-space-2);
+    z-index: 1;
+    display: flex;
+    gap: var(--consus-space-2);
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.interactiveParent:hover .interactivePanel,
+.interactivePanel:focus-within {
+    opacity: 1;
+}
+
+/* Sin hover (touch) el panel no se puede revelar: queda visible siempre. */
+@media (hover: none) {
+    .interactivePanel {
+        opacity: 1;
+    }
+}
+
+.interactiveCorner {
+    position: absolute;
+    top: calc(var(--consus-space-2) * -1);
+    right: calc(var(--consus-space-2) * -1);
+    z-index: 1;
+}
+
+/* --- HeaderTitleCard ----------------------------------------------------- */
+
+.headerTitleCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    flex-wrap: wrap;
+}
+
+.headerTitleCardTitle {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-width: 0;
+}
+
+/* --- CardFooter ---------------------------------------------------------- */
+
+.cardFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    flex-wrap: wrap;
+    margin-top: auto;
+    padding-top: var(--consus-space-3);
+}
+
+.cardFooterButtons {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    margin-left: auto;
+}

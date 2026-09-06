@@ -1,4 +1,5 @@
-import { Container, FlexContainer, GridContainer, NewEntityCard, SkeletonLoader, Text, Input, Button } from '@consus/react-ui';
+import {NewEntityCard, SkeletonLoader, Text, Input, Button} from "@consus/react-ui";
+import {Container, FlexContainer, GridContainer} from "../lib/@consus/react-ui/legacy";
 import { PokemonForm } from './pokemonForm.interface';
 import { usePokemonForms, useRemovePokemonForm, useSyncPokemonForms } from './pokemonForm.hooks';
 import { PokemonFormCard } from './components/PokemonFormCard';

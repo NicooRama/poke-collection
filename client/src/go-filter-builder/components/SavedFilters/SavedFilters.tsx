@@ -1,69 +1,66 @@
 import React, {useEffect, useState} from 'react';
-import {IconButton, Text, FlexContainer, ModalHeader, TrashButton} from '@consus/react-ui';
+import {EmptyState, IconButton, Loader, Modal, Text, TrashButton} from '@consus/react-ui';
 import {useTranslation} from 'react-i18next';
 import {faCopy} from '@fortawesome/free-solid-svg-icons';
+import {toast} from 'react-toastify';
 import {UserFilter} from '../../userFilter.interface';
 import {UserFilterService} from '../../userFilter.service';
-import {toast} from 'react-toastify';
 import {useLoggedIn} from '../../../authentication/authentication.hooks';
-import Modal from 'react-modal';
-
-import styles from './SavedFilters.module.css';
-
-const modalStyles = {
-    content: {
-        width: 'auto',
-        maxWidth: '600px',
-        margin: '0 auto'
-    }
-};
+import styles from '../filter.module.css';
 
 export interface SavedFiltersProps {
     isOpen: boolean;
     onClose: () => void;
+    /** Cambia cuando se guarda uno nuevo, para releer la lista. */
     refreshTrigger?: number;
-    "data-testid"?: string;
+    /** Reemplaza el filtro que se está armando por uno guardado. */
+    onUse?: (filter: string) => void;
 }
 
-export const SavedFilters = ({isOpen, onClose, refreshTrigger, ...props}: SavedFiltersProps) => {
+/**
+ * Los filtros que la persona guardó.
+ *
+ * Usa el `Modal` de la librería en vez de `react-modal`: la trampa de foco, el
+ * Escape, el fondo inerte y el `aria-labelledby` los pone `<dialog>` por dentro,
+ * y no hace falta el objeto de estilos inline que tenía la versión anterior para
+ * acotarle el ancho.
+ */
+export const SavedFilters = ({isOpen, onClose, refreshTrigger, onUse}: SavedFiltersProps) => {
     const {t} = useTranslation();
     const isLoggedIn = useLoggedIn();
     const [filters, setFilters] = useState<UserFilter[]>([]);
     const [loading, setLoading] = useState(false);
 
-    const loadFilters = async () => {
-        if (!isLoggedIn) {
-            return;
-        }
-
-        try {
-            setLoading(true);
-            const data = await UserFilterService.all();
-            setFilters(data);
-        } catch (e) {
-            toast.error(t('go.filter.page.saved.load.error'));
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        loadFilters();
+        if (!isLoggedIn) return;
+
+        const load = async () => {
+            try {
+                setLoading(true);
+                setFilters(await UserFilterService.all());
+            } catch (e) {
+                toast.error(t('go.filter.page.saved.load.error'));
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        load();
     }, [refreshTrigger, isLoggedIn]);
 
-    const handleDelete = async (id: string, e: React.MouseEvent) => {
-        e.stopPropagation();
+    const remove = async (id: string, event: React.MouseEvent) => {
+        event.stopPropagation();
         try {
             await UserFilterService.remove(id);
-            setFilters(filters.filter(f => f._id !== id));
+            setFilters((current) => current.filter((filter) => filter._id !== id));
             toast.success(t('go.filter.page.saved.delete.success'));
         } catch (e) {
             toast.error(t('go.filter.page.saved.delete.error'));
         }
     };
 
-    const handleCopyFilter = async (filter: string, e: React.MouseEvent) => {
-        e.stopPropagation();
+    const copy = async (filter: string, event: React.MouseEvent) => {
+        event.stopPropagation();
 
         if (!navigator.clipboard) {
             toast.error(t('go.filter.page.copy.error'));
@@ -79,49 +76,51 @@ export const SavedFilters = ({isOpen, onClose, refreshTrigger, ...props}: SavedF
     };
 
     return (
-        <Modal
-            isOpen={isOpen}
-            onRequestClose={onClose}
-            style={modalStyles}
-            {...props}
-        >
-            <FlexContainer direction={'column'}>
-                <ModalHeader onClose={onClose}>
-                    <Text size={'lg'}>{t('go.filter.page.saved.title')}</Text>
-                </ModalHeader>
-                <div className={styles.container}>
-                    {loading && <Text>{t('go.filter.page.saved.loading')}</Text>}
-                    {!loading && filters.length === 0 && (
-                        <Text size={'sm'}>{t('go.filter.page.saved.empty')}</Text>
-                    )}
-                    {!loading && filters.length > 0 && (
-                        <div className={styles.filterList}>
-                            {filters.map((filter) => (
-                                <div className={styles.filterItem} key={filter._id}>
-                                    <Text className={styles.filterText}
-                                        size={'sm'}
-                                    >
-                                        {filter.filter}
-                                    </Text>
-                                    <div className={styles.actions}>
-                                        <IconButton
-                                            icon={faCopy}
-                                            onClick={(e) => handleCopyFilter(filter.filter, e)}
-                                            size="sm"
-                                        />
-                                        <TrashButton
-                                            circle={false}
-                                            variant={'outline'}
-                                            onClick={(e) => handleDelete(filter._id, e)}
-                                            size="sm"
-                                        />
-                                    </div>
-                                </div>
-                            ))}
+        <Modal open={isOpen} onClose={onClose} title={t('go.filter.page.saved.title')} size={'md'}>
+            {loading && <Loader/>}
+
+            {!loading && filters.length === 0 && (
+                <EmptyState title={t('go.filter.page.saved.empty')}
+                            description={t('go.filter.page.saved.emptyHint')}
+                            variant={'dashed'}
+                            headingLevel={3}/>
+            )}
+
+            {!loading && filters.length > 0 && (
+                <div className={styles.savedList}>
+                    {filters.map((filter) => (
+                        <div className={styles.savedItem} key={filter._id}>
+                            {/* Clickear el filtro lo carga en el armador: es lo que
+                                se viene a hacer acá, y antes había que copiarlo a
+                                mano y pegarlo en el campo.
+
+                                Es un `<button>` de verdad y no un `Text` con
+                                `onClick`: tiene que llegarle el teclado. */}
+                            <button type={'button'}
+                                    className={styles.savedText}
+                                    title={filter.filter}
+                                    onClick={() => {
+                                        onUse?.(filter.filter);
+                                        onClose();
+                                    }}>
+                                <Text size={'sm'} truncate={true}>{filter.filter}</Text>
+                            </button>
+                            <div className={styles.savedActions}>
+                                <IconButton icon={faCopy}
+                                            size={'sm'}
+                                            variant={'ghost'}
+                                            aria-label={t('go.filter.page.copy.action')}
+                                            onClick={(event) => copy(filter.filter, event)}/>
+                                <TrashButton circle={false}
+                                             variant={'outline'}
+                                             size={'sm'}
+                                             aria-label={t('go.filter.page.saved.delete.action')}
+                                             onClick={(event) => remove(filter._id, event)}/>
+                            </div>
                         </div>
-                    )}
+                    ))}
                 </div>
-            </FlexContainer>
+            )}
         </Modal>
     );
 };

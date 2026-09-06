@@ -3,7 +3,7 @@ import { faMapMarkerAlt } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
 import { EvolutionCondition } from '../../../collections/collection.interface';
-import { FlexContainer } from '@consus/react-ui';
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { Text } from '@consus/react-ui';
 import styles from './LocationCondition.module.css';
 

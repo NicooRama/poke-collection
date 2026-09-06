@@ -1,5 +1,5 @@
 import React from 'react';
-import {Container} from "@consus/react-ui";
+import {Container} from "../../../../../lib/@consus/react-ui/legacy";
 
 import {EventChecklistForm} from "../EventChecklistForm/EventChecklistForm";
 import {useAllPokemons} from "../../../../../pokes/pokemon.hooks";

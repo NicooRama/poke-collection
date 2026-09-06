@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pokemons } from "../../../home/components/homePaye.layout";
+import {Pokemons} from "./PokemonsGrid";
 import {
     CollectionVariant,
     Pokemon,

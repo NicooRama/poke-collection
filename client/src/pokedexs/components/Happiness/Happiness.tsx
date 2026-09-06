@@ -3,7 +3,7 @@ import { EvolutionCondition } from '../../../collections/collection.interface';
 import { faSmileBeam } from '@fortawesome/free-regular-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Text } from '@consus/react-ui';
-import { FlexContainer } from '@consus/react-ui';
+import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import { WithTooltip } from '../../../lib/@consus/react-ui/WithTooltip/WithTooltip';
 
 export interface HappinessProps {

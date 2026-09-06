@@ -1,4 +1,5 @@
-import {Card, Container, FlexContainer, GridContainer, SkeletonLoader, Text, Input} from '@consus/react-ui';
+import {Card, SkeletonLoader, Text, Input} from "@consus/react-ui";
+import {Container, FlexContainer, GridContainer} from "../lib/@consus/react-ui/legacy";
 import { useEffect, useMemo, useState } from 'react';
 import { Pokemon } from '../collections/collection.interface';
 import {usePokeballs} from '../pokeballs/pokeball.hooks';

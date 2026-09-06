@@ -1,0 +1,79 @@
+/*
+ * El `<form>` es el que llena el alto, no un div adentro: la `StickyActionBar`
+ * tiene que ser hija suya para que el submit funcione, y a la vez necesita que
+ * su contenedor llegue al pie de la pantalla para pegarse ahí.
+ */
+.form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+/*
+ * Ancho de lectura, CENTRADO.
+ *
+ * Acotarlo es necesario: un formulario de una columna estirado a 1400px deja
+ * campos de texto de un metro de largo y el ojo se pierde entre la etiqueta y el
+ * control.
+ *
+ * Pero acotarlo contra el margen izquierdo no alcanza. En un monitor ancho quedan
+ * 720px de contenido y más de mil de nada a la derecha, y el formulario se lee
+ * como si se hubiera roto el layout. Centrado, el vacío se reparte y la columna
+ * se lee como una decisión.
+ *
+ * `PageContainer` no centra por sí solo —dentro de un layout con sidebar el
+ * ancho ya viene acotado y centrar otra vez agregaría un margen que nadie
+ * pidió—, así que el que centra es el contenido que sí lo necesita.
+ */
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+    width: 100%;
+    max-width: var(--collection-form-width, 720px);
+    margin-inline: auto;
+}
+
+.section {
+    gap: var(--consus-space-4);
+}
+
+.sectionHead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+}
+
+/*
+ * Las acciones, sobre la misma columna que el formulario.
+ *
+ * La barra llega a los dos bordes de la página —es lo que hace `StickyActionBar`
+ * con el gutter, y es lo que la separa del contenido— pero sus botones se
+ * centran con el formulario. Contra el borde derecho de un monitor ancho, el
+ * botón de guardar quedaba a medio metro del último campo.
+ */
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    width: 100%;
+    max-width: var(--collection-form-width, 720px);
+    margin-inline: auto;
+}
+
+/*
+ * Los campos de una variante. El ancho vive acá y no en la tarjeta: ver el
+ * comentario en el componente.
+ *
+ * 190px es lo que necesita "Descripción" como placeholder sin cortarse. En un
+ * teléfono manda el ancho disponible, para que no desborde.
+ */
+.variantFields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+    width: min(190px, 60vw);
+}

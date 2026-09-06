@@ -1,4 +1,5 @@
-import { Container, Loader, ResultMessage } from "@consus/react-ui";
+import {Loader, ResultMessage} from "@consus/react-ui";
+import {Container} from "../../lib/@consus/react-ui/legacy";
 import { activateAccount } from "../authentication.actions";
 import {useEffect, useState} from "react";
 import { useParams } from "react-router-dom";

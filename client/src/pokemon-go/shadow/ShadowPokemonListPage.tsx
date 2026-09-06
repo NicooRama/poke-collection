@@ -1,4 +1,5 @@
-import { Container, GridContainer, NewEntityCard, SkeletonLoader, Text, Input } from '@consus/react-ui';
+import {NewEntityCard, SkeletonLoader, Text, Input} from "@consus/react-ui";
+import {Container, GridContainer} from "../../lib/@consus/react-ui/legacy";
 import { ShadowPokemon } from './shadowPokemon.interface';
 import { useShadowPokemons, useRemoveShadowPokemon } from './shadowPokemon.hooks';
 import { ShadowPokemonCard } from './components/ShadowPokemonCard';

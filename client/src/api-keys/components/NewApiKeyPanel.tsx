@@ -1,4 +1,5 @@
-import {Button, Card, FlexContainer, Text} from '@consus/react-ui';
+import {Button, Card, Text} from "@consus/react-ui";
+import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
 import {CreatedApiKey} from '../apiKey.interface';
 import {NotifierService} from '../../shared/notifier.service';
 import {ApiKeyMessages} from '../apiKey.messages';

@@ -1,0 +1,38 @@
+/*
+ * El ancho de la columna del formulario, definido UNA vez.
+ *
+ * Lo consumen tres cosas que tienen que quedar alineadas: el título del
+ * encabezado, los campos y los botones de la barra de guardar — y las dos
+ * últimas viven en `CollectionForm.module.css`. Como custom property cascadea a
+ * todo el subárbol de la página, hay un solo número que cambiar.
+ */
+.page {
+    --collection-form-width: 720px;
+
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+/*
+ * El encabezado sobre la misma columna que el formulario.
+ *
+ * La franja de fondo sigue llegando a los dos bordes —eso lo hace `PageHeaderBar`
+ * con el gutter— pero el título se centra con los campos. Con el título contra el
+ * margen izquierdo y el formulario en el medio, la pantalla se leía como dos
+ * bloques sin relación.
+ */
+.headerRow {
+    width: 100%;
+    max-width: var(--collection-form-width);
+    margin-inline: auto;
+}
+
+/* El esqueleto de carga, sobre la misma columna. */
+.body {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--collection-form-width);
+    margin-inline: auto;
+    padding-block: var(--consus-space-5);
+}

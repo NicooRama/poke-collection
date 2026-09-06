@@ -1,5 +1,6 @@
 
-import {Container, SkeletonLoader} from '@consus/react-ui';
+import {SkeletonLoader} from "@consus/react-ui";
+import {Container} from "../lib/@consus/react-ui/legacy";
 import { history } from "../shared/history";
 import { PokedexCard } from "./components/PokedexCard";
 import { PokedexListSkeleton } from "./components/PokedexListSkeleton";

@@ -47,10 +47,37 @@ const manifestForPlugin: Partial<VitePWAOptions> = {
   },
 };
 
+/**
+ * `@consus/react-forms@5.0.0` importa de `@consus/react-ui` nueve componentes
+ * que 5.0.8 borró. Con ESM eso rompe el build de rollup, no el runtime.
+ *
+ * Este plugin redirige `@consus/react-ui` al módulo de compatibilidad SOLO
+ * cuando quien importa está dentro de react-forms; la app sigue viendo la
+ * librería real. Ver `src/lib/@consus/react-ui/legacy/react-forms-compat.ts`.
+ *
+ * Se borra cuando salga un react-forms compilado contra 5.0.8.
+ */
+const reactFormsCompat = () => {
+  const compat = fileURLToPath(
+    new URL('./src/lib/@consus/react-ui/legacy/react-forms-compat.ts', import.meta.url),
+  );
+
+  return {
+    name: 'consus-react-forms-compat',
+    enforce: 'pre' as const,
+    resolveId(source: string, importer?: string) {
+      if (source !== '@consus/react-ui' || !importer) return null;
+      // Normalizado a `/` porque en Windows el importer llega con backslashes.
+      if (!importer.replace(/\\/g, '/').includes('/@consus/react-forms/')) return null;
+      return compat;
+    },
+  };
+};
+
 // https://vitejs.dev/config/
 export default defineConfig({
   base: `${basename}/`,
-  plugins: [react(), VitePWA(manifestForPlugin)],
+  plugins: [reactFormsCompat(), react(), VitePWA(manifestForPlugin)],
   resolve: {
     alias: [
       // Ver src/shims/react-paginate.ts: arregla la interop CJS que rompe las
@@ -61,6 +88,23 @@ export default defineConfig({
         replacement: fileURLToPath(new URL('./src/shims/react-paginate.ts', import.meta.url)),
       },
     ],
+  },
+  optimizeDeps: {
+    /*
+     * El pre-bundler de dev usa esbuild y resuelve por su cuenta, sin pasar por
+     * el `resolveId` de los plugins: sin esto, `reactFormsCompat` no lo alcanza
+     * y el server arranca con un error por cada componente que react-forms
+     * importa y ya no existe. Excluida, la dependencia va por el pipeline normal
+     * de Vite, que sí ejecuta el plugin.
+     */
+    exclude: ['@consus/react-forms'],
+    /*
+     * `validator` es CommonJS y sólo entra por react-forms. Excluida la librería,
+     * su dependencia dejaba de pre-bundlearse y llegaba al navegador como CJS
+     * crudo: "does not provide an export named 'default'". Pedirla explícito la
+     * convierte igual, sin volver a meter a react-forms en el optimizador.
+     */
+    include: ['validator'],
   },
   build: {
     outDir: './build'
