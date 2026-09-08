@@ -4,6 +4,24 @@
     gap: var(--consus-space-2);
 }
 
+/*
+ * Los dos botones, a escala de la tarjeta.
+ *
+ * `IconButton` fija `min-width: var(--consus-control-h-md)` (42px) más
+ * `aspect-square`, y `mini` NO lo pisa: sólo baja el padding y la tipografía.
+ * Quedaba una caja de 42px para un glifo de 10px, dentro de una tarjeta de 149px
+ * cuyo sprite mide 60 — los controles pesaban más que el pokémon.
+ *
+ * Achicar lo que se VE no achica lo que se TOCA: `Button` trae la clase
+ * `touch-target`, que bajo `@media (pointer: coarse)` dibuja un `::after` de
+ * 44x44 centrado. El recuadro mide 28px; el objetivo táctil sigue midiendo 44.
+ */
+.container button {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+}
+
 .quantityText {
     min-width: 24px;
     text-align: center;

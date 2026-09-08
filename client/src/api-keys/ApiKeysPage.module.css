@@ -1,10 +1,120 @@
-.content {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1 0 auto;
     display: flex;
     flex-direction: column;
     gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+    /* Ancho de lectura: una tabla de seis columnas no gana nada con 1600px. */
+    width: 100%;
 }
 
-.cell {
+.create {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: var(--consus-space-3);
+}
+
+.field {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+    min-width: 0;
+}
+
+/*
+ * El campo se dibuja acá y no con el `Input` de la librería porque necesita ser
+ * hijo directo de un `<label>` para que el rótulo lo nombre sin `id` inventado.
+ */
+.input {
+    width: 100%;
+    height: var(--consus-control-h-md);
+    padding-inline: var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background-color: var(--consus-bg-surface);
+    color: var(--consus-fg-default);
+    font: inherit;
+}
+
+.input:focus-visible {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -1px;
+}
+
+.tableCard {
+    overflow: hidden;
+}
+
+/* Scrollea la tabla, no la página. */
+.tableScroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.table th {
     padding: var(--consus-space-3) var(--consus-space-4);
+    border-bottom: 1px solid var(--consus-border-default);
+    text-align: left;
+    font-size: var(--consus-font-size-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--consus-fg-muted);
+}
+
+.table td {
+    padding: var(--consus-space-3) var(--consus-space-4);
+    border-bottom: 1px solid var(--consus-border-muted, var(--consus-border-default));
     vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.actionCell {
+    text-align: right;
+}
+
+.prefix {
+    font-size: var(--consus-font-size-sm);
+    color: var(--consus-fg-muted);
+}
+
+/* Encabezado de columna sólo para el lector: la de acciones no lleva rótulo visible. */
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+@media (max-width: 767px) {
+    /* El campo se lleva el renglón y el botón baja entero. */
+    .create {
+        flex-direction: column;
+        align-items: stretch;
+    }
 }

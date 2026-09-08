@@ -1,5 +1,18 @@
-.styledContainer {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-gap: var(--consus-space-4);
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/*
+ * Centrada y acotada: la barra de progreso estirada de punta a punta de un
+ * monitor ancho no se lee como progreso, se lee como una línea.
+ */
+.card {
+    gap: var(--consus-space-4);
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+    text-align: center;
 }

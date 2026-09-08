@@ -1,16 +1,23 @@
 .panel {
-    display: flex;
-    flex-direction: column;
     gap: var(--consus-space-4);
-    border: 2px solid var(--consus-bg-brand-solid);
+    border-color: var(--consus-border-brand);
 }
 
+/*
+ * El token es una tira larga sin espacios: `overflow-wrap: anywhere` es lo que
+ * evita que ensanche la tarjeta y aparezca scroll horizontal en toda la página.
+ */
 .keyBox {
     display: block;
-    padding: var(--consus-space-4);
-    border-radius: 4px;
-    background: var(--consus-bg-surface-sunken);
-    font-family: monospace;
-    font-size: 13px;
-    word-break: break-all;
+    padding: var(--consus-space-3);
+    border-radius: var(--consus-radius-md);
+    background-color: var(--consus-bg-surface-sunken);
+    font-size: var(--consus-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-3);
 }

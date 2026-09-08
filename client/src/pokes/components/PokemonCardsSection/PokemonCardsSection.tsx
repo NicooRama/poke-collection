@@ -1,4 +1,4 @@
-import React from 'react';
+import {Fragment} from 'react';
 import {Pokemons} from "./PokemonsGrid";
 import {
     CollectionVariant,
@@ -105,8 +105,14 @@ export const PokemonCardsSection = ({
 
                         const evolutionCondition = evolutionConditions?.get(pokemon.id);
 
+                        /*
+                         * El fragmento lleva `key` porque ES el hijo de la lista:
+                         * las keys que había estaban en las tarjetas de adentro, que
+                         * React no reconcilia — de ahí el aviso "Each child in a
+                         * list should have a unique key prop" en cada render.
+                         */
                         return (
-                            <>
+                            <Fragment key={`${pokemon.id}-${pokemon.region}-${pokemon.gender}`}>
                                 <CardComponent pokemon={{ ...pokemon, position: getMalePosition(pokemon, femalePokemon, hasAdditionalForms) }}
                                     pokemonCollected={findPokeCollected(pokemon)}
                                     key={`${pokemon.id}-${pokemon.gender}`}
@@ -160,7 +166,7 @@ export const PokemonCardsSection = ({
                                         return (
                                             <CardComponent pokemon={formPokemon}
                                                 pokemonCollected={findPokeCollected(formPokemon)}
-                                                key={`${pokemon.id}-${pokemon.gender}-${pokemon.form}`}
+                                                key={`${pokemon.id}-${form.name}`}
                                                 onClick={() => {
                                                     onPokemonClick(formPokemon);
                                                 }}
@@ -177,7 +183,7 @@ export const PokemonCardsSection = ({
                                         )
                                     })
                                 }
-                            </>
+                            </Fragment>
                         )
                     })
                 ))

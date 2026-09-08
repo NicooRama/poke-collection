@@ -10,3 +10,17 @@
 .title {
     text-align: center;
 }
+
+/*
+ * Ancho de lectura. El texto legal ocupaba todo el ancho del monitor: renglones
+ * de doscientos caracteres, que es donde el ojo pierde la línea al volver.
+ */
+.page {
+    max-width: 820px;
+    margin-inline: auto;
+}
+
+.subtitle {
+    text-align: center;
+    color: var(--consus-fg-muted);
+}

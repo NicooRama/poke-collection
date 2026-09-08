@@ -1,5 +1,4 @@
 import {Text} from "@consus/react-ui";
-import {FlexContainer} from "../../../lib/@consus/react-ui/legacy";
 import {displayPokemon} from "../../../home/pokemon.utils";
 import {PokemonVariant} from "../../../pokemon-pokeballs/pokemonPokeballs.interface";
 import {PokemonCardContainer} from "../../../pokes/components/PokemonCard/PokemonCardContainer";
@@ -46,10 +45,10 @@ export const PokemonFromCollectionLargeCard = ({
                                     onContextMenu={handleRightClick}
                                     {...props} className={cx(styles.styledPokemonCardContainer, (props as {className?: string}).className)}
         >
-            <FlexContainer className={styles.nameContainer} direction={'column'} gap={'none'}>
+            <div className={styles.nameContainer}>
                 <Text size='md' textAlign='center' weight='semiBold'>{displayPokemon(pokemon)}</Text>
                  <Text size='sm' textAlign='center'>{description}</Text>
-            </FlexContainer>
+            </div>
             <PokemonImage src={getPokemonImage(pokemon, imageVariant)}
                           alt={pokemon.name}
             />

@@ -1,13 +1,29 @@
-.pokemonTypeaheadItemContainer {
+/*
+ * Cada opción del desplegable. Es un `<button>`, así que hay que deshacer lo que
+ * el navegador le pone por defecto: fondo, borde y tipografía propios.
+ */
+.item {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: var(--consus-space-4);
-    padding: var(--consus-space-3);
     align-items: center;
+    width: 100%;
+    padding: var(--consus-space-3);
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
 }
 
-.pokemonTypeaheadItemContainer:hover {
+.item:hover {
     background-color: var(--consus-bg-brand-soft);
+}
+
+.item:focus-visible {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
 }
 
 .menuContainer div:global(.rbt-menu) {

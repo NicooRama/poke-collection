@@ -1,16 +1,15 @@
-import { PasswordForm } from "@consus/react-forms";
-import {Container} from "../../lib/@consus/react-ui/legacy";
-import { useParams } from "react-router-dom";
-import {changePassword} from "../authentication.actions";
+import {PasswordForm} from '@consus/react-forms';
+import {useParams} from 'react-router-dom';
+import {changePassword} from '../authentication.actions';
+import {AuthPageLayout} from '../AuthPageLayout';
 
 export const ChangePasswordPage = () => {
-    const params: {email?: string, recoverToken?: string} = useParams();
+    const params: {email?: string; recoverToken?: string} = useParams();
 
-    const onSubmit = async ({password}: any) => {
-        await changePassword(params.email as string, params.recoverToken as string, password)
-    }
-
-    return (<Container>
-        <PasswordForm onSubmit={onSubmit} />
-    </Container>)
+    return (
+        <AuthPageLayout>
+            <PasswordForm onSubmit={({password}: any) =>
+                changePassword(params.email as string, params.recoverToken as string, password)}/>
+        </AuthPageLayout>
+    );
 };

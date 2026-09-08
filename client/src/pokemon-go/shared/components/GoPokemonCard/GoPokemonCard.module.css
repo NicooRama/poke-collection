@@ -1,0 +1,51 @@
+.card {
+    /* Ancla el menú. Sin `overflow: hidden`: recortaría su panel desplegado. */
+    position: relative;
+    align-items: center;
+    gap: var(--consus-space-2);
+    height: 100%;
+}
+
+/*
+ * El menú por encima de las tarjetas vecinas: son `position: relative` y sin
+ * z-index las que vienen después en el DOM pintan arriba.
+ *
+ * El z-index es el del POPOVER y no un 2 cualquiera: al ponerle uno, este
+ * envoltorio crea un contexto de apilamiento y encierra al panel adentro. El
+ * panel trae su propio `--consus-z-popover` (1200), pero ese número sólo lo
+ * ordena PUERTAS ADENTRO del envoltorio; hacia afuera vale el del envoltorio.
+ * Con 2, el menú desplegado quedaba por debajo del sidebar de la app, que está
+ * en `--consus-z-header` (200).
+ */
+.menu {
+    position: absolute;
+    top: var(--consus-space-2);
+    right: var(--consus-space-2);
+    z-index: var(--consus-z-popover);
+}
+
+/*
+ * `IconButton` con `iconOnly` fija `min-width: var(--consus-control-h-md)` (42px)
+ * y `mini` no lo pisa. Achicar lo que se VE no achica lo que se TOCA: la clase
+ * `touch-target` de `Button` dibuja un `::after` de 44x44 centrado.
+ */
+.menuButton {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+}
+
+.name {
+    text-align: center;
+    /* Deja pasar el menú de la esquina: un nombre largo se le metía debajo. */
+    padding-inline: var(--consus-space-5);
+}
+
+/* Al pie, para que los pies de una fila queden alineados entre sí. */
+.foot {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    margin-top: auto;
+    padding-top: var(--consus-space-1);
+}

@@ -1,11 +1,12 @@
-import {Container} from "../../lib/@consus/react-ui/legacy";
-import React from 'react';
+import {PageContainer} from '@consus/react-ui';
 import styles from './TermsAndConditionsPage.module.css';
 
 export const TermsAndConditionsPage = () => (
-    <Container>
-        <h2 className={styles.title}>TÉRMINOS Y CONDICIONES DEL SITIO DE INTERNET</h2>
-        <h2 className={styles.title}>nutrition.kaizen-record.com</h2>
+    <PageContainer className={styles.page}>
+        {/* El primer encabezado es el de la PÁGINA: eran dos <h2> seguidos, así
+            que el documento no tenía título de nivel 1. */}
+        <h1 className={styles.title}>Términos y condiciones</h1>
+        <p className={styles.subtitle}>nutrition.kaizen-record.com</p>
         <div className={styles.section}>
             <h3>CLÁUSULA <span className="bold">(1)</span>. Definiciones</h3>
             <div>
@@ -939,5 +940,5 @@ export const TermsAndConditionsPage = () => (
                     Aires.</p>
             </div>
         </div>
-    </Container>
+    </PageContainer>
 )

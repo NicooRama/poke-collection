@@ -1,19 +1,16 @@
-import {ErrorPage as ConsusErrorPage} from "@consus/react-ui";
-import {Container} from "../lib/@consus/react-ui/legacy";
-import { useNavigate } from 'react-router-dom';
-import {GenerationMessages} from "./generation.messages";
+import {ErrorPage as ConsusErrorPage, PageContainer} from '@consus/react-ui';
+import {useNavigate} from 'react-router-dom';
+import {GenerationMessages} from './generation.messages';
 
+/** No se pudo inicializar la colección: se puede reintentar. */
 export const InitializeErrorPage = () => {
     const navigate = useNavigate();
 
-    const onActionClick = () => {
-        navigate('/inicializar');
-    }
-
-    return (<Container>
-        <ConsusErrorPage onClick={onActionClick}
-                         message={GenerationMessages.INITIALIZE_ERROR}
-                         buttonText={'Volver a intentar'}
-        />
-    </Container>)
+    return (
+        <PageContainer>
+            <ConsusErrorPage onClick={() => navigate('/inicializar')}
+                             message={GenerationMessages.INITIALIZE_ERROR}
+                             buttonText={'Volver a intentar'}/>
+        </PageContainer>
+    );
 };

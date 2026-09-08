@@ -1,47 +1,65 @@
-.styledContainer {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
     display: flex;
-    gap: var(--consus-space-5);
+    flex: 1 0 auto;
     flex-direction: column;
 }
 
-.content {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    grid-auto-rows: 200px;
-    gap: var(--consus-space-5);
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
 }
 
-@media (max-width: 991px) {
-    .content {
-        grid-auto-rows: 100px;
-    }
+.card {
+    /* Ancla el enlace estirado. */
+    position: relative;
+    gap: var(--consus-space-3);
+    height: 100%;
 }
 
-.recommendedSiteCard {
+.head {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: auto;
-    width: 100%;
-    text-align: center;
+    align-items: flex-start;
     gap: var(--consus-space-3);
 }
 
-.recommendedSiteCard p {
-    text-align: center;
+.icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    flex-shrink: 0;
+    /* El favicon del sitio ajeno puede venir con cualquier alto. */
+    margin-top: 2px;
 }
 
-.recommendedSiteCard img {
-    width: 32px;
-    height: 32px;
-}
-
-.a {
-    display: flex;
+/*
+ * El enlace cubre la tarjeta entera: es lo que la gente espera al ver una
+ * tarjeta con borde que se tiñe al pasar el mouse.
+ */
+.link {
+    color: inherit;
     text-decoration: none;
 }
 
-.a:hover {
-    text-decoration: underline;
+.link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+
+/* El icono de "abre en otra pestaña", a escala del texto que lo acompaña. */
+.external {
+    margin-left: var(--consus-space-2);
+    font-size: 0.7em;
+    color: var(--consus-fg-muted);
 }

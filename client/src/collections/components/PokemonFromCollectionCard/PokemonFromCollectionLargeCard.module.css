@@ -12,7 +12,10 @@
     right: 15px;
 }
 
+/* Era un `FlexContainer` en columna; el display vive acá ahora. */
 .nameContainer {
+    display: flex;
     flex: 1;
+    flex-direction: column;
     justify-content: center;
 }

@@ -1,11 +1,6 @@
-.content {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-gap: var(--consus-space-4);
-}
-
-.content :global(.title),
-.content :global(.message),
-.content :global(.button-container) {
-    text-align: center;
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    justify-content: center;
 }

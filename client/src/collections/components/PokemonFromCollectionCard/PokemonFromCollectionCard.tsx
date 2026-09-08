@@ -39,6 +39,11 @@ export const PokemonFromCollectionCard = ({
                                               variants = [],
                                               female = false,
                                               imageVariant,
+                                              /* La tarjeta compacta no lo dibuja —eso lo hace la grande— pero
+                                                 hay que sacarlo igual del resto: con el spread terminaba como
+                                                 atributo del div de `PokemonCard`, y React avisaba "does not
+                                                 recognize the `evolutionCondition` prop on a DOM element". */
+                                              evolutionCondition,
                                               ...props
                                           }: PokemonFromCollectionCardProps) => {
 

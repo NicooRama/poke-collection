@@ -1,9 +1,9 @@
-import {Button, Card, Text} from "@consus/react-ui";
-import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
+import {Alert, Button, Card, Heading, Text} from '@consus/react-ui';
+import {faCopy} from '@fortawesome/free-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {CreatedApiKey} from '../apiKey.interface';
 import {NotifierService} from '../../shared/notifier.service';
 import {ApiKeyMessages} from '../apiKey.messages';
-
 import styles from './NewApiKeyPanel.module.css';
 
 interface Props {
@@ -12,9 +12,12 @@ interface Props {
 }
 
 /**
- * El token solo viaja en la respuesta del create (en la base queda el hash), asi
- * que se muestra una unica vez y con la advertencia bien visible: si el usuario
- * cierra el panel sin copiarlo, no hay forma de recuperarlo.
+ * El token recién creado.
+ *
+ * Sólo viaja en la respuesta del create —en la base queda el hash—, así que se
+ * muestra una única vez. La advertencia pasó de un `Text` suelto a un `Alert` de
+ * intención `warning`: es lo único de la pantalla que tiene consecuencias si se
+ * ignora, y se leía igual que el resto del texto.
  */
 export const NewApiKeyPanel = ({apiKey, onClose}: Props) => {
     const copy = async () => {
@@ -27,16 +30,19 @@ export const NewApiKeyPanel = ({apiKey, onClose}: Props) => {
     };
 
     return (
-        <Card className={styles.panel}>
-            <Text size={'md'} weight={'semiBold'}>API key "{apiKey.name}" creada</Text>
-            <Text size={'sm'}>
-                Copiala ahora: es la única vez que se muestra. Si la perdés, revocala y creá una nueva.
-            </Text>
+        <Card as={'section'} className={styles.panel}>
+            <Heading level={2} size={'sm'}>API key «{apiKey.name}» creada</Heading>
+
+            <Alert intent={'warning'} title={'Copiala ahora'}>
+                Es la única vez que se muestra. Si la perdés, revocala y creá una nueva.
+            </Alert>
+
             <code className={styles.keyBox}>{apiKey.key}</code>
-            <FlexContainer gap={'md'}>
-                <Button onClick={copy}>Copiar</Button>
+
+            <div className={styles.actions}>
+                <Button onClick={copy} iconStart={<FontAwesomeIcon icon={faCopy}/>}>Copiar</Button>
                 <Button variant={'outline'} onClick={onClose}>Ya la guardé</Button>
-            </FlexContainer>
+            </div>
         </Card>
     );
 };

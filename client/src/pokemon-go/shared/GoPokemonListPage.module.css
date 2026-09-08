@@ -1,0 +1,33 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+@media (max-width: 767px) {
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    /* El buscador se lleva el renglón y el botón queda debajo. */
+    .headerActions > :first-child {
+        flex: 1 1 100%;
+    }
+}

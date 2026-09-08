@@ -1,19 +1,14 @@
-/* `entity-card-content` es una clase interna de EntityListCard. */
-.styledEntityListCard :global(.entity-card-content) {
-    justify-content: center;
+.card {
+    align-items: center;
+    gap: var(--consus-space-2);
+    height: 100%;
+    /* `Card as="button"` hereda el font y el cursor del botón nativo. */
+    text-align: center;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
 }
 
-.content {
-    display: flex;
-    gap: var(--consus-space-4);
-    flex-direction: column;
-    place-items: center;
-}
-
-/*
- * `EntityListCard` de v5 no tiene prop `active`: el estado seleccionado se
- * expresa con una clase propia y los tokens de marca.
- */
 .active {
     border-color: var(--consus-border-brand);
     background-color: var(--consus-bg-brand-soft);

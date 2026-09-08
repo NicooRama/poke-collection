@@ -1,0 +1,25 @@
+/*
+ * El ancho de la columna del formulario, definido UNA vez: lo comparten el
+ * título del encabezado y los campos.
+ */
+.page {
+    --contact-width: 640px;
+
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.headerRow {
+    width: 100%;
+    max-width: var(--contact-width);
+    margin-inline: auto;
+}
+
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
+    width: 100%;
+    max-width: var(--contact-width);
+    margin-inline: auto;
+}

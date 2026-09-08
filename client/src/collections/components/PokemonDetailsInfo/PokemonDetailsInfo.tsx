@@ -1,12 +1,10 @@
-import {Text} from "@consus/react-ui";
-import {FlexContainer, GridContainer} from "../../../lib/@consus/react-ui/legacy";
-import { Pokemon, EvolutionCondition } from '../../collection.interface';
-import { PokemonVariant } from '../../../pokemon-pokeballs/pokemonPokeballs.interface';
-import { PokemonPokeballsList } from '../../../pokemon-pokeballs/components/PokemonPokeballsList';
-import { GamesList } from '../GamesList/GamesList';
-import { EvolutionDetails } from '../../../pokedexs/components/EvolutionDetails/EvolutionDetails';
-import { displayPokemon } from '../../../home/pokemon.utils';
-import { cx } from '../../../shared/styles/cx';
+import {Overline, Text} from '@consus/react-ui';
+import {EvolutionCondition, Pokemon} from '../../collection.interface';
+import {PokemonVariant} from '../../../pokemon-pokeballs/pokemonPokeballs.interface';
+import {PokemonPokeballsList} from '../../../pokemon-pokeballs/components/PokemonPokeballsList';
+import {GamesList} from '../GamesList/GamesList';
+import {EvolutionDetails} from '../../../pokedexs/components/EvolutionDetails/EvolutionDetails';
+import {displayPokemon} from '../../../home/pokemon.utils';
 import styles from './PokemonDetailsInfo.module.css';
 
 export interface PokemonDetailsInfoProps {
@@ -15,45 +13,51 @@ export interface PokemonDetailsInfoProps {
     evolutionCondition?: EvolutionCondition;
 }
 
-export const PokemonDetailsInfo = ({ pokemon, variant, evolutionCondition }: PokemonDetailsInfoProps) => {
+/**
+ * El detalle que se ve en la tarjeta grande de una colección.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Los rótulos son `Overline` y están en castellano. Eran `Text size="xs"` que
+ *   decían "Best pokeballs", "Games" e "Information" — inglés suelto en una
+ *   pantalla que está entera en castellano, y sin distinguirse del dato que
+ *   rotulaban, porque el dato se muestra en el mismo tamaño.
+ * · Los cuatro identificadores dejaron de ser una grilla de cuatro columnas
+ *   fija: con "Specie ID" y "Ev. ID" en un teléfono no entraba ninguno.
+ */
+export const PokemonDetailsInfo = ({pokemon, variant, evolutionCondition}: PokemonDetailsInfoProps) => {
     const formName = pokemon.form || pokemon.forms?.[0]?.name;
 
     return (
-        <FlexContainer direction="column" gap="sm">
-            <Text size="xs" textAlign="center">Best pokeballs</Text>
-            <PokemonPokeballsList pokemon={pokemon} variant={variant} formName={formName} />
+        <div className={styles.container}>
+            <Overline>Mejores pokeballs</Overline>
+            <PokemonPokeballsList pokemon={pokemon} variant={variant} formName={formName}/>
 
-            <Text size="xs" textAlign="center">Games</Text>
-            <GamesList pokemon={pokemon} />
+            <Overline>Juegos</Overline>
+            <GamesList pokemon={pokemon}/>
 
-            <Text size="xs" textAlign="center">
+            <Overline>
                 {evolutionCondition?.ancestorPokemonName
-                    ? `Evoluciona de ${displayPokemon({ name: evolutionCondition.ancestorPokemonName } as Pokemon)} al`
+                    ? `Evoluciona de ${displayPokemon({name: evolutionCondition.ancestorPokemonName})} al`
                     : 'Evolución'}
-            </Text>
-            <FlexContainer className={cx(styles.informationSquare, styles.evolutionSquare)}>
-                <EvolutionDetails evolutionCondition={evolutionCondition!} />
-            </FlexContainer>
+            </Overline>
+            <div className={styles.evolution}>
+                <EvolutionDetails evolutionCondition={evolutionCondition}/>
+            </div>
 
-            <Text size="xs" textAlign="center">Information</Text>
-            <GridContainer columns={4}>
-                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
-                    <Text size="xxs" textAlign="center">ID</Text>
-                    <Text size="xs" textAlign="center">{pokemon.id}</Text>
-                </FlexContainer>
-                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
-                    <Text size="xxs" textAlign="center">Specie ID</Text>
-                    <Text size="xs" textAlign="center">{pokemon.specieId}</Text>
-                </FlexContainer>
-                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
-                    <Text size="xxs" textAlign="center">Ev. ID</Text>
-                    <Text size="xs" textAlign="center">{pokemon.evolutionChainId}</Text>
-                </FlexContainer>
-                <FlexContainer className={styles.informationSquare} direction="column" gap="sm">
-                    <Text size="xxs" textAlign="center">Gen</Text>
-                    <Text size="xs" textAlign="center">{pokemon.generation}</Text>
-                </FlexContainer>
-            </GridContainer>
-        </FlexContainer>
+            <Overline>Identificadores</Overline>
+            <div className={styles.ids}>
+                {[
+                    ['ID', pokemon.id],
+                    ['Especie', pokemon.specieId],
+                    ['Cadena', pokemon.evolutionChainId],
+                    ['Gen', pokemon.generation],
+                ].map(([label, value]) => (
+                    <div className={styles.id} key={label}>
+                        <Text size={'xxs'} color={'muted'} textAlign={'center'}>{label}</Text>
+                        <Text size={'xs'} textAlign={'center'}>{value}</Text>
+                    </div>
+                ))}
+            </div>
+        </div>
     );
 };

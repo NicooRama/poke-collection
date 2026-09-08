@@ -1,18 +1,10 @@
+import {SkeletonSquare} from '@consus/react-ui';
 
-import { SkeletonSquare } from '@consus/react-ui';
+/** Van adentro de la `AutoGrid`, así que no llevan grilla propia. */
+const placeholders = Array.from({length: 9});
 
-const height = '101px';
-
-export const GenerationCardSkeletons = () => {
-    return (<>
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-        <SkeletonSquare height={height} />
-    </>)
-};
+export const GenerationCardSkeletons = () => (<>
+    {placeholders.map((_, index) => (
+        <SkeletonSquare key={index} height={'101px !important'}/>
+    ))}
+</>);

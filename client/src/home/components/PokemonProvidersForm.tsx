@@ -1,6 +1,5 @@
 import {FormCheckbox, FormCheckOptionSelector, FormInput} from "@consus/react-forms";
-import {Divider, IconButton, PlusButton, Text} from "@consus/react-ui";
-import {OptionSelector} from "../../lib/@consus/react-ui/legacy";
+import {ChipGroup, Divider, IconButton, Overline, PlusButton, Text, ToggleChip} from "@consus/react-ui";
 import {faTrashAlt} from "@fortawesome/free-regular-svg-icons";
 import {FieldArray} from "formik";
 import {Option} from "../pokemon.interface";
@@ -32,10 +31,10 @@ export const PokemonProvidersForm = ({
                                          providers
                                      }: Props) => {
     return (<div>
-        <Text size={'xxs'} className={'title'} color={'fade'}
-              style={{marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.04em', display: 'block'}}>
-            Proveedores
-        </Text>
+        {/* Era un `Text` con el estilo de un rótulo escrito a mano en un `style`
+            inline: mayúsculas, letter-spacing y margen. `Overline` es exactamente
+            eso, y además es un encabezado de verdad. */}
+        <Overline tag={'h3'}>Proveedores</Overline>
         <FieldArray name={'providers'}>
             {
                 ({form, push: pushProvider, remove: removeProvider}: any) => (
@@ -47,16 +46,25 @@ export const PokemonProvidersForm = ({
                                         <FormInput label={<ControlLabel label={'Nombre'}
                                                                         onRemove={() => removeProvider(providerIndex)}/>}
                                                    name={`providers.${providerIndex}.name`}/>
-                                        <OptionSelector className={styles.providerNameSelector}
-                                                        options={providers}
-                                                        render={'name'}
-                                                        onChange={(provider: Provider | null) => {
-                                                            if (!provider) {
-                                                                form.setFieldValue(`providers.${providerIndex}.name`, '');
-                                                            } else {
-                                                                form.setFieldValue(`providers.${providerIndex}.name`, provider.name);
-                                                            }
-                                                        }}/>
+                                        {/* Los proveedores ya cargados, para no
+                                            reescribir el nombre a mano. Volver a
+                                            tocar el elegido lo deselecciona, que es
+                                            lo que hacía el `OptionSelector`. */}
+                                        <ChipGroup label={'Proveedores conocidos'}
+                                                   className={styles.providerNameSelector}>
+                                            {providers.map((provider: Provider) => {
+                                                const selected =
+                                                    form.values.providers[providerIndex]?.name === provider.name;
+                                                return (
+                                                    <ToggleChip key={provider._id ?? provider.name}
+                                                                label={provider.name}
+                                                                selected={selected}
+                                                                onClick={() => form.setFieldValue(
+                                                                    `providers.${providerIndex}.name`,
+                                                                    selected ? '' : provider.name)}/>
+                                                );
+                                            })}
+                                        </ChipGroup>
                                     </div>
                                     <FieldArray name={`providers.${providerIndex}.options`}>
                                         {

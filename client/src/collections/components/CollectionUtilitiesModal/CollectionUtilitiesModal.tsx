@@ -1,47 +1,72 @@
-import React, {useState} from 'react';
-import {ModalContainer} from '../../../home/components/modal.layout';
-import Modal from 'react-modal';
-import {Button, Card, Divider, Input, ModalHeader} from "@consus/react-ui";
-import {FlexContainer, GridContainer} from "../../../lib/@consus/react-ui/legacy";
-import {Text} from "@consus/react-ui";
-import {useGetEvolutionChainIds} from "../../collection.hooks";
-import {CollectionService} from "../../collection.service";
+import {useState} from 'react';
+import {Button, Card, Modal, Overline, Select, Text, Textarea} from '@consus/react-ui';
+import {faCopy, faDownload, faMagnifyingGlass} from '@fortawesome/free-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {useGetEvolutionChainIds} from '../../collection.hooks';
+import {CollectionService} from '../../collection.service';
 import styles from './CollectionUtilitiesModal.module.css';
-const modalStyle = {
-    content: {
-        width: 'auto',
-        maxWidth: '80%',
-        margin: '0 auto'
-    }
-}
 
 export interface CollectionUtilitiesModalProps {
     collectionId: string;
     collectionName: string;
-    isOpen: boolean,
-    onClose: () => void,
-    "data-testid"?: string;
+    isOpen: boolean;
+    onClose: () => void;
 }
 
+type ExportFormat = 'json' | 'csv' | 'xlsx' | 'gsheet';
+
+const FORMATS: {value: ExportFormat; label: string}[] = [
+    {value: 'json', label: 'JSON'},
+    {value: 'csv', label: 'CSV'},
+    {value: 'xlsx', label: 'Excel'},
+    {value: 'gsheet', label: 'Google Sheets'},
+];
+
+/**
+ * Las utilidades de una colección: sacar los ids de las cadenas evolutivas y
+ * exportarla.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Usa el `Modal` de la librería y no `react-modal` con un objeto de estilos
+ *   inline. El de la librería es un `<dialog>`: cierra con Escape, atrapa el
+ *   foco y devuelve el foco al cerrarse, tres cosas que había que escribir a
+ *   mano y que acá no estaban.
+ * · El `<select>` de formato estaba dibujado a mano en CSS —incluido un borde
+ *   `--consus-fg-default` que no es un color de borde— en vez de usar `Select`.
+ * · El textarea de ids es de sólo lectura y lo dice. Era un `Input` editable
+ *   cuyo valor se pisaba en el próximo "Buscar": escribir ahí no hacía nada.
+ * · "Copiar" avisa si el navegador no deja copiar. Antes fallaba en silencio.
+ */
 export const CollectionUtilitiesModal = ({
                                              isOpen,
                                              onClose,
                                              collectionId,
                                              collectionName,
-                                             ...props
                                          }: CollectionUtilitiesModalProps) => {
     const [ids, setIds] = useState('');
-    const [exportFormat, setExportFormat] = useState<'json' | 'csv' | 'xlsx' | 'gsheet'>('json');
+    const [searching, setSearching] = useState(false);
+    const [copied, setCopied] = useState(false);
+    const [exportFormat, setExportFormat] = useState<ExportFormat>('json');
     const [isExporting, setIsExporting] = useState(false);
     const getEvolutionChainIds = useGetEvolutionChainIds(collectionId);
 
     const searchIds = async () => {
-        const ids = await getEvolutionChainIds();
-        setIds(ids.join(','));
+        setSearching(true);
+        try {
+            setIds((await getEvolutionChainIds()).join(','));
+            setCopied(false);
+        } finally {
+            setSearching(false);
+        }
     };
 
-    const copyToClipboard = () => {
-        navigator?.clipboard?.writeText(ids);
+    const copyToClipboard = async () => {
+        try {
+            await navigator.clipboard.writeText(ids);
+            setCopied(true);
+        } catch (e) {
+            setCopied(false);
+        }
     };
 
     const handleExport = async () => {
@@ -53,50 +78,58 @@ export const CollectionUtilitiesModal = ({
         }
     };
 
-    return (<Modal
-        isOpen={isOpen}
-        onRequestClose={onClose}
-        style={modalStyle}
-        {...props}
-    >
-        <GridContainer columns={1}>
-            <ModalHeader onClose={onClose}>Utilidades</ModalHeader>
-            <ModalContainer>
-                <Card>
-                    <FlexContainer direction={'column'} align={'start'}>
-                        <Text size={'xs'} weight={'semiBold'}>Cadenas de busqueda</Text>
-                        <Divider/>
-                        <FlexContainer className={styles.styledFlexContainer}>
-                            <Button variant={'outline'} onClick={searchIds}>Buscar ids de pokemones</Button>
-                            {
-                                ids && <Button variant={'outline'} onClick={copyToClipboard}>Copiar</Button>
-                            }
-                        </FlexContainer>
-                        <Input tag={'textarea'} className={styles.idsTextarea} value={ids}/>
-                    </FlexContainer>
-                </Card>
-                <Card>
-                    <FlexContainer direction={'column'} align={'start'}>
-                        <Text size={'xs'} weight={'semiBold'}>Exportar colección</Text>
-                        <Divider/>
-                        <FlexContainer>
-                            <select className={styles.exportSelect}
-                                value={exportFormat}
-                                onChange={e => setExportFormat(e.target.value as 'json' | 'csv' | 'xlsx' | 'gsheet')}
-                                disabled={isExporting}
-                            >
-                                <option value="json">JSON</option>
-                                <option value="csv">CSV</option>
-                                <option value="xlsx">Excel</option>
-                                <option value="gsheet">Google Sheets</option>
-                            </select>
-                            <Button variant={'outline'} onClick={handleExport} disabled={isExporting}>
-                                {isExporting ? 'Exportando...' : 'Exportar'}
+    return (
+        <Modal open={isOpen} onClose={onClose} title={'Utilidades'} size={'md'}>
+            <div className={styles.sections}>
+                <Card as={'section'} className={styles.section}>
+                    <Overline tag={'h3'}>Cadenas de búsqueda</Overline>
+                    <Text size={'xs'} color={'muted'}>
+                        Los ids de las cadenas evolutivas de la colección, para pegar en un buscador.
+                    </Text>
+
+                    <div className={styles.actions}>
+                        <Button variant={'outline'}
+                                loading={searching}
+                                onClick={searchIds}
+                                iconStart={<FontAwesomeIcon icon={faMagnifyingGlass}/>}>
+                            Buscar ids
+                        </Button>
+                        {!!ids && (
+                            <Button variant={'outline'}
+                                    onClick={copyToClipboard}
+                                    iconStart={<FontAwesomeIcon icon={faCopy}/>}>
+                                {copied ? 'Copiado' : 'Copiar'}
                             </Button>
-                        </FlexContainer>
-                    </FlexContainer>
+                        )}
+                    </div>
+
+                    <Textarea value={ids}
+                              readOnly={true}
+                              rows={8}
+                              aria-label={'Ids de las cadenas evolutivas'}
+                              placeholder={'Tocá "Buscar ids" para traerlos.'}/>
                 </Card>
-            </ModalContainer>
-        </GridContainer>
-    </Modal>)
+
+                <Card as={'section'} className={styles.section}>
+                    <Overline tag={'h3'}>Exportar colección</Overline>
+                    <Text size={'xs'} color={'muted'}>Se descarga todo lo que tengas cargado.</Text>
+
+                    <div className={styles.actions}>
+                        <Select aria-label={'Formato de exportación'}
+                                items={FORMATS}
+                                selected={FORMATS.find((f) => f.value === exportFormat)}
+                                render={'label'}
+                                disabled={isExporting}
+                                onChange={(item) => setExportFormat(item.value)}/>
+                        <Button variant={'outline'}
+                                loading={isExporting}
+                                onClick={handleExport}
+                                iconStart={<FontAwesomeIcon icon={faDownload}/>}>
+                            Exportar
+                        </Button>
+                    </div>
+                </Card>
+            </div>
+        </Modal>
+    );
 };

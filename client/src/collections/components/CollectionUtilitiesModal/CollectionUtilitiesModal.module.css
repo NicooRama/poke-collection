@@ -1,24 +1,20 @@
-.styledFlexContainer {
-    justify-content: space-between;
-    width: 100%;
+.sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
 }
 
-.exportSelect {
-    height: 36px;
-    padding: 0 8px;
-    border: 1px solid var(--consus-fg-default);
-    border-radius: var(--consus-radius-lg);
-    background: transparent;
-    cursor: pointer;
+.section {
+    gap: var(--consus-space-3);
 }
 
-.exportSelect:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Sustituye al atributo `rows={12}`: v5 tipa Input sobre <input>, que no lo tiene. */
-.idsTextarea {
-    min-height: 18em;
-    width: 100%;
+/*
+ * Se envuelve: en un teléfono el select de formato y el botón de exportar no
+ * entran en el mismo renglón dentro del modal.
+ */
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
 }

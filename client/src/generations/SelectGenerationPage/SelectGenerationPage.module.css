@@ -1,8 +1,28 @@
-.initButton {
-    min-width: 200px;
-    justify-self: right;
+/*
+ * La página llena el alto del shell: es lo que hace que la barra de acciones
+ * llegue al pie de la pantalla y se pegue ahí.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
 }
 
-.loaderWrapper {
-    justify-self: right;
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
+}
+
+/*
+ * La advertencia a la izquierda y el botón a la derecha, en la misma barra: es
+ * la última oportunidad de leerla antes de tocar algo irreversible.
+ */
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--consus-space-4);
+    flex-wrap: wrap;
+    /* Sin el ancho, el flex se encoge al contenido y `space-between` no separa nada. */
+    width: 100%;
 }

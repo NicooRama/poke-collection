@@ -1,25 +1,30 @@
-.gameImage {
-    width: 25px;
-    height: 25px;
-}
-
-.gameItem {
-    width: 40px;
-    align-items: center;
-    justify-content: center;
-}
-
-.gamesContainer {
-    align-items: center;
-    justify-content: center;
+.games {
+    display: flex;
+    flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--consus-space-3);
     min-height: 30px;
-    border: 1px solid var(--consus-fg-default);
-    border-radius: var(--consus-radius-lg);
-    padding: var(--consus-space-3);
     min-width: 30px;
     width: fit-content;
     margin: 0 auto;
-    column-gap: var(--consus-space-3);
-    row-gap: var(--consus-space-3);
+    padding: var(--consus-space-3);
+    border: 1px solid var(--consus-fg-default);
+    border-radius: var(--consus-radius-lg);
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--consus-space-2);
+    width: 40px;
+}
+
+.icon {
+    width: 25px;
+    height: 25px;
+    object-fit: contain;
 }

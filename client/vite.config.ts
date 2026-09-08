@@ -111,7 +111,13 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      [`${basename}/api`]: {
+      /*
+       * La barra final NO es cosmética: la clave del proxy es un PREFIJO, así que
+       * sin ella `/poke-collection/api-keys` —la pantalla de API keys— también
+       * entraba y se iba al backend en vez de servir la SPA. Abrir esa URL en
+       * dev devolvía un error de red en lugar de la pantalla.
+       */
+      [`${basename}/api/`]: {
         target: "http://localhost:4000",
         changeOrigin: true,
         secure: false,
