@@ -129,3 +129,32 @@ export const emptyEgg = () => ({
     km: null,
     pokemons: []
 })
+
+/**
+ * Todas las entradas de la lista, de todas sus secciones, en una sola tirada.
+ *
+ * `getPokemonIds` devuelve ids ÚNICOS —le sirve para pedir los pokémon al
+ * backend de una— pero no sirve para contar el progreso: un mismo pokémon puede
+ * aparecer en un bioma y en una raid, y son dos casilleros distintos para el
+ * usuario, que se identifican por el par id + descripción.
+ */
+export const getEventPokemons = (eventChecklist?: EventChecklist): EventPokemon[] => {
+    if (!eventChecklist) return [];
+    return [
+        ...(eventChecklist.commons?.pokemons ?? []),
+        ...(eventChecklist.unowns?.pokemons ?? []),
+        ...(eventChecklist.biomes ?? []).flatMap((biome) => biome.pokemons ?? []),
+        ...(eventChecklist.raids ?? []).flatMap((raid) => raid.pokemons ?? []),
+        ...(eventChecklist.eggs ?? []).flatMap((egg) => egg.pokemons ?? []),
+    ];
+};
+
+/** Cuántas entradas están conseguidas sobre el total, para la barra de progreso. */
+export const getChecklistProgress = (eventChecklist?: EventChecklist, userPokes: UserEventPokemon[] = []) => {
+    const all = getEventPokemons(eventChecklist);
+    const done = all.filter((eventPokemon) => {
+        const userPokemon = userPokes.find(findUserPokemonCb(eventPokemon));
+        return userPokemon?.status === 'owned' || userPokemon?.status === 'perfect';
+    }).length;
+    return {done, total: all.length};
+};

@@ -89,7 +89,7 @@ export const useSyncPokemonForms = (): [() => Promise<AxiosResponse>, boolean] =
     return [mutation.mutateAsync, mutation.isLoading];
 };
 
-export const usePokemonForms = () => {
+export const usePokemonForms = (): [PokemonForm[], boolean] => {
     const { name } = useQueryParams();
     const filters: any = deleteUndefinedProps({
         name: name || undefined,

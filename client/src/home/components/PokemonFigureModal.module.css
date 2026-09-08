@@ -1,60 +1,53 @@
-.wrapper {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-gap: var(--consus-space-5);
-}
-
-.body {
-    display: grid;
-    grid-template-columns: 200px 1fr;
-    grid-gap: var(--consus-space-6);
-    align-items: start;
-}
-
-@media (max-width: 991px) {
-    .wrapper {
-        width: inherit;
-    }
-
-    .body {
-        grid-template-columns: 1fr;
-    }
-}
-
-.left {
+/*
+ * La cabecera de la ficha: la figura y lo que se puede cambiar de ella sin
+ * entrar a editar.
+ *
+ * Antes era una columna izquierda de 200px, `sticky` y con fondo propio, al lado
+ * del contenido. Con el modal ya acotado a su ancho, esa columna dejaba el
+ * detalle en la mitad derecha y las imágenes de las variantes salían cortadas.
+ */
+.head {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: var(--consus-space-4);
-    padding: var(--consus-space-5);
-    border: 1px solid var(--consus-border-default);
-    border-radius: var(--consus-radius-lg);
-    background-color: var(--consus-bg-surface-sunken);
-    position: sticky;
-    top: 0;
+    gap: var(--consus-space-5);
+    padding-bottom: var(--consus-space-4);
 }
 
 .image {
-    width: 150px;
-    height: auto;
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    flex-shrink: 0;
 }
 
-.flagsRow {
+.headInfo {
     display: flex;
-    gap: var(--consus-space-4);
-    min-height: 16px;
-}
-
-.statusControl {
-    width: 100%;
-}
-
-.right {
+    flex-direction: column;
+    gap: var(--consus-space-3);
     min-width: 0;
 }
 
-.toggle:global(.with-children) {
-    width: 100%;
-    text-align: center;
-    justify-content: center;
+/* Los iconos de original / vintage / caja / bootleg, juntos en una pastilla. */
+.flags {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    width: fit-content;
+}
+
+.statusField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+@media (max-width: 767px) {
+    .head {
+        align-items: flex-start;
+    }
+
+    .image {
+        width: 72px;
+        height: 72px;
+    }
 }

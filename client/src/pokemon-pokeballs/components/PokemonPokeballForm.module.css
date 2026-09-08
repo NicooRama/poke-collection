@@ -1,23 +1,37 @@
-.container {
-    display: grid;
-    grid-template-rows: auto auto 1fr auto;
+.card {
+    padding: 0;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
     gap: var(--consus-space-5);
+    padding: var(--consus-card-padding, var(--consus-space-5));
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding-bottom: var(--consus-space-4);
+    border-bottom: 1px solid var(--consus-border-muted, var(--consus-border-default));
 }
 
 .pokemonImage {
     margin: 0;
 }
 
-.fieldRow {
-    align-items: center;
-}
-
-.pokeballsGrid {
+.forms {
     display: flex;
-    gap: var(--consus-space-5);
     flex-wrap: wrap;
+    gap: var(--consus-space-3);
 }
 
+/*
+ * Cada forma es un botón de verdad y no un `div onClick`: se elige con el
+ * teclado y `aria-pressed` dice cuál está activa. El borde de marca ya estaba;
+ * lo que faltaba era el elemento correcto debajo.
+ */
 .formOption {
     display: flex;
     flex-direction: column;
@@ -26,12 +40,14 @@
     padding: var(--consus-space-3);
     border: 2px solid var(--consus-border-default);
     border-radius: var(--consus-radius-lg);
-    cursor: pointer;
-    transition: border-color 0.2s ease;
     background-color: transparent;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+    transition: border-color 0.2s ease;
 }
 
-.formOption[data-active='true'] {
+.formOption[data-active] {
     border-color: var(--consus-border-brand);
     background-color: var(--consus-bg-brand-soft);
 }
@@ -42,17 +58,42 @@
 
 .formImage {
     margin: 0;
-    width: 48px;
-    height: 48px;
 }
 
-.recentPokeballs {
+/*
+ * El aire es generoso a propósito, y más entre filas que entre columnas: la
+ * pokeball elegida se agranda un 40% y le cuelga el número de orden 8px por
+ * fuera de la esquina superior. Con el gap parejo, ese número se le monta a la
+ * fila de arriba.
+ */
+.pokeballs {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--consus-space-5);
+    row-gap: var(--consus-space-6);
+}
+
+.pokeballOption {
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    border-radius: var(--consus-radius-sm);
+}
+
+.pokeballOption:focus-visible {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: 2px;
+}
+
+.recents {
     display: flex;
     flex-direction: column;
     gap: var(--consus-space-3);
 }
 
-.recentPokeballRow {
+.recentRow {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -60,10 +101,26 @@
     padding: var(--consus-space-3);
     border: 1px solid var(--consus-border-default);
     border-radius: var(--consus-radius-lg);
+    background-color: transparent;
     cursor: pointer;
     transition: background-color 0.2s ease;
 }
 
-.recentPokeballRow:hover {
+.recentRow:hover {
     background-color: var(--consus-bg-brand-soft);
+}
+
+/*
+ * Las acciones al pie, separadas: "Eliminar" a la izquierda y "Guardar" a la
+ * derecha, para que el destructivo no quede pegado al de confirmar.
+ */
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--consus-space-3);
+}
+
+.actions > :first-child:not(:last-child) {
+    margin-right: auto;
 }

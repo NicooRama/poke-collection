@@ -69,12 +69,12 @@ export const useUpdatePokeball = (redirect = true): [(values: any) => Promise<Ax
     return [mutation.mutateAsync, mutation.isLoading];
 };
 
-export const usePokeballs = () => {
+export const usePokeballs = (): [Pokeball[], boolean] => {
     const { data, isFetching } = useQuery([key], PokeballService.all);
     return [data || [], isFetching];
 };
 
-export const usePokeballsMap = () => {
+export const usePokeballsMap = (): [Map<string, Pokeball>, boolean] => {
     const [pokeballs, isFetching] = usePokeballs();
     const map = useMemo(() => {
         const map = new Map<string, Pokeball>();
@@ -86,7 +86,7 @@ export const usePokeballsMap = () => {
     return [map, isFetching];
 };
 
-export const useSelectedPokeball = (id: string) => {
+export const useSelectedPokeball = (id: string): [Pokeball, boolean, boolean] => {
     const { data, isError, isFetching } = useQuery([key, id], () => {
         if (!id) return Promise.resolve(null);
         return PokeballService.find(id);

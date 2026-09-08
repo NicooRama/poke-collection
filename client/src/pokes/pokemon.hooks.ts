@@ -58,12 +58,26 @@ export const usePokeParams = () => {
     return {params, filters}
 }
 
-export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
+/**
+ * El resultado de una lista paginada de pokémon.
+ *
+ * `hasNextPage` es lo que le permite a la pantalla encadenar páginas mientras el
+ * centinela del scroll infinito siga a la vista, y saber cuándo parar.
+ */
+export interface InfinitePokes {
+    items: PokemonGroup[];
+    loading: boolean;
+    fetching: boolean;
+    hasNextPage: boolean;
+    fetchNextPage: () => void;
+}
+
+export const useInfinitePokes = (fetch = true): InfinitePokes => {
     const {id = ''} = useParams<{id: string }>();
     const {params} = usePokeParams();
 
     if(!fetch) {
-        return [[], false, false, () => {}];
+        return {items: [], loading: false, fetching: false, hasNextPage: false, fetchNextPage: () => {}};
     }
 
     const [collection, loadingCollection] = useCollection(id);
@@ -73,6 +87,7 @@ export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolea
         isLoading,
         isFetching,
         fetchNextPage,
+        hasNextPage,
     } = useInfiniteQuery(
         {
             queryKey: [key, id, 'pokes', {params}],
@@ -86,23 +101,21 @@ export const useInfinitePokes = (fetch = true): [PokemonGroup[], boolean, boolea
     const pages = data?.pages || [];
     const normalizedPages = pages as any[];
     const groups: PokemonGroup[] = normalizedPages.length > 0 ? normalizedPages.map(page => page.items).flat() : [];
-    const normalizedFetchNextPage = fetchNextPage || (() => {
-    });
-
-    return [
-        groups,
-        isLoading || loadingCollection,
-        isFetching,
-        normalizedFetchNextPage,
-    ]
+    return {
+        items: groups,
+        loading: isLoading || loadingCollection,
+        fetching: isFetching,
+        hasNextPage: !!hasNextPage,
+        fetchNextPage: fetchNextPage || (() => {}),
+    };
 }
 
-export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, boolean, () => void] => {
+export const useInfinitePokeChains = (fetch = true): InfinitePokes => {
     const {id = ''} = useParams<{id: string }>();
     const {params} = usePokeParams();
 
     if(!fetch) {
-        return [[], false, false, () => {}];
+        return {items: [], loading: false, fetching: false, hasNextPage: false, fetchNextPage: () => {}};
     }
 
     const [collection, loadingCollection] = useCollection(id);
@@ -112,6 +125,7 @@ export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, b
         isLoading,
         isFetching,
         fetchNextPage,
+        hasNextPage,
     } = useInfiniteQuery(
         {
             queryKey: [key, id, 'pokes', 'chains', {params}],
@@ -125,15 +139,13 @@ export const useInfinitePokeChains = (fetch = true): [PokemonGroup[], boolean, b
     const pages = data?.pages || [];
     const normalizedPages = pages as any[];
     const groups: PokemonGroup[] = normalizedPages.length > 0 ? normalizedPages.map(page => page.items).flat() : [];
-    const normalizedFetchNextPage = fetchNextPage || (() => {
-    });
-
-    return [
-        groups,
-        isLoading || loadingCollection,
-        isFetching,
-        normalizedFetchNextPage,
-    ]
+    return {
+        items: groups,
+        loading: isLoading || loadingCollection,
+        fetching: isFetching,
+        hasNextPage: !!hasNextPage,
+        fetchNextPage: fetchNextPage || (() => {}),
+    };
 }
 
 export const useRegions = () => {

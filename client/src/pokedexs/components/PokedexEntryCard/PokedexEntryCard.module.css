@@ -1,33 +1,24 @@
-.styledPokemonCardContainer {
-    position: relative;
-    background-color: white;
-    display: flex;
-    gap: var(--consus-space-3);
-    width: -webkit-fill-available;
-    width: -moz-available;
-    justify-content: center;
-}
-
-.styledPokemonCardContainer:hover {
-    background-color: white;
-    opacity: 1;
-    cursor: default;
-}
-
-.pokemonHeader {
-    display: flex;
-    flex-direction: column;
+.card {
+    gap: var(--consus-space-2);
     align-items: center;
-    gap: var(--consus-space-3);
+    height: 100%;
 }
 
-.pokemonName {
+.numbers {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--consus-space-2);
+    width: 100%;
+}
+
+.name {
     text-align: center;
 }
 
-.pokemonEntryNumber {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    color: var(--consus-fg-default);
+/* Al pie, así la imagen y el nombre quedan a la misma altura en toda la fila. */
+.evolution {
+    margin-top: auto;
+    padding-top: var(--consus-space-1);
+    width: 100%;
 }

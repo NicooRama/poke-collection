@@ -1,39 +1,71 @@
-.styledCard {
+.card {
+    /* Ancla el enlace estirado. Sin `overflow: hidden`: recortaría el panel del menú. */
+    position: relative;
+    gap: var(--consus-space-2);
+    height: 100%;
+}
+
+.head {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: var(--consus-space-4);
-    padding: var(--consus-space-4) var(--consus-space-5);
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    min-height: 28px;
 }
 
-.styledCard:hover {
-    cursor: pointer;
-    background-color: var(--consus-bg-brand-soft);
+.title {
+    min-width: 0;
 }
 
-.buttonsPanel {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-}
-
-.styledLink {
-    width: 100%;
+.link {
+    color: inherit;
     text-decoration: none;
-    display: flex;
-    flex-direction: column;
-    place-items: center;
-    justify-content: center;
-    transition-duration: 0.3s;
 }
 
-/* El panel de acciones aparece solo al pasar el mouse por la card.
-   `interactive-buttons-panel` es una clase global, no del modulo. */
-.styledCard:hover :global(.interactive-buttons-panel) {
-    opacity: 1;
+.link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
 }
 
-.styledCard:hover :global(.interactive-buttons-panel) svg {
-    display: flex;
+.link:focus-visible::after {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+
+/*
+ * El menú va POR ENCIMA del enlace estirado —si no, tocar "⋯" navegaría al
+ * detalle— y por encima de las tarjetas vecinas, que son `position: relative`
+ * y sin z-index taparían el panel desplegado.
+ *
+ * El z-index es el del POPOVER y no un 2 cualquiera: al ponerle uno, este
+ * envoltorio crea un contexto de apilamiento y encierra al panel adentro. El
+ * panel trae su propio `--consus-z-popover` (1200), pero ese número sólo lo
+ * ordena PUERTAS ADENTRO del envoltorio; hacia afuera vale el del envoltorio.
+ * Con 2, el menú desplegado quedaba por debajo del sidebar de la app, que está
+ * en `--consus-z-header` (200).
+ */
+.menu {
+    position: relative;
+    z-index: var(--consus-z-popover);
+    flex-shrink: 0;
+}
+
+/*
+ * `IconButton` con `iconOnly` fija `min-width: var(--consus-control-h-md)` (42px)
+ * y `mini` no lo pisa. Achicar lo que se VE no achica lo que se TOCA: la clase
+ * `touch-target` de `Button` dibuja un `::after` de 44x44 centrado.
+ */
+.menuButton {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+    margin-top: -5px;
+}
+
+/* Al pie, para que los pies de una fila queden alineados entre sí. */
+.foot {
+    margin-top: auto;
+    padding-top: var(--consus-space-2);
 }

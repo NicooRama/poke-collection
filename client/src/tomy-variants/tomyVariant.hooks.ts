@@ -26,12 +26,30 @@ const buildParams = ({region, search, pokemonNumber}: TomyVariantFilters) => {
     });
 };
 
-export const useInfiniteTomyVariants = (
-    filters: TomyVariantFilters,
-): [TomyVariant[], boolean, boolean, () => void] => {
+export interface InfiniteTomyVariants {
+    items: TomyVariant[];
+    loading: boolean;
+    /** Hay una página en vuelo. Para el "Cargando más…". */
+    fetching: boolean;
+    /**
+     * Quedan páginas por traer.
+     *
+     * Es lo que corta el bucle del scroll infinito: sin esto, mientras el
+     * centinela siga a la vista se seguiría pidiendo la página siguiente para
+     * siempre.
+     */
+    hasNextPage: boolean;
+    fetchNextPage: () => void;
+}
+
+/**
+ * Devuelve un objeto y no una tupla porque son cinco valores: `[items, loading,
+ * fetching, hasNextPage, fetchNextPage]` obliga a contar posiciones en cada uso.
+ */
+export const useInfiniteTomyVariants = (filters: TomyVariantFilters): InfiniteTomyVariants => {
     const params = buildParams(filters);
 
-    const {data, isLoading, isFetching, fetchNextPage} = useInfiniteQuery(
+    const {data, isLoading, isFetching, fetchNextPage, hasNextPage} = useInfiniteQuery(
         [key, {params}],
         ({pageParam = 1}) => TomyVariantService.allPaginated(pageParam, params),
         {
@@ -43,7 +61,13 @@ export const useInfiniteTomyVariants = (
     const pages = (data?.pages || []) as any[];
     const items: TomyVariant[] = pages.length > 0 ? pages.map((page) => page.items).flat() : [];
 
-    return [items, isLoading, isFetching, fetchNextPage || (() => {})];
+    return {
+        items,
+        loading: isLoading,
+        fetching: isFetching,
+        hasNextPage: !!hasNextPage,
+        fetchNextPage: fetchNextPage || (() => {}),
+    };
 };
 
 export const useTomyVariant = (id: string): [TomyVariant | undefined, boolean] => {

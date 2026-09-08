@@ -1,50 +1,93 @@
-.styledCard {
+.card {
+    /* Ancla el enlace estirado. Sin `overflow: hidden`: recortaría el menú. */
     position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     gap: var(--consus-space-3);
-    padding: var(--consus-space-4);
-    height: 100%;
-    box-sizing: border-box;
 }
 
-.buttonsPanel {
-    opacity: 0;
-    position: absolute;
-    top: 8px;
-    right: 8px;
+/*
+ * La miniatura ocupa un alto FIJO aunque no haya imagen.
+ *
+ * El catálogo lo llena un scraper y muchas variantes todavía no tienen foto: sin
+ * el alto reservado, las tarjetas con y sin imagen no alinean sus títulos y la
+ * grilla se lee como si estuviera rota.
+ */
+.thumbSlot {
+    position: relative;
     display: flex;
-    gap: var(--consus-space-3);
     align-items: center;
+    justify-content: center;
+    height: 104px;
 }
 
 .thumb {
-    width: 96px;
-    height: 96px;
+    max-width: 100%;
+    max-height: 100%;
     object-fit: contain;
-    border-radius: 6px;
-    background-color: var(--consus-bg-canvas);
 }
 
 .emptyThumb {
     width: 96px;
     height: 96px;
-    border-radius: 6px;
+    border-radius: var(--consus-radius-md);
     border: 1px dashed var(--consus-border-default);
 }
 
-.regionBadge {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+    align-items: flex-start;
+    min-width: 0;
 }
 
-.styledLink {
+/* Una variante sin pokémon asignado es trabajo pendiente, no un nombre. */
+.unassigned {
+    color: var(--consus-fg-muted);
+    font-style: italic;
+}
+
+.link {
+    color: inherit;
     text-decoration: none;
 }
 
-/* El panel de acciones aparece solo al pasar el mouse por la card.
-   `interactive-buttons-panel` es una clase global, no del modulo. */
-.styledCard:hover :global(.interactive-buttons-panel) {
-    opacity: 1;
+.link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+
+/*
+ * El menú va por encima del enlace estirado —si no, tocar "⋯" navegaría a la
+ * edición— y por encima de las tarjetas vecinas, que también son `relative`.
+ *
+ * El z-index es el del POPOVER y no un 2 cualquiera: al ponerle uno, este
+ * envoltorio crea un contexto de apilamiento y encierra al panel adentro. El
+ * panel trae su propio `--consus-z-popover` (1200), pero ese número sólo lo
+ * ordena PUERTAS ADENTRO del envoltorio; hacia afuera vale el del envoltorio.
+ * Con 2, el menú desplegado quedaba por debajo del sidebar de la app, que está
+ * en `--consus-z-header` (200).
+ */
+.menu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: var(--consus-z-popover);
+}
+
+/*
+ * `IconButton` con `iconOnly` fija `min-width: var(--consus-control-h-md)` (42px)
+ * y `mini` no lo pisa. 28px es lo que va con el tamaño de la tarjeta; el objetivo
+ * táctil sigue siendo 44px por la clase `touch-target` de la librería.
+ */
+.menuButton {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
 }

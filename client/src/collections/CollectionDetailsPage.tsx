@@ -79,25 +79,26 @@ export const CollectionDetailsPage = () => {
     const [groupBy, setGroupBy] = useState<GroupBy>('evolution');
     const isGroupView = !isPokedexCollection && groupBy === 'evolution';
 
-    const [
-        evolutionChainGroups,
-        loadingEvolutionChains,
-        fetchingEvolutionChains,
-        fetchNextEvolutionChainPage,
-    ] = useInfinitePokeChains(isGroupView);
+    const chains = useInfinitePokeChains(isGroupView);
 
-    const [
-        pokedexGroups,
-        loadingPokedex,
-        fetchingPokedex,
-        fetchNextPokedexPage,
-    ] = useInfinitePokes(!isGroupView);
+    const pokedex = useInfinitePokes(!isGroupView);
 
+    /* La lista que se está mirando: por evoluciones o por pokédex. */
+    const list = isGroupView ? chains : pokedex;
+
+    /*
+     * ─── Por qué `fetching` está en las dependencias ─────────────────────────
+     * Dependiendo sólo de `inView`, el efecto corría cuando el centinela ENTRABA
+     * a la vista y nunca más. En una pantalla alta una página no llena el
+     * viewport: el centinela seguía visible después de traerla, `inView` seguía
+     * en `true` sin cambiar, y la carga se cortaba dejando media pantalla vacía.
+     *
+     * Con `fetching`, al terminar cada página el efecto se re-evalúa y encadena
+     * hasta llenar la pantalla. `hasNextPage` corta el bucle.
+     */
     useEffect(() => {
-        if (!inView) return;
-        if (isGroupView) fetchNextEvolutionChainPage();
-        else fetchNextPokedexPage();
-    }, [inView, isGroupView]);
+        if (inView && list.hasNextPage && !list.fetching) list.fetchNextPage();
+    }, [inView, isGroupView, list.hasNextPage, list.fetching]);
 
     const handleUpdatePokemon = async (updated: PokemonFromCollection) => {
         await savePokeCollected(updated);
@@ -163,9 +164,7 @@ export const CollectionDetailsPage = () => {
 
     if (!collection) return <div/>;
 
-    const groups = isGroupView ? evolutionChainGroups : pokedexGroups;
-    const loading = isGroupView ? loadingEvolutionChains : loadingPokedex;
-    const fetching = isGroupView ? fetchingEvolutionChains : fetchingPokedex;
+    const {items: groups, loading, fetching} = list;
 
     return (
         <PageContainer rhythm={'none'} className={styles.page}>

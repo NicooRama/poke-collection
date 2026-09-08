@@ -1,36 +1,57 @@
-import React from 'react';
-import {Card, Text} from "@consus/react-ui";
-import {FlexContainer, InteractiveRemoveButton} from "../../../../lib/@consus/react-ui/legacy";
-import {FormInput, FormCheckbox} from '@consus/react-forms';
-import {formatName, getPokemonImage} from "../../../../pokes/pokemon.utils";
-import {PokemonImage} from "../../../../pokes/components/PokemonImage/PokemonImage";
-import {EventPokemon} from "../../eventChecklists/eventChecklist.interface";
+import {ReactNode} from 'react';
+import {Card, IconButton, Text} from '@consus/react-ui';
+import {faTrash} from '@fortawesome/free-solid-svg-icons';
+import {FormCheckbox, FormInput} from '@consus/react-forms';
+import {formatName, getPokemonImage} from '../../../../pokes/pokemon.utils';
+import {PokemonImage} from '../../../../pokes/components/PokemonImage/PokemonImage';
+import {EventPokemon} from '../../eventChecklists/eventChecklist.interface';
 import styles from './EventPokemonFormCard.module.css';
-import {cx} from '../../../../shared/styles/cx';
 
 export interface EventPokemonFormCardProps {
     eventPokemon: EventPokemon;
     onRemove: () => void;
     name: string;
-    "data-testid"?: string;
-    children?: React.ReactNode;
+    children?: ReactNode;
 }
 
-export const EventPokemonFormCard = ({eventPokemon, name, onRemove, children, ...props}: EventPokemonFormCardProps) => {
+/**
+ * Un pokémon dentro de un bloque del formulario.
+ *
+ * ─── Por qué el borrar no aparece con el hover ───────────────────────────────
+ * Era un `InteractiveRemoveButton` del shim: se dibujaba en la esquina y sólo se
+ * veía al pasar el mouse. En un teléfono no hay hover, así que sacar un pokémon
+ * de la lista era imposible. Ahora el botón está siempre y dice a quién saca.
+ */
+export const EventPokemonFormCard = ({eventPokemon, name, onRemove, children}: EventPokemonFormCardProps) => {
     const baseName = name.endsWith('.') ? name.slice(0, -1) : name;
     const getName = (key: string) => `${baseName}.${key}`;
-    return (<Card data-testid={"event-pokemon-form-card"}
-                        {...props} className={cx(styles.styledCard, (props as {className?: string}).className)}>
-        <InteractiveRemoveButton onClick={onRemove} onCorner={true}/>
-        <FlexContainer direction={'column'} justify={'center'} align={'center'}>
+    const displayName = formatName(eventPokemon.pokemon?.name || '');
+
+    return (
+        <Card as={'article'} data-testid={'event-pokemon-form-card'} className={styles.card}>
+            <IconButton type={'button'}
+                        icon={faTrash}
+                        variant={'ghost'}
+                        intent={'danger'}
+                        mini={true}
+                        className={styles.remove}
+                        aria-label={`Quitar ${displayName || 'este pokémon'}`}
+                        onClick={onRemove}/>
+
             <PokemonImage src={getPokemonImage(eventPokemon.pokemon!)}
                           alt={eventPokemon.pokemon?.name || ''}
                           size={'small'}/>
-            <Text size={'xs'}>{formatName(eventPokemon.pokemon?.name || '')}</Text>
-            <FormInput className={styles.styledFormInput} name={getName('description')} placeholder={'Description'}/>
+
+            <Text size={'xs'} textAlign={'center'}>{displayName}</Text>
+
+            <FormInput className={styles.input} name={getName('description')} placeholder={'Descripción'}/>
+
             {children}
-            <FormCheckbox className={styles.styledFormCheckbox} name={getName('shinyAvailable')} label={'Shiny disponible'}/>
-            <FormCheckbox className={styles.styledFormCheckbox} name={getName('shinyBoost')} label={'Shiny boost'}/>
-        </FlexContainer>
-    </Card>)
+
+            <div className={styles.checks}>
+                <FormCheckbox name={getName('shinyAvailable')} label={'Shiny disponible'}/>
+                <FormCheckbox name={getName('shinyBoost')} label={'Shiny boost'}/>
+            </div>
+        </Card>
+    );
 };

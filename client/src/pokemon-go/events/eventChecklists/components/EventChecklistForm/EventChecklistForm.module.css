@@ -1,14 +1,87 @@
-.sectionContainer {
-    border: 1px solid rgb(224, 224, 224);
-    border-radius: var(--consus-radius-lg);
-    padding: var(--consus-space-4);
+/*
+ * El `<form>` es el que llena el alto y no un div adentro: la `StickyActionBar`
+ * tiene que ser hija suya para que el submit funcione, y a la vez necesita que
+ * su contenedor llegue al pie de la pantalla para pegarse ahí.
+ */
+.form {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
 }
 
-.styledFormInput {
-    width: 75px;
-    text-align: center;
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+    width: 100%;
+    max-width: var(--event-form-width, 980px);
+    margin-inline: auto;
 }
 
-.styledFormInput input {
-    text-align: center;
+.section {
+    gap: var(--consus-space-4);
+}
+
+.sectionHead {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+}
+
+.itemFields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    min-width: 0;
+}
+
+.schedules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+/*
+ * Los horarios envuelven. Estaban todos en un solo renglón junto con los dos
+ * botones: con tres o cuatro rangos, los campos se aplastaban hasta que "Inicio"
+ * dejaba de entrar.
+ */
+.scheduleRows {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+.scheduleRow {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.scheduleInput {
+    width: 96px;
+}
+
+.scheduleActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+/*
+ * Las acciones, sobre la misma columna que el formulario. La barra llega a los
+ * dos bordes de la página —eso lo hace `StickyActionBar` con el gutter— pero sus
+ * botones se centran con los campos.
+ */
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    width: 100%;
+    max-width: var(--event-form-width, 980px);
+    margin-inline: auto;
 }

@@ -2,6 +2,7 @@
     display: flex;
     flex-direction: column;
     gap: var(--consus-space-5);
+    padding-top: var(--consus-space-4);
 }
 
 .section {
@@ -10,26 +11,21 @@
     gap: var(--consus-space-3);
 }
 
-.sectionLabel {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
 .variantsCheckboxes {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-gap: var(--consus-space-4);
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--consus-space-3);
 }
 
-.checkbox {
-    flex-grow: 1;
-}
-
+/*
+ * Guardar se pega al pie del contenido del modal mientras se scrollea la lista
+ * de proveedores, que puede ser larga.
+ */
 .saveBar {
     display: flex;
     justify-content: flex-end;
     position: sticky;
     bottom: 0;
-    padding-top: var(--consus-space-3);
-    background-color: var(--consus-bg-canvas);
+    padding-block: var(--consus-space-3);
+    background-color: var(--consus-bg-surface);
 }

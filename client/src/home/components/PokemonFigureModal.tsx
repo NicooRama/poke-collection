@@ -1,16 +1,12 @@
-import Modal from 'react-modal';
-import {ModalHeader, Text, ToggleButton} from "@consus/react-ui";
-import {faInfoCircle} from "@fortawesome/free-solid-svg-icons";
-import {faWpforms} from "@fortawesome/free-brands-svg-icons";
-import {modalStyles} from "./modal.layout";
-import {PokemonForm} from "./PokemonForm";
-import {PokemonDetails} from "./PokemonDetails";
-import {FigureFlags, hasFlags} from "./FigureFlags";
-import {displayPokemon} from "../pokemon.utils";
-import {PokemonFigure, Status, Variant} from "../../groups/group.interface";
-import {Provider} from "../../providers/provider.interface";
-import {StatusTagList} from "../../core/components/StatusFilter/StatusTagList";
-import styles from "./PokemonFigureModal.module.css";
+import {Badge, Modal, Overline, Tabs} from '@consus/react-ui';
+import {PokemonForm} from './PokemonForm';
+import {PokemonDetails} from './PokemonDetails';
+import {FigureFlags, hasFlags} from './FigureFlags';
+import {displayPokemon} from '../pokemon.utils';
+import {PokemonFigure, Status, Variant} from '../../groups/group.interface';
+import {Provider} from '../../providers/provider.interface';
+import {StatusChips} from '../../core/components/StatusFilter/StatusChips';
+import styles from './PokemonFigureModal.module.css';
 
 interface Props {
     pokemon?: PokemonFigure;
@@ -24,6 +20,26 @@ interface Props {
     providers: Provider[];
 }
 
+const TABS = [
+    {id: 'detail', label: 'Detalle'},
+    {id: 'edit', label: 'Editar'},
+];
+
+/**
+ * La ficha de una figura.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Usa el `Modal` de la librería en vez de `react-modal`. Aquel se configuraba
+ *   con un objeto de estilos inline MÁS un `.ReactModal__Content` global con
+ *   `width: fill-available` — dos lugares para un solo ancho. `<dialog>` trae la
+ *   trampa de foco, Escape y el fondo inerte, que no había.
+ * · El estado se edita en UN solo lugar. Estaba en la columna izquierda, otra vez
+ *   como texto en el detalle, y otra vez por cada variante: con seis variantes el
+ *   modal mostraba veinticuatro botones de colores.
+ * · Detalle y edición son pestañas y no un botón que cambia de texto. El botón
+ *   decía el modo al que iba, así que para saber en cuál estabas había que leer
+ *   el contenido.
+ */
 export const PokemonFigureModal = ({
                                        pokemon,
                                        providers,
@@ -35,52 +51,42 @@ export const PokemonFigureModal = ({
                                        isFormView,
                                        onChangeFormView,
                                    }: Props) => {
-    return (<Modal
-        isOpen={isOpen}
-        onRequestClose={onClose}
-        style={modalStyles}
-    >
-        {
-            pokemon && (
-                <div className={styles.wrapper}>
-                    <ModalHeader onClose={onClose}>
-                        <Text size={'md'} weight={'semiBold'}>{displayPokemon(pokemon)}</Text>
-                    </ModalHeader>
-                    <div className={styles.body}>
-                        <div className={styles.left}>
-                            <img className={styles.image} src={pokemon.image} alt={pokemon.name}/>
-                            {
-                                hasFlags(pokemon) &&
-                                <div className={styles.flagsRow}>
-                                    <FigureFlags pokemon={pokemon} size={16}/>
-                                </div>
-                            }
-                            <div className={styles.statusControl}>
-                                <StatusTagList selected={pokemon.status}
-                                               size={'xs'}
-                                               onChange={(status: any) => onStatusChange(pokemon, status.value)}/>
-                            </div>
-                            <ToggleButton enabled={isFormView}
-                                          enabledIcon={faInfoCircle}
-                                          disabledIcon={faWpforms}
-                                          className={styles.toggle}
-                                          variant={'outline'}
-                                          onClick={onChangeFormView}>
-                                {isFormView ? 'Ver detalle' : 'Editar'}
-                            </ToggleButton>
-                        </div>
-                        <div className={styles.right}>
-                            {
-                                isFormView
-                                    ? <PokemonForm pokemon={pokemon} providers={providers} onSubmit={onFormSubmit}/>
-                                    : <PokemonDetails pokemon={pokemon}
-                                                      providers={providers}
-                                                      onVariantStatusChange={(variant, status) => onVariantStatusChange(pokemon, variant, status)}/>
-                            }
-                        </div>
+    if (!pokemon) return <Modal open={false} onClose={onClose} title={''}/>;
+
+    return (
+        <Modal open={isOpen}
+               onClose={onClose}
+               title={displayPokemon(pokemon)}
+               size={'lg'}>
+            <div className={styles.head}>
+                <img className={styles.image} src={pokemon.image} alt={''}/>
+                <div className={styles.headInfo}>
+                    {hasFlags(pokemon) && (
+                        <Badge intent={'neutral'} variant={'soft'} size={'sm'} className={styles.flags}>
+                            <FigureFlags pokemon={pokemon} size={12}/>
+                        </Badge>
+                    )}
+                    <div className={styles.statusField}>
+                        <Overline tag={'h3'}>Estado</Overline>
+                        <StatusChips selected={pokemon.status}
+                                     onChange={(status) => status && onStatusChange(pokemon, status)}/>
                     </div>
                 </div>
-            )
-        }
-    </Modal>)
+            </div>
+
+            <Tabs items={TABS}
+                  label={'Vista de la figura'}
+                  value={isFormView ? 'edit' : 'detail'}
+                  onChange={(next) => {
+                      /* El modo lo maneja la pantalla, y sólo sabe alternar. */
+                      if ((next === 'edit') !== isFormView) onChangeFormView();
+                  }}>
+                {isFormView
+                    ? <PokemonForm pokemon={pokemon} providers={providers} onSubmit={onFormSubmit}/>
+                    : <PokemonDetails pokemon={pokemon}
+                                      providers={providers}
+                                      onVariantStatusChange={(variant, status) => onVariantStatusChange(pokemon, variant, status)}/>}
+            </Tabs>
+        </Modal>
+    );
 };

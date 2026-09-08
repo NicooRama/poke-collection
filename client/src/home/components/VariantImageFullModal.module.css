@@ -1,14 +1,13 @@
-.wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: var(--consus-space-4);
-}
-
+/*
+ * El alto lo acota el propio modal, así que la foto sólo necesita no desbordarlo.
+ * Antes se acotaba contra el viewport (`85vw` / `80vh`) porque el modal de
+ * `react-modal` no tenía tope propio.
+ */
 .fullImage {
-    max-width: 85vw;
-    max-height: 80vh;
-    width: auto;
-    height: auto;
+    display: block;
+    max-width: 100%;
+    max-height: 70vh;
+    margin-inline: auto;
     object-fit: contain;
     border-radius: var(--consus-radius-md);
 }

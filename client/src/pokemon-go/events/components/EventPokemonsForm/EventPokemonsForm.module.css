@@ -1,15 +1,17 @@
-.eventPokemonFormCardsContainer {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+.container {
+    display: flex;
+    flex-direction: column;
     gap: var(--consus-space-4);
 }
 
-.pokemonsTypeheadContainer {
+.search {
     display: flex;
     flex-direction: column;
     gap: var(--consus-space-2);
 }
 
-.pokemonsTypeheadContainer #pokemon {
-    z-index: 2;
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
+    gap: var(--consus-space-4);
 }

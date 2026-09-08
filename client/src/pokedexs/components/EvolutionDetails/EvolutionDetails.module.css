@@ -1,0 +1,18 @@
+.details {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+}
+
+/*
+ * Se envuelve: un pokémon puede llegar a acumular disparador + objeto + momento
+ * del día, y en una tarjeta de la grilla eso no entra en un renglón.
+ */
+.triggers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--consus-space-2);
+}

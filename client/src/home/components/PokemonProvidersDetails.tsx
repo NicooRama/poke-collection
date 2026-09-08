@@ -1,5 +1,5 @@
 import {Fragment} from 'react';
-import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, Text} from '@consus/react-ui';
+import {Card, Collapse, Divider, fontAwesomeToIcon, Icon, Overline, Text} from '@consus/react-ui';
 import {faStar as StarSolid} from "@fortawesome/free-solid-svg-icons";
 
 import {Provider} from "../../providers/provider.interface";
@@ -23,13 +23,13 @@ const getPrice = ({price, country}: any) => {
 
 export const PokemonProvidersDetails = ({group, providers}: Props) => {
     return (<>
-        <Text size={'sm'} weight={'bold'}>Proveedores</Text>
+        <Overline tag={'h3'}>Proveedores</Overline>
         <Card className={styles.providersCard}>
             {
                 providers.map((provider, index) => (
                     <Fragment key={provider._id ?? index}>
                         <Collapse initialOpen={true} title={() => <Text size={'md'}
-                                                                        color={provider.name ? 'solid' : 'fade'}>{provider.name || '(no especificado)'}</Text>}>
+                                                                        color={provider.name ? undefined : 'muted'}>{provider.name || '(no especificado)'}</Text>}>
                             <div className={styles.providerOptions}>
                                 {provider.options.map((option, optionIndex) => (
                                     <Fragment key={optionIndex}>

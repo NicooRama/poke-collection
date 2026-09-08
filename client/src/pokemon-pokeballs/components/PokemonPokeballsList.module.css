@@ -1,4 +1,8 @@
 .container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
     justify-content: center;
     align-items: center;
     width: fit-content;

@@ -1,7 +1,69 @@
-.content {
-    display: flex;
+/*
+ * La fila es horizontal: `Card` es flex en columna por defecto, y acá la
+ * imagen, el nombre y el menú van en un renglón.
+ */
+.card {
+    position: relative;
     flex-direction: row;
-    justify-content: center;
     align-items: center;
-    gap: var(--consus-space-4);
+    gap: var(--consus-space-3);
+}
+
+/* La que se está mirando en el detalle, marcada con el borde de marca. */
+.card[data-active] {
+    border-color: var(--consus-border-brand);
+    background-color: var(--consus-bg-brand-soft, var(--consus-bg-surface-sunken));
+}
+
+.text {
+    /* Sin esto el `lines={1}` no puede truncar: el flex-item no baja de su
+       contenido y la fila desborda en vez de recortar el nombre. */
+    min-width: 0;
+    flex: 1;
+}
+
+.link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.link:focus-visible::after {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: -2px;
+    border-radius: inherit;
+}
+
+/*
+ * El menú va por encima del enlace estirado —si no, tocar "⋯" navegaría— y por
+ * encima de las filas vecinas, que son `position: relative` y sin z-index
+ * taparían el panel desplegado.
+ *
+ * El z-index es el del POPOVER y no un 2 cualquiera: al ponerle uno, este
+ * envoltorio crea un contexto de apilamiento y encierra al panel adentro. El
+ * panel trae su propio `--consus-z-popover` (1200), pero ese número sólo lo
+ * ordena PUERTAS ADENTRO del envoltorio; hacia afuera vale el del envoltorio.
+ * Con 2, el menú desplegado quedaba por debajo del sidebar de la app, que está
+ * en `--consus-z-header` (200).
+ */
+.menu {
+    position: relative;
+    z-index: var(--consus-z-popover);
+    flex-shrink: 0;
+}
+
+/*
+ * `IconButton` con `iconOnly` fija `min-width: var(--consus-control-h-md)` (42px)
+ * y `mini` no lo pisa. Achicar lo que se VE no achica lo que se TOCA: la clase
+ * `touch-target` de `Button` dibuja un `::after` de 44x44 centrado.
+ */
+.menuButton {
+    min-width: 0;
+    width: 28px;
+    height: 28px;
 }

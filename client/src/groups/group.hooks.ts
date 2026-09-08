@@ -38,7 +38,22 @@ export const useGroupParams = () => {
     return {pageParam, params}
 }
 
-export const useInfiniteGroups = (): [Group[], boolean, boolean, () => void] => {
+export interface InfiniteGroups {
+    items: Group[];
+    loading: boolean;
+    /** Hay una página en vuelo. */
+    fetching: boolean;
+    /**
+     * Quedan páginas por traer.
+     *
+     * Es lo que corta el bucle del scroll infinito: la pantalla encadena pedidos
+     * mientras el centinela siga a la vista, y esto le dice cuándo parar.
+     */
+    hasNextPage: boolean;
+    fetchNextPage: () => void;
+}
+
+export const useInfiniteGroups = (): InfiniteGroups => {
     const {params} = useGroupParams();
 
     const {
@@ -46,6 +61,7 @@ export const useInfiniteGroups = (): [Group[], boolean, boolean, () => void] => 
         isLoading,
         isFetching,
         fetchNextPage,
+        hasNextPage,
     } = useInfiniteQuery([key, {params}],
         ({pageParam = 1}) => GroupService.allPaginated(pageParam, params),
         {
@@ -54,18 +70,16 @@ export const useInfiniteGroups = (): [Group[], boolean, boolean, () => void] => 
         },
     );
 
-    const pages = data?.pages || [];
-    const normalizedPages = pages as any[];
-    const groups: Group[] = normalizedPages.length > 0 ? normalizedPages.map(page => page.items).flat() : [];
-    const normalizedFetchNextPage = fetchNextPage || (() => {
-    });
+    const pages = (data?.pages || []) as any[];
+    const items: Group[] = pages.length > 0 ? pages.map(page => page.items).flat() : [];
 
-    return [
-        groups,
-        isLoading,
-        isFetching,
-        normalizedFetchNextPage,
-    ]
+    return {
+        items,
+        loading: isLoading,
+        fetching: isFetching,
+        hasNextPage: !!hasNextPage,
+        fetchNextPage: fetchNextPage || (() => {}),
+    };
 };
 
 export const useGroup = (id: string): [Group, boolean, boolean] => {

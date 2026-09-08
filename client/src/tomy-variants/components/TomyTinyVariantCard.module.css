@@ -1,32 +1,60 @@
-.styledCard {
-    position: relative;
+/*
+ * Un tile: la foto arriba y el nombre debajo.
+ *
+ * Era una fila con una miniatura de 48px al lado del nombre, y a ese tamaño las
+ * poses no se distinguían entre sí — había que abrir cada una en grande para
+ * saber cuál ya estaba cargada, que es justo lo que este panel viene a evitar.
+ */
+.row {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--consus-space-3);
+    gap: var(--consus-space-1);
     padding: var(--consus-space-2);
-    height: 100%;
-    box-sizing: border-box;
+    border-radius: var(--consus-radius-md);
+    min-width: 0;
+    text-align: center;
+}
+
+.row:hover {
+    background-color: var(--consus-bg-surface-sunken);
+}
+
+.thumbButton {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+}
+
+/*
+ * La foto ocupa el ancho de la columna y es cuadrada.
+ *
+ * Así crece con la grilla en vez de quedar clavada en un tamaño: en una pantalla
+ * ancha las poses se ven grandes, y en una angosta se achican sin desbordar. El
+ * modal queda para el tamaño real, no para poder distinguirlas.
+ */
+.thumb,
+.emptyThumb {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--consus-radius-md);
 }
 
 .thumb {
-    width: 96px;
-    height: 96px;
     object-fit: contain;
-    border-radius: 6px;
+    border: 1px solid var(--consus-border-default);
     background-color: var(--consus-bg-canvas);
-    cursor: pointer;
+    transition: opacity 0.15s ease;
+}
+
+.thumbButton:hover .thumb {
+    opacity: 0.7;
 }
 
 .emptyThumb {
-    width: 96px;
-    height: 96px;
-    border-radius: 6px;
     border: 1px dashed var(--consus-border-default);
-}
-
-/* El panel de acciones aparece solo al pasar el mouse por la card.
-   `interactive-buttons-panel` es una clase global, no del modulo. */
-.styledCard:hover :global(.interactive-buttons-panel) {
-    opacity: 1;
 }

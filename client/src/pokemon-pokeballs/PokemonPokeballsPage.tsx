@@ -1,25 +1,61 @@
-import {Card, SkeletonLoader, Text, Input} from "@consus/react-ui";
-import {Container, FlexContainer, GridContainer} from "../lib/@consus/react-ui/legacy";
-import { useEffect, useMemo, useState } from 'react';
-import { Pokemon } from '../collections/collection.interface';
+import {useEffect, useMemo, useRef, useState} from 'react';
+import {useQuery} from 'react-query';
+import {
+    AutoGrid,
+    Button,
+    EmptyState,
+    LabeledControl,
+    PageContainer,
+    PageHeaderBar,
+    PageHeaderRow,
+    PageHeaderTitle,
+    SearchField,
+    SkeletonLoader,
+} from '@consus/react-ui';
+import {Pokemon} from '../collections/collection.interface';
 import {usePokeballs} from '../pokeballs/pokeball.hooks';
-import { getPokemons } from '../pokes/pokemon.service';
-import { PokemonPokeballForm } from './components/PokemonPokeballForm';
-import { usePokemonBalls, usePokemonPokeballsFor, useRemovePokemonPokeballs, useSavePokemonPokeballs } from './pokemonPokeballs.hooks';
+import {getPokemons} from '../pokes/pokemon.service';
+import {PokemonPokeballForm} from './components/PokemonPokeballForm';
+import {PokemonPickerCard} from './components/PokemonPickerCard';
+import {PokemonPickerSkeleton} from './components/PokemonPickerSkeleton';
+import {
+    usePokemonPokeballsFor,
+    useRemovePokemonPokeballs,
+    useSavePokemonPokeballs,
+} from './pokemonPokeballs.hooks';
 import {PokemonGender, PokemonPokeballs} from './pokemonPokeballs.interface';
-import { PokemonPokeballsList } from './components/PokemonPokeballsList';
-import { displayPokemon } from '../home/pokemon.utils';
-import { PokemonImage } from '../pokes/components/PokemonImage/PokemonImage';
-import { getPokemonImage } from '../pokes/pokemon.utils';
-import {VariantSwitch} from "../collections/components/VariantSwitch/VariantSwitch";
-import {useQueryParams} from "../core/router.hooks";
+import {VariantSwitch} from '../collections/components/VariantSwitch/VariantSwitch';
+import {useQueryParams} from '../core/router.hooks';
 import styles from './PokemonPokeballsPage.module.css';
 
+/**
+ * Qué pokeballs le corresponden a cada pokémon.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Tiene encabezado, y dice de qué es la pantalla. El título era un `Text` que
+ *   decía "Selecciona un Pokémon" — una instrucción, no un nombre — y no era un
+ *   encabezado para un lector.
+ * · La lista de pokémon la trae `react-query` como el resto de la app. Estaba en
+ *   un `useEffect` con estado local: se volvía a pedir en cada montaje, sin
+ *   caché ni reintentos.
+ * · Las tarjetas son botones. Eran `div` con `onClick`: no las alcanzaba el
+ *   teclado ni las anunciaba un lector, y no se veía cuál estaba elegida.
+ * · Hay estado vacío cuando la búsqueda no encuentra nada, y un esqueleto de
+ *   verdad mientras carga — el `SkeletonLoader` recibía un `<div/>` vacío, así
+ *   que la pantalla quedaba en blanco sin explicar que estaba trabajando.
+ */
 export const PokemonPokeballsPage = () => {
-    const [pokemons, setPokemons] = useState<Pokemon[]>([]);
-    const [loadingPokemons, setLoadingPokemons] = useState<boolean>(true);
+    const {data: pokemons = [], isLoading: loadingPokemons} = useQuery(
+        ['pokes', 'all-sorted'],
+        async () => {
+            const data = await getPokemons();
+            return [...data].sort((a: Pokemon, b: Pokemon) => a.specieId - b.specieId);
+        },
+    );
+
     const [selectedPokemon, setSelectedPokemon] = useState<Pokemon | null>(null);
-    const [search, setSearch] = useState<string>('');
+    const sideRef = useRef<HTMLDivElement>(null);
+    const [search, setSearch] = useState('');
 
     const [pokeballs, loadingPokeballs] = usePokeballs();
     const [saveAssociation, saving] = useSavePokemonPokeballs();
@@ -31,29 +67,12 @@ export const PokemonPokeballsPage = () => {
     const variant = variantOverride || urlVariant;
     const [formName, setFormName] = useState<string | null>(null);
 
-    useEffect(() => {
-        const loadPokemons = async () => {
-            setLoadingPokemons(true);
-            try {
-                const data = await getPokemons();
-                const sorted = [...data].sort((a, b) => a.specieId - b.specieId);
-                setPokemons(sorted);
-            } finally {
-                setLoadingPokemons(false);
-            }
-        };
-
-        loadPokemons();
-    }, []);
-
     const [currentAssociation, loadingAssociation] = usePokemonPokeballsFor(
         selectedPokemon?.id || null,
         gender,
         variant,
         formName,
     );
-
-    const [pokemonPokeballs, loadingPokemonPokeballs] = usePokemonBalls();
 
     useEffect(() => {
         if (selectedPokemon) {
@@ -66,6 +85,17 @@ export const PokemonPokeballsPage = () => {
     useEffect(() => {
         setVariantOverride(null);
     }, [urlVariant]);
+
+    /*
+     * Trae el panel a la vista al elegir un pokémon.
+     *
+     * En mobile el panel va arriba de la grilla, así que al tocar una tarjeta de
+     * la mitad de la lista lo que se acaba de pedir queda fuera de pantalla. En
+     * desktop no hace nada: 'nearest' no scrollea lo que ya se ve.
+     */
+    useEffect(() => {
+        if (selectedPokemon) sideRef.current?.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    }, [selectedPokemon]);
 
     const initialValues: PokemonPokeballs | null = useMemo(() => {
         if (!selectedPokemon) return null;
@@ -80,85 +110,80 @@ export const PokemonPokeballsPage = () => {
         };
     }, [selectedPokemon, currentAssociation, gender, variant, formName]);
 
+    /* El buscador acepta el nombre, el número nacional exacto o el id de la
+       cadena evolutiva, que es lo que trae a la familia entera de una. */
     const filteredPokemons = useMemo(() => {
-        const term = search.toLowerCase();
-        return pokemons.filter((pokemon) => {
-            const matchesName = pokemon.name.toLowerCase().includes(term);
-            const matchesId = pokemon.id.toString() === search;
-            const matchesEvolutionChain = pokemon.evolutionChainId?.toString() === search;
-            return matchesName || matchesId || matchesEvolutionChain;
-        });
+        const term = search.trim().toLowerCase();
+        if (!term) return pokemons;
+        return pokemons.filter((pokemon: Pokemon) =>
+            pokemon.name.toLowerCase().includes(term) ||
+            pokemon.id.toString() === term ||
+            pokemon.evolutionChainId?.toString() === term);
     }, [pokemons, search]);
 
-    const handleSubmit = async (values: PokemonPokeballs) => {
-        await saveAssociation(values);
-    };
-
-    const handleDelete = async (doc: PokemonPokeballs) => {
-        if (!doc._id) return;
-        await removeAssociation(doc._id);
-    };
-
     return (
-        <Container>
-            <FlexContainer direction='column' gap='lg'>
-                <Text size="lg" weight="semiBold">
-                    Selecciona un Pokémon
-                </Text>
-                <div className={styles.pageContainer}>
-                    <FlexContainer direction="column" gap="lg">
-                        <GridContainer columns={'auto 1fr'}>
-                            <VariantSwitch />
-                            <Input
-                                placeholder="Buscar por nombre o ID"
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                        </GridContainer>
+        <PageContainer rhythm={'none'} className={styles.page}>
+            <PageHeaderBar>
+                <PageHeaderRow align={'end'}>
+                    <PageHeaderTitle title={'Pokeballs por Pokémon'}
+                                     subtitle={loadingPokemons
+                                         ? 'Cargando…'
+                                         : `${filteredPokemons.length} de ${pokemons.length} pokémon`}/>
+                    <SearchField value={search}
+                                 onChange={setSearch}
+                                 placeholder={'Nombre, número o familia…'}
+                                 width={260}/>
+                </PageHeaderRow>
 
-                        <SkeletonLoader loading={loadingPokemons} skeleton={<div />}>
-                            <div className={styles.pokemonList}>
-                                {filteredPokemons.map((pokemon) => (
-                                    <Card className={styles.styledCard} onClick={() => setSelectedPokemon(pokemon)} key={pokemon.id}>
-                                        <Text className={styles.pokemonId} size="xxs" intent={'neutral'}>{pokemon.id}</Text>
-                                        <Text className={styles.generation} size="xxs" intent={'neutral'}>{pokemon.generation}</Text>
-                                        <Text className={styles.pokemonName} size='xs' textAlign='center'>{displayPokemon(pokemon)}</Text>
-                                        <PokemonImage src={getPokemonImage(pokemon, variant)}
-                                            alt={pokemon.name}
-                                        />
-                                        <PokemonPokeballsList pokemon={pokemon} variant={variant} withBorder={false}/>
-                                        <Text className={styles.evolutionChainId} size="xxs" intent={'neutral'}>
-                                            {pokemon.evolutionChainId}
-                                        </Text>
-                                    </Card>
+                <PageHeaderRow>
+                    <LabeledControl label={'Sprites'}>
+                        <VariantSwitch/>
+                    </LabeledControl>
+                </PageHeaderRow>
+            </PageHeaderBar>
+
+            <div className={styles.body}>
+                <div className={styles.list}>
+                    <SkeletonLoader loading={loadingPokemons} skeleton={<PokemonPickerSkeleton/>}>
+                        {filteredPokemons.length === 0 ? (
+                            <EmptyState title={'Ningún pokémon coincide'}
+                                        description={'Probá con otro nombre, con el número nacional o con el id de la familia.'}
+                                        variant={'plain'}
+                                        headingLevel={2}
+                                        action={<Button variant={'outline'} onClick={() => setSearch('')}>Ver todos</Button>}/>
+                        ) : (
+                            <AutoGrid minItemWidth={140} gap={'md'}>
+                                {filteredPokemons.map((pokemon: Pokemon) => (
+                                    <PokemonPickerCard key={`${pokemon.id}-${pokemon.form ?? ''}`}
+                                                       pokemon={pokemon}
+                                                       variant={variant}
+                                                       active={selectedPokemon?.id === pokemon.id}
+                                                       onSelect={() => setSelectedPokemon(pokemon)}/>
                                 ))}
-                            </div>
-                        </SkeletonLoader>
-                    </FlexContainer>
-                    <div>
-                        {!selectedPokemon && (
-                            <Text size="sm" color="fade" textAlign='center'>
-                                Seleccioná un Pokémon para configurar sus pokeballs.
-                            </Text>
+                            </AutoGrid>
                         )}
-                        {(selectedPokemon && initialValues) && (
-                            <FlexContainer className={styles.stickyFlexContainer} direction="column" gap="lg">
-                                <PokemonPokeballForm
-                                    pokemon={selectedPokemon}
-                                    initialValues={initialValues}
-                                    pokeballs={pokeballs}
-                                    loading={loadingAssociation || saving || removing || loadingPokeballs}
-                                    onSubmit={handleSubmit}
-                                    onDelete={currentAssociation ? handleDelete : undefined}
-                                    onFormChange={setFormName}
-                                    onVariantChange={setVariantOverride}
-                                />
-                            </FlexContainer>
-                        )}
-                    </div>
+                    </SkeletonLoader>
                 </div>
-            </FlexContainer>
-        </Container>
 
+                <div className={styles.side} ref={sideRef}>
+                    {selectedPokemon && initialValues ? (
+                        <PokemonPokeballForm pokemon={selectedPokemon}
+                                             initialValues={initialValues}
+                                             pokeballs={pokeballs}
+                                             loading={loadingAssociation || saving || removing || loadingPokeballs}
+                                             onSubmit={saveAssociation}
+                                             onDelete={currentAssociation
+                                                 ? (doc) => removeAssociation(doc._id as string)
+                                                 : undefined}
+                                             onFormChange={setFormName}
+                                             onVariantChange={setVariantOverride}/>
+                    ) : (
+                        <EmptyState title={'Elegí un pokémon'}
+                                    description={'Tocá una tarjeta para configurar qué pokeballs le corresponden.'}
+                                    headingLevel={2}/>
+                    )}
+                </div>
+            </div>
+        </PageContainer>
     );
 };

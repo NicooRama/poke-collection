@@ -1,13 +1,12 @@
-import { Pokemon, PokemonVariant } from "../../collections/collection.interface";
-import { usePokeballsMap } from "../../pokeballs/pokeball.hooks";
-import { usePokemonBalls } from "../pokemonPokeballs.hooks";
-import { findPokemonPokeballs } from "../pokemonPokeballs.utils";
-import { PokeballImage } from "../../pokeballs/components/PokeballImage";
-import {FlexContainer} from "../../lib/@consus/react-ui/legacy";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faQuestion } from "@fortawesome/free-solid-svg-icons";
-import { cx } from "../../shared/styles/cx";
-import styles from "./PokemonPokeballsList.module.css";
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faQuestion} from '@fortawesome/free-solid-svg-icons';
+import {Pokemon, PokemonVariant} from '../../collections/collection.interface';
+import {usePokeballsMap} from '../../pokeballs/pokeball.hooks';
+import {usePokemonBalls} from '../pokemonPokeballs.hooks';
+import {findPokemonPokeballs} from '../pokemonPokeballs.utils';
+import {PokeballImage} from '../../pokeballs/components/PokeballImage';
+import {cx} from '../../shared/styles/cx';
+import styles from './PokemonPokeballsList.module.css';
 
 export interface PokemonPokeballsListProps {
     pokemon: Pokemon;
@@ -15,33 +14,44 @@ export interface PokemonPokeballsListProps {
     formName?: string | null;
     withBorder?: boolean;
     className?: string;
+    /** Sólo la primera, la recomendada. Sin asociación no dibuja nada. */
     onlyBest?: boolean;
 }
 
-export const PokemonPokeballsList = ({ pokemon, variant, formName, withBorder = true, className, onlyBest }: PokemonPokeballsListProps) => {
+export const PokemonPokeballsList = ({
+                                         pokemon,
+                                         variant,
+                                         formName,
+                                         withBorder = true,
+                                         className,
+                                         onlyBest,
+                                     }: PokemonPokeballsListProps) => {
     const [pokemonPokeballs] = usePokemonBalls();
     const [pokeballsMap] = usePokeballsMap();
 
-    const foundPokeballs = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant, formName);
+    const found = findPokemonPokeballs(pokemonPokeballs, pokemon.id, variant, formName);
     const containerClass = cx(styles.container, withBorder && styles.withBorder, className);
 
-    if (!foundPokeballs) {
-        if(onlyBest) {
-            return undefined;
-        }
+    if (!found) {
+        if (onlyBest) return null;
 
-        return <FlexContainer direction="row" gap="sm" className={containerClass}>
-            <FontAwesomeIcon icon={faQuestion} />
-        </FlexContainer>
-    };
+        return (
+            <div className={containerClass} title={'Sin pokeballs asignadas'}>
+                <FontAwesomeIcon icon={faQuestion}/>
+            </div>
+        );
+    }
 
-    const pokeballKeys = onlyBest ? foundPokeballs.pokeballKeys.slice(0, 1) : foundPokeballs.pokeballKeys;
+    const keys = onlyBest ? found.pokeballKeys.slice(0, 1) : found.pokeballKeys;
 
     return (
-        <FlexContainer direction="row" gap="sm" className={containerClass}>
-            {pokeballKeys.map((pokemonPokeball) => (
-                <PokeballImage key={pokemonPokeball} pokeball={pokeballsMap.get(pokemonPokeball)!} />
-            ))}
-        </FlexContainer>
-    )
-}
+        <div className={containerClass}>
+            {keys.map((key) => {
+                const pokeball = pokeballsMap.get(key);
+                /* El catálogo y las asociaciones son dos pedidos distintos: una
+                   clave puede quedar sin pokeball si se borró del catálogo. */
+                return pokeball ? <PokeballImage key={key} pokeball={pokeball}/> : null;
+            })}
+        </div>
+    );
+};

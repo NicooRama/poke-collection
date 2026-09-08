@@ -1,0 +1,44 @@
+.card {
+    position: relative;
+    align-items: center;
+    gap: var(--consus-space-3);
+    height: 100%;
+    /* `Card as="button"` hereda el centrado y el font del botón nativo. */
+    text-align: center;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* El elegido, con el mismo borde de marca que usa el resto de la app. */
+.card[data-active] {
+    border-color: var(--consus-border-brand);
+    background-color: var(--consus-bg-brand-soft, var(--consus-bg-surface-sunken));
+}
+
+.corner {
+    position: absolute;
+    line-height: 1;
+}
+
+.corner[data-corner='id'] {
+    top: var(--consus-space-2);
+    left: var(--consus-space-2);
+}
+
+.corner[data-corner='gen'] {
+    top: var(--consus-space-2);
+    right: var(--consus-space-2);
+}
+
+.corner[data-corner='chain'] {
+    bottom: var(--consus-space-2);
+    right: var(--consus-space-2);
+}
+
+/*
+ * El nombre deja lugar a los números de arriba: sin esto, uno largo se les mete
+ * por debajo y las dos cosas quedan ilegibles.
+ */
+.name {
+    margin-top: var(--consus-space-4);
+}

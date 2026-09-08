@@ -16,7 +16,7 @@ export const usePokedex = (id: string): [Pokedex, boolean] => {
     return [data, isLoading]
 }
 
-export const usePokedexes = () => {
+export const usePokedexes = (): [Pokedex[], boolean] => {
     const {name} = useQueryParams();
     const filters: any = deleteUndefinedProps({
         name: name || undefined,

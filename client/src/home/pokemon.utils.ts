@@ -41,7 +41,14 @@ export const isOwned = (group: Group) => group.pokemons.every((pokemon) => pokem
 export const isShipped = (group: Group) => group.pokemons.every((pokemon) => pokemon.status === 'shipped');
 export const hasProviders = (entity: Group | PokemonFigure) => entity.providers.length > 0;
 
-export const displayPokemon = (pokemon: PokemonFigure | Pokemon | PokemonForm | DynamaxPokemon | ShadowPokemon) => {
+/*
+ * Sólo lee `name`, así que el parámetro es lo mínimo que necesita.
+ *
+ * Enumerar los cinco tipos concretos obligaba a castear en cada llamada desde
+ * algo que no estuviera en la lista — `/pokemon-forms` tiene su propia interfaz
+ * `PokemonForm`, distinta de la de colecciones, y llamaba con `as any`.
+ */
+export const displayPokemon = (pokemon: {name: string}) => {
     const parts = StrUtils.firstCapitalize(pokemon.name.replace(/\-/g, ' ')).split(' ');
     const normalizedName = parts.map((part) => part.length === 1 ? part.toUpperCase() : part).join(' ');
     if(pokemon.name.includes('gmax')) return `${normalizedName.replace('gmax', '').trim()} Gigantamax`;

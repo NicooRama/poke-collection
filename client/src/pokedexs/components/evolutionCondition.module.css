@@ -1,0 +1,26 @@
+/*
+ * Las piezas de una condición de evolución.
+ *
+ * Son ocho componentes de dos o tres elementos cada uno que compartían un solo
+ * layout —una fila o una columna, con `gap` chico— y lo pedían al
+ * `FlexContainer` del shim de compatibilidad. Acá viven las dos clases y el
+ * shim deja de hacer falta.
+ */
+.row {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-1);
+}
+
+.rowBaseline {
+    display: flex;
+    align-items: baseline;
+    gap: var(--consus-space-1);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+}

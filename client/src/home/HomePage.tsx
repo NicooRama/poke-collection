@@ -12,7 +12,6 @@ import {
     useToggle,
 } from '@consus/react-ui';
 import {useInView} from 'react-intersection-observer';
-import './modal.styles.css';
 import {PokemonFigureModal} from './components/PokemonFigureModal';
 import {GroupCard} from './components/GroupCard';
 import {SummaryHeader} from './components/SummaryHeader';
@@ -45,7 +44,7 @@ const FILTER_KEYS = ['name', 'status', 'original', 'vintage', 'bootleg', 'box'];
  *   blanco abajo del resumen sin decir por qué.
  */
 export const HomePage = () => {
-    const [groups, loading, fetching, fetchNextPage] = useInfiniteGroups();
+    const {items: groups, loading, fetching, hasNextPage, fetchNextPage} = useInfiniteGroups();
     const {ref: loadMoreRef, inView} = useInView();
     const [summary, loadingSummary] = useSummary();
 
@@ -112,11 +111,20 @@ export const HomePage = () => {
         clearFilters(FILTER_KEYS);
     };
 
+    /*
+     * ─── Por qué `fetching` está en las dependencias ─────────────────────────
+     * Dependiendo sólo de `inView`, el efecto corría cuando el centinela ENTRABA
+     * a la vista y nunca más. En una pantalla alta una página no llena el
+     * viewport: el centinela seguía visible después de traerla, `inView` seguía
+     * en `true` sin cambiar, y la carga se cortaba dejando media pantalla vacía
+     * — sin siquiera barra de scroll para forzarla.
+     *
+     * Con `fetching`, al terminar cada página el efecto se re-evalúa y encadena
+     * hasta llenar la pantalla. `hasNextPage` corta el bucle.
+     */
     useEffect(() => {
-        if (inView) {
-            fetchNextPage();
-        }
-    }, [inView]);
+        if (inView && hasNextPage && !fetching) fetchNextPage();
+    }, [inView, hasNextPage, fetching]);
 
     return (
         <PageContainer rhythm={'none'} className={styles.page}>
@@ -138,8 +146,6 @@ export const HomePage = () => {
             </PageHeaderBar>
 
             <div className={styles.body}>
-                <SummaryHeader summary={summary} loading={loadingSummary}/>
-
                 <PokemonFigureModal pokemon={pokemon}
                                     providers={providers}
                                     isOpen={isPokemonModalOpen}

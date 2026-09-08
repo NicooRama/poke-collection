@@ -1,9 +1,69 @@
 .container {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
 }
 
-.container p {
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+}
+
+.title {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    min-width: 0;
+    flex: 1;
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    flex-shrink: 0;
+}
+
+.fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
     margin: 0;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+}
+
+.value {
+    margin: 0;
+    min-width: 0;
+}
+
+/*
+ * La URL puede ser larguísima y no tiene espacios donde cortar: sin esto
+ * ensancha la tarjeta y aparece scroll horizontal en toda la página.
+ */
+.url {
+    color: var(--consus-fg-muted);
+    font-size: var(--consus-font-size-sm);
+    overflow-wrap: anywhere;
+}
+
+.url:hover {
+    color: var(--consus-fg-default);
+}
+
+@media (max-width: 767px) {
+    /* El nombre se lleva el renglón y las acciones bajan enteras. */
+    .head {
+        flex-wrap: wrap;
+    }
+
+    .actions {
+        width: 100%;
+    }
 }

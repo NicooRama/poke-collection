@@ -4,19 +4,8 @@
     gap: var(--consus-space-3);
 }
 
-.sectionLabel {
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
 .variantRow {
-    display: flex;
-    flex-direction: column;
     gap: var(--consus-space-3);
-    padding: var(--consus-space-4);
-    border: 1px solid var(--consus-border-default);
-    border-radius: var(--consus-radius-lg);
-    background-color: var(--consus-bg-surface);
 }
 
 .variantHeader {
@@ -29,19 +18,33 @@
 .images {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--consus-space-3);
+    gap: var(--consus-space-2);
+}
+
+/*
+ * La foto es un `<button>` de verdad y no un `<img onClick>`: abre la vista
+ * completa, así que tiene que alcanzarla el teclado y anunciarse como algo que
+ * se activa.
+ */
+.imageButton {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+    border-radius: var(--consus-radius-md);
+}
+
+.imageButton:hover .variantImage {
+    opacity: 0.7;
 }
 
 .variantImage {
-    width: 150px;
-    height: auto;
+    width: 92px;
+    height: 92px;
     object-fit: contain;
     border-radius: var(--consus-radius-md);
-    border: 1px solid var(--status-solid);
-    cursor: pointer;
+    border: 1px solid var(--consus-border-default);
+    background-color: var(--consus-bg-canvas);
     transition: opacity 0.15s ease;
-}
-
-.variantImage:hover {
-    opacity: 0.7;
 }

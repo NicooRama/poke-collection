@@ -1,22 +1,12 @@
-.container {
-    width: fit-content;
-    max-width: 910px;
-}
-
 .imagesGrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    grid-gap: var(--consus-space-4);
-}
-
-@media (max-width: 991px) {
-    .imagesGrid {
-        grid-template-columns: 1fr;
-    }
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--consus-space-4);
 }
 
 .variantImage {
     width: 100%;
     height: auto;
     border-radius: var(--consus-radius-sm);
+    border: 1px solid var(--consus-border-default);
 }

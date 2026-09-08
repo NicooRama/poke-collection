@@ -1,17 +1,55 @@
-.content {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
     display: flex;
-    gap: var(--consus-space-5);
+    flex: 1 0 auto;
     flex-direction: column;
 }
 
-.filtersContainer {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: var(--consus-space-5);
+.body {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
 }
 
-@media (max-width: 991px) {
-    .filtersContainer {
-        grid-template-columns: 1fr;
+.search {
+    min-width: 240px;
+}
+
+/*
+ * La barra de progreso, a la derecha de los filtros. Tiene ancho propio porque
+ * dentro de un flex sin base se encoge a cero: la barra desaparecía y quedaba
+ * sólo el hueco.
+ */
+.progress {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    width: min(280px, 100%);
+}
+
+.progressText {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* La barra se queda con lo que sobra del renglón. */
+.meter {
+    flex: 1;
+    min-width: 0;
+}
+
+@media (max-width: 767px) {
+    .search {
+        width: 100%;
+    }
+
+    .progress {
+        width: 100%;
     }
 }

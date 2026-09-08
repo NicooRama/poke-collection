@@ -1,10 +1,34 @@
-.sectionContainer {
-    border: 1px solid rgb(224, 224, 224);
-    border-radius: var(--consus-radius-lg);
-    padding: var(--consus-space-4);
+.section {
+    gap: var(--consus-space-4);
 }
 
-.styledTrashButton {
+.items {
     display: flex;
-    height: auto;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+}
+
+/*
+ * Cada item, delimitado. Antes los separaba un `<Divider/>` y el tacho de borrar
+ * quedaba en una columna a la izquierda de los campos: con dos biomas seguidos
+ * no se veía dónde terminaba uno.
+ */
+.item {
+    position: relative;
+    padding: var(--consus-space-4);
+    padding-right: var(--consus-space-8);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-lg);
+    background-color: var(--consus-bg-surface-sunken);
+}
+
+.remove {
+    position: absolute;
+    top: var(--consus-space-2);
+    right: var(--consus-space-2);
+}
+
+/* No se estira: un botón de ancho completo compite con el guardar de abajo. */
+.add {
+    align-self: flex-start;
 }

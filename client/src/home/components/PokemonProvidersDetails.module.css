@@ -1,40 +1,40 @@
-.optionLink {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+/*
+ * La tarjeta de proveedores era verde (`--consus-bg-success-soft`), sin que eso
+ * representara ningún estado: en un modal donde el verde SÍ significa
+ * "conseguido" —lo usan los chips de estado y las miniaturas— un bloque verde
+ * que no quiere decir nada compite con los que sí.
+ */
+.providersCard {
+    gap: var(--consus-space-4);
 }
 
 .providerOptions {
     padding-top: var(--consus-space-4);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     display: grid;
-    grid-template-columns: auto 80px 80px 20px;
-    grid-gap: var(--consus-space-4);
+    grid-template-columns: minmax(0, 1fr) 80px 80px 20px;
+    gap: var(--consus-space-4);
     align-items: center;
 }
 
 @media (max-width: 991px) {
     .providerOptions {
         display: flex;
-        flex-direction: row;
-        gap: var(--consus-space-4);
         flex-wrap: wrap;
+        gap: var(--consus-space-4);
     }
-}
-
-.providersCard {
-    background-color: var(--consus-bg-success-soft);
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-gap: var(--consus-space-4);
 }
 
 .optionLinkContainer {
     display: flex;
     gap: var(--consus-space-4);
     align-items: center;
+    min-width: 0;
+}
+
+.optionLink {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .pokemonsContainer {

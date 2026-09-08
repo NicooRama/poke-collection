@@ -1,15 +1,15 @@
-.content {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    gap: 16px;
 }
 
-.pokemons {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
-    gap: 16px;
-}
-
-.title {
-    text-transform: capitalize;
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
 }

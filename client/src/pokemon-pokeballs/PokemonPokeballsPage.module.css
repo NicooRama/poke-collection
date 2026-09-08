@@ -1,51 +1,59 @@
-.pageContainer {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: var(--consus-space-6);
-}
-
-.pokemonList {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: var(--consus-space-4);
-}
-
-.pokemonId {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-}
-
-.generation {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-}
-
-.evolutionChainId {
-    position: absolute;
-    bottom: 4px;
-    right: 4px;
-}
-
-.stickyFlexContainer {
-    position: sticky;
-    top: 80px;
-}
-
-.styledCard {
-    position: relative;
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
-    gap: var(--consus-space-3);
-    height: auto;
+
+    /*
+     * Alto del `PageHeaderBar`, que se pega al tope en desktop. Es lo que hay que
+     * descontar para que el panel pegajoso no se meta por debajo de la barra.
+     * Acá el encabezado lleva DOS filas (título y el selector de sprites).
+     */
+    --pp-header-h: 130px;
 }
 
-.styledCard:hover {
-    cursor: pointer;
-    opacity: 0.8;
+/*
+ * La grilla de pokémon a la izquierda y el panel de configuración a la derecha.
+ *
+ * El panel tiene ancho fijo y la grilla se queda con el resto: el formulario no
+ * gana nada con más lugar y la grilla siempre quiere una columna más.
+ */
+.body {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: var(--consus-space-6);
+    align-items: start;
+    padding-block: var(--consus-space-5);
 }
 
-.pokemonName {
-    margin-top: var(--consus-space-2);
+/*
+ * El panel acompaña el scroll: la grilla mide varias pantallas y sin esto había
+ * que volver arriba después de elegir cada pokémon.
+ *
+ * Antes ya era `sticky`, pero con `top: 80px` — los 80px de la barra superior
+ * del shell viejo, que la v5 de la librería ya no dibuja.
+ */
+.side {
+    position: sticky;
+    top: calc(var(--pp-header-h) + var(--consus-space-5));
+}
+
+@media (max-width: 991px) {
+    /*
+     * Una columna. El panel va PRIMERO: es lo que se acaba de pedir al tocar una
+     * tarjeta, y debajo de una grilla de cientos de pokémon no se encontraría.
+     */
+    .body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+        position: static;
+        order: -1;
+    }
 }

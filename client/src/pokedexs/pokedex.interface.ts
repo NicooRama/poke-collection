@@ -2,7 +2,10 @@ import { Pokemon } from "../collections/collection.interface";
 
 export interface Pokedex {
   id: number;
+  /** Nombre para mostrar, ya formateado por el servidor: "Original Johto". */
   name: string;
+  /** El slug de la PokeAPI: `original-johto`. Es la clave contra la que se resuelve el juego. */
+  key?: string;
   entriesNumber?: number;
   description?: string;
   region?: string;

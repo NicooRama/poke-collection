@@ -1,11 +1,27 @@
-.styledCard {
+.card {
+    /* Ancla el botón de borrar de la esquina. */
     position: relative;
+    align-items: center;
+    gap: var(--consus-space-2);
+    height: 100%;
 }
 
-.styledFormCheckbox {
-    align-self: flex-start;
+.remove {
+    position: absolute;
+    top: var(--consus-space-2);
+    right: var(--consus-space-2);
 }
 
-.styledFormInput {
+.input {
     width: 100%;
+}
+
+.checks {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    align-self: flex-start;
+    /* Al pie, para que las tarjetas de una fila alineen sus casillas. */
+    margin-top: auto;
+    padding-top: var(--consus-space-2);
 }

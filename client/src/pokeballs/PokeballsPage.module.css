@@ -1,24 +1,123 @@
-.styledContainer {
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+
+    /*
+     * Alto del `PageHeaderBar`, que se pega al tope en desktop. Es lo que hay que
+     * descontar para que el detalle pegajoso no se meta por debajo de la barra.
+     * La librería no publica un token con esta medida; si el encabezado gana una
+     * fila, este número sube.
+     */
+    --pokeballs-header-h: 73px;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+/*
+ * Maestro–detalle: el catálogo a la izquierda con un ancho fijo, el detalle
+ * ocupando lo que sobra. La columna de la lista no crece con el ancho de la
+ * ventana porque una fila de "imagen + nombre + clave" no gana nada con 600px.
+ */
+.body {
+    flex: 1 0 auto;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+    gap: var(--consus-space-5);
+    align-items: start;
+    padding-block: var(--consus-space-5);
+}
+
+.items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/*
+ * El detalle acompaña el scroll del catálogo.
+ *
+ * La lista mide bastante más que el viewport, así que sin esto bastaba bajar un
+ * poco para perder de vista lo que se estaba mirando — que es justamente lo que
+ * un maestro–detalle tiene que evitar.
+ */
+.detail {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    position: sticky;
+    top: calc(var(--pokeballs-header-h) + var(--consus-space-5));
+}
+
+/*
+ * El enlace para volver existe sólo cuando la lista NO se ve, o sea en mobile.
+ * En desktop la lista está al lado y el enlace sería ruido.
+ */
+.back {
+    display: none;
 }
 
 @media (max-width: 991px) {
-    .styledContainer {
-        grid-template-columns: 1fr;
+    .body {
+        grid-template-columns: minmax(0, 1fr);
     }
-}
 
-.styledNotFound {
-    margin-top: 0;
-    min-height: calc(400px - 32px);
-}
+    /* Una sola columna: no hay nada al lado que acompañar. */
+    .detail {
+        position: static;
+    }
 
-.styledNotFound p {
-    margin-bottom: 0;
-}
+    /*
+     * Una columna por vez. Apiladas, para llegar al detalle había que pasar el
+     * catálogo entero por delante — y el detalle es justamente lo que se acaba
+     * de pedir al tocar una fila.
+     */
+    .page[data-pane='detail'] .list {
+        display: none;
+    }
 
-.styledNewEntityCard {
-    width: fill-available;
+    .page[data-pane='list'] .detail {
+        display: none;
+    }
+
+    /* Con la lista oculta, el buscador filtraría algo que no se ve. */
+    .page[data-pane='detail'] .search {
+        display: none;
+    }
+
+    .back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--consus-space-2);
+        align-self: flex-start;
+        color: var(--consus-fg-muted);
+        text-decoration: none;
+        font-size: var(--consus-font-size-sm);
+    }
+
+    .back:hover {
+        color: var(--consus-fg-default);
+    }
+
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    /* El buscador se lleva el renglón entero y el botón baja debajo. */
+    .search {
+        flex: 1 1 100%;
+    }
 }
