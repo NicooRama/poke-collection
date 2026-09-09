@@ -1,0 +1,148 @@
+/*
+ * Scrollea la tabla, no la página: con cuatro colecciones y la columna del
+ * pokémon no entra en un teléfono de ninguna manera.
+ */
+.scroll {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+
+    /*
+     * El alto de la PRIMERA línea de cada celda, compartido.
+     *
+     * El nombre del pokémon es `sm` y los estados son `xs`. Alineados por arriba,
+     * dos textos de distinto tamaño tienen líneas de base distintas —tres píxeles
+     * acá— y el ojo, que sigue la base y no el borde superior, los lee torcidos.
+     * Con la misma caja de línea, la base coincide sin tener que igualar los
+     * tamaños de letra.
+     */
+    --compare-line: 20px;
+}
+
+.table th,
+.table td {
+    padding: var(--consus-space-3) var(--consus-space-4);
+    border-bottom: 1px solid var(--consus-border-muted, var(--consus-border-default));
+    text-align: left;
+    vertical-align: middle;
+}
+
+.table thead th {
+    border-bottom: 1px solid var(--consus-border-default);
+    font-size: var(--consus-font-size-xs);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table tbody tr:last-child th,
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/*
+ * La columna del pokémon se queda fija al scrollear en horizontal: es la que
+ * dice de qué fila se está leyendo, y sin ella las columnas de la derecha son
+ * estados sueltos sin sujeto.
+ */
+.pokemonHead,
+.pokemonCell {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--consus-bg-surface);
+}
+
+/*
+ * La celda queda como celda de tabla: es lo que la hace estirarse al alto de la
+ * fila, y por lo tanto lo que pone su borde inferior a la misma altura que el de
+ * las columnas de estado. El flex vive en el span de adentro.
+ */
+.pokemonCell {
+    font-weight: inherit;
+}
+
+.pokemonInner {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--consus-space-3);
+}
+
+.sprite {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+}
+
+.pokemonText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* La primera línea del nombre entra en la caja compartida. */
+.pokemonText > :first-child {
+    line-height: var(--compare-line);
+}
+
+.collectionLink {
+    color: inherit;
+    text-decoration: none;
+}
+
+.collectionLink:hover {
+    text-decoration: underline;
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-height: var(--compare-line);
+    white-space: nowrap;
+}
+
+.cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+/*
+ * Las variantes de la colección, debajo del estado base y sangradas: se leen
+ * como detalle de esa celda y no como otro estado al mismo nivel.
+ */
+.variants {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    margin: 0;
+    padding: 0 0 0 var(--consus-space-3);
+    border-left: 2px solid var(--consus-border-muted, var(--consus-border-default));
+    list-style: none;
+}
+
+.variant {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    white-space: nowrap;
+}
+
+.variantIcon {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/*
+ * El nombre de la variante empuja al estado a la derecha, así que en una columna
+ * los estados quedan alineados y se pueden comparar en vertical.
+ */
+.variantName {
+    min-width: 68px;
+}

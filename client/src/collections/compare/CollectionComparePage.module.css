@@ -1,0 +1,64 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+}
+
+/*
+ * `LabeledControl` es un flex-item del `PageHeaderRow` y adentro alinea a
+ * `flex-start`, así que sin esto la fila de chips quedaba en shrink-to-fit y se
+ * apilaba aunque sobrara media pantalla. Mismo caso que en el comparador de
+ * juegos.
+ */
+.fullRow {
+    width: 100%;
+}
+
+.search {
+    min-width: min(320px, 100%);
+    flex: 1;
+}
+
+/* Una tarjeta por colección comparada; se reparten el ancho y envuelven. */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--consus-space-3);
+}
+
+.summaryCard {
+    gap: var(--consus-space-3);
+}
+
+.tableCard {
+    overflow: hidden;
+}
+
+.tableHead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--consus-space-3);
+    padding: var(--consus-space-4);
+    border-bottom: 1px solid var(--consus-border-default);
+}
+
+.viewControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-4);
+}

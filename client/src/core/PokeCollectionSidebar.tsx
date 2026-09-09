@@ -16,6 +16,7 @@ import {useLocation} from 'react-router-dom';
 import {useLoggedIn, useUserData} from "../authentication/authentication.hooks";
 import {useIsAdmin} from "../authentication/role/role.hooks";
 import {
+    faCodeCompare,
     faCubes,
     faExpand,
     faFilter,
@@ -183,6 +184,12 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     to: '/colecciones',
                     label: 'Colecciones',
                     icon: fontAwesomeToIcon(faLayerGroup),
+                },
+                {
+                    id: 'collections-compare',
+                    to: '/colecciones/comparar',
+                    label: 'Comparar colecciones',
+                    icon: fontAwesomeToIcon(faCodeCompare),
                 },
                 {
                     id: 'home',
