@@ -1,0 +1,9 @@
+/*
+ * Se reparte el renglón con lo que tenga al lado (la × del comparador). El
+ * `min-width: 0` es lo que le permite encogerse por debajo de su contenido en
+ * vez de desbordar.
+ */
+.select {
+    flex: 1;
+    min-width: 0;
+}

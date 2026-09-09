@@ -1,0 +1,148 @@
+.card {
+    height: 100%;
+    overflow: hidden;
+}
+
+/* Falta en alguno de los juegos comparados: es lo que se viene a buscar. */
+.card[data-missing] {
+    border-color: var(--consus-border-danger, var(--consus-border-default));
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding: var(--consus-space-3) var(--consus-space-4) var(--consus-space-2);
+}
+
+.sprite {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    min-width: 0;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.name {
+    text-transform: capitalize;
+}
+
+.number {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Ver el comentario del mismo bloque en `GameDexCard.module.css`. */
+.youtube {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    color: var(--consus-fg-fade, var(--consus-fg-muted));
+    font-size: 19px;
+    transition: color 120ms ease;
+}
+
+.youtube:hover {
+    color: #ff0033;
+}
+
+.youtube:focus-visible {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: 2px;
+    border-radius: var(--consus-radius-sm);
+}
+
+.rows {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--consus-space-4) var(--consus-space-3);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: minmax(72px, auto) 1fr;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding: var(--consus-space-2) 0;
+    border-top: 1px solid var(--consus-border-muted, var(--consus-border-default));
+}
+
+.gameName {
+    white-space: nowrap;
+}
+
+/*
+ * El estado en ese juego. El color acompaña al icono, no lo reemplaza: los tres
+ * estados tienen glifos distintos y un `title` que los nombra.
+ */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-width: 0;
+    font-size: var(--consus-font-size-xs);
+    color: var(--consus-fg-muted);
+}
+
+.status[data-source='evolution'] {
+    color: var(--consus-fg-info, var(--consus-fg-muted));
+}
+
+.status[data-source='absent'] {
+    color: var(--consus-fg-danger, var(--consus-fg-muted));
+}
+
+.statusText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.species {
+    text-transform: capitalize;
+}
+
+.method {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+    .head {
+        gap: var(--consus-space-2);
+        padding: var(--consus-space-3);
+    }
+
+    .sprite {
+        width: 44px;
+        height: 44px;
+    }
+
+    .rows {
+        padding: 0 var(--consus-space-3) var(--consus-space-3);
+    }
+
+    /* En un teléfono el nombre del juego se lleva su propio renglón. */
+    .row {
+        grid-template-columns: 1fr;
+        gap: var(--consus-space-1);
+    }
+
+    .method {
+        display: none;
+    }
+}

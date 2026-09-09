@@ -1,0 +1,100 @@
+.card {
+    height: 100%;
+    overflow: hidden;
+    transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+/*
+ * Lo conseguido se ATENÚA en vez de resaltarse: lo que queda por conseguir es lo
+ * que hay que ver. El borde verde dice el estado sin depender de la opacidad,
+ * que no es una señal accesible por sí sola.
+ */
+.card[data-caught] {
+    opacity: 0.72;
+    border-color: var(--consus-border-success, var(--consus-border-default));
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    padding: var(--consus-space-3) var(--consus-space-4);
+}
+
+.sprite {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+}
+
+.info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    min-width: 0;
+}
+
+.nameRow {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.name {
+    text-transform: capitalize;
+}
+
+.number {
+    /* Tabular para que los números queden alineados entre tarjetas. */
+    font-variant-numeric: tabular-nums;
+}
+
+/*
+ * El enlace a YouTube, empujado al final del renglón. Toma el rojo de la marca
+ * al pasar por encima: es el único color de esta pantalla que no sale de un
+ * token, porque identifica un servicio y no un estado de la app.
+ */
+.youtube {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    color: var(--consus-fg-fade, var(--consus-fg-muted));
+    font-size: 19px;
+    transition: color 120ms ease;
+}
+
+.youtube:hover {
+    color: #ff0033;
+}
+
+.youtube:focus-visible {
+    outline: 2px solid var(--consus-border-brand);
+    outline-offset: 2px;
+    border-radius: var(--consus-radius-sm);
+}
+
+.headline {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-width: 0;
+}
+
+.headlineMeta {
+    white-space: nowrap;
+}
+
+@media (max-width: 991px) {
+    .head {
+        gap: var(--consus-space-3);
+        padding: var(--consus-space-3);
+    }
+
+    .sprite {
+        width: 46px;
+        height: 46px;
+    }
+}

@@ -1,0 +1,91 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+}
+
+/* El contador y su anillo, como un bloque. */
+.counter {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+    padding-left: var(--consus-space-4);
+    border-left: 1px solid var(--consus-border-default);
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+.viewControls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+.signIn {
+    color: var(--consus-fg-brand, var(--consus-fg-default));
+    font-weight: 600;
+}
+
+/*
+ * Las zonas a la izquierda y el pokédex a la derecha. La franja de zonas sale
+ * del gutter de la página para que su borde llegue a los bordes del área de
+ * contenido, igual que hace el `PageHeaderBar`.
+ */
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: stretch;
+    margin-inline: calc(var(--consus-page-gutter, 0px) * -1);
+}
+
+.main {
+    flex: 1;
+    min-width: 0;
+    padding: var(--consus-space-5) var(--consus-page-gutter, 0px);
+}
+
+.groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-6);
+}
+
+.group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+@media (max-width: 991px) {
+    /* Las zonas pasan a ser una tira horizontal arriba del listado. */
+    .body {
+        flex-direction: column;
+    }
+
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .counter {
+        padding-left: 0;
+        border-left: none;
+    }
+}

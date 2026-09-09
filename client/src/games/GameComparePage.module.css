@@ -1,0 +1,130 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`: sin esto, en
+ * una pantalla alta el contenido termina antes que el viewport y queda una
+ * franja vacía abajo.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+    padding-block: var(--consus-space-5);
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+}
+
+.counter {
+    padding-left: var(--consus-space-4);
+    border-left: 1px solid var(--consus-border-default);
+}
+
+/*
+ * El bloque de selectores ocupa el renglón entero.
+ *
+ * Hacen falta los dos anchos, uno por cada nivel que se dimensionaba al
+ * contenido: `LabeledControl` es un flex-item del `PageHeaderRow`, y adentro
+ * alinea a `flex-start`, así que la fila de slots también quedaba en
+ * shrink-to-fit. El resultado medía lo que UN slot y los dos selectores se
+ * apilaban en desktop aunque sobrara más de un metro de fila.
+ */
+.slotsField {
+    width: 100%;
+}
+
+/* Los selectores de juego, con el "vs" entre medio. Envuelven en mobile. */
+.slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
+    width: 100%;
+}
+
+/*
+ * El slot reparte su renglón entre el selector y la ×.
+ *
+ * Necesita ancho propio: el `Select` de la librería es `w-full`, así que sin una
+ * base acá el slot se encogía a su contenido, el select tomaba el 100% de esa
+ * caja chica y tanto él como la × se salían — la × del slot anterior terminaba
+ * dibujada encima del "vs" del siguiente.
+ */
+.slot {
+    display: flex;
+    flex: 1 1 200px;
+    align-items: center;
+    gap: var(--consus-space-2);
+    max-width: 320px;
+    min-width: 0;
+}
+
+/*
+ * El "vs" separa DOS slots, así que necesita aire de su lado izquierdo: sin él
+ * quedaba pegado a la × del slot anterior y los dos se leían como un solo
+ * garabato ("vs✕").
+ */
+.versus {
+    margin-left: var(--consus-space-2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+/*
+ * El botón de quitar, al lado del selector y no adentro. Antes era un `<span
+ * role="button">` metido dentro del `<button>` del trigger: HTML inválido, y no
+ * se llegaba con el teclado.
+ */
+.clear {
+    flex-shrink: 0;
+    /*
+     * `IconButton` fija `min-width: var(--consus-control-h-md)` (42px) y `mini` no
+     * lo pisa: una caja de 42px al lado de cada selector empujaba el "vs" encima
+     * del botón anterior. 28px es la medida que usan los demás iconos de la app,
+     * y el objetivo táctil sigue siendo el `::after` de 44px de `touch-target`.
+     */
+    min-width: 0;
+    width: 28px;
+    height: 28px;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+/*
+ * Una tarjeta por juego comparado. `auto-fit` en vez de una columna por juego
+ * fija: se comparan dos o tres, y con tres en un teléfono no entran de a lado.
+ */
+.summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: var(--consus-space-3);
+}
+
+.summaryCard {
+    gap: var(--consus-space-1);
+}
+
+@media (max-width: 991px) {
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .counter {
+        padding-left: 0;
+        border-left: none;
+    }
+}

@@ -1,61 +1,8 @@
-import styled from 'styled-components';
-import {design, mobile} from '../game.design';
+import {Card, Checkbox, Heading, Text} from '@consus/react-ui';
 import {GameDexEntry} from '../game.interface';
 import {encounterMethodLabel, evolutionDescription} from '../game.messages';
-import {CheckIcon, Mark} from './GameDexCard';
-
-/** Fila del modo "Agrupar por ubicación": una línea por pokémon, sin detalle. */
-const Row = styled.div<{ $caught: boolean; $clickable: boolean }>`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 11px;
-    border-radius: 14px;
-    background: ${design.white};
-    border: 1px solid ${({$caught}) => ($caught ? design.caughtBorder : design.borderCard)};
-    cursor: ${({$clickable}) => ($clickable ? 'pointer' : 'default')};
-    opacity: ${({$caught}) => ($caught ? 0.72 : 1)};
-`;
-
-const Sprite = styled.img`
-    width: 40px;
-    height: 40px;
-    object-fit: contain;
-    flex: 0 0 auto;
-
-    ${mobile} {
-        width: 38px;
-        height: 38px;
-    }
-`;
-
-const Info = styled.div`
-    flex: 1;
-    min-width: 0;
-`;
-
-const Name = styled.div`
-    font-size: 14px;
-    font-weight: 800;
-    color: ${design.text};
-    text-transform: capitalize;
-`;
-
-const Line = styled.div`
-    font-size: 11px;
-    font-weight: 600;
-    color: ${design.textMuted};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-`;
-
-const Number = styled.span`
-    font-size: 11px;
-    font-weight: 800;
-    color: ${design.textGhost};
-    font-variant-numeric: tabular-nums;
-`;
+import {dexNumber} from './GameDexCard';
+import styles from './GameDexCompactRow.module.css';
 
 interface Props {
     entry: GameDexEntry;
@@ -64,31 +11,46 @@ interface Props {
     onToggle: (pokemonId: number, caught: boolean) => void;
 }
 
-export const GameDexCompactRow = ({entry, canTrack = true, onToggle}: Props) => {
+const summaryOf = (entry: GameDexEntry) => {
     const best = entry.encounters[0];
-    const line = best
-        ? `${encounterMethodLabel(best.method)} · ${best.minLevel === best.maxLevel ? `Niv ${best.minLevel}` : `Niv ${best.minLevel}-${best.maxLevel}`} · ${best.chance}%`
-        : entry.evolvesFrom
-            ? `Evoluciona de ${entry.evolvesFrom.fromPokemonName} ${evolutionDescription(entry.evolvesFrom)}`
-            : 'Sin vía conocida';
-
-    return (
-        <Row
-            $caught={entry.caught}
-            $clickable={canTrack}
-            onClick={canTrack ? () => onToggle(entry.pokemonId, !entry.caught) : undefined}
-        >
-            {canTrack && (
-                <Mark $caught={entry.caught}>
-                    <CheckIcon caught={entry.caught} size={13}/>
-                </Mark>
-            )}
-            <Sprite src={entry.image.normal} alt={entry.pokemonName} loading={'lazy'}/>
-            <Info>
-                <Name>{entry.pokemonName}</Name>
-                <Line>{line}</Line>
-            </Info>
-            <Number>#{String(entry.entryNumber).padStart(3, '0')}</Number>
-        </Row>
-    );
+    if (best) {
+        const level = best.minLevel === best.maxLevel ? `Niv ${best.minLevel}` : `Niv ${best.minLevel}-${best.maxLevel}`;
+        return `${encounterMethodLabel(best.method)} · ${level} · ${best.chance}%`;
+    }
+    if (entry.evolvesFrom) {
+        return `Evoluciona de ${entry.evolvesFrom.fromPokemonName} ${evolutionDescription(entry.evolvesFrom)}`;
+    }
+    return 'Sin vía conocida';
 };
+
+/**
+ * Una línea del modo "Agrupar por ubicación": el pokémon sin su detalle.
+ *
+ * ─── Por qué la fila ya no es clickeable ─────────────────────────────────────
+ * Tenía `onClick` en el `div` de la fila entera, además del check. Un `div` con
+ * `onClick` no se alcanza con el teclado ni se anuncia como nada, así que la
+ * única forma real de marcar era el mouse — y encima el área clickeable incluía
+ * el nombre, que uno esperaría poder seleccionar. Ahora marca el `Checkbox`, que
+ * es un control de verdad y ya cubre su propia etiqueta.
+ */
+export const GameDexCompactRow = ({entry, canTrack = true, onToggle}: Props) => (
+    <Card as={'article'}
+          padding={'sm'}
+          data-caught={entry.caught || undefined}
+          className={styles.row}>
+        {canTrack && (
+            <Checkbox checked={entry.caught}
+                      onChange={(checked) => onToggle(entry.pokemonId, checked)}
+                      aria-label={`${entry.pokemonName} conseguido`}/>
+        )}
+
+        <img className={styles.sprite} src={entry.image.normal} alt={''} loading={'lazy'}/>
+
+        <div className={styles.info}>
+            <Heading level={4} size={'xs'} className={styles.name}>{entry.pokemonName}</Heading>
+            <Text size={'xs'} color={'muted'} lines={1}>{summaryOf(entry)}</Text>
+        </div>
+
+        <Text size={'xs'} color={'fade'} className={styles.number}>{dexNumber(entry.entryNumber)}</Text>
+    </Card>
+);

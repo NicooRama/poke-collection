@@ -1,7 +1,28 @@
 import {useMemo, useState} from 'react';
-import {Link, useSearchParams} from 'react-router-dom';
-import styled from 'styled-components';
-import {design, mobile} from './game.design';
+import {useSearchParams} from 'react-router-dom';
+import {
+    AutoGrid,
+    Button,
+    Card,
+    ChipGroup,
+    EmptyState,
+    IconButton,
+    LabeledControl,
+    LinkButton,
+    PageContainer,
+    PageHeaderBar,
+    PageHeaderRow,
+    PageHeaderTitle,
+    SearchField,
+    SegmentedControl,
+    SkeletonLoader,
+    SkeletonSquare,
+    Stat,
+    Text,
+    ToggleChip,
+} from '@consus/react-ui';
+import {faArrowLeft, faXmark} from '@fortawesome/free-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {MAX_COMPARED_GAMES, MIN_COMPARED_GAMES, useGameComparison, useGames} from './game.hooks';
 import {
     applyComparisonFilters,
@@ -13,146 +34,29 @@ import {
     modeLabel,
     parseComparedVersions,
 } from './game.compare';
-import {
-    Body,
-    CardGrid,
-    Chip,
-    ChipLink,
-    Chips,
-    Counter,
-    CounterLabel,
-    CounterText,
-    CounterTotal,
-    CounterValue,
-    Divider,
-    Empty,
-    EmptyText,
-    EmptyTitle,
-    Header,
-    HeaderRight,
-    HeaderTop,
-    Main,
-    Page,
-    Search,
-    SearchIcon,
-    SearchInput,
-    SearchRow,
-    Segmented,
-    Subtitle,
-    Tab,
-    Title,
-    Titles,
-    Toolbar,
-} from './game.layout';
-import {GameSelectButton} from './components/GameSelectButton';
+import {GameSelect} from './components/GameSelect';
 import {GameCompareCard} from './components/GameCompareCard';
-
-/**
- * Los selectores van en una fila propia debajo de los títulos: son hasta tres y
- * no entran al lado del contador como el único selector del pokédex.
- */
-const Selectors = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 0 32px 16px;
-
-    ${mobile} {
-        padding: 0 16px 12px;
-        gap: 8px;
-    }
-`;
-
-const Slot = styled.div`
-    display: flex;
-    align-items: center;
-    gap: 10px;
-`;
-
-const Versus = styled.span`
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 0.08em;
-    color: ${design.textGhost};
-`;
-
-/** Resumen por juego: cuántos se consiguen y cuántos son exclusivos. */
-const SummaryRow = styled.div`
-    display: flex;
-    align-items: stretch;
-    gap: 10px;
-    flex-wrap: wrap;
-    padding: 0 32px 18px;
-
-    ${mobile} {
-        padding: 0 16px 14px;
-    }
-`;
-
-const SummaryCard = styled.div`
-    /* El tope de ancho las deja iguales comparando dos o tres juegos, en vez de
-       estirarse a media pantalla cuando son dos. */
-    flex: 1 1 180px;
-    max-width: 320px;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 10px 13px;
-    border: 1px solid ${design.borderCard};
-    border-radius: 12px;
-    background: ${design.selectBg};
-`;
-
-const SummaryName = styled.span`
-    font-size: 13px;
-    font-weight: 800;
-    color: ${design.text};
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-`;
-
-const SummaryMeta = styled.span`
-    font-size: 11px;
-    font-weight: 700;
-    color: ${design.textMuted};
-    font-variant-numeric: tabular-nums;
-`;
-
-const SummaryExclusive = styled.span`
-    font-size: 11px;
-    font-weight: 800;
-    color: ${design.accentText};
-    font-variant-numeric: tabular-nums;
-`;
-
-/**
- * El segmentado del comparador tiene tres pestañas y a ancho de teléfono no le
- * deja lugar al buscador, así que ahí cada uno se queda con su propia fila (en
- * el pokédex, con dos pestañas, comparten una sola).
- */
-const CompareSearchRow = styled(SearchRow)`
-    ${mobile} {
-        flex-wrap: wrap;
-    }
-`;
-
-const CompareSearch = styled(Search)`
-    ${mobile} {
-        flex: 1 1 100%;
-    }
-`;
-
-const BackIcon = () => (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M10 6L4.5 12 10 18M4.5 12h15"/>
-    </svg>
-);
+import styles from './GameComparePage.module.css';
 
 const emptyFilters: ComparisonFilters = {query: '', mode: 'diff', onlyIn: null};
 
+/**
+ * Qué pokémon están en un juego y faltan en otro.
+ *
+ * ─── Qué cambió ──────────────────────────────────────────────────────────────
+ * · Sale de styled-components y de la paleta fija en hex, igual que el pokédex
+ *   por juego: la pantalla ya no queda blanca dentro de una app en tema oscuro.
+ * · Usa el shell de la app. Antes tenía su propio `Page`/`Header`/`Body`, así
+ *   que ni se pegaba al tope ni compartía los márgenes con el resto.
+ * · El buscador, el segmentado de modo y los chips de "sólo en X" son los de la
+ *   librería. Los tres eran componentes propios sin teclado ni ARIA.
+ * · Los slots de juego ya no llevan una × colgada del `<button>` del selector
+ *   —un elemento con `role="button"` adentro de otro botón, que no es HTML
+ *   válido y no se alcanza con el teclado—: quitar un juego es su propio
+ *   `IconButton` al lado.
+ * · El resumen por juego es una `Card` con `Stat` en vez de tres `span` con
+ *   tamaños escritos a mano.
+ */
 export const GameComparePage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [games] = useGames();
@@ -163,10 +67,10 @@ export const GameComparePage = () => {
     const [filters, setFilters] = useState<ComparisonFilters>(emptyFilters);
     const patch = (change: Partial<ComparisonFilters>) => setFilters((current) => ({...current, ...change}));
 
-    /**
+    /*
      * Los dos slots obligatorios están siempre a la vista, y aparece uno más
      * cuando ya se eligieron los anteriores: así se agrega el tercero sin que
-     * haya un selector vacío colgando cuando ya están los tres.
+     * quede un selector vacío colgando cuando ya están los tres.
      */
     const slots = Math.min(Math.max(selectedKeys.length + 1, MIN_COMPARED_GAMES), MAX_COMPARED_GAMES);
     const setKeys = (keys: string[]) => setSearchParams({[COMPARE_PARAM]: keys.join(',')}, {replace: true});
@@ -187,153 +91,157 @@ export const GameComparePage = () => {
     const differenceCount = useMemo(() => entries.filter(differs).length, [entries]);
 
     const ready = !!comparison && selectedKeys.length >= MIN_COMPARED_GAMES;
-    // El link de vuelta al pokédex apunta al primer juego comparado.
+    /* El link de vuelta al pokédex apunta al primer juego comparado. */
     const backUrl = selectedKeys.length ? `/juegos/${selectedKeys[0]}` : '/juegos';
 
     return (
-        <Page>
-            <Header>
-                <HeaderTop>
-                    <Titles>
-                        <Title>Comparar juegos</Title>
-                        <Subtitle>
-                            Elegí 2 o 3 juegos y mirá qué pokémon están en uno y faltan en otro. Cuenta los que
-                            aparecen salvajes y también los que se consiguen evolucionando algo del mismo juego.
-                        </Subtitle>
-                    </Titles>
-                    <HeaderRight>
-                        <ChipLink as={Link} to={backUrl}>
-                            <BackIcon/>
+        <PageContainer rhythm={'none'} className={styles.page}>
+            <PageHeaderBar>
+                <PageHeaderRow align={'end'}>
+                    <PageHeaderTitle title={'Comparar juegos'}
+                                     subtitle={'Qué pokémon están en uno y faltan en otro'}/>
+
+                    <div className={styles.headerActions}>
+                        <LinkButton to={backUrl}
+                                    variant={'outline'}
+                                    intent={'neutral'}
+                                    size={'sm'}
+                                    iconStart={<FontAwesomeIcon icon={faArrowLeft}/>}>
                             Ver pokédex
-                        </ChipLink>
+                        </LinkButton>
+
                         {ready && (
-                            <Counter>
-                                <CounterText>
-                                    <CounterValue>
-                                        {differenceCount}<CounterTotal>/{entries.length}</CounterTotal>
-                                    </CounterValue>
-                                    <CounterLabel>Diferencias</CounterLabel>
-                                </CounterText>
-                            </Counter>
+                            <div className={styles.counter}>
+                                <Stat label={'Diferencias'} value={`${differenceCount}/${entries.length}`}/>
+                            </div>
                         )}
-                    </HeaderRight>
-                </HeaderTop>
+                    </div>
+                </PageHeaderRow>
 
-                <Selectors>
-                    {Array.from({length: slots}, (_slot, index) => {
-                        const key = selectedKeys[index];
-                        const selected = games.find((game) => game.key === key);
-                        // Cada selector ofrece sólo los juegos que no estén ya
-                        // elegidos en otro slot.
-                        const available = games.filter(
-                            (game) => game.key === key || !selectedKeys.includes(game.key),
-                        );
+                <PageHeaderRow>
+                    <LabeledControl label={'Juegos a comparar'} direction={'column'} className={styles.slotsField}>
+                        <div className={styles.slots}>
+                            {Array.from({length: slots}, (_slot, index) => {
+                                const key = selectedKeys[index];
+                                const selected = games.find((game) => game.key === key);
+                                /* Cada selector ofrece sólo los juegos que no
+                                   estén ya elegidos en otro slot. */
+                                const available = games.filter(
+                                    (game) => game.key === key || !selectedKeys.includes(game.key));
 
-                        return (
-                            <Slot key={index}>
-                                {index > 0 && <Versus>VS</Versus>}
-                                <GameSelectButton
-                                    games={available}
-                                    selected={selected}
-                                    compact={true}
-                                    kicker={`JUEGO ${index + 1}`}
-                                    placeholder={index >= MIN_COMPARED_GAMES ? 'Agregar un tercero' : 'Elegí un juego'}
-                                    onClear={key ? () => clearGame(index) : undefined}
-                                    onSelect={(game) => pickGame(index, game.key)}
-                                />
-                            </Slot>
-                        );
-                    })}
-                </Selectors>
+                                return (
+                                    <div className={styles.slot} key={index}>
+                                        {index > 0 && <Text size={'xs'} color={'fade'} className={styles.versus}>vs</Text>}
+
+                                        <GameSelect games={available}
+                                                    selected={selected}
+                                                    compact={true}
+                                                    label={`Juego ${index + 1}`}
+                                                    placeholder={index >= MIN_COMPARED_GAMES
+                                                        ? 'Agregar un tercero'
+                                                        : 'Elegí un juego'}
+                                                    onSelect={(game) => pickGame(index, game.key)}/>
+
+                                        {!!key && (
+                                            <IconButton icon={faXmark}
+                                                        variant={'ghost'}
+                                                        intent={'neutral'}
+                                                        mini={true}
+                                                        className={styles.clear}
+                                                        aria-label={`Quitar ${selected?.name ?? 'este juego'} de la comparación`}
+                                                        onClick={() => clearGame(index)}/>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </LabeledControl>
+                </PageHeaderRow>
 
                 {ready && (
-                    <SummaryRow>
+                    <PageHeaderRow>
+                        <div className={styles.filters}>
+                            <SearchField value={filters.query}
+                                         onChange={(query) => patch({query})}
+                                         placeholder={'Nombre o número'}
+                                         width={220}/>
+
+                            <SegmentedControl label={'Qué pokémon mostrar'}
+                                              size={'sm'}
+                                              value={filters.mode}
+                                              onChange={(mode) => patch({mode})}
+                                              options={COMPARISON_MODES.map((mode) => ({
+                                                  value: mode.key,
+                                                  label: modeLabel(mode.key, versions.length),
+                                              }))}/>
+                        </div>
+
+                        <LabeledControl label={'Exclusivos'}>
+                            <ChipGroup label={'Filtrar por exclusivos de un juego'} scrollOnMobile={true}>
+                                {versions.map((game) => (
+                                    <ToggleChip key={game.key}
+                                                label={`Sólo en ${game.name}`}
+                                                selected={filters.onlyIn === game.key}
+                                                onClick={() => patch({onlyIn: filters.onlyIn === game.key ? null : game.key})}/>
+                                ))}
+                            </ChipGroup>
+                        </LabeledControl>
+                    </PageHeaderRow>
+                )}
+            </PageHeaderBar>
+
+            <div className={styles.body}>
+                {ready && (
+                    <div className={styles.summary}>
                         {summary.map(({game, available, exclusive}) => (
-                            <SummaryCard key={game.key}>
-                                <SummaryName>{game.name}</SummaryName>
-                                <SummaryMeta>{available} de {entries.length} conseguibles</SummaryMeta>
-                                <SummaryExclusive>
+                            <Card as={'section'} key={game.key} className={styles.summaryCard}>
+                                <Stat label={game.name} value={`${available} de ${entries.length}`}/>
+                                <Text size={'xs'} color={'muted'}>conseguibles</Text>
+                                <Text size={'xs'} color={'fade'}>
                                     {exclusive === 0
                                         ? 'Sin exclusivos'
                                         : `${exclusive} exclusiv${exclusive === 1 ? 'o' : 'os'}`}
-                                </SummaryExclusive>
-                            </SummaryCard>
+                                </Text>
+                            </Card>
                         ))}
-                    </SummaryRow>
+                    </div>
                 )}
 
-                {ready && (
-                    <Toolbar>
-                        <CompareSearchRow>
-                            <CompareSearch>
-                                <SearchIcon/>
-                                <SearchInput
-                                    value={filters.query}
-                                    onChange={(e) => patch({query: e.target.value})}
-                                    placeholder={'Nombre o número'}
-                                />
-                            </CompareSearch>
-                            <Segmented>
-                                {COMPARISON_MODES.map((mode) => (
-                                    <Tab
-                                        key={mode.key}
-                                        type={'button'}
-                                        $active={filters.mode === mode.key}
-                                        onClick={() => patch({mode: mode.key})}
-                                    >
-                                        {modeLabel(mode.key, versions.length)}
-                                    </Tab>
+                {selectedKeys.length < MIN_COMPARED_GAMES ? (
+                    <EmptyState title={'Elegí dos juegos'}
+                                description={'Seleccioná los juegos arriba para ver qué pokémon están en uno y no en el otro.'}
+                                headingLevel={2}/>
+                ) : (
+                    <SkeletonLoader loading={loading} skeleton={<CompareSkeleton/>}>
+                        {visible.length === 0 ? (
+                            <EmptyState title={'Sin resultados'}
+                                        description={filters.mode === 'diff' && !filters.query && !filters.onlyIn
+                                            ? 'Estos juegos tienen exactamente los mismos pokémon.'
+                                            : 'Probá quitando un filtro.'}
+                                        variant={'plain'}
+                                        headingLevel={2}
+                                        action={<Button variant={'outline'} onClick={() => setFilters(emptyFilters)}>
+                                            Quitar los filtros
+                                        </Button>}/>
+                        ) : (
+                            <AutoGrid minItemWidth={300} gap={'md'}>
+                                {visible.map((entry) => (
+                                    <GameCompareCard key={entry.pokemonId} entry={entry} versions={versions}/>
                                 ))}
-                            </Segmented>
-                        </CompareSearchRow>
-                        <Divider/>
-                        <Chips>
-                            {versions.map((game) => (
-                                <Chip
-                                    key={game.key}
-                                    type={'button'}
-                                    $active={filters.onlyIn === game.key}
-                                    onClick={() => patch({onlyIn: filters.onlyIn === game.key ? null : game.key})}
-                                >
-                                    Sólo en {game.name}
-                                </Chip>
-                            ))}
-                        </Chips>
-                    </Toolbar>
+                            </AutoGrid>
+                        )}
+                    </SkeletonLoader>
                 )}
-            </Header>
-
-            <Body>
-                <Main>
-                    {selectedKeys.length < MIN_COMPARED_GAMES && (
-                        <Empty>
-                            <EmptyTitle>Elegí dos juegos</EmptyTitle>
-                            <EmptyText>
-                                Seleccioná los juegos arriba para ver qué pokémon están en uno y no en el otro.
-                            </EmptyText>
-                        </Empty>
-                    )}
-
-                    {ready && !loading && visible.length === 0 && (
-                        <Empty>
-                            <EmptyTitle>Sin resultados</EmptyTitle>
-                            <EmptyText>
-                                {filters.mode === 'diff' && !filters.query && !filters.onlyIn
-                                    ? 'Estos juegos tienen exactamente los mismos pokémon.'
-                                    : 'Probá quitando un filtro.'}
-                            </EmptyText>
-                        </Empty>
-                    )}
-
-                    {ready && visible.length > 0 && (
-                        <CardGrid>
-                            {visible.map((entry) => (
-                                <GameCompareCard key={entry.pokemonId} entry={entry} versions={versions}/>
-                            ))}
-                        </CardGrid>
-                    )}
-                </Main>
-            </Body>
-        </Page>
+            </div>
+        </PageContainer>
     );
 };
+
+/** Ocupa la misma grilla y el mismo alto que las tarjetas reales. */
+const CompareSkeleton = () => (
+    <AutoGrid minItemWidth={300} gap={'md'}>
+        {Array.from({length: 9}).map((_, index) => (
+            <SkeletonSquare key={index} height={'140px !important'}/>
+        ))}
+    </AutoGrid>
+);
