@@ -4,6 +4,8 @@ import {Status, Variant} from '../../groups/group.interface';
 import {statusIntent, statusToDisplay} from '../pokemon.utils';
 import {StatusChips} from '../../core/components/StatusFilter/StatusChips';
 import {VariantImageFullModal} from './VariantImageFullModal';
+import {cx} from '../../shared/styles/cx';
+import statusStyles from '../../shared/styles/status.module.css';
 import styles from './PokemonVariantsDetails.module.css';
 
 interface Props {
@@ -48,7 +50,12 @@ export const PokemonVariantsDetails = ({variants, onStatusChange}: Props) => {
                         {/* Sin permiso de edición el estado es sólo un dato: una
                             pastilla, no cuatro botones que no hacen nada. */}
                         {!onStatusChange && (
-                            <Badge intent={statusIntent(variant.status)} variant={'soft'} size={'sm'} dot={true}>
+                            <Badge intent={statusIntent(variant.status)}
+                                   variant={'soft'}
+                                   size={'sm'}
+                                   dot={true}
+                                   data-status={variant.status}
+                                   className={cx(statusStyles.status, statusStyles.badge)}>
                                 {statusToDisplay(variant.status)}
                             </Badge>
                         )}

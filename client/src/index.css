@@ -60,6 +60,69 @@
     --consus-fg-brand: var(--consus-brand-800);
 }
 
+/* ---------------------------------------------------------------------------
+   Oro de "perfecto".
+
+   El estado `perfect` se pintaba con los tokens de MARCA, y `bg-brand-soft` es
+   el escalón 100 de la rampa naranja: un crema pálido. Sobre una tarjeta entera
+   no se leía como un premio, se leía como un amarillo lavado — y encima
+   competía con el naranja del item activo del sidebar y de los botones de
+   marca, que son la misma familia de color.
+
+   Así que `perfect` deja de ser marca y pasa a tener paleta propia, anclada en
+   el oro metálico (#d4af37). Va en el namespace `--consus-` por dos razones:
+   este archivo YA escribe ahí (redefine la rampa de marca entera), y
+   `useTokenValue` —lo que necesita el gráfico de torta para pasarle un color
+   real a un SVG— arma el nombre como `--consus-${token}` y no acepta otro
+   prefijo.
+
+   Los cinco tokens y para qué es cada uno:
+     soft ..... fondo de una superficie (la carta, la baldosa)
+     border ... borde fino y punto de leyenda
+     solid .... relleno SIN texto encima (porción del gráfico, borde de 2px)
+     fg ....... texto sobre fondo claro
+     strong ... relleno que SÍ lleva texto blanco encima
+     glow ..... el resplandor; ver `status.module.css`
+
+   Contrastes (AA pide 4.5:1 para texto normal):
+     fg sobre soft ............ 5.68:1
+     fg sobre blanco .......... 7.04:1
+     blanco sobre strong ...... 7.04:1 en claro, 5.86:1 en oscuro
+     fg sobre soft en oscuro .. 8.77:1
+   --------------------------------------------------------------------------- */
+:root {
+    --consus-gold-soft: #f7e7a3;
+    --consus-gold-border: #d4af37;
+    --consus-gold-solid: #b8912a;
+    --consus-gold-fg: #6f5510;
+    --consus-gold-strong: #6f5510;
+    --consus-gold-glow: rgba(212, 175, 55, 0.55);
+}
+
+/* El oro se invierte como cualquier otra familia: el fondo se va al extremo
+   profundo y el texto al brillante. Los dos bloques son necesarios — el primero
+   cubre "seguir al sistema", que no estampa `data-theme`, y el segundo la
+   elección explícita del usuario. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --consus-gold-soft: #3a2f0d;
+        --consus-gold-border: #a8842a;
+        --consus-gold-solid: #d4af37;
+        --consus-gold-fg: #f0d071;
+        --consus-gold-strong: #7d6211;
+        --consus-gold-glow: rgba(212, 175, 55, 0.40);
+    }
+}
+
+:root[data-theme="dark"] {
+    --consus-gold-soft: #3a2f0d;
+    --consus-gold-border: #a8842a;
+    --consus-gold-solid: #d4af37;
+    --consus-gold-fg: #f0d071;
+    --consus-gold-strong: #7d6211;
+    --consus-gold-glow: rgba(212, 175, 55, 0.40);
+}
+
 /* No hay override de `--consus-nav-*`: el shell es `AppSidebar`, que pinta el
    aside con `bg-surface` y usa la marca solo en el item activo. Los tokens de
    nav eran del `Sidebar` viejo, que teñía la barra entera de `brand-800`. */

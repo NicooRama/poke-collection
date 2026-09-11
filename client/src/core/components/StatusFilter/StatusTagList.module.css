@@ -41,10 +41,13 @@
     --tag-border: var(--consus-border-danger);
 }
 
+/* `--tag-solid` es el fondo del tag prendido, y ahí arriba va texto blanco:
+   por eso usa `gold-strong` —el escalón profundo— y no `gold-solid`, sobre el
+   que el blanco da 2.4:1. */
 .list :global(.perfect-tag) {
-    --tag-soft: var(--consus-bg-brand-soft);
-    --tag-solid: var(--consus-bg-brand-solid);
-    --tag-border: var(--consus-border-brand);
+    --tag-soft: var(--consus-gold-soft);
+    --tag-solid: var(--consus-gold-strong);
+    --tag-border: var(--consus-gold-border);
 }
 
 .list :global(.owned-tag),

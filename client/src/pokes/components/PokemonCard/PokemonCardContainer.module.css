@@ -8,10 +8,52 @@
  *
  * El color de fondo sale de `--status-bg`, que aporta `status.module.css`.
  */
+
+/*
+ * ─── El resplandor dibuja la caja de la FAMILIA, no la de cada carta ─────────
+ *
+ * No hay ningún elemento que envuelva una línea evolutiva: la grilla es plana,
+ * una celda por carta, y la familia se arma visualmente juntando las cartas con
+ * margen negativo (ver `.marginsFix`). Así que el halo se compone por LADOS,
+ * exactamente igual que ya se componen los bordes acá abajo: cada carta lo
+ * emite sólo hacia afuera de la familia según `data-position`, y los pedazos se
+ * encadenan en un único halo alrededor del bloque.
+ *
+ * La clave es el `spread` NEGATIVO: encoge la sombra 6px de cada lado, más que
+ * los 8px de solape entre cartas, así que ningún pedazo asoma por un lado
+ * interno. Sin eso volvían las costuras verticales.
+ */
 .container {
+    --glow-top: 0 -8px 12px -6px var(--status-glow-color);
+    --glow-bottom: 0 8px 12px -6px var(--status-glow-color);
+    --glow-left: -8px 0 12px -6px var(--status-glow-color);
+    --glow-right: 8px 0 12px -6px var(--status-glow-color);
+
     padding: var(--consus-space-5);
     position: relative;
     background-color: var(--status-bg);
+    /* Suelta o `unique`: la caja de la familia es la de la carta. */
+    box-shadow: var(--glow-top), var(--glow-bottom), var(--glow-left), var(--glow-right);
+}
+
+.container[data-position='first'] {
+    box-shadow: var(--glow-top), var(--glow-bottom), var(--glow-left);
+}
+
+.container[data-position='middle'] {
+    box-shadow: var(--glow-top), var(--glow-bottom);
+}
+
+.container[data-position='last'] {
+    box-shadow: var(--glow-top), var(--glow-bottom), var(--glow-right);
+}
+
+/*
+ * El resplandor se apoya por encima de las cartas vecinas: se solapan con
+ * margen negativo, así que sin esto la que viene después le come el halo.
+ */
+.container[data-status='perfect'] {
+    z-index: 1;
 }
 
 .container:hover {
@@ -70,4 +112,17 @@
 .container[data-position='middle'] {
     border-top: 1px solid var(--consus-fg-default);
     border-bottom: 1px solid var(--consus-fg-default);
+}
+
+/*
+ * El canto dorado de la caja de la familia.
+ *
+ * Va al final a propósito: las reglas de `data-position` de acá arriba usan el
+ * atajo `border`, que incluye el color, y tienen la misma especificidad que
+ * ésta. Entre iguales gana la última, así que sólo desde acá se les puede pisar
+ * el color sin tocarles los lados — que son justamente los del contorno de la
+ * familia, no los de la carta.
+ */
+.container[data-status='perfect'] {
+    border-color: var(--status-border);
 }

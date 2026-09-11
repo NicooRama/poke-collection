@@ -13,12 +13,14 @@
     border-radius: var(--consus-radius-lg);
     background-color: var(--status-bg);
     cursor: pointer;
+    box-shadow: var(--status-glow);
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .imageButton:hover {
     transform: translateY(-2px);
-    box-shadow: var(--consus-shadow-1);
+    /* El resplandor va primero para que no lo pise la sombra del hover. */
+    box-shadow: var(--status-glow), var(--consus-shadow-1);
 }
 
 .flags {

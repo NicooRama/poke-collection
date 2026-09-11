@@ -1,5 +1,6 @@
-import {Badge, Dot, Text} from '@consus/react-ui';
-import {statusIntent, statusToDisplay} from '../../../home/pokemon.utils';
+import {Badge, Text} from '@consus/react-ui';
+import {statusToDisplay} from '../../../home/pokemon.utils';
+import {StatusDot} from '../../../core/components/StatusFilter/StatusDot';
 import {variantIconMap} from '../../collection.utils';
 import {CellState} from '../collectionCompare.utils';
 import styles from './CompareStatus.module.css';
@@ -47,7 +48,7 @@ export const CompareStatus = ({state, showVariants = true}: Props) => {
             <span className={styles.status}>
                 {/* El punto lleva el color del estado y el texto lo nombra: el
                     color solo no distingue nada para quien no lo ve (WCAG 1.4.1). */}
-                <Dot intent={statusIntent(state.status)}/>
+                <StatusDot status={state.status}/>
                 <Text size={'xs'}>{statusToDisplay(state.status)}</Text>
                 {state.quantity > 1 && <Badge intent={'neutral'} variant={'soft'} size={'sm'}>×{state.quantity}</Badge>}
             </span>
@@ -64,7 +65,7 @@ export const CompareStatus = ({state, showVariants = true}: Props) => {
                                  src={variantIconMap[variant.type as keyof typeof variantIconMap]}
                                  alt={''}/>
                             <Text size={'xxs'} color={'muted'} className={styles.variantName}>{variant.name}</Text>
-                            <Dot intent={statusIntent(status)}/>
+                            <StatusDot status={status}/>
                             <Text size={'xxs'} color={'muted'}>{statusToDisplay(status)}</Text>
                         </li>
                     ))}

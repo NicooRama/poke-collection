@@ -1,6 +1,7 @@
-import {ChipGroup, Dot, ToggleChip} from '@consus/react-ui';
+import {ChipGroup, ToggleChip} from '@consus/react-ui';
 import {Status, statusList} from '../../../groups/group.interface';
-import {statusIntent, statusToDisplay} from '../../../home/pokemon.utils';
+import {statusToDisplay} from '../../../home/pokemon.utils';
+import {StatusDot} from './StatusDot';
 
 export interface StatusChipsProps {
     /** El estado elegido, o vacío. Es un filtro excluyente. */
@@ -37,7 +38,7 @@ export const StatusChips = ({selected, onChange, counts, label = 'Estado'}: Stat
                             label={statusToDisplay(status as Status)}
                             selected={isSelected}
                             count={counts?.[status as Status]}
-                            leading={<Dot intent={statusIntent(status)}/>}
+                            leading={<StatusDot status={status}/>}
                             onClick={() => onChange(isSelected ? undefined : (status as Status))}/>
             );
         })}

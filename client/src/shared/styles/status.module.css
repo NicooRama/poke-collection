@@ -3,7 +3,7 @@
  *
  * Reemplaza a los cuatro `statusColorMap` que se interpolaban dentro de
  * styled-components. Se aplica como clase junto con `data-status`, y expone
- * tres custom properties que los componentes consumen sin saber que estado es:
+ * unas custom properties que los componentes consumen sin saber que estado es:
  *
  *     <button className={`${status.status} ${styles.tile}`} data-status={pokemon.status}>
  *     .tile { background: var(--status-bg); border-color: var(--status-solid); }
@@ -15,6 +15,23 @@
     --status-solid: var(--consus-bg-neutral-solid);
     --status-fg: var(--consus-fg-default);
     --status-border: var(--consus-border-default);
+    /*
+     * Sólo "perfecto" resplandece, y hay dos versiones según cómo se apoye la
+     * superficie:
+     *
+     *   --status-glow ....... el halo ya armado, para algo suelto (una baldosa).
+     *   --status-glow-color . sólo el color, para el que necesita componer la
+     *                         sombra por su cuenta porque el contorno que tiene
+     *                         que dibujar no es el suyo (ver
+     *                         `PokemonCardContainer`, que traza el de la familia).
+     *
+     * El resto de los estados declara una sombra de tamaño cero y no `none`,
+     * para que los consumidores puedan componerla con la suya
+     * (`box-shadow: var(--status-glow), var(--consus-shadow-1)`): un `none`
+     * dentro de una lista de sombras invalida la regla entera.
+     */
+    --status-glow: 0 0 0 0 transparent;
+    --status-glow-color: transparent;
 }
 
 .status[data-status='owned'] {
@@ -39,8 +56,45 @@
 }
 
 .status[data-status='perfect'] {
-    --status-bg: var(--consus-bg-brand-soft);
-    --status-solid: var(--consus-bg-brand-solid);
-    --status-fg: var(--consus-fg-brand);
-    --status-border: var(--consus-border-brand);
+    --status-bg: var(--consus-gold-soft);
+    --status-solid: var(--consus-gold-solid);
+    --status-fg: var(--consus-gold-fg);
+    --status-border: var(--consus-gold-border);
+    /* El aro fino dibuja el canto de la moneda y el halo difuso el brillo. Van
+       juntos: el halo solo se pierde contra un fondo claro. */
+    --status-glow: 0 0 0 1px var(--consus-gold-border), 0 0 12px 2px var(--consus-gold-glow);
+    --status-glow-color: var(--consus-gold-glow);
+}
+
+/* ---------------------------------------------------------------------------
+   Repintado de los componentes de la librería.
+
+   Los otros tres estados caen en un intent que la librería conoce (`success`,
+   `warning`, `danger`) y salen del color correcto solos. "Perfecto" no: no hay
+   intent dorado, así que viaja con `brand` —el naranja de la app— y un `Dot`,
+   un `Badge` o un `Text` quedaban de otro color que la superficie que rotulan.
+
+   Se aplican JUNTO con `.status` y `data-status`, igual que todo lo de arriba.
+   No hace falta `!important`: la librería emite sus utilities dentro de
+   `@layer` y este archivo no está en ninguna capa, así que gana igual.
+   --------------------------------------------------------------------------- */
+
+.dot[data-status='perfect'] {
+    background-color: var(--status-solid);
+}
+
+.text[data-status='perfect'] {
+    color: var(--status-fg);
+}
+
+.badge[data-status='perfect'] {
+    background-color: var(--status-bg);
+    border-color: var(--status-border);
+    color: var(--status-fg);
+}
+
+/* El puntito que dibuja `dot` es el único hijo ELEMENTO del badge y va marcado
+   `aria-hidden`; la etiqueta es un nodo de texto suelto. */
+.badge[data-status='perfect'] > [aria-hidden='true'] {
+    background-color: var(--status-solid);
 }

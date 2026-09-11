@@ -19,7 +19,7 @@ export const TotalChart = ({summary, className}: Props) => {
         owned: useTokenValue('bg-success-solid'),
         shipped: useTokenValue('bg-warning-solid'),
         pending: useTokenValue('bg-danger-solid'),
-        perfect: useTokenValue('bg-brand-solid'),
+        perfect: useTokenValue('gold-solid'),
     };
     const totalColor = useTokenValue('fg-default');
 
