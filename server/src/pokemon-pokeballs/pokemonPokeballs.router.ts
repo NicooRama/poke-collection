@@ -4,7 +4,7 @@ import { PokemonPokeballsModel } from './pokemonPokeballs.model';
 import { pokemonPokeballsValidationSchema } from './pokemonPokeballs.validation';
 import { pokemonPokeballsMessages } from './pokemonPokeballs.messages';
 import { logger } from '../core/logger';
-import { addUserIdToQuery, addUserToBody, validateToken } from '../user/user.middleware';
+import { addUserToBody, validateToken } from '../user/user.middleware';
 import { validateAdmin } from '../user/roles/role.middlewares';
 
 export const pokemonPokeballsRouter = Router();
@@ -18,8 +18,17 @@ const pokemonPokeballsController = ApiController(PokemonPokeballsModel, {
 
 
 
-pokemonPokeballsRouter.get('', [parseQueryParams, addUserIdToQuery], pokemonPokeballsController.all);
-pokemonPokeballsRouter.get('/:id', [parseQueryParams, addUserIdToQuery], pokemonPokeballsController.find);
+/*
+ * Las lecturas son públicas: qué pokeball le va a cada pokémon es un catálogo
+ * global, igual que /pokeballs. No llevan `addUserIdToQuery` porque estos
+ * documentos no tienen `userId`: filtrar por él dependía de que mongoose
+ * descartara la clave desconocida, y sin sesión el valor es `undefined`.
+ *
+ * Escribir sigue siendo cosa de un admin: ver `validateToken` + `validateAdmin`
+ * más abajo.
+ */
+pokemonPokeballsRouter.get('', [parseQueryParams], pokemonPokeballsController.all);
+pokemonPokeballsRouter.get('/:id', [parseQueryParams], pokemonPokeballsController.find);
 
 pokemonPokeballsRouter.use(validateToken);
 pokemonPokeballsRouter.use(validateAdmin);

@@ -8,7 +8,6 @@ import {
     PageHeaderRow,
     PageHeaderTitle,
     SegmentedControl,
-    Switch,
     useQueryParams,
     useToggle,
 } from '@consus/react-ui';
@@ -222,11 +221,16 @@ export const CollectionDetailsPage = () => {
                                               ]}/>
                         </LabeledControl>
 
-                        <Switch size={'sm'}
-                                checked={showPokeballs}
-                                onChange={setShowPokeballs}>
-                            Pokeballs
-                        </Switch>
+                        <LabeledControl label={'Pokeballs'}>
+                            <SegmentedControl label={'Las pokeballs en las tarjetas'}
+                                              size={'sm'}
+                                              value={showPokeballs ? 'show' : 'hide'}
+                                              onChange={(next) => setShowPokeballs(next === 'show')}
+                                              options={[
+                                                  {value: 'show', label: 'Mostrar'},
+                                                  {value: 'hide', label: 'Ocultar'},
+                                              ]}/>
+                        </LabeledControl>
 
                         <Button variant={'outline'}
                                 size={'sm'}

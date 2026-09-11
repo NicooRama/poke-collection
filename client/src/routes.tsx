@@ -40,7 +40,7 @@ export const Routes = () => {
                 {generationRoutes(isLoggedIn)}
                 {contactRoutes()}
                 {pokeballRoutes(isLoggedIn)}
-                {pokemonPokeballsRoutes(isLoggedIn)}
+                {pokemonPokeballsRoutes()}
                 {dynamaxPokemonRoutes(isLoggedIn)}
                 {shadowPokemonRoutes(isLoggedIn)}
                 {pokemonFormRoutes(isLoggedIn)}

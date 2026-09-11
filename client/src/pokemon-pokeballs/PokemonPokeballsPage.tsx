@@ -26,6 +26,7 @@ import {
 import {PokemonGender, PokemonPokeballs} from './pokemonPokeballs.interface';
 import {VariantSwitch} from '../collections/components/VariantSwitch/VariantSwitch';
 import {useQueryParams} from '../core/router.hooks';
+import {useIsAdmin} from '../authentication/role/role.hooks';
 import styles from './PokemonPokeballsPage.module.css';
 
 /**
@@ -58,6 +59,7 @@ export const PokemonPokeballsPage = () => {
     const [search, setSearch] = useState('');
 
     const [pokeballs, loadingPokeballs] = usePokeballs();
+    const [isAdmin] = useIsAdmin();
     const [saveAssociation, saving] = useSavePokemonPokeballs();
     const [removeAssociation, removing] = useRemovePokemonPokeballs();
 
@@ -142,7 +144,7 @@ export const PokemonPokeballsPage = () => {
                 </PageHeaderRow>
             </PageHeaderBar>
 
-            <div className={styles.body}>
+            <div className={styles.body} data-no-side={!isAdmin || undefined}>
                 <div className={styles.list}>
                     <SkeletonLoader loading={loadingPokemons} skeleton={<PokemonPickerSkeleton/>}>
                         {filteredPokemons.length === 0 ? (
@@ -158,31 +160,33 @@ export const PokemonPokeballsPage = () => {
                                                        pokemon={pokemon}
                                                        variant={variant}
                                                        active={selectedPokemon?.id === pokemon.id}
-                                                       onSelect={() => setSelectedPokemon(pokemon)}/>
+                                                       onSelect={isAdmin ? () => setSelectedPokemon(pokemon) : undefined}/>
                                 ))}
                             </AutoGrid>
                         )}
                     </SkeletonLoader>
                 </div>
 
-                <div className={styles.side} ref={sideRef}>
-                    {selectedPokemon && initialValues ? (
-                        <PokemonPokeballForm pokemon={selectedPokemon}
-                                             initialValues={initialValues}
-                                             pokeballs={pokeballs}
-                                             loading={loadingAssociation || saving || removing || loadingPokeballs}
-                                             onSubmit={saveAssociation}
-                                             onDelete={currentAssociation
-                                                 ? (doc) => removeAssociation(doc._id as string)
-                                                 : undefined}
-                                             onFormChange={setFormName}
-                                             onVariantChange={setVariantOverride}/>
-                    ) : (
-                        <EmptyState title={'Elegí un pokémon'}
-                                    description={'Tocá una tarjeta para configurar qué pokeballs le corresponden.'}
-                                    headingLevel={2}/>
-                    )}
-                </div>
+                {isAdmin && (
+                    <div className={styles.side} ref={sideRef}>
+                        {selectedPokemon && initialValues ? (
+                            <PokemonPokeballForm pokemon={selectedPokemon}
+                                                 initialValues={initialValues}
+                                                 pokeballs={pokeballs}
+                                                 loading={loadingAssociation || saving || removing || loadingPokeballs}
+                                                 onSubmit={saveAssociation}
+                                                 onDelete={currentAssociation
+                                                     ? (doc) => removeAssociation(doc._id as string)
+                                                     : undefined}
+                                                 onFormChange={setFormName}
+                                                 onVariantChange={setVariantOverride}/>
+                        ) : (
+                            <EmptyState title={'Elegí un pokémon'}
+                                        description={'Tocá una tarjeta para configurar qué pokeballs le corresponden.'}
+                                        headingLevel={2}/>
+                        )}
+                    </div>
+                )}
             </div>
         </PageContainer>
     );

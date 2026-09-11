@@ -156,9 +156,9 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
     const [isAdmin] = useIsAdmin();
     const {go} = useRouteNames();
 
-    /* Las dos pantallas de /juegos son las únicas de la sección principal que
-     * son públicas, así que se sacan a una constante para poder mostrarlas solas
-     * cuando no hay sesión. */
+    /* Las pantallas públicas de la sección principal: las dos de /juegos y el
+     * catálogo de pokeballs por pokémon. Se sacan a constantes para poder
+     * mostrarlas solas cuando no hay sesión. */
     const gamesItems = [
         {
             id: 'games',
@@ -173,6 +173,13 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
             icon: fontAwesomeToIcon(faRightLeft),
         },
     ];
+
+    const pokemonPokeballsItem = {
+        id: 'pokemon-pokeballs',
+        to: '/pokemon-pokeballs',
+        label: 'Pokeballs por Pokémon',
+        icon: fontAwesomeToIcon(faTableList),
+    };
 
     const sections: SidebarNavSection[] = [
         {
@@ -210,12 +217,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Pokeballs',
                     icon: pokeballIcon,
                 },
-                {
-                    id: 'pokemon-pokeballs',
-                    to: '/pokemon-pokeballs',
-                    label: 'Pokeballs por Pokémon',
-                    icon: fontAwesomeToIcon(faTableList),
-                },
+                pokemonPokeballsItem,
                 {
                     id: 'pokemon-forms',
                     to: '/pokemon-forms',
@@ -235,7 +237,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Variantes Tomy',
                     icon: fontAwesomeToIcon(faCubes),
                 }] : []),
-            ] : gamesItems
+            ] : [...gamesItems, pokemonPokeballsItem]
         },
         {
             id: 'go',

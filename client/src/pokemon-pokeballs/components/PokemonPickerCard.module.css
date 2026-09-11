@@ -9,6 +9,11 @@
     cursor: pointer;
 }
 
+/* Sólo lectura: no hay nada que elegir, así que tampoco cursor de mano. */
+.card[data-static] {
+    cursor: default;
+}
+
 /* El elegido, con el mismo borde de marca que usa el resto de la app. */
 .card[data-active] {
     border-color: var(--consus-border-brand);

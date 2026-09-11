@@ -32,6 +32,14 @@
 }
 
 /*
+ * Sin panel al lado —quien mira no es admin y no hay nada que editar— la grilla
+ * se queda con todo el ancho en vez de dejar 400px vacíos a la derecha.
+ */
+.body[data-no-side] {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/*
  * El panel acompaña el scroll: la grilla mide varias pantallas y sin esto había
  * que volver arriba después de elegir cada pokémon.
  *

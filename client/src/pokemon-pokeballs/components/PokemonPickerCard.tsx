@@ -1,4 +1,4 @@
-import {ComponentPropsWithoutRef} from 'react';
+import {ComponentPropsWithoutRef, ReactNode} from 'react';
 import {Card, CardProps, Text} from '@consus/react-ui';
 import {Pokemon, PokemonVariant} from '../../collections/collection.interface';
 import {displayPokemon} from '../../home/pokemon.utils';
@@ -11,7 +11,12 @@ interface Props {
     pokemon: Pokemon;
     variant: PokemonVariant;
     active?: boolean;
-    onSelect: () => void;
+    /**
+     * Sin handler la tarjeta es sólo lectura: cuando no hay panel de edición al
+     * lado —quien mira no es admin— no hay nada que elegir, y un botón que no
+     * hace nada al tocarlo se lee como algo roto.
+     */
+    onSelect?: () => void;
 }
 
 /*
@@ -37,31 +42,43 @@ const CardButton = Card as unknown as (
  * id de cadena para traer la familia entera, así que hay que poder leerlo en
  * algún lado. Ahora los tres llevan prefijo y `title`.
  */
-export const PokemonPickerCard = ({pokemon, variant, active = false, onSelect}: Props) => (
-    <CardButton as={'button'}
-                type={'button'}
-                interactive={true}
-                onClick={onSelect}
-                data-active={active || undefined}
-                aria-pressed={active}
-                className={styles.card}>
-        <span className={styles.corner} data-corner={'id'} title={'Número nacional'}>
-            <Text size={'xxs'} color={'muted'}>#{pokemon.id}</Text>
-        </span>
-        <span className={styles.corner} data-corner={'gen'} title={`Generación ${pokemon.generation}`}>
-            <Text size={'xxs'} color={'muted'}>G{pokemon.generation}</Text>
-        </span>
-
-        <Text size={'xs'} textAlign={'center'} className={styles.name}>{displayPokemon(pokemon)}</Text>
-
-        <PokemonImage src={getPokemonImage(pokemon, variant)} alt={pokemon.name}/>
-
-        <PokemonPokeballsList pokemon={pokemon} variant={variant} withBorder={false}/>
-
-        {!!pokemon.evolutionChainId && (
-            <span className={styles.corner} data-corner={'chain'} title={'Cadena evolutiva (se puede buscar por este número)'}>
-                <Text size={'xxs'} color={'muted'}>Fam {pokemon.evolutionChainId}</Text>
+export const PokemonPickerCard = ({pokemon, variant, active = false, onSelect}: Props) => {
+    const content: ReactNode = (
+        <>
+            <span className={styles.corner} data-corner={'id'} title={'Número nacional'}>
+                <Text size={'xxs'} color={'muted'}>#{pokemon.id}</Text>
             </span>
-        )}
-    </CardButton>
-);
+            <span className={styles.corner} data-corner={'gen'} title={`Generación ${pokemon.generation}`}>
+                <Text size={'xxs'} color={'muted'}>G{pokemon.generation}</Text>
+            </span>
+
+            <Text size={'xs'} textAlign={'center'} className={styles.name}>{displayPokemon(pokemon)}</Text>
+
+            <PokemonImage src={getPokemonImage(pokemon, variant)} alt={pokemon.name}/>
+
+            <PokemonPokeballsList pokemon={pokemon} variant={variant} withBorder={false}/>
+
+            {!!pokemon.evolutionChainId && (
+                <span className={styles.corner} data-corner={'chain'} title={'Cadena evolutiva (se puede buscar por este número)'}>
+                    <Text size={'xxs'} color={'muted'}>Fam {pokemon.evolutionChainId}</Text>
+                </span>
+            )}
+        </>
+    );
+
+    if (!onSelect) {
+        return <Card className={styles.card} data-static={true}>{content}</Card>;
+    }
+
+    return (
+        <CardButton as={'button'}
+                    type={'button'}
+                    interactive={true}
+                    onClick={onSelect}
+                    data-active={active || undefined}
+                    aria-pressed={active}
+                    className={styles.card}>
+            {content}
+        </CardButton>
+    );
+};
