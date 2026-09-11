@@ -11,6 +11,8 @@ export interface PokemonDetailsInfoProps {
     pokemon: Pokemon;
     variant: PokemonVariant;
     evolutionCondition?: EvolutionCondition;
+    /** El bloque de pokeballs, que la grilla puede apagar desde el encabezado. */
+    showPokeballs?: boolean;
 }
 
 /**
@@ -24,13 +26,17 @@ export interface PokemonDetailsInfoProps {
  * · Los cuatro identificadores dejaron de ser una grilla de cuatro columnas
  *   fija: con "Specie ID" y "Ev. ID" en un teléfono no entraba ninguno.
  */
-export const PokemonDetailsInfo = ({pokemon, variant, evolutionCondition}: PokemonDetailsInfoProps) => {
+export const PokemonDetailsInfo = ({pokemon, variant, evolutionCondition, showPokeballs = true}: PokemonDetailsInfoProps) => {
     const formName = pokemon.form || pokemon.forms?.[0]?.name;
 
     return (
         <div className={styles.container}>
-            <Overline>Mejores pokeballs</Overline>
-            <PokemonPokeballsList pokemon={pokemon} variant={variant} formName={formName}/>
+            {showPokeballs && (
+                <>
+                    <Overline>Mejores pokeballs</Overline>
+                    <PokemonPokeballsList pokemon={pokemon} variant={variant} formName={formName}/>
+                </>
+            )}
 
             <Overline>Juegos</Overline>
             <GamesList pokemon={pokemon}/>

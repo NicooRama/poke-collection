@@ -4,6 +4,7 @@ import {ObservationFilter} from '../ObservationFilter/ObservationFilter';
 import {GenderFilter} from '../GenderFilter/GenderFilter';
 import {VariantFilter} from '../VariantFilter/VariantFilter';
 import {GameFilter} from '../GameFilter/GameFilter';
+import {BestPokeballFilter} from '../BestPokeballFilter/BestPokeballFilter';
 import {Collection} from '../../collection.interface';
 import {useRegions} from '../../../pokes/pokemon.hooks';
 import {renderForm, renderRegion, SpecialForm, specialForms} from '../../../pokes/pokemon.utils';
@@ -109,6 +110,11 @@ export const FiltersModal = ({collection, isOpen, onClose, ...props}: FiltersMod
                                         onClick={() => handleFormChange(form)}/>
                         ))}
                     </ChipGroup>
+                </section>
+
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Mejor pokeball</Overline>
+                    <BestPokeballFilter/>
                 </section>
 
                 <section className={styles.section}>

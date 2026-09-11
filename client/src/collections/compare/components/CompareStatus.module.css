@@ -1,0 +1,59 @@
+.cell {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.status {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-height: var(--compare-line, 20px);
+    white-space: nowrap;
+}
+
+/*
+ * Las variantes de la colección, debajo del estado base y sangradas: se leen
+ * como detalle de esa celda y no como otro estado al mismo nivel.
+ */
+.variants {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    margin: 0;
+    padding: 0 0 0 var(--consus-space-3);
+    border-left: 2px solid var(--consus-border-muted, var(--consus-border-default));
+    list-style: none;
+}
+
+.variant {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    white-space: nowrap;
+}
+
+.variantIcon {
+    width: 14px;
+    height: 14px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+/*
+ * El nombre de la variante empuja al estado a la derecha, así que en una columna
+ * los estados quedan alineados y se pueden comparar en vertical.
+ */
+.variantName {
+    min-width: 68px;
+}
+
+/*
+ * "No existe" / "Sin datos" ocupan la misma primera línea que un estado, así que
+ * una fila con colecciones que lo incluyen y otras que no sigue alineada.
+ */
+.absent {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--compare-line, 20px);
+}

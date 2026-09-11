@@ -1,0 +1,69 @@
+.lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+}
+
+/*
+ * Las etapas de una misma línea van más juntas entre sí que con la línea
+ * siguiente: es lo que reemplaza al agrupado por `tbody` de la tabla.
+ */
+.line {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.card {
+    gap: var(--consus-space-3);
+}
+
+.head {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+.sprite {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.headText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/*
+ * Las colecciones se reparten el ancho de la tarjeta en vez de apilarse siempre.
+ *
+ * Apiladas, en una tablet o un teléfono apaisado quedaba media tarjeta vacía a
+ * la derecha y había que scrollear para comparar dos estados que entraban juntos
+ * de sobra. Con `auto-fit` la comparación vuelve a ser lado a lado apenas hay
+ * lugar, y en un teléfono angosto colapsa sola a una columna.
+ *
+ * El `min()` es para que en la columna más angosta el mínimo no fuerce un
+ * desborde horizontal.
+ */
+.collections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: var(--consus-space-3) var(--consus-space-4);
+    margin: 0;
+    padding-top: var(--consus-space-3);
+    border-top: 1px solid var(--consus-border-muted, var(--consus-border-default));
+}
+
+.collection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    min-width: 0;
+}
+
+.value {
+    margin: 0;
+}

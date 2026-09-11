@@ -1,9 +1,48 @@
 /*
- * Scrollea la tabla, no la página: con cuatro colecciones y la columna del
- * pokémon no entra en un teléfono de ninguna manera.
+ * La tabla scrollea sola, en los DOS ejes.
+ *
+ * En horizontal porque con cuatro colecciones y la columna del pokémon no entra
+ * en una pantalla angosta. En vertical porque es lo que hace que el encabezado
+ * se pueda congelar: `position: sticky` se resuelve contra el scrollport más
+ * cercano, y un `overflow-x: auto` YA convierte a esta caja en scrollport (el
+ * `overflow-y: visible` que uno escribiría al lado computa a `auto`). Con el
+ * alto libre, ese scrollport nunca scrollea, así que `top: 0` no tenía contra
+ * qué pegarse y el encabezado se iba con la página.
  */
 .scroll {
-    overflow-x: auto;
+    overflow: auto;
+
+    /*
+     * Ocupa el alto que le deja la pantalla (ver `CollectionComparePage.module.css`).
+     * El piso es para que si la barra de filtros crece —muchas colecciones, chips
+     * en dos renglones— la tabla no quede reducida a dos filas: llegado ese punto
+     * prefiere desbordar y que scrollee la página.
+     */
+    flex: 1 1 auto;
+    min-height: 260px;
+
+    /*
+     * El scroll horizontal no se contagia a la página: si no, arrastrar de
+     * costado sobre la tabla movía toda la pantalla al llegar al borde.
+     */
+    overscroll-behavior-x: contain;
+
+    /*
+     * La tabla trae su propia superficie en vez de que la página la envuelva en
+     * una `Card`: el `overflow` tiene que estar en el mismo elemento que recorta
+     * al radio, si no la primera columna se desborda por la esquina.
+     */
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-lg);
+    background-color: var(--consus-bg-surface);
+
+    /*
+     * Las celdas pegadas se apilan entre ellas y con nadie más: el encabezado
+     * tiene que tapar a las filas, pero no al sidebar ni a un modal. Aislando
+     * acá, los `z-index` de abajo son 1, 2 y 3 dentro de esta caja en vez de
+     * números sueltos compitiendo con el resto de la app.
+     */
+    isolation: isolate;
 }
 
 .table {
@@ -13,11 +52,9 @@
     /*
      * El alto de la PRIMERA línea de cada celda, compartido.
      *
-     * El nombre del pokémon es `sm` y los estados son `xs`. Alineados por arriba,
-     * dos textos de distinto tamaño tienen líneas de base distintas —tres píxeles
-     * acá— y el ojo, que sigue la base y no el borde superior, los lee torcidos.
-     * Con la misma caja de línea, la base coincide sin tener que igualar los
-     * tamaños de letra.
+     * El nombre del pokémon es `sm` y los estados son `xs`. Con cajas de línea
+     * distintas, dos textos de distinto tamaño tienen líneas de base distintas y
+     * el ojo —que sigue la base y no el borde superior— los lee torcidos.
      */
     --compare-line: 20px;
 }
@@ -30,29 +67,40 @@
     vertical-align: middle;
 }
 
+/*
+ * El encabezado queda a la vista mientras se recorre la lista: sin él, a la
+ * tercera pantalla de filas las columnas son estados sin dueño y hay que volver
+ * arriba para saber qué colección es cuál.
+ *
+ * La línea de abajo va como `box-shadow` y no como `border`: con
+ * `border-collapse: collapse` el borde le pertenece a la tabla y no a la celda,
+ * así que al despegarse se quedaba atrás y el encabezado flotaba sin base.
+ */
 .table thead th {
-    border-bottom: 1px solid var(--consus-border-default);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--consus-border-default);
+    background-color: var(--consus-bg-surface);
     font-size: var(--consus-font-size-xs);
     font-weight: 600;
     white-space: nowrap;
 }
 
-.table tbody tr:last-child th,
-.table tbody tr:last-child td {
-    border-bottom: 0;
+/*
+ * Cada `tbody` es una línea evolutiva. La separación entre familias es más
+ * marcada que la que hay entre etapas de la misma: es lo que deja recorrer la
+ * lista de a familias sin agregar filas de encabezado.
+ */
+.table tbody + tbody th,
+.table tbody + tbody td {
+    border-top: 2px solid var(--consus-border-default);
 }
 
-/*
- * La columna del pokémon se queda fija al scrollear en horizontal: es la que
- * dice de qué fila se está leyendo, y sin ella las columnas de la derecha son
- * estados sueltos sin sujeto.
- */
-.pokemonHead,
-.pokemonCell {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    background-color: var(--consus-bg-surface);
+.table tbody:last-child tr:last-child th,
+.table tbody:last-child tr:last-child td {
+    border-bottom: 0;
 }
 
 /*
@@ -66,8 +114,29 @@
 
 .pokemonInner {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--consus-space-3);
+}
+
+/*
+ * La columna del pokémon se queda fija al scrollear en horizontal: es la que
+ * dice de qué fila se está leyendo, y sin ella las columnas de la derecha son
+ * estados sueltos sin sujeto.
+ */
+.pokemonHead,
+.pokemonCell {
+    position: sticky;
+    left: 0;
+    background-color: var(--consus-bg-surface);
+}
+
+.pokemonCell {
+    z-index: 1;
+}
+
+/* La esquina es la única celda pegada en los dos ejes: va por encima de ambas. */
+.pokemonHead {
+    z-index: 3;
 }
 
 .sprite {
@@ -95,54 +164,4 @@
 
 .collectionLink:hover {
     text-decoration: underline;
-}
-
-.status {
-    display: flex;
-    align-items: center;
-    gap: var(--consus-space-2);
-    min-height: var(--compare-line);
-    white-space: nowrap;
-}
-
-.cell {
-    display: flex;
-    flex-direction: column;
-    gap: var(--consus-space-2);
-}
-
-/*
- * Las variantes de la colección, debajo del estado base y sangradas: se leen
- * como detalle de esa celda y no como otro estado al mismo nivel.
- */
-.variants {
-    display: flex;
-    flex-direction: column;
-    gap: var(--consus-space-1);
-    margin: 0;
-    padding: 0 0 0 var(--consus-space-3);
-    border-left: 2px solid var(--consus-border-muted, var(--consus-border-default));
-    list-style: none;
-}
-
-.variant {
-    display: flex;
-    align-items: center;
-    gap: var(--consus-space-2);
-    white-space: nowrap;
-}
-
-.variantIcon {
-    width: 14px;
-    height: 14px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
-
-/*
- * El nombre de la variante empuja al estado a la derecha, así que en una columna
- * los estados quedan alineados y se pueden comparar en vertical.
- */
-.variantName {
-    min-width: 68px;
 }

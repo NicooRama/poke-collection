@@ -21,6 +21,8 @@ export interface PokemonFromCollectionCardProps {
     imageVariant?: 'normal' | 'shiny'
     variants?: CollectionVariant[];
     female?: boolean;
+    /** La mejor pokeball sobre la tarjeta. Se muestra salvo que la vista la apague. */
+    showPokeballs?: boolean;
     "data-testid"?: string;
 
     [props: string]: any;
@@ -39,6 +41,7 @@ export const PokemonFromCollectionCard = ({
                                               variants = [],
                                               female = false,
                                               imageVariant,
+                                              showPokeballs = true,
                                               /* La tarjeta compacta no lo dibuja —eso lo hace la grande— pero
                                                  hay que sacarlo igual del resto: con el spread terminaba como
                                                  atributo del div de `PokemonCard`, y React avisaba "does not
@@ -73,9 +76,11 @@ export const PokemonFromCollectionCard = ({
             on={pokemonCollected.alpha}
             onClick={handleAlphaClick}
         />
-        <PokemonPokeballsList className={styles.styledPokemonPokeballsList} pokemon={pokemon} variant={imageVariant || 'normal'}
-                                    formName={pokemon.form || pokemon.forms?.[0]?.name} withBorder={false}
-                                    onlyBest={true}/>
+        {showPokeballs && (
+            <PokemonPokeballsList className={styles.styledPokemonPokeballsList} pokemon={pokemon} variant={imageVariant || 'normal'}
+                                        formName={pokemon.form || pokemon.forms?.[0]?.name} withBorder={false}
+                                        onlyBest={true}/>
+        )}
         {
             !variantToShow && <div className={styles.variantsContainer}>
                 {

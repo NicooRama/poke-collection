@@ -18,6 +18,37 @@
 }
 
 /*
+ * ─── Por qué en escritorio la pantalla no scrollea ───────────────────────────
+ * Lo que scrollea es la tabla, y eso es lo que hace que su encabezado se pueda
+ * congelar de verdad: `position: sticky` se resuelve contra el scrollport más
+ * cercano, así que el encabezado sólo se queda quieto si el que scrollea es el
+ * panel de la tabla. Con la página scrolleando, el panel entero se iba hacia
+ * arriba y el encabezado con él.
+ *
+ * `height: 0` + `flex: 1 1 auto` es lo que acota la pantalla al viewport: el
+ * shell (`AppSidebar`) arma una columna de `min-height: 100dvh`, así que con
+ * alto propio cero esta página crece hasta ocupar exactamente lo que sobra —
+ * sin tener que adivinar cuánto miden la barra de filtros ni el resumen.
+ *
+ * Sólo en escritorio: por debajo de 992px la vista son tarjetas y la página
+ * scrollea normalmente. En una pantalla baja el panel llega a su alto mínimo y
+ * la página vuelve a scrollear sola — sin quedarse sin encabezado pegado, que
+ * sigue funcionando contra el panel.
+ */
+@media (min-width: 992px) {
+    .page {
+        flex: 1 1 auto;
+        height: 0;
+        min-height: 0;
+    }
+
+    .body {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+}
+
+/*
  * `LabeledControl` es un flex-item del `PageHeaderRow` y adentro alinea a
  * `flex-start`, así que sin esto la fila de chips quedaba en shrink-to-fit y se
  * apilaba aunque sobrara media pantalla. Mismo caso que en el comparador de
@@ -25,11 +56,6 @@
  */
 .fullRow {
     width: 100%;
-}
-
-.search {
-    min-width: min(320px, 100%);
-    flex: 1;
 }
 
 /* Una tarjeta por colección comparada; se reparten el ancho y envuelven. */
@@ -43,22 +69,21 @@
     gap: var(--consus-space-3);
 }
 
-.tableCard {
-    overflow: hidden;
-}
-
-.tableHead {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--consus-space-3);
-    padding: var(--consus-space-4);
-    border-bottom: 1px solid var(--consus-border-default);
-}
-
 .viewControls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--consus-space-4);
+}
+
+/*
+ * El pie de la lista, que hace de centinela del scroll infinito. Necesita alto
+ * propio: un elemento de alto cero apoyado en el borde donde el panel de la
+ * tabla recorta no llega a contar como visible y la carga no encadena.
+ */
+.more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--consus-space-4);
 }

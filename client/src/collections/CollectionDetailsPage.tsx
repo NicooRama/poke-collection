@@ -8,6 +8,7 @@ import {
     PageHeaderRow,
     PageHeaderTitle,
     SegmentedControl,
+    Switch,
     useQueryParams,
     useToggle,
 } from '@consus/react-ui';
@@ -72,6 +73,9 @@ export const CollectionDetailsPage = () => {
     const [pokemon, setPokemon] = useState<Pokemon | undefined>(undefined);
     const [showVariantSelected, setShowVariantSelected] = useState<CollectionVariant | undefined>(undefined);
     const [density, setDensity] = useState<Density>('compact');
+    /* La mejor pokeball arriba de cada tarjeta. Prendida de entrada: es
+       el dato por el que se entra a la pantalla cuando se sale a cazar. */
+    const [showPokeballs, setShowPokeballs] = useState(true);
 
     /* Una colección basada en una pokédex no tiene cadenas evolutivas que
        agrupar: siempre se ve en el orden de la pokédex. */
@@ -218,6 +222,12 @@ export const CollectionDetailsPage = () => {
                                               ]}/>
                         </LabeledControl>
 
+                        <Switch size={'sm'}
+                                checked={showPokeballs}
+                                onChange={setShowPokeballs}>
+                            Pokeballs
+                        </Switch>
+
                         <Button variant={'outline'}
                                 size={'sm'}
                                 onClick={turnFiltersModalOn}
@@ -250,6 +260,7 @@ export const CollectionDetailsPage = () => {
                                      fetching={fetching}
                                      loading={loading}
                                      cardType={density}
+                                     showPokeballs={showPokeballs}
                                      evolutionConditions={evolutionConditions}/>
 
                 <div ref={loadMoreRef}/>

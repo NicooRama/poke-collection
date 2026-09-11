@@ -12,40 +12,112 @@ import {Status} from '../../groups/group.interface';
 export const COMPARE_URL = '/colecciones/comparar';
 
 /**
- * Qué se está comparando vive en la query (`?colecciones=a,b&pokemon=25`) para
- * que la comparación sobreviva al refresh y se pueda compartir el link, igual
- * que en el comparador de juegos.
+ * Qué colecciones se comparan vive en la query (`?colecciones=a,b`) para que la
+ * comparación sobreviva al refresh y se pueda compartir el link, igual que en el
+ * comparador de juegos.
+ *
+ * El filtro por nombre NO: es transitorio y se resuelve sobre datos que ya están
+ * en memoria, igual que en el resto de los listados de la app.
  */
 export const COLLECTIONS_PARAM = 'colecciones';
-export const POKEMON_PARAM = 'pokemon';
 
 /** Con menos de dos no hay nada que comparar. */
 export const MIN_COMPARED_COLLECTIONS = 2;
-
-export const compareUrlFor = (collectionIds: string[], pokemonId?: number) => {
-    const params = new URLSearchParams();
-    if (collectionIds.length) params.set(COLLECTIONS_PARAM, collectionIds.join(','));
-    if (pokemonId) params.set(POKEMON_PARAM, String(pokemonId));
-    const query = params.toString();
-    return query ? `${COMPARE_URL}?${query}` : COMPARE_URL;
-};
 
 export const parseIds = (raw: string | null): string[] =>
     [...new Set((raw ?? '').split(',').map((id) => id.trim()).filter(Boolean))];
 
 /**
- * La línea evolutiva de un pokémon: todos los que comparten su cadena.
+ * Qué pokémon abarca una colección, además de su generación.
  *
- * El orden es por `specieId` y no por `id`: las formas alternativas comparten
- * especie y quedarían intercaladas entre las etapas, rompiendo la lectura
- * "primera → segunda → tercera".
+ * El servidor lo define en un solo lugar (`collection.export.service`,
+ * `getCollectionPokemon`): la generación recorta, y encima de eso una colección
+ * dynamax o shadow se queda con los ids de esa lista, y una basada en una
+ * pokédex con los nombres de sus entradas. Acá se replica esa misma regla, así
+ * que lo que el comparador considera "de la colección" es lo mismo que muestra
+ * el detalle.
+ *
+ * `pending` sale de esa lista mientras se está trayendo: hasta saber qué abarca
+ * una colección shadow, decir "te falta" sería inventar.
  */
-export const evolutionLineOf = (pokemons: Pokemon[], pokemon?: Pokemon): Pokemon[] => {
-    if (!pokemon?.evolutionChainId) return pokemon ? [pokemon] : [];
+export type CollectionMembership =
+    | {kind: 'generation'}
+    | {kind: 'ids'; ids: Set<number>}
+    | {kind: 'names'; names: Set<string>}
+    | {kind: 'pending'};
 
-    return pokemons
-        .filter((candidate) => candidate.evolutionChainId === pokemon.evolutionChainId)
-        .sort((a, b) => a.specieId - b.specieId || a.id - b.id);
+/** La generación no depende de ninguna lista: recorta siempre. */
+const withinGeneration = (collection: Collection, pokemon: Pokemon) =>
+    !collection.generation || pokemon.generation <= collection.generation;
+
+/**
+ * Si la colección abarca a este pokémon: `false` es "no existe en esta
+ * colección" y `'unknown'` es "todavía no lo sé".
+ *
+ * La distinción importa: `false` es un dato tan válido como un estado —una
+ * colección de Kanto NO tiene a Ivysaur en versión oscura porque no existe— y
+ * mostrarlo como faltante hacía que la colección pareciera incompleta por
+ * pokémon que nunca va a poder tener.
+ */
+export const covers = (
+    collection: Collection,
+    membership: CollectionMembership,
+    pokemon: Pokemon,
+): boolean | 'unknown' => {
+    if (membership.kind === 'pending') return 'unknown';
+    if (!withinGeneration(collection, pokemon)) return false;
+
+    if (membership.kind === 'ids') return membership.ids.has(Number(pokemon.id));
+    /* Por nombre y no por id, igual que el servidor: las entradas de una pokédex
+       son especies, y así las formas de una especie entran con ella. */
+    if (membership.kind === 'names') return membership.names.has(pokemon.name.toLowerCase());
+    return true;
+};
+
+/**
+ * Todas las líneas evolutivas que abarcan las colecciones comparadas.
+ *
+ * Es lo que se muestra por defecto: la pantalla arranca con todo a la vista y el
+ * buscador sirve para llegar a una línea, no para que aparezca algo. Antes sin
+ * buscar no se veía nada, que obligaba a saber de antemano qué querías mirar.
+ *
+ * Una línea entra si ALGUNA de las colecciones la abarca: comparar una de Kanto
+ * con una de Johto tiene que mostrar las dos regiones, con "No existe" donde no
+ * corresponda.
+ */
+export const linesOf = (
+    pokemons: Pokemon[],
+    collections: Collection[],
+    memberships: CollectionMembership[],
+): Pokemon[][] => {
+    const byChain = new Map<number, Pokemon[]>();
+
+    pokemons.forEach((pokemon) => {
+        const included = collections.some((collection, index) =>
+            covers(collection, memberships[index] ?? {kind: 'pending'}, pokemon) !== false);
+        if (!included) return;
+
+        const chain = pokemon.evolutionChainId ?? -pokemon.id;
+        if (!byChain.has(chain)) byChain.set(chain, []);
+        byChain.get(chain)!.push(pokemon);
+    });
+
+    return [...byChain.values()]
+        .map((line) => line.sort((a, b) => a.specieId - b.specieId || a.id - b.id))
+        /* Por el primero de cada línea: es el orden en que uno espera recorrer
+           una pokédex. */
+        .sort((a, b) => a[0].specieId - b[0].specieId);
+};
+
+/** Deja las líneas donde algún pokémon coincide, con la línea ENTERA. */
+export const filterLines = (lines: Pokemon[][], query: string): Pokemon[][] => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return lines;
+
+    return lines.filter((line) => line.some((pokemon) =>
+        pokemon.name.toLowerCase().includes(needle) ||
+        String(pokemon.specieId) === needle ||
+        String(pokemon.id) === needle));
 };
 
 /**
@@ -89,26 +161,18 @@ const variantStatesOf = (collection: Collection, record?: PokemonFromCollection)
         status: (record?.variants?.[variant.type] as Status) || ('pending' as Status),
     }));
 
-/**
- * Si la colección abarca a este pokémon.
- *
- * Con `generation` se puede saber: es la misma regla que aplica el backend
- * (`pokemons.filter(p => p.generation <= generation)`). Una colección basada en
- * una pokédex no se puede resolver sin pedir esa pokédex, así que en ese caso se
- * devuelve `unknown` en vez de inventar un "faltante".
- */
-const covers = (collection: Collection, pokemon: Pokemon): boolean | 'unknown' => {
-    if (collection.pokedexId) return 'unknown';
-    if (!collection.generation) return true;
-    return pokemon.generation <= collection.generation;
-};
-
 export const cellStateOf = (
     collection: Collection,
+    membership: CollectionMembership,
     collected: Map<String, PokemonFromCollection>,
     pokemon: Pokemon,
     variant: PokemonVariant,
 ): CellState => {
+    /*
+     * Lo marcado gana sobre lo que diga la membresía: si quedó un registro de
+     * cuando la colección abarcaba a este pokémon, esconderlo sería perder un
+     * dato del usuario sin avisar.
+     */
     const record = collected.get(collectedKey(pokemon, variant));
     if (record?.status) {
         return {
@@ -119,7 +183,7 @@ export const cellStateOf = (
         };
     }
 
-    const coverage = covers(collection, pokemon);
+    const coverage = covers(collection, membership, pokemon);
     if (coverage === 'unknown') return {kind: 'unknown'};
     if (!coverage) return {kind: 'outside'};
 
@@ -140,19 +204,24 @@ export const isOwned = (state: CellState) =>
 export interface CollectionLineSummary {
     collection: Collection;
     owned: number;
-    /** Cuántos de la línea abarca esta colección. */
+    /** Cuántos de los que se están viendo abarca esta colección. */
     total: number;
 }
 
 export const summarize = (
-    line: Pokemon[],
+    lines: Pokemon[][],
     collections: Collection[],
+    memberships: CollectionMembership[],
     collectedByCollection: Map<String, PokemonFromCollection>[],
     variant: PokemonVariant,
 ): CollectionLineSummary[] =>
     collections.map((collection, index) => {
-        const states = line.map((pokemon) =>
-            cellStateOf(collection, collectedByCollection[index] ?? new Map(), pokemon, variant));
+        const states = lines.flat().map((pokemon) => cellStateOf(
+            collection,
+            memberships[index] ?? {kind: 'pending'},
+            collectedByCollection[index] ?? new Map(),
+            pokemon,
+            variant));
 
         return {
             collection,

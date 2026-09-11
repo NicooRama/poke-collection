@@ -26,6 +26,7 @@ export const PokemonFromCollectionLargeCard = ({
                                                    female = false,
                                                    description,
                                                    imageVariant,
+                                                   showPokeballs = true,
                                                    evolutionCondition,
                                                    ...props
                                                }: PokemonFromCollectionCardProps) => {
@@ -65,7 +66,7 @@ export const PokemonFromCollectionLargeCard = ({
                 onClick={handleAlphaClick}
             />
             {female && <img className={styles.femaleImg} src={FemaleIcon} alt="Female"/>}
-            <PokemonDetailsInfo pokemon={pokemon} variant={imageVariant as PokemonVariant} evolutionCondition={evolutionCondition} />
+            <PokemonDetailsInfo pokemon={pokemon} variant={imageVariant as PokemonVariant} evolutionCondition={evolutionCondition} showPokeballs={showPokeballs} />
         </PokemonCardContainer>
     )
 }

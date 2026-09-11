@@ -13,6 +13,7 @@ import { PokemonFromCollectionModel } from "../collection/pokemon/pokemonFromCol
 import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
 import { ShadowPokemonModel } from "../go/shadow/shadowPokemon.model";
 import { PokemonFormModel } from "../pokemon-form/pokemonForm.model";
+import { PokemonPokeballsModel } from "../pokemon-pokeballs/pokemonPokeballs.model";
 
 // ---- Form image merging ----
 
@@ -79,9 +80,40 @@ const filterByGame = (pokemons: any[], game: string | { $in: string[] }): any[] 
     });
 };
 
+/**
+ * Se queda con los pokémon cuya MEJOR pokeball —la primera de `pokeballKeys`—
+ * es alguna de las pedidas.
+ *
+ * Mira la misma asociación que dibuja la grilla (`findPokemonPokeballs`): la
+ * primera que matchea pokémon + variante, sin mirar género ni forma. Si el
+ * criterio no fuera el mismo, la pantalla podría terminar mostrando una bola
+ * distinta de la que se filtró.
+ */
+const filterByBestPokeball = async (
+    pokemons: any[],
+    bestPokeball: string | { $in: string[] },
+    variant?: string,
+): Promise<any[]> => {
+    const keys = Array.isArray((bestPokeball as any)?.$in)
+        ? (bestPokeball as any).$in
+        : String(bestPokeball).split('|').filter(Boolean);
+    if (keys.length === 0) return pokemons;
+
+    const docs = await PokemonPokeballsModel.find({ variant: variant || 'normal' }).lean();
+
+    const bestByPokemonId = new Map<number, string>();
+    for (const doc of docs as any[]) {
+        const pokemonId = Number(doc.pokemonId);
+        if (bestByPokemonId.has(pokemonId)) continue;
+        bestByPokemonId.set(pokemonId, doc.pokeballKeys?.[0]);
+    }
+
+    return pokemons.filter(p => keys.includes(bestByPokemonId.get(Number(p.id))));
+};
+
 const getNormalizedQuery = (query) => {
     const normalizedQuery = { ...query };
-    const keysToDelete = ['status', 'variant', 'observations', 'variants', 'game'];
+    const keysToDelete = ['status', 'variant', 'observations', 'variants', 'game', 'bestPokeball'];
 
     Object.keys(query).forEach(key => {
         keysToDelete.forEach(keyToDelete => {
@@ -115,6 +147,7 @@ const getPokemonsQueryNormalized = (query) => {
     delete pokemonsQuery.status;
     delete pokemonsQuery.observations;
     delete pokemonsQuery.game;
+    delete pokemonsQuery.bestPokeball;
 
     Object.keys(pokemonsQuery).forEach(key => {
         if (key.startsWith('variants')) {
@@ -344,6 +377,7 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (options.query.game) pokemons = filterByGame(pokemons, options.query.game);
+    if (options.query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, options.query.bestPokeball, options.query.variant);
 
     const collectedMap = await getCollectedMap(options.query.variant, userId, collectionId);
     let enriched = enrichWithCollected(pokemons, collectedMap, options.query);
@@ -369,6 +403,7 @@ const allByPokedex = async (
     pokemons = pokemons.filter(p => p.generation <= generation);
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (query.game) pokemons = filterByGame(pokemons, query.game);
+    if (query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, query.bestPokeball, query.variant);
     pokemons.sort((a, b) => a.specieId - b.specieId);
 
     const collectedMap = await getCollectedMap(query.variant, userId, collectionId);
@@ -410,6 +445,7 @@ const allByPokedexCollection = async (
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (query.game) pokemons = filterByGame(pokemons, query.game);
+    if (query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, query.bestPokeball, query.variant);
 
     // Add entry numbers and sort
     let withEntryNumbers = pokemons.map(p => ({
@@ -460,6 +496,7 @@ const countAllByPokedexCollection = async (userId: string, collectionId: string,
     pokemons = pokemons.filter(p => pokemonNames.has(p.name.toLowerCase()));
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (options.query.game) pokemons = filterByGame(pokemons, options.query.game);
+    if (options.query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, options.query.bestPokeball, options.query.variant);
 
     const collectedMap = await getCollectedMap(options.query.variant || 'normal', userId, collectionId);
     let enriched = enrichWithCollected(pokemons, collectedMap, options.query);
@@ -484,6 +521,7 @@ const buildEvolutionGroups = async (
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
     if (query.game) pokemons = filterByGame(pokemons, query.game);
+    if (query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, query.bestPokeball, query.variant);
     pokemons.sort((a, b) => a.specieId - b.specieId);
 
     if (isDynamaxCollection) {

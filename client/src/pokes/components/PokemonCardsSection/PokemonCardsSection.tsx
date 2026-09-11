@@ -33,6 +33,8 @@ export interface PokemonCardsSectionProps {
     fetching: boolean;
     loading: boolean;
     cardType?: 'compact' | 'large';
+    /** La mejor pokeball en cada tarjeta. Prendida salvo que la vista la apague. */
+    showPokeballs?: boolean;
     "data-testid"?: string;
     evolutionConditions?: Map<number, EvolutionCondition>;
 }
@@ -80,6 +82,7 @@ export const PokemonCardsSection = ({
     fetching,
     loading,
     cardType = 'compact',
+    showPokeballs = true,
     evolutionConditions,
     ...props
 }: PokemonCardsSectionProps) => {
@@ -126,6 +129,7 @@ export const PokemonCardsSection = ({
                                     imageVariant={variant as 'normal' | 'shiny'}
                                     variants={variants}
                                     variantToShow={variantToShow}
+                                    showPokeballs={showPokeballs}
                                     description={hasAdditionalForms ? displayPokemon(pokemon.forms[0]) : undefined}
                                     evolutionCondition={evolutionCondition}
                                 />
@@ -144,6 +148,7 @@ export const PokemonCardsSection = ({
                                             imageVariant={variant as 'normal' | 'shiny'}
                                             variants={variants}
                                             variantToShow={variantToShow}
+                                            showPokeballs={showPokeballs}
                                             female={true}
                                             evolutionCondition={evolutionConditions?.get(femalePokemon.id)}
                                         />
@@ -177,6 +182,7 @@ export const PokemonCardsSection = ({
                                                 imageVariant={variant as 'normal' | 'shiny'}
                                                 variants={variants}
                                                 variantToShow={variantToShow}
+                                                showPokeballs={showPokeballs}
                                                 description={displayPokemon(form)}
                                                 evolutionCondition={evolutionConditions?.get(formPokemon.id)}
                                             />
