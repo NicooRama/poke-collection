@@ -7,6 +7,7 @@ import home from "./assets/home.svg";
 import hundo from "./assets/hundo.png";
 import xxl from "./assets/xxl.png";
 import xxs from "./assets/xxs.png";
+import shiny from "./assets/shiny.svg";
 import {Status} from "../groups/group.interface";
 
 export const collectionVariant = (): CollectionVariant => ({
@@ -24,6 +25,7 @@ export const variantIconMap = {
     hundo,
     xxl,
     xxs,
+    shiny,
 }
 
 export const getNextStatus = (status: Status) => {

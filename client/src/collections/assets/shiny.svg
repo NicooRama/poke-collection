@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+    <!--
+        Los destellos de un pokémon variocolor.
+
+        Se dibuja a 16px dentro de un círculo que toma el color del estado, al
+        lado de los íconos de GO (shadow es una silueta negra maciza). Por eso:
+
+        · Las estrellas son GORDAS —puntas cortas, curvas poco cóncavas— y son
+          dos, no tres: a 16px una tercera sólo agregaba ruido.
+        · El relleno es amarillo saturado: lucky también son estrellas de cuatro
+          puntas, pero negras. El color es lo que las distingue de un vistazo.
+        · El contorno oscuro sostiene el amarillo sobre cualquier fondo de
+          estado, incluido el dorado de "perfecto".
+    -->
+    <g fill="#ffc21a" stroke="#2b1d00" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M12.5 2.5 C14.4 8.4 16.6 10.6 22.5 12.5 C16.6 14.4 14.4 16.6 12.5 22.5 C10.6 16.6 8.4 14.4 2.5 12.5 C8.4 10.6 10.6 8.4 12.5 2.5 Z"/>
+        <path d="M23.5 16.5 C24.6 20 26 21.4 29.5 22.5 C26 23.6 24.6 25 23.5 28.5 C22.4 25 21 23.6 17.5 22.5 C21 21.4 22.4 20 23.5 16.5 Z"/>
+    </g>
+</svg>
