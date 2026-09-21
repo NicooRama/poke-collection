@@ -1,10 +1,10 @@
 import {Router} from "express";
 import {parseQueryParams, validateBody, validateOwnership} from "@consus/node-core";
 import {CollectionModel} from "./collection.model";
-import {collectionValidationSchema} from "./collection.validation";
+import {collectionOrderValidationSchema, collectionValidationSchema} from "./collection.validation";
 import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
 import {validateTokenOrApiKey} from "../apiKey/apiKey.middleware";
-import {collectionController} from "./collection.controller";
+import {addNextOrderToBody, collectionController} from "./collection.controller";
 import {
     pokemonFromCollectionValidationSchema,
     // validatePokemonOwnership
@@ -29,7 +29,10 @@ collectionRouter.get('/pokemon-status/:pokemonId', [validateTokenOrApiKey], coll
 // De aca para abajo, solo JWT: una api key no puede escribir ni exportar.
 collectionRouter.use(validateToken);
 
-collectionRouter.post('', [validateBody(collectionValidationSchema), addUserToBody], collectionController.create);
+// Va ANTES que `/:id`: si no, express toma 'order' como el id de una coleccion.
+collectionRouter.patch('/order', [validateBody(collectionOrderValidationSchema)], collectionController.reorder);
+
+collectionRouter.post('', [validateBody(collectionValidationSchema), addUserToBody, addNextOrderToBody], collectionController.create);
 collectionRouter.delete('/:id', [validateOwnership(CollectionModel)], collectionController.remove);
 
 collectionRouter.patch('/:id', [validateBody(collectionValidationSchema), validateOwnership(CollectionModel), addUserToBody], collectionController.update);

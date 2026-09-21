@@ -1,0 +1,70 @@
+/*
+ * Cada tarjeta va envuelta en un `slot`, que es lo que se arrastra y lo que
+ * recibe el drop. La tarjeta queda intacta: el listado sabe de orden, la tarjeta
+ * no tiene por qué enterarse.
+ */
+.slot {
+    position: relative;
+    height: 100%;
+    border-radius: var(--consus-radius-lg);
+}
+
+/* La que se está moviendo se atenúa: dice cuál agarraste. */
+.slot[data-dragging] {
+    opacity: 0.4;
+}
+
+/*
+ * El lugar donde va a caer. Es un `outline` y no un `border` porque no ocupa
+ * espacio: con borde, la tarjeta se movía dos píxeles al pasarle por encima y la
+ * fila entera temblaba.
+ */
+.slot[data-over]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    outline: 2px dashed var(--consus-border-brand);
+    outline-offset: 2px;
+    pointer-events: none;
+}
+
+/*
+ * La manija se apoya sobre la esquina de la tarjeta, del lado opuesto al menú
+ * de acciones. Va por encima del enlace estirado del título, que si no se la
+ * comería.
+ */
+.handle {
+    position: absolute;
+    top: var(--consus-space-2);
+    left: var(--consus-space-2);
+    z-index: 1;
+    cursor: grab;
+    /* Apagada hasta que se la necesita: son tarjetas para leer, no un tablero. */
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.handle:active {
+    cursor: grabbing;
+}
+
+.slot:hover .handle,
+.handle:focus-visible {
+    opacity: 1;
+}
+
+/*
+ * En pantallas sin hover la manija está siempre visible: si no, no habría forma
+ * de llegar a ella.
+ */
+@media (hover: none) {
+    .handle {
+        opacity: 1;
+    }
+}
+
+/* Deja lugar para la manija, que si no se monta sobre el título. */
+.slot :global(.consus-card) > :first-child {
+    padding-left: var(--consus-space-6);
+}

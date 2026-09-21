@@ -12,6 +12,8 @@ export const CollectionService = {
     const response = await apiAxiosInstance.get(`${baseUrl}/${id}`, {params});
     return response.data;
     },
+    /** El listado entero en el orden nuevo, de la primera a la última. */
+    reorder: (ids: string[]) => apiAxiosInstance.patch(`${baseUrl}/order`, {ids}),
     updatePokemon: (collectionId: string, pokemonId: string | number, pokemon: any) => apiAxiosInstance.patch(`${baseUrl}/${collectionId}/pokemons/${pokemonId}`, pokemon),
     pokemons: async (id: string, params = {}) => {
         const response = await apiAxiosInstance.get(`${baseUrl}/${id}/pokemons`, {params});

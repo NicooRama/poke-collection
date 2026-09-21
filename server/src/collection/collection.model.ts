@@ -17,6 +17,7 @@ export const CollectionSchema: Schema = new Schema(
         generation: Number,
         pokedexId: Number,
         type: String,
+        order: Number,
         variants: [VariantSchema]
     }
 );

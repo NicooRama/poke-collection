@@ -15,11 +15,12 @@ import {
 } from '@consus/react-ui';
 import {faPlus} from '@fortawesome/free-solid-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {useCollections, useRemoveCollection} from './collection.hooks';
+import {useCollections, useRemoveCollection, useReorderCollections} from './collection.hooks';
 import {Collection} from './collection.interface';
 import {history} from '../shared/history';
 import {CollectionCardsSkeletons} from './components/CollectionCardsSkeletons/CollectionCardsSkeletons';
 import {CollectionCard} from './components/CollectionCard/CollectionCard';
+import {SortableCollections} from './components/SortableCollections/SortableCollections';
 import {useQueryFilters} from '../core/hooks/useQueryFilters';
 import {useDebounceFilterName} from '../shared/hooks/useDebounceFilterName';
 import styles from './CollectionPage.module.css';
@@ -37,10 +38,12 @@ import styles from './CollectionPage.module.css';
  *   dejaba una columna angosta en el medio y el resto vacío.
  * · "Nueva colección" es un botón del encabezado y no una tarjeta fantasma al
  *   final de la grilla, donde quedaba después de scrollear todo.
+ * · Se pueden reordenar arrastrándolas de la manija, y el orden se guarda.
  */
 export const CollectionPage = () => {
     const [collections, loadingCollections] = useCollections();
     const [removeCollection, removing] = useRemoveCollection();
+    const [reorderCollections] = useReorderCollections();
     const {params} = useQueryFilters();
 
     const [search, setSearch] = useState((params.name as string) ?? '');
@@ -97,14 +100,26 @@ export const CollectionPage = () => {
                                             Crear la primera
                                         </LinkButton>}/>
                     ) : (
-                        <AutoGrid minItemWidth={260} gap={'md'}>
-                            {collections.map((collection: Collection) => (
-                                <CollectionCard key={collection._id}
-                                                collection={collection}
-                                                onEdit={() => history.push(`/colecciones/${collection._id}/editar`)}
-                                                onRemove={() => setToRemove(collection)}/>
-                            ))}
-                        </AutoGrid>
+                        /*
+                         * Con una búsqueda activa la grilla es un RECORTE, y
+                         * guardar el orden de un recorte pisaría la posición de
+                         * las que no se están viendo. Ahí se ven sin manija.
+                         */
+                        search ? (
+                            <AutoGrid minItemWidth={260} gap={'md'}>
+                                {collections.map((collection: Collection) => (
+                                    <CollectionCard key={collection._id}
+                                                    collection={collection}
+                                                    onEdit={() => history.push(`/colecciones/${collection._id}/editar`)}
+                                                    onRemove={() => setToRemove(collection)}/>
+                                ))}
+                            </AutoGrid>
+                        ) : (
+                            <SortableCollections collections={collections}
+                                                 onReorder={reorderCollections}
+                                                 onEdit={(collection) => history.push(`/colecciones/${collection._id}/editar`)}
+                                                 onRemove={setToRemove}/>
+                        )
                     )}
                 </SkeletonLoader>
             </div>

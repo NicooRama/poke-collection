@@ -201,3 +201,48 @@ collectionController.pokemonStatus = async (req: LoggedRequest & MongoRequest & 
     res.json(result);
     pokemonStatusLogging.all.finish(req);
 }
+const reorderLogging = apiLogging(logger, 'Collection reorder');
+
+/**
+ * Reacomoda el listado de colecciones del usuario.
+ *
+ * Recibe los ids en el orden nuevo y guarda la posicion de cada uno. El filtro
+ * por userId va en el update, no en una validacion previa: un id de otro usuario
+ * simplemente no matchea y no se toca nada.
+ */
+collectionController.reorder = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    reorderLogging.all.start(req);
+
+    const userId = req.user._id;
+    const {ids} = req.body as {ids: string[]};
+
+    try {
+        await CollectionModel.bulkWrite(ids.map((id, index) => ({
+            updateOne: {
+                filter: {_id: id, userId},
+                update: {$set: {order: index}},
+            },
+        })));
+    } catch (e) {
+        reorderLogging.all.error(req, e);
+        return next(e);
+    }
+
+    res.json(success(collectionMessages.UPDATED_SUCCESSFULLY, {ids}));
+    reorderLogging.all.finish(req);
+}
+
+/**
+ * La posicion de una coleccion nueva: al final del listado.
+ *
+ * Sin esto quedaria sin `order` y el sort la mandaria al PRINCIPIO, porque en
+ * mongo los documentos sin el campo ordenan antes que los que lo tienen.
+ */
+export const addNextOrderToBody = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    try {
+        req.body.order = await CollectionModel.countDocuments({userId: req.user._id});
+    } catch (e) {
+        return next(e);
+    }
+    next();
+}

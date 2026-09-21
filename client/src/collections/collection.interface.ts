@@ -74,6 +74,8 @@ export interface Collection {
     generation?: number;
     pokedexId?: number;
     type: 'normal' | 'dynamax' | 'shadow';
+    /** Posición en el listado; la acomoda el usuario arrastrando las tarjetas. */
+    order?: number;
     variants: CollectionVariant[];
 }
 

@@ -139,11 +139,40 @@ export const useCollections = () => {
 
     const params: any = deleteUndefinedProps({
         filters: !ObjectUtils.isEmpty(filters) ? objectToQueryParam(filters) : undefined,
-        sort: 'name',
+        /* Primero el orden que dejó el usuario arrastrando; el nombre sólo
+           desempata las que todavía no tienen posición guardada. */
+        sort: 'order,name',
     })
 
     const {data, isLoading} = useQuery([key, {filters}], () => CollectionService.all(params));
     return [data || [], isLoading]
+}
+
+/**
+ * Guarda el orden del listado.
+ *
+ * Pinta la lista nueva en la caché ANTES de que conteste el servidor: si la
+ * tarjeta volviera a su lugar hasta que responde, arrastrar se sentiría roto.
+ * Si falla, se invalida y vuelve lo que diga el servidor.
+ */
+export const useReorderCollections = (): [(collections: Collection[]) => Promise<void>, boolean] => {
+    const queryClient = useQueryClient();
+    const mutation = useMutation(
+        (collections: Collection[]) => CollectionService.reorder(collections.map((collection) => collection._id)),
+        {
+            onMutate: async (collections: Collection[]) => {
+                await queryClient.cancelQueries({queryKey: [key]});
+                queryClient.setQueriesData({queryKey: [key]}, (previous: any) =>
+                    Array.isArray(previous) ? collections : previous);
+            },
+            onError: async () => {
+                NotifierService.showError(CollectionMessages.UPDATE_ERROR);
+                await queryClient.invalidateQueries({queryKey: [key]});
+            },
+        },
+    );
+
+    return [mutation.mutateAsync as any, mutation.isLoading];
 }
 
 export const useSelectedCollection = (id: string) => {

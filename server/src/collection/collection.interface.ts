@@ -30,5 +30,7 @@ export interface Collection {
     generation?: number;
     pokedexId?: number;
     type: 'normal' | 'dynamax' | 'shadow';
+    /** Posicion en el listado, que el usuario acomoda arrastrando las tarjetas. */
+    order?: number;
     variants: CollectionVariant[];
 }

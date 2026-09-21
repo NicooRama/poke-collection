@@ -201,17 +201,19 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     icon: fontAwesomeToIcon(faLayerGroup),
                 },
                 {
-                    id: 'collections-compare',
-                    to: '/colecciones/comparar',
-                    label: 'Comparar colecciones',
-                    icon: fontAwesomeToIcon(faCodeCompare),
-                },
-                {
                     id: 'home',
                     to: '/pokes',
                     label: 'Pokemones',
                     icon: fontAwesomeToIcon(faPaw),
                 },
+                pokemonOverviewItem,
+                {
+                    id: 'collections-compare',
+                    to: '/colecciones/comparar',
+                    label: 'Comparar colecciones',
+                    icon: fontAwesomeToIcon(faCodeCompare),
+                },
+                pokemonPokeballsItem,
                 {
                     id: 'pokedexes',
                     to: '/pokedexes',
@@ -220,24 +222,16 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                 },
                 ...gamesItems,
                 {
-                    id: 'pokeballs',
-                    to: '/pokeballs',
-                    label: 'Pokeballs',
-                    icon: pokeballIcon,
-                },
-                pokemonOverviewItem,
-                pokemonPokeballsItem,
-                {
                     id: 'pokemon-forms',
                     to: '/pokemon-forms',
                     label: 'Formas de Pokémon',
                     icon: fontAwesomeToIcon(faShapes),
                 },
                 {
-                    id: 'api-keys',
-                    to: '/api-keys',
-                    label: 'API Keys',
-                    icon: fontAwesomeToIcon(faKey),
+                    id: 'pokeballs',
+                    to: '/pokeballs',
+                    label: 'Pokeballs',
+                    icon: pokeballIcon,
                 },
                 // Backoffice section, only visible to administrators.
                 ...(isAdmin ? [{
@@ -246,7 +240,13 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Variantes Tomy',
                     icon: fontAwesomeToIcon(faCubes),
                 }] : []),
-            ] : [...gamesItems, pokemonOverviewItem, pokemonPokeballsItem]
+                {
+                    id: 'api-keys',
+                    to: '/api-keys',
+                    label: 'API Keys',
+                    icon: fontAwesomeToIcon(faKey),
+                },
+            ] : [pokemonOverviewItem, pokemonPokeballsItem, ...gamesItems]
         },
         {
             id: 'go',

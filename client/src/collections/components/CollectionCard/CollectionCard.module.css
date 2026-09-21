@@ -3,6 +3,13 @@
        componente — recortaba el panel del menú. */
     position: relative;
     gap: var(--consus-space-3);
+    /*
+     * Todas las tarjetas de una fila miden lo mismo, tengan o no descripción.
+     * La grilla ya estira sus items, pero desde que la tarjeta va envuelta en
+     * el `slot` que se arrastra, la que se estira es la envoltura: sin esto la
+     * tarjeta se queda en su alto natural adentro de un hueco más alto.
+     */
+    height: 100%;
 }
 
 .head {
