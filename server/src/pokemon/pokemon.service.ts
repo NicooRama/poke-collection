@@ -829,6 +829,63 @@ const buildEvolutionCondition = async (
     };
 };
 
+/**
+ * Un nodo del árbol evolutivo: el pokémon, y de qué cuelga.
+ *
+ * `condition` es CÓMO SE LLEGA a este nodo desde su ancestro —la misma
+ * estructura que ya consume `EvolutionDetails` en el cliente—, así que en la
+ * raíz es `null`.
+ */
+const buildEvolutionNode = async (chainNode: any, allPokemon: Pokemon[], chainData: any) => {
+    const specieId = getPokemonIdFromUrl(chainNode?.species?.url);
+
+    /* La variedad por defecto es la que comparte id con la especie; las formas
+       regionales y las megas tienen id 10xxx con el mismo specieId. Un árbol
+       evolutivo es de especies, no de formas. */
+    const pokemon = allPokemon.find(p => p.specieId === specieId && p.id === specieId)
+        || allPokemon.find(p => p.specieId === specieId);
+
+    const condition = pokemon ? await buildEvolutionCondition(pokemon, chainData, allPokemon) : undefined;
+
+    const evolvesTo = await Promise.all(
+        (chainNode?.evolves_to || []).map((child: any) => buildEvolutionNode(child, allPokemon, chainData))
+    );
+
+    return {
+        specieId,
+        pokemonId: pokemon?.id ?? specieId,
+        name: pokemon?.name || chainNode?.species?.name,
+        image: pokemon?.image ?? null,
+        generation: pokemon?.generation ?? null,
+        isBaby: !!chainNode?.is_baby,
+        condition: condition ?? null,
+        evolvesTo,
+    };
+};
+
+/**
+ * El árbol evolutivo completo al que pertenece un pokémon.
+ *
+ * Devuelve la cadena entera —no sólo lo que sigue— porque la pregunta que
+ * contesta es "de dónde sale y en qué termina": entrando por Wartortle hay que
+ * ver Squirtle también. Ramifica: Eevee tiene ocho hijos.
+ */
+const getEvolutionTree = async (id: string) => {
+    const allPokemon = await getAllPokemonDataWithForms();
+    const pokemon = allPokemon.find(p => String(p.id) === String(id));
+    if (!pokemon?.evolutionChainId) return null;
+
+    const chainData = await getEvolutionChain(pokemon.evolutionChainId);
+    if (!chainData?.chain) return null;
+
+    return {
+        evolutionChainId: pokemon.evolutionChainId,
+        /* El objeto que hace falta para criar al bebé de la cadena (ej: incienso). */
+        babyTriggerItem: chainData.baby_trigger_item?.name ?? null,
+        root: await buildEvolutionNode(chainData.chain, allPokemon, chainData),
+    };
+};
+
 const allEvolutionChains = async (): Promise<{ evolutionChainId: number, pokemons: Pokemon[] }[]> => {
     const allPokemon = await getAllPokemonDataWithForms();
     const withChain = allPokemon.filter(p => !!p.evolutionChainId);
@@ -918,5 +975,6 @@ export const PokemonService = {
     getPokemons,
     getEvolutionCondition,
     getEvolutionConditions,
+    getEvolutionTree,
     evolutionLineInCollection,
 }

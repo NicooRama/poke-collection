@@ -20,6 +20,7 @@ import {
     faCubes,
     faExpand,
     faFilter,
+    faMagnifyingGlassChart,
     faGamepad,
     faKey,
     faLayerGroup,
@@ -156,9 +157,9 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
     const [isAdmin] = useIsAdmin();
     const {go} = useRouteNames();
 
-    /* Las pantallas públicas de la sección principal: las dos de /juegos y el
-     * catálogo de pokeballs por pokémon. Se sacan a constantes para poder
-     * mostrarlas solas cuando no hay sesión. */
+    /* Las pantallas públicas de la sección principal: las dos de /juegos, el
+     * catálogo de pokeballs por pokémon y Pokemon Overview. Se sacan a
+     * constantes para poder mostrarlas solas cuando no hay sesión. */
     const gamesItems = [
         {
             id: 'games',
@@ -179,6 +180,13 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
         to: '/pokemon-pokeballs',
         label: 'Pokeballs por Pokémon',
         icon: fontAwesomeToIcon(faTableList),
+    };
+
+    const pokemonOverviewItem = {
+        id: 'pokemon-overview',
+        to: '/pokemon-overview',
+        label: 'Pokemon Overview',
+        icon: fontAwesomeToIcon(faMagnifyingGlassChart),
     };
 
     const sections: SidebarNavSection[] = [
@@ -217,6 +225,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Pokeballs',
                     icon: pokeballIcon,
                 },
+                pokemonOverviewItem,
                 pokemonPokeballsItem,
                 {
                     id: 'pokemon-forms',
@@ -237,7 +246,7 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     label: 'Variantes Tomy',
                     icon: fontAwesomeToIcon(faCubes),
                 }] : []),
-            ] : [...gamesItems, pokemonPokeballsItem]
+            ] : [...gamesItems, pokemonOverviewItem, pokemonPokeballsItem]
         },
         {
             id: 'go',

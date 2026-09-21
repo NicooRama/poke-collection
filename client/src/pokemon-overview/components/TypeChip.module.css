@@ -1,0 +1,43 @@
+/*
+ * Los colores clásicos de tipo, con el color de texto elegido por contraste:
+ * oscuro sobre casi todos (todos pasan 4.5:1 con #1a1a1a) y blanco sólo sobre
+ * los cinco que son lo bastante oscuros para sostenerlo (lucha, veneno,
+ * fantasma, dragón, siniestro).
+ *
+ * El chip trae su propio fondo, así que se ve igual en claro y en oscuro.
+ */
+.chip {
+    --type-bg: #a8a77a;
+    --type-fg: #1a1a1a;
+
+    display: inline-flex;
+    align-items: center;
+    padding: 2px var(--consus-space-3);
+    border-radius: 999px;
+    background-color: var(--type-bg);
+    color: var(--type-fg);
+    font-size: var(--consus-text-xs, 0.75rem);
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.chip[data-type='normal'] { --type-bg: #a8a77a; }
+.chip[data-type='fire'] { --type-bg: #ee8130; }
+.chip[data-type='water'] { --type-bg: #6390f0; }
+.chip[data-type='electric'] { --type-bg: #f7d02c; }
+.chip[data-type='grass'] { --type-bg: #7ac74c; }
+.chip[data-type='ice'] { --type-bg: #96d9d6; }
+.chip[data-type='fighting'] { --type-bg: #c22e28; --type-fg: #ffffff; }
+.chip[data-type='poison'] { --type-bg: #a33ea1; --type-fg: #ffffff; }
+.chip[data-type='ground'] { --type-bg: #e2bf65; }
+.chip[data-type='flying'] { --type-bg: #a98ff3; }
+.chip[data-type='psychic'] { --type-bg: #f95587; }
+.chip[data-type='bug'] { --type-bg: #a6b91a; }
+.chip[data-type='rock'] { --type-bg: #b6a136; }
+.chip[data-type='ghost'] { --type-bg: #735797; --type-fg: #ffffff; }
+.chip[data-type='dragon'] { --type-bg: #6f35fc; --type-fg: #ffffff; }
+.chip[data-type='dark'] { --type-bg: #705746; --type-fg: #ffffff; }
+.chip[data-type='steel'] { --type-bg: #b7b7ce; }
+.chip[data-type='fairy'] { --type-bg: #d685ad; }
+.chip[data-type='stellar'] { --type-bg: #40b5a5; }

@@ -1,0 +1,207 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    flex: 1 0 auto;
+    padding-block: var(--consus-space-5);
+}
+
+/*
+ * La ficha a la izquierda y lo tuyo —pokeballs y colecciones— a la derecha.
+ * La columna derecha tiene ancho acotado: las tablas de estado no ganan nada con
+ * más lugar y la ficha siempre quiere más.
+ */
+.layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
+    gap: var(--consus-space-6);
+    align-items: start;
+}
+
+.main,
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+    min-width: 0;
+}
+
+@media (max-width: 991px) {
+    /*
+     * Una columna, con lo tuyo PRIMERO: es lo que se viene a mirar, y debajo de
+     * la ficha entera —stats, sprites, cien movimientos— no se encontraría.
+     */
+    .layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+        order: -1;
+    }
+}
+
+.section {
+    gap: var(--consus-space-4);
+}
+
+/* ─── Ficha ─────────────────────────────────────────────────────────────── */
+
+.hero {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--consus-space-5);
+    align-items: center;
+}
+
+@media (max-width: 640px) {
+    .hero {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.artworks {
+    display: flex;
+    gap: var(--consus-space-3);
+    justify-content: center;
+}
+
+.artwork {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    margin: 0;
+    padding: var(--consus-space-2);
+    border: 2px solid transparent;
+    border-radius: var(--consus-radius-lg);
+}
+
+/* La versión con la que se entró desde la grilla queda marcada. */
+.artwork[data-active] {
+    border-color: var(--consus-border-brand);
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.heroInfo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    min-width: 0;
+}
+
+.types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
+}
+
+.stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-5);
+}
+
+.cry {
+    width: 100%;
+    max-width: 320px;
+    height: 36px;
+}
+
+.abilities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-3) var(--consus-space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.abilities li {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+}
+
+.facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: var(--consus-space-4);
+}
+
+.fact {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+}
+
+.pokedexes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: var(--consus-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pokedexes li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--consus-space-2);
+    padding: var(--consus-space-2) var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md, 8px);
+}
+
+.varieties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
+    align-items: center;
+}
+
+.sprites {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--consus-space-3);
+}
+
+.sprite {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    margin: 0;
+}
+
+.sprite img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+/* Los sprites de juego son pixel art: sin esto el navegador los suaviza al
+   agrandarlos y quedan borrosos. Los de HOME no, que son renders en alta. */
+.sprite[data-pixel-art] img {
+    image-rendering: pixelated;
+}
+
+/* ─── Lo tuyo ───────────────────────────────────────────────────────────── */
+
+.pokeballRow {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.collections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+}

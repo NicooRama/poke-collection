@@ -6,6 +6,7 @@ import {generationRoutes} from './generations/generation.routes';
 import {contactRoutes} from './contact/contact.routes';
 import {pokeballRoutes} from './pokeballs/pokeball.routes';
 import {pokemonPokeballsRoutes} from './pokemon-pokeballs/pokemonPokeballs.routes';
+import {pokemonOverviewRoutes} from './pokemon-overview/pokemonOverview.routes';
 import {collectionRoutes} from './collections/collection.routes';
 import {RecommendedSitesPage} from './pokemon-go/recommended-sites/RecommendedSitesPage';
 import {useRouteNames} from './core/hooks/useRouteNames';
@@ -41,6 +42,7 @@ export const Routes = () => {
                 {contactRoutes()}
                 {pokeballRoutes(isLoggedIn)}
                 {pokemonPokeballsRoutes()}
+                {pokemonOverviewRoutes()}
                 {dynamaxPokemonRoutes(isLoggedIn)}
                 {shadowPokemonRoutes(isLoggedIn)}
                 {pokemonFormRoutes(isLoggedIn)}

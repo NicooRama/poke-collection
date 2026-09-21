@@ -9,6 +9,7 @@ import {pokemonFromCollectionMessages} from "./pokemon/pokemonFromCollection.mes
 import {buildCollectionExport} from "./collection.export.service";
 import {formatAsCsv, formatAsGsheet, formatAsXlsx} from "./collection.export.formatter";
 import {PokemonService} from "../pokemon/pokemon.service";
+import {CollectionPokemonStatusService} from "./collection.pokemonStatus.service";
 
 export const collectionController: any = ApiController(CollectionModel, {
     created: collectionMessages.SAVE_SUCCESSFULLY,
@@ -170,4 +171,33 @@ collectionController.evolutionLine = async (req: LoggedRequest & MongoRequest & 
         pokemons: result?.pokemons ?? [],
     });
     evolutionLineLogging.all.finish(req);
+}
+const pokemonStatusLogging = apiLogging(logger, 'Collection pokemon status');
+
+/**
+ * El estado de UN pokémon en TODAS las colecciones del usuario.
+ *
+ * Lo consume la pantalla de detalle de Pokemon Overview. Se resuelve contra el
+ * userId del request, así que nunca se ve la colección de otro.
+ */
+collectionController.pokemonStatus = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    pokemonStatusLogging.all.start(req);
+
+    const pokemonId = Number(req.params.pokemonId);
+    const userId = req.user._id;
+
+    if (!pokemonId || isNaN(pokemonId)) {
+        return next(new ApiError(400, collectionMessages.NOT_FOUND, "Bad Request"));
+    }
+
+    let result;
+    try {
+        result = await CollectionPokemonStatusService.getPokemonStatusByCollection(userId, pokemonId);
+    } catch (e) {
+        pokemonStatusLogging.all.error(req, e);
+        return next(e);
+    }
+
+    res.json(result);
+    pokemonStatusLogging.all.finish(req);
 }

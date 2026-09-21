@@ -1,7 +1,8 @@
-import {apiLogging, LoggedRequest, MongoRequest, UserRequest} from "@consus/node-core";
+import {ApiError, apiLogging, LoggedRequest, MongoRequest, UserRequest} from "@consus/node-core";
 import {logger} from "../core/logger";
 import {NextFunction, Response} from 'express';
 import {PokemonService} from "./pokemon.service";
+import {PokemonOverviewService} from "./pokemonOverview.service";
 import { regionTypes } from "./pokemon.interface";
 import { CollectionModel } from "../collection/collection.model";
 
@@ -132,6 +133,41 @@ const getEvolutionConditions = async (req: LoggedRequest & MongoRequest, res: Re
     res.json(evolutionConditions);
 }
 
+const getOverview = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingPoke.all.start(req);
+    const {id} = req.params;
+    let overview;
+    try {
+        overview = await PokemonOverviewService.getOverview(id);
+    } catch (e: any) {
+        /* Un id que no existe es un 404 de la PokeAPI, no un error nuestro: sin
+           traducirlo llegaba al cliente como un 500 genérico. */
+        if (e?.response?.status === 404) {
+            return next(new ApiError(404, 'Pokémon no encontrado', 'Not Found'));
+        }
+        loggingPoke.all.error(req, e);
+        return next(e);
+    }
+    res.json(overview);
+    loggingPoke.all.finish(req);
+};
+
+const getEvolutionTree = async (req: LoggedRequest & MongoRequest, res: Response, next: NextFunction): Promise<void> => {
+    loggingChain.all.start(req);
+    const {id} = req.params;
+    let tree;
+    try {
+        tree = await PokemonService.getEvolutionTree(id);
+    } catch (e) {
+        loggingChain.all.error(req, e);
+        return next(e);
+    }
+    /* Sin cadena no es un error: hay pokémon que no evolucionan ni vienen de
+       nada, y el cliente dibuja igual la ficha. */
+    res.json(tree);
+    loggingChain.all.finish(req);
+};
+
 const getRegions = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     loggingPoke.all.start(req);
     res.json(regionTypes);
@@ -145,5 +181,7 @@ export const pokemonController = {
     allByPokedex,
     getPokemons,
     getEvolutionConditions,
+    getOverview,
+    getEvolutionTree,
     getRegions
 }

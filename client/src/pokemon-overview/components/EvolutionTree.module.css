@@ -1,0 +1,75 @@
+.tree {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    /* Una familia de tres etapas con condiciones largas puede pasar el ancho de
+       la tarjeta: se desplaza acá adentro en vez de romper el layout. */
+    overflow-x: auto;
+}
+
+/* El nodo a la izquierda y sus evoluciones a la derecha. */
+.branch {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+/*
+ * Las ramas se apilan: Eevee tiene ocho evoluciones y en un renglón no entran.
+ * Con una sola —el caso común— la columna no se nota.
+ */
+.children {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.child {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+/* La flecha y, debajo, la condición para tomar ese camino. */
+.arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    min-width: 96px;
+    color: var(--consus-fg-muted);
+}
+
+.stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    margin: 0;
+    padding: var(--consus-space-2);
+    border: 2px solid transparent;
+    border-radius: var(--consus-radius-lg);
+}
+
+/* El que se está mirando, marcado dentro de su familia. */
+.stage[data-current] {
+    border-color: var(--consus-border-brand);
+    background-color: var(--consus-bg-brand-soft);
+}
+
+.pokemon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    width: 96px;
+    color: inherit;
+    text-decoration: none;
+}
+
+a.pokemon:hover {
+    text-decoration: underline;
+}

@@ -67,6 +67,33 @@ export const getAllPokemons = async (): Promise<any> => {
     return response.data.results
 }
 
+const VERSION_GROUP_CACHE_EXPIRATION = 604800; // 1 semana: el orden de los juegos no cambia
+
+/**
+ * El orden cronológico de cada grupo de versiones (`red-blue` → 1, ...).
+ *
+ * Hace falta porque el orden en que la PokeAPI lista los grupos NO es el de
+ * salida de los juegos: `red-green-japan` y `blue-japan` se agregaron hace poco
+ * y quedaron al final, así que "el último" de una lista puede ser un juego de
+ * 1996. El campo `order` de cada grupo es el orden real.
+ *
+ * Son ~30 pedidos la primera vez; después vive una semana en redis.
+ */
+export const getVersionGroupOrder = async (): Promise<Record<string, number>> => {
+    const cacheKey = generateCacheKey('version-group-order', {});
+    const cachedData = await getCache(cacheKey);
+    if (cachedData) return cachedData;
+
+    const list = await api.get('/version-group?limit=200');
+    const entries = await Promise.all(list.data.results.map(async (group: any) => {
+        const detail = await api.get('/version-group/' + group.name);
+        return [group.name, detail.data.order] as [string, number];
+    }));
+    const order = Object.fromEntries(entries);
+    await setCache(cacheKey, order, VERSION_GROUP_CACHE_EXPIRATION);
+    return order;
+};
+
 export const getSpecie = async (idOrName: number): Promise<any> => {
     const cacheKey = generateCacheKey('specie', { idOrName });
     const cachedData = await getCache(cacheKey);

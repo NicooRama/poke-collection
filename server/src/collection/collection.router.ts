@@ -22,6 +22,10 @@ collectionRouter.get('/:id', [validateTokenOrApiKey, parseQueryParams, addUserId
 collectionRouter.get('/:id/evolution-line', [validateTokenOrApiKey], collectionController.evolutionLine);
 collectionRouter.get('/:id/pokemons', [validateTokenOrApiKey, parseQueryParams, addUserIdToQuery, addCollectionIdToQuery], pokemonFromCollectionController.all);
 
+// Al reves que el resto: arranca de un pokemon y devuelve como viene en cada
+// coleccion del usuario. Lo consume el detalle de Pokemon Overview.
+collectionRouter.get('/pokemon-status/:pokemonId', [validateTokenOrApiKey], collectionController.pokemonStatus);
+
 // De aca para abajo, solo JWT: una api key no puede escribir ni exportar.
 collectionRouter.use(validateToken);
 

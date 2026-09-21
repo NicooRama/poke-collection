@@ -1,0 +1,41 @@
+/* La lista puede pasar los cien movimientos: se desplaza adentro de la tarjeta
+   en vez de hacer la página interminable. */
+.scroll {
+    max-height: 420px;
+    overflow: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--consus-text-sm, 0.875rem);
+}
+
+.table th,
+.table td {
+    padding: var(--consus-space-2) var(--consus-space-3);
+    text-align: start;
+    border-top: 1px solid var(--consus-border-default);
+}
+
+/* El encabezado queda fijo al desplazar. */
+.table thead th {
+    position: sticky;
+    top: 0;
+    border-top: 0;
+    background-color: var(--consus-bg-surface);
+    font-size: var(--consus-text-xs, 0.75rem);
+    font-weight: 600;
+    color: var(--consus-fg-muted);
+}
+
+.table td:last-child,
+.table th:last-child {
+    text-align: end;
+}
+
+/* El juego es contexto, no el dato principal: más chico y apagado. */
+.game {
+    color: var(--consus-fg-muted);
+    font-size: var(--consus-text-xs, 0.75rem);
+}

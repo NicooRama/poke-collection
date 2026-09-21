@@ -1,0 +1,27 @@
+.stats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+/*
+ * Rótulo, número, barra y EV en columnas fijas: con un flex, un "Velocidad"
+ * más largo que un "PS" corría la barra y las seis quedaban desalineadas.
+ */
+.row {
+    display: grid;
+    grid-template-columns: 72px 32px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+.value {
+    text-align: end;
+}
+
+.total {
+    display: flex;
+    justify-content: space-between;
+    padding-top: var(--consus-space-3);
+    border-top: 1px solid var(--consus-border-default);
+}
