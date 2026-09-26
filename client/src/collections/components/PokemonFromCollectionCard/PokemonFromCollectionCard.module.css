@@ -3,6 +3,8 @@
 }
 
 .variantsContainer {
+    /* Por encima de la carta `perfect` (z-index 1), si no no se puede clickear. */
+    z-index: 2;
     position: absolute;
     display: flex;
     justify-content: center;
@@ -17,6 +19,7 @@
 }
 
 .styledPokemonPokeballsList {
+    z-index: 2;
     position: absolute;
     top: 32%;
     right: var(--consus-space-2);
