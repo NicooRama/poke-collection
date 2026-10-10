@@ -78,6 +78,7 @@ export const useCollectionMemberships = (collections: Collection[]): [Collection
     /* Una pokédex por colección que se base en una; `useQueries` porque cuántas
        son cambia entre renders. Misma clave que `usePokedex`. */
     const pokedexIds = collections
+        .filter((collection) => !collection.pokemonIds?.length)
         .map((collection) => collection.pokedexId)
         .filter((id): id is number => !!id);
 
@@ -111,6 +112,9 @@ export const useCollectionMemberships = (collections: Collection[]): [Collection
     /* Memorizado porque de esto cuelgan las líneas que se dibujan: un array nuevo
        en cada render volvería a recorrer el catálogo entero al mover el filtro. */
     const memberships = useMemo(() => collections.map((collection): CollectionMembership => {
+        if (collection.pokemonIds?.length) {
+            return {kind: 'picked', ids: new Set(collection.pokemonIds.map(Number))};
+        }
         if (collection.type === 'dynamax') {
             return dynamax.data ? {kind: 'ids', ids: dynamaxIds} : {kind: 'pending'};
         }

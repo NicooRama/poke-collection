@@ -3,6 +3,7 @@ import { PokemonFromCollectionModel } from './pokemon/pokemonFromCollection.mode
 import { DynamaxPokemonModel } from '../go/dynamax/dynamaxPokemon.model';
 import { ShadowPokemonModel } from '../go/shadow/shadowPokemon.model';
 import { findPokemonById } from '../pokemon/api/pokemonApi.service';
+import { buildCustomMatcher, isCustomCollection } from './collection.custom';
 
 /**
  * Cómo viene UN pokémon en TODAS las colecciones del usuario.
@@ -20,9 +21,10 @@ import { findPokemonById } from '../pokemon/api/pokemonApi.service';
  *   · por generación ... el pokémon es de esa generación o anterior
  *   · por pokédex ..... el nombre está entre las entradas de la pokédex
  *   · shadow/dynamax .. el id está en la lista correspondiente de GO
+ *   · personalizada ... el usuario lo eligió (o eligió su especie)
  */
 
-type Applicability = (pokemonId: number, pokemonName: string, generation: number) => Promise<boolean> | boolean;
+type Applicability = (pokemonId: number, pokemonName: string, generation: number, specieId?: number) => Promise<boolean> | boolean;
 
 const buildAppliesChecker = async (collections: any[]): Promise<Map<string, Applicability>> => {
     const checkers = new Map<string, Applicability>();
@@ -31,7 +33,7 @@ const buildAppliesChecker = async (collections: any[]): Promise<Map<string, Appl
        que las necesiten, no una vez por colección. */
     const needsShadow = collections.some((collection) => collection.type === 'shadow');
     const needsDynamax = collections.some((collection) => collection.type === 'dynamax');
-    const pokedexIds = [...new Set(collections.map((collection) => collection.pokedexId).filter((id) => id !== undefined && id !== null))];
+    const pokedexIds = [...new Set(collections.filter((collection) => !isCustomCollection(collection)).map((collection) => collection.pokedexId).filter((id) => id !== undefined && id !== null))];
 
     const shadowIds = needsShadow
         ? new Set((await ShadowPokemonModel.find({}).lean()).map((doc: any) => String(doc.id)))
@@ -57,7 +59,10 @@ const buildAppliesChecker = async (collections: any[]): Promise<Map<string, Appl
 
     for (const collection of collections) {
         const id = String(collection._id);
-        if (collection.type === 'shadow') {
+        if (isCustomCollection(collection)) {
+            const matches = buildCustomMatcher(collection.pokemonIds);
+            checkers.set(id, (pokemonId, _pokemonName, _generation, specieId) => matches({id: pokemonId, specieId}));
+        } else if (collection.type === 'shadow') {
             checkers.set(id, (pokemonId) => shadowIds.has(String(pokemonId)));
         } else if (collection.type === 'dynamax') {
             checkers.set(id, (pokemonId) => dynamaxIds.has(String(pokemonId)));
@@ -103,7 +108,7 @@ export const getPokemonStatusByCollection = async (userId: string, pokemonId: nu
     const result = await Promise.all(collections.map(async (collection: any) => {
         const id = String(collection._id);
         const checker = applies.get(id);
-        const belongs = checker ? await checker(pokemonId, pokemon.name, pokemon.generation) : true;
+        const belongs = checker ? await checker(pokemonId, pokemon.name, pokemon.generation, pokemon.specieId) : true;
 
         const entries = (byCollection.get(id) || []).map((record: any) => ({
             variant: record.variant || 'normal',
@@ -126,6 +131,7 @@ export const getPokemonStatusByCollection = async (userId: string, pokemonId: nu
             type: collection.type || 'normal',
             generation: collection.generation ?? null,
             pokedexId: collection.pokedexId ?? null,
+            pokemonIds: collection.pokemonIds ?? [],
             variants: (collection.variants || []).map((variant: any) => ({
                 type: variant.type,
                 name: variant.name,

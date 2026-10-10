@@ -5,11 +5,14 @@ import { PokemonService } from '../pokemon/pokemon.service';
 import { DynamaxPokemonModel } from '../go/dynamax/dynamaxPokemon.model';
 import { ShadowPokemonModel } from '../go/shadow/shadowPokemon.model';
 import {PokeballModel} from "../pokeball/pokeball.model";
+import {buildCustomMatcher, isCustomCollection} from './collection.custom';
 
 const getCollectionPokemon = async (collection: any) => {
     let pokemons = await PokemonService.all(collection.generation || 9);
 
-    if (collection.type === 'dynamax') {
+    if (isCustomCollection(collection)) {
+        pokemons = pokemons.filter(buildCustomMatcher(collection.pokemonIds));
+    } else if (collection.type === 'dynamax') {
         const dynamaxDocs = await DynamaxPokemonModel.find({}).lean();
         const ids = new Set(dynamaxDocs.map((d: any) => String(d.id)));
         pokemons = pokemons.filter(p => ids.has(String(p.id)));

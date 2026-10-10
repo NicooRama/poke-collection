@@ -16,6 +16,8 @@ export const CollectionSchema: Schema = new Schema(
         description: String,
         generation: Number,
         pokedexId: Number,
+        /** Colección personalizada: los pokémon que eligió el usuario. Vacío = no lo es. */
+        pokemonIds: [Number],
         type: String,
         order: Number,
         variants: [VariantSchema]

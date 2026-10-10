@@ -14,6 +14,7 @@ import { DynamaxPokemonModel } from "../go/dynamax/dynamaxPokemon.model";
 import { ShadowPokemonModel } from "../go/shadow/shadowPokemon.model";
 import { PokemonFormModel } from "../pokemon-form/pokemonForm.model";
 import { PokemonPokeballsModel } from "../pokemon-pokeballs/pokemonPokeballs.model";
+import { filterByCustomSelection } from "../collection/collection.custom";
 
 // ---- Form image merging ----
 
@@ -375,6 +376,7 @@ const countAllByPokedex = async (userId: string, collectionId: string, generatio
 
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
+    pokemons = filterByCustomSelection(pokemons, await CollectionModel.findById(collectionId).lean());
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (options.query.game) pokemons = filterByGame(pokemons, options.query.game);
     if (options.query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, options.query.bestPokeball, options.query.variant);
@@ -401,6 +403,7 @@ const allByPokedex = async (
 
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
+    pokemons = filterByCustomSelection(pokemons, await CollectionModel.findById(collectionId).lean());
     pokemons = filterByQuery(pokemons, normalizedQuery);
     if (query.game) pokemons = filterByGame(pokemons, query.game);
     if (query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, query.bestPokeball, query.variant);
@@ -520,6 +523,7 @@ const buildEvolutionGroups = async (
 
     let pokemons: any[] = await getAllPokemonDataWithForms();
     pokemons = pokemons.filter(p => p.generation <= generation);
+    pokemons = filterByCustomSelection(pokemons, collection);
     if (query.game) pokemons = filterByGame(pokemons, query.game);
     if (query.bestPokeball) pokemons = await filterByBestPokeball(pokemons, query.bestPokeball, query.variant);
     pokemons.sort((a, b) => a.specieId - b.specieId);

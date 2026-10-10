@@ -78,7 +78,7 @@ export const CollectionDetailsPage = () => {
 
     /* Una colección basada en una pokédex no tiene cadenas evolutivas que
        agrupar: siempre se ve en el orden de la pokédex. */
-    const isPokedexCollection = !!collection?.pokedexId;
+    const isPokedexCollection = !!collection?.pokedexId && !collection?.pokemonIds?.length;
     const [groupBy, setGroupBy] = useState<GroupBy>('evolution');
     const isGroupView = !isPokedexCollection && groupBy === 'evolution';
 

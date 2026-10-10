@@ -8,6 +8,9 @@
     "fast-deploy:vercel": "npm run build:vercel && npm run deploy:vercel",
     "deploy:vercel": "git add . && git commit -m \"fast deploy\" && git push origin master",
     "start": "node server/dist/app.js",
+    "dev": "concurrently -k -n back,front -c blue,magenta \"npm:dev:back\" \"npm:dev:front\"",
+    "dev:back": "cd ./server && npm run start:watch",
+    "dev:front": "cd ./client && npm run dev",
     "build": "cd ./server/dist && npm install --legacy-peer-deps",
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
     "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../mcp && npm run build && cd ../",
@@ -36,6 +39,7 @@
     "ssh2": "^1.17.0"
   },
   "devDependencies": {
+    "concurrently": "^9.2.5",
     "husky": "^9.1.7"
   }
 }

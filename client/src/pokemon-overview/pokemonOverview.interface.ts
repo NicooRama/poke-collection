@@ -87,8 +87,9 @@ export interface CollectionStatus {
     type: 'normal' | 'dynamax' | 'shadow';
     generation: number | null;
     pokedexId: number | null;
+    pokemonIds: number[];
     variants: CollectionVariant[];
-    /** Si el pokémon entra en la colección: por generación, pokédex o lista de GO. */
+    /** Si el pokémon entra en la colección: por generación, pokédex, lista de GO o elegido a mano. */
     applies: boolean;
     entries: CollectionStatusEntry[];
 }

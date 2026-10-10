@@ -14,6 +14,7 @@ export interface CollectionCardProps {
 const kindOf = (collection: Collection) => {
     if (collection.type === 'dynamax') return {label: 'Dynamax', intent: 'info' as const};
     if (collection.type === 'shadow') return {label: 'Shadow', intent: 'neutral' as const};
+    if (collection.pokemonIds?.length) return {label: `Personalizada · ${collection.pokemonIds.length}`, intent: 'brand' as const};
     if (collection.pokedexId) return {label: 'Pokédex', intent: 'brand' as const};
     return {label: `${collection.generation}ª generación`, intent: 'neutral' as const};
 };

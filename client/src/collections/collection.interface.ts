@@ -73,6 +73,8 @@ export interface Collection {
     description: string;
     generation?: number;
     pokedexId?: number;
+    /** Colección personalizada: los ids de los pokémon que eligió el usuario. */
+    pokemonIds?: number[];
     type: 'normal' | 'dynamax' | 'shadow';
     /** Posición en el listado; la acomoda el usuario arrastrando las tarjetas. */
     order?: number;

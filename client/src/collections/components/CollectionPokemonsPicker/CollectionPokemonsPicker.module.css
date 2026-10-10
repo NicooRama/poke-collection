@@ -1,0 +1,43 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+.search {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--consus-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-1);
+    padding: var(--consus-space-1) var(--consus-space-1) var(--consus-space-1) var(--consus-space-2);
+    border: 1px solid var(--consus-border-default);
+    border-radius: 999px;
+    max-width: 100%;
+}
+
+.image {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    flex: none;
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

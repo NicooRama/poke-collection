@@ -44,6 +44,8 @@ export type CollectionMembership =
     | {kind: 'generation'}
     | {kind: 'ids'; ids: Set<number>}
     | {kind: 'names'; names: Set<string>}
+    /* Personalizada: el id elegido o, si se eligió la especie, cualquiera de sus formas. */
+    | {kind: 'picked'; ids: Set<number>}
     | {kind: 'pending'};
 
 /** La generación no depende de ninguna lista: recorta siempre. */
@@ -68,6 +70,9 @@ export const covers = (
     if (!withinGeneration(collection, pokemon)) return false;
 
     if (membership.kind === 'ids') return membership.ids.has(Number(pokemon.id));
+    if (membership.kind === 'picked') {
+        return membership.ids.has(Number(pokemon.id)) || membership.ids.has(Number(pokemon.specieId));
+    }
     /* Por nombre y no por id, igual que el servidor: las entradas de una pokédex
        son especies, y así las formas de una especie entran con ella. */
     if (membership.kind === 'names') return membership.names.has(pokemon.name.toLowerCase());

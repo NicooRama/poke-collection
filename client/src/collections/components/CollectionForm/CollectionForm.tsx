@@ -3,9 +3,11 @@ import {FormArrayCards, FormInput, FormRadioGroup, FormSelect, SubmitButton} fro
 import {Form, Formik} from 'formik';
 import * as Yup from 'yup';
 import {numberToRoman, StrUtils} from '@consus/js-utils';
-import {Collection} from '../../collection.interface';
+import {Collection, Pokemon} from '../../collection.interface';
 import {collectionVariant} from '../../collection.utils';
 import {usePokedexes} from '../../../pokedexs/pokedex.hooks';
+import {useAllPokemons} from '../../../pokes/pokemon.hooks';
+import {CollectionPokemonsPicker} from '../CollectionPokemonsPicker/CollectionPokemonsPicker';
 import styles from './CollectionForm.module.css';
 
 interface CollectionFormProps {
@@ -19,11 +21,20 @@ interface CollectionFormProps {
    vacío (`Yup.object().shape({})`), así que se podía guardar sin nombre. */
 const validationSchema = Yup.object().shape({
     name: Yup.string().trim().required('Poné un nombre para la colección'),
+    pokemonIds: Yup.array().when(['type', 'selectionMode'], {
+        is: (type: string, selectionMode: string) => type === 'normal' && selectionMode === 'custom',
+        then: (schema) => schema.min(1, 'Elegí al menos un Pokémon'),
+    }),
 });
+
+const selectionModeOf = (collection: Collection) => {
+    if (collection.pokemonIds?.length) return 'custom';
+    return collection.pokedexId ? 'pokedex' : 'generation';
+};
 
 const initialValues = (collection?: Collection) => {
     if (collection) {
-        return {...collection, selectionMode: collection.pokedexId ? 'pokedex' : 'generation'};
+        return {...collection, pokemonIds: collection.pokemonIds ?? [], selectionMode: selectionModeOf(collection)};
     }
     return {
         name: '',
@@ -32,12 +43,18 @@ const initialValues = (collection?: Collection) => {
         generation: 9,
         pokedex: undefined,
         type: 'normal',
+        pokemonIds: [],
         variants: [],
     };
 };
 
 const generations = [1, 2, 3, 4, 5, 6, 7, 8, 9];
-const selectionModes = ['generation', 'pokedex'];
+const selectionModes = ['generation', 'pokedex', 'custom'];
+const selectionModeLabels: Record<string, string> = {
+    generation: 'Generación',
+    pokedex: 'Pokédex',
+    custom: 'Elegirlos a mano',
+};
 const types = ['normal', 'dynamax', 'shadow'];
 
 /**
@@ -55,6 +72,7 @@ const types = ['normal', 'dynamax', 'shadow'];
  */
 export const CollectionForm = ({collection, editMode = false, onSubmit}: CollectionFormProps) => {
     const [pokedexes] = usePokedexes();
+    const [pokemons] = useAllPokemons();
 
     /* Shadow trae sus dos variantes fijas; dynamax no tiene ninguna. Sólo una
        colección normal deja definirlas a mano. */
@@ -78,12 +96,19 @@ export const CollectionForm = ({collection, editMode = false, onSubmit}: Collect
                 generation: values.type === 'normal' && values.selectionMode === 'generation'
                     ? values.generation
                     : undefined,
+                /* `null` y `[]` y no `undefined`: al editar hay que BORRAR lo que
+                   tenía la colección si se cambió de modo. */
                 pokedexId: values.type === 'normal' && values.selectionMode === 'pokedex'
                     ? values.pokedex?.id
-                    : undefined,
+                    : null,
+                pokemonIds: values.type === 'normal' && values.selectionMode === 'custom'
+                    ? values.pokemonIds
+                    : [],
                 pokedex: undefined,
             };
-            if(values.type !== 'normal') {
+            /* Las personalizadas, igual que dynamax y shadow, se guardan con todas
+               las generaciones: la lista elegida es la que recorta. */
+            if(values.type !== 'normal' || values.selectionMode === 'custom') {
                 valuesToSubmit.generation = 9;
             }
             /* `selectionMode` es sólo para decidir qué mostrar acá. */
@@ -121,7 +146,7 @@ export const CollectionForm = ({collection, editMode = false, onSubmit}: Collect
                                     <FormRadioGroup name={'selectionMode'}
                                                     label={'Seleccionar Pokémon por'}
                                                     options={selectionModes}
-                                                    render={(value: string) => value === 'generation' ? 'Generación' : 'Pokédex'}/>
+                                                    render={(value: string) => selectionModeLabels[value]}/>
 
                                     {values.selectionMode === 'generation' && (
                                         <FormRadioGroup name={'generation'}
@@ -136,6 +161,10 @@ export const CollectionForm = ({collection, editMode = false, onSubmit}: Collect
                                                     options={pokedexes}
                                                     render={'name'}
                                                     placeholder={'Seleccioná una pokédex'}/>
+                                    )}
+
+                                    {values.selectionMode === 'custom' && (
+                                        <CollectionPokemonsPicker name={'pokemonIds'} pokemons={pokemons as Pokemon[]}/>
                                     )}
                                 </>
                             )}

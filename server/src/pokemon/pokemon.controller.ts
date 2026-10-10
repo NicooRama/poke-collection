@@ -5,6 +5,7 @@ import {PokemonService} from "./pokemon.service";
 import {PokemonOverviewService} from "./pokemonOverview.service";
 import { regionTypes } from "./pokemon.interface";
 import { CollectionModel } from "../collection/collection.model";
+import { isCustomCollection } from "../collection/collection.custom";
 
 const loggingPoke = apiLogging(logger, 'Pokemon');
 const loggingChain = apiLogging(logger, 'Pokemon chain evolution');
@@ -17,7 +18,9 @@ const allByPokedex = async (req: LoggedRequest & MongoRequest & UserRequest, res
     
     // Get collection to determine if it's pokedex-based or generation-based
     const collection = await CollectionModel.findById(collectionId).lean();
-    const isPokedexCollection = collection?.pokedexId !== undefined;
+    /* Una personalizada va por el camino de generación, que es el que recorta
+       por `pokemonIds`, aunque haya quedado una pokédex de antes de editarla. */
+    const isPokedexCollection = collection?.pokedexId !== undefined && collection?.pokedexId !== null && !isCustomCollection(collection);
     
     let pokemons;
     try {
