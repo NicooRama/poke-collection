@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import {config} from "../core/config";
+import {scriptMongoUri} from "./scriptMongoUri";
 
 /**
  * Pasa a `figureStates` lo que cada usuario marcó en su copia de los grupos.
@@ -13,9 +13,9 @@ import {config} from "../core/config";
  * correr más de una vez). `--delete-copies` además borra las copias de los
  * grupos por usuario: hacelo recién cuando hayas verificado /pokes.
  *
- *   npx ts-node ./src/scripts/figureStates.migration.ts [--apply] [--delete-copies]
+ *   npx ts-node ./src/scripts/figureStates.migration.ts [--apply] [--delete-copies] [--local]
  *
- * Usa el `MONGO_URI` del `.env` del server. Para prod, ponelo delante del comando.
+ * Usa el `MONGO_URI` de `server/.env.production`. Con `--local`, el del `.env`.
  */
 const FIELDS = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers', 'variants'];
 
@@ -42,7 +42,7 @@ const main = async () => {
     const apply = process.argv.includes('--apply');
     const deleteCopies = process.argv.includes('--delete-copies');
 
-    await mongoose.connect(config.mongoUri as string);
+    await mongoose.connect(scriptMongoUri());
     const db = mongoose.connection.db;
     const groups = db.collection('groups');
     const states = db.collection('figureStates');

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import {config} from "../core/config";
+import {scriptMongoUri} from "./scriptMongoUri";
 
 /**
  * Pasa los datos de un usuario de authapi (su `_id`, un ObjectId en string) a su
@@ -12,20 +12,19 @@ import {config} from "../core/config";
  *
  * Por defecto solo cuenta lo que cambiaría. Con `--apply` lo escribe.
  *
- *   npx ts-node ./src/scripts/auth0.migration.ts <idAuthapi> <subAuth0> [--apply]
+ *   npx ts-node ./src/scripts/auth0.migration.ts <idAuthapi> <subAuth0> [--apply] [--local]
  *
- * Usa el `MONGO_URI` del `.env` del server. Para prod, ponelo delante del comando
- * (`MONGO_URI=... npx ts-node ...`): dotenv no pisa lo que ya está definido.
+ * Usa el `MONGO_URI` de `server/.env.production`. Con `--local`, el del `.env`.
  */
 const main = async () => {
     const [oldUserId, newUserId] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
     const apply = process.argv.includes('--apply');
     if (!oldUserId || !newUserId) {
-        console.error('Uso: npx ts-node ./src/scripts/auth0.migration.ts <idAuthapi> <subAuth0> [--apply]');
+        console.error('Uso: npx ts-node ./src/scripts/auth0.migration.ts <idAuthapi> <subAuth0> [--apply] [--local]');
         process.exit(1);
     }
 
-    await mongoose.connect(config.mongoUri as string);
+    await mongoose.connect(scriptMongoUri());
     const db = mongoose.connection.db;
     console.log(`${apply ? 'Migrando' : 'Simulando (sin --apply)'} en ${db.databaseName}: ${oldUserId} -> ${newUserId}`);
 
