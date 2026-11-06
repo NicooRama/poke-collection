@@ -1,4 +1,4 @@
-import {LoggedRequest, Result, UserRequest} from "@consus/node-core";
+import {ApiError, LoggedRequest, Result, UserRequest} from "@consus/node-core";
 import {NextFunction, Response} from "express";
 import {logger} from "../core/logger";
 import {GroupModel} from "./group.model";
@@ -6,6 +6,8 @@ import {groupMessages} from "./group.messages";
 import {Types} from "mongoose";
 import {Status} from "./group.interface";
 import {hydrateGroupsVariants, hydrateGroupVariants} from "./group.hydrate";
+import {FigureStateModel} from "./figureState.model";
+import {catalogMatch, FIGURE_STATE_FIELDS, findCatalogGroup, normalizeFilters, withUserStates} from "./group.catalog";
 
 // Only the catalog id and status are persisted on a figure variant; strip any
 // hydrated catalog fields (name, images, ...) that the client may echo back.
@@ -16,36 +18,39 @@ const toVariantStatusRecords = (variants: any): any =>
             .map((variant: any) => ({variantId: variant.variantId, status: variant.status}))
         : variants;
 
-const pokemonToUpdateQuery = (pokemon: any): any => {
-    const fields = ['status', 'isOriginal', 'isBootLeg', 'isVintage', 'withBox', 'providers', 'variants'];
-    const prefixedObj = {};
-    for (const key in pokemon) {
-        if (fields.includes(key)) {
-            if (pokemon[key] !== null && pokemon[key] !== undefined) {
-                const prefixedKey = `pokemons.$.${key}`;
-                prefixedObj[prefixedKey] = key === 'variants'
-                    ? toVariantStatusRecords(pokemon[key])
-                    : pokemon[key];
-            }
+/** El `$set` del estado: solo los campos del usuario, y de las variantes solo `{variantId, status}`. */
+const pokemonToStateUpdate = (pokemon: any): any => {
+    const update = {};
+    FIGURE_STATE_FIELDS.forEach((key) => {
+        if (pokemon[key] !== null && pokemon[key] !== undefined) {
+            update[key] = key === 'variants' ? toVariantStatusRecords(pokemon[key]) : pokemon[key];
         }
-    }
-    return prefixedObj;
+    });
+    return update;
 }
 
 export const all = async (req: LoggedRequest, res: Response, next: NextFunction): Promise<void> => {
     logger.info('Trying to get groups', {req, result: Result.IN_PROGRESS});
     const {query, projection, sort, skip, limit} = (req as any).mongoParams;
+    const userId = (req as any).user?._id;
 
     let groups;
     let count;
     try {
-        const statement = GroupModel.find(query).sort(sort);
-        if (!isNaN(skip) && !isNaN(limit)) {
-            statement.limit(limit).skip(skip);
-        }
-        if (projection) statement.select(projection);
-        groups = await statement.lean().exec();
-        count = await GroupModel.countDocuments(query);
+        const page: any[] = [];
+        if (!isNaN(skip)) page.push({$skip: skip});
+        if (!isNaN(limit)) page.push({$limit: limit});
+        if (projection && Object.keys(projection).length) page.push({$project: projection});
+
+        const [result] = await GroupModel.aggregate([
+            {$match: catalogMatch},
+            ...withUserStates(userId),
+            {$match: normalizeFilters(query)},
+            {$sort: sort && Object.keys(sort).length ? {...sort, _id: 1} : {order: 1, _id: 1}},
+            {$facet: {items: page.length ? page : [{$match: {}}], total: [{$count: 'count'}]}},
+        ]);
+        groups = result.items;
+        count = result.total[0]?.count || 0;
     } catch (error) {
         logger.error('Error found getting groups', {req, error});
         return next(error);
@@ -65,9 +70,7 @@ export const find = async (req: LoggedRequest, res: Response, next: NextFunction
 
     let group;
     try {
-        const statement = GroupModel.findById(id);
-        if (projection) statement.select(projection);
-        group = await statement.lean().exec();
+        group = await findCatalogGroup(id, (req as any).user?._id, projection);
     } catch (error) {
         logger.error('Error found getting group', {req, error, params: {id}});
         return next(error);
@@ -96,7 +99,8 @@ export const summary = async (req: UserRequest & LoggedRequest, res: Response, n
         [condition]: {$sum: {$cond: [`$pokemons.${condition}`, 1, 0]}},
     }), {});
     const result = await GroupModel.aggregate([
-        {$match: {userId: req.user._id}},
+        {$match: catalogMatch},
+        ...withUserStates(req.user?._id),
         {$unwind: '$pokemons'},
         {
             $group: {
@@ -132,7 +136,7 @@ export const summary = async (req: UserRequest & LoggedRequest, res: Response, n
     });
 }
 
-export const updatePokemon = async (req: LoggedRequest, res: Response, next: NextFunction) => {
+export const updatePokemon = async (req: LoggedRequest & UserRequest, res: Response, next: NextFunction) => {
     const {id, pokemonName} = req.params;
     const pokemon = req.body;
     const params = {id, pokemonName, pokemon};
@@ -144,13 +148,16 @@ export const updatePokemon = async (req: LoggedRequest, res: Response, next: Nex
 
     let updatedGroup;
     try {
-        updatedGroup = await GroupModel.findOneAndUpdate({
-                'pokemons.name': pokemonName,
-                _id: new Types.ObjectId(id),
-            },
-            {
-                $set: pokemonToUpdateQuery(pokemon)
-            }, {new: true}).lean()
+        const exists = await GroupModel.exists({...catalogMatch, _id: new Types.ObjectId(id), 'pokemons.name': pokemonName});
+        if (!exists) {
+            return next(new ApiError(404, groupMessages.NOT_FOUND, 'Not Found'));
+        }
+        await FigureStateModel.updateOne(
+            {userId: req.user._id, pokemonName},
+            {$set: pokemonToStateUpdate(pokemon)},
+            {upsert: true},
+        );
+        updatedGroup = await findCatalogGroup(id, req.user._id);
     } catch (error) {
         logger.error('Error found on updated pokemon', {
             req,

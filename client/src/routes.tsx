@@ -1,6 +1,7 @@
 import {Navigate, Route, Routes as RouterRoutes} from 'react-router-dom';
 import {HomePage} from './home/HomePage';
-import {useLoggedIn} from './authentication/authentication.hooks';
+import {Loader} from '@consus/react-ui';
+import {useIsAuthenticationLoading, useLoggedIn} from './authentication/authentication.hooks';
 import {authenticationRoutes} from './authentication/authentication.routes';
 import {generationRoutes} from './generations/generation.routes';
 import {contactRoutes} from './contact/contact.routes';
@@ -25,7 +26,14 @@ import styles from './routes.module.css';
 
 export const Routes = () => {
     const isLoggedIn = useLoggedIn();
+    const isAuthenticationLoading = useIsAuthenticationLoading();
     const {go} = useRouteNames();
+
+    /* Mientras Auth0 revisa la sesión no se sabe si hay usuario: sin esto las
+       rutas protegidas mandarían a ingresar a alguien que ya está logueado. */
+    if (isAuthenticationLoading) {
+        return <main className={styles.main}><Loader center={true}/></main>;
+    }
 
     return (
         <main className={styles.main}>

@@ -1,19 +1,20 @@
-import {GroupModel} from "../group/group.model";
+import {ProviderModel} from "../provider/provider.model";
 import {ProviderService} from "../provider/provider.service";
-import {GroupService} from "../group/group.service";
 
+/*
+ * Los grupos ya no se copian por usuario: el catálogo es uno solo y lo que
+ * marca cada uno vive en `figureStates`. Inicializar solo le copia los
+ * proveedores de la plantilla, que siguen siendo de cada usuario.
+ */
 const isInitialized = async (userId: string): Promise<boolean> => {
-    return !!(await GroupModel.exists({userId}));
+    return !!(await ProviderModel.exists({userId}));
 };
 
-const initialize = async (userId: string, generationNumber: number) => {
-        if(await isInitialized(userId)) {
+/* `generationNumber` ya no recorta nada: se ven todas las figuras del catálogo. */
+const initialize = async (userId: string, _generationNumber?: number) => {
+    if (await isInitialized(userId)) {
         return;
     }
-
-    const groups = generationNumber === 9 ? await GroupService.all() : await GroupService.findUntilGeneration(generationNumber);
-
-    await GroupModel.insertMany(groups.map(((group, order) => ({...group, _id: undefined, userId, order}))));
     await ProviderService.addProvidersToUser(userId);
 }
 

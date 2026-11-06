@@ -11,6 +11,7 @@ import { initReactI18next } from "react-i18next";
 import Backend from 'i18next-http-backend';
 import {lang} from "./core/config";
 import {basename} from "./basename";
+import {AuthProvider} from "./authentication/AuthProvider";
 
 Modal.setAppElement('#root');
 const domNode: any = document.getElementById('root');
@@ -37,6 +38,8 @@ const root = createRoot(domNode);
 
 root.render(
     <BrowserRouter basename={basename}>
-        <App />
+        <AuthProvider>
+            <App />
+        </AuthProvider>
     </BrowserRouter>
 );

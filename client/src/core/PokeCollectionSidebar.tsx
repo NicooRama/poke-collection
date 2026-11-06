@@ -5,7 +5,6 @@ import {
     ButtonProps,
     fontAwesomeToIcon,
     Icon,
-    LinkButton,
     SidebarAccountPanel,
     SidebarNavSection,
     useActiveSidebarButton,
@@ -13,7 +12,7 @@ import {
     useSidebar,
 } from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
-import {useLoggedIn, useUserData} from "../authentication/authentication.hooks";
+import {useIsAuthenticationLoading, useLoggedIn, useUserData} from "../authentication/authentication.hooks";
 import {useIsAdmin} from "../authentication/role/role.hooks";
 import {
     faCodeCompare,
@@ -109,6 +108,7 @@ const SidebarFooter = () => {
     const {collapsed, close} = useSidebar();
     const isMobile = useIsMobile(DESKTOP_BREAKPOINT);
     const isLoggedIn = useLoggedIn();
+    const isAuthenticationLoading = useIsAuthenticationLoading();
     const userData = useUserData();
 
     const rail = collapsed && !isMobile;
@@ -134,14 +134,8 @@ const SidebarFooter = () => {
                     iconStart={<Icon icon={donationIcon} width={16} height={16} style={{color: 'inherit'}}/>}>
                 {rail ? undefined : t('header.donation')}
             </Button> */}
-            {/* `SidebarAccountPanel` solo ofrece entrar; el alta se agrega al lado. */}
-            {!isLoggedIn && !rail &&
-                <LinkButton to={'/registrarse'} onClick={onNavigate} size={'sm'} variant={'ghost'}
-                            intent={'neutral'} fullWidth={true}>
-                    {t('header.signUp')}
-                </LinkButton>
-            }
-            <SidebarAccountPanel account={isLoggedIn ? {name: userData?.username ?? ''} : undefined}
+            <SidebarAccountPanel account={isLoggedIn ? {name: userData?.name ?? ''} : undefined}
+                                 loading={isAuthenticationLoading}
                                  rail={rail}
                                  signInTo={'/ingresar'}
                                  signOutTo={'/salir'}

@@ -1,15 +1,20 @@
-import {SignInForm} from '@consus/react-forms';
-import {useLocation} from 'react-router-dom';
-import {signIn} from '../authentication.actions';
-import {AuthPageLayout} from '../AuthPageLayout';
+import {useEffect} from "react";
+import {useAuth0} from "@auth0/auth0-react";
+import {Navigate, useLocation} from "react-router-dom";
+import {Loader} from "@consus/react-ui";
 
+/* El login lo hace Auth0 (Universal Login): esta pantalla solo redirige. */
 export const SignInPage = () => {
-    const location = useLocation();
-    const {state}: any = location;
+    const {loginWithRedirect, isAuthenticated, isLoading} = useAuth0();
+    const {state}: any = useLocation();
+    const returnTo = state?.from ? `${state.from.pathname}${state.from.search || ''}` : '/';
 
-    return (
-        <AuthPageLayout>
-            <SignInForm onSubmit={({username, password}: any) => signIn(username, password, state?.from?.pathname)}/>
-        </AuthPageLayout>
-    );
+    useEffect(() => {
+        if (isLoading || isAuthenticated) return;
+        loginWithRedirect({appState: {returnTo}});
+    }, [isLoading, isAuthenticated, loginWithRedirect, returnTo]);
+
+    if (isAuthenticated) return <Navigate to={returnTo} replace/>;
+
+    return <Loader center={true}/>;
 };

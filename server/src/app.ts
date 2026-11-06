@@ -5,7 +5,7 @@ import {connectToMongo} from "./core/mongo";
 import cors from "cors";
 import {config} from "./core/config";
 import {logger} from "./core/logger";
-import {logId, Result} from "@consus/node-core";
+import {auth0ErrorMiddleware, logId, Result} from "@consus/node-core";
 import {createErrorHandlerMiddleware, uncaughtExceptionHandler} from "@consus/node-core";
 import {createPokemonCollectionApiErrorHandler} from "./core/error.middleware";
 
@@ -81,6 +81,7 @@ app.get(`**`, (req: Request, res: Response) => {
 });
 
 
+app.use(auth0ErrorMiddleware);
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);

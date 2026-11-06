@@ -1,5 +1,5 @@
 import {Router} from "express";
-import {validateBody, validateOwnership} from "@consus/node-core";
+import {validateBody} from "@consus/node-core";
 import {parseQueryParams} from "@consus/node-core";
 import {ApiController, apiLogging} from "@consus/node-core";
 import {GroupModel} from "./group.model";
@@ -8,7 +8,9 @@ import {groupMessages} from "./group.messages";
 import {logger} from "../core/logger";
 import {all, find, summary, updatePokemon} from "./group.controller";
 import {normalizeFigureVariants} from "./group.middleware";
-import {addUserIdToQuery, addUserToBody, validateToken} from "../user/user.middleware";
+import {validateToken} from "../user/user.middleware";
+import {optionalTokenOrApiKey} from "../apiKey/apiKey.middleware";
+import {validateAdmin} from "../user/roles/role.middlewares";
 
 export const groupRouter = Router();
 
@@ -19,15 +21,13 @@ const groupController = ApiController(GroupModel, {
     notFound: groupMessages.NOT_FOUND,
 }, apiLogging(logger, 'Group'));
 
-groupRouter.use(validateToken);
-
-groupRouter.get('/summary', [], summary)
-groupRouter.patch('/:id/:pokemonName', [validateBody(pokemonValidationSchema), validateOwnership(GroupModel), addUserToBody, normalizeFigureVariants], updatePokemon);
-groupRouter.get('', [
-        parseQueryParams,
-        addUserIdToQuery
-    ],
-    all);
-groupRouter.get('/:id', [parseQueryParams, addUserIdToQuery], find);
-groupRouter.patch('/:id', [validateBody(groupValidationSchema), validateOwnership(GroupModel), addUserToBody, normalizeFigureVariants], groupController.update);
-// groupRouter.delete('/:id', [], groupController.remove);
+/*
+ * El catálogo es uno solo para todos: leerlo no pide sesión, y con sesión cada
+ * figura viene con el estado del usuario (`figureStates`). Lo único que se
+ * guarda por usuario es ese estado; cambiar el catálogo es cosa de un admin.
+ */
+groupRouter.get('/summary', [optionalTokenOrApiKey], summary)
+groupRouter.patch('/:id/:pokemonName', [validateToken, validateBody(pokemonValidationSchema), normalizeFigureVariants], updatePokemon);
+groupRouter.get('', [optionalTokenOrApiKey, parseQueryParams], all);
+groupRouter.get('/:id', [optionalTokenOrApiKey, parseQueryParams], find);
+groupRouter.patch('/:id', [validateToken, validateAdmin, validateBody(groupValidationSchema), normalizeFigureVariants], groupController.update);

@@ -2,7 +2,7 @@ import {Document, model, Schema} from 'mongoose';
 import {Group} from "./group.interface";
 import {GenerationSchema} from "../generations/generation.model";
 
-const ProviderSchema: Schema = new Schema(
+export const ProviderSchema: Schema = new Schema(
     {
         name: String,
         options: [

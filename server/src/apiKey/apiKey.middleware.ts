@@ -10,7 +10,7 @@ const getApiKey = (req: Request): string | undefined => {
 };
 
 /**
- * Autentica por JWT (el flujo normal del front) o por api key (`x-api-key`),
+ * Autentica por el token de Auth0 (el flujo normal del front) o por api key (`x-api-key`),
  * que es como se identifica el MCP. Deja `req.user` igual en los dos casos, asi
  * los controllers no se enteran de por donde entro el request.
  *
@@ -47,8 +47,8 @@ export const validateTokenOrApiKey = async (
 
 const hasBearerToken = (req: Request): boolean => {
     const header = req.headers.authorization;
-    // Al cerrar sesion el front deja el header en `Bearer ` (vacio) en vez de
-    // borrarlo, asi que no alcanza con chequear que exista.
+    // Un `Bearer ` vacio cuenta como sin token (lo mandaban fronts viejos al
+    // cerrar sesion).
     return !!header && header.replace(/^Bearer\s*/i, '').trim().length > 0;
 };
 

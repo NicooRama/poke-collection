@@ -6,7 +6,13 @@ export const config = {
     port: process.env.PORT || 5050,
     mongoUri: process.env.MONGO_URI,
     apiKey: process.env.API_KEY,
-    jwtSecret: process.env.JWT_SECRET,
+    /** El mismo tenant/API que usa el cliente (VITE_AUTH0_*). */
+    auth0: {
+        domain: process.env.AUTH0_DOMAIN,
+        clientId: process.env.AUTH0_CLIENT_ID,
+        audience: process.env.AUTH0_AUDIENCE,
+        customKey: process.env.AUTH0_CUSTOM_KEY,
+    },
     chromePath: process.env.CHROME_PATH,
     storageApi: {
         url: process.env.STORAGE_API_URL,
