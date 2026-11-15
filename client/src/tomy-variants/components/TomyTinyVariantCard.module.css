@@ -33,9 +33,9 @@
 /*
  * La foto ocupa el ancho de la columna y es cuadrada.
  *
- * Así crece con la grilla en vez de quedar clavada en un tamaño: en una pantalla
- * ancha las poses se ven grandes, y en una angosta se achican sin desbordar. El
- * modal queda para el tamaño real, no para poder distinguirlas.
+ * Así sigue a la grilla en vez de quedar clavada en un tamaño: en una pantalla
+ * angosta se achica sin desbordar. El modal queda para el tamaño real, no para
+ * poder distinguirlas.
  */
 .thumb,
 .emptyThumb {

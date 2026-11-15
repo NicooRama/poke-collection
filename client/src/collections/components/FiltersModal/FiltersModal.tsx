@@ -10,6 +10,7 @@ import {useRegions} from '../../../pokes/pokemon.hooks';
 import {renderForm, renderRegion, SpecialForm, specialForms} from '../../../pokes/pokemon.utils';
 import {useQueryParams} from '../../../core/router.hooks';
 import {queryParamsObjectToString} from '../../../utils/router.utils';
+import {useQueryFilters} from '../../../core/hooks/useQueryFilters';
 import styles from './FiltersModal.module.css';
 
 export interface FiltersModalProps {
@@ -21,7 +22,7 @@ export interface FiltersModalProps {
 
 /**
  * Los filtros que no entran en el encabezado: observación, género, región, forma
- * especial, juego y estado por variante.
+ * especial, si vino de Pokémon GO, juego y estado por variante.
  *
  * ─── Qué cambió ──────────────────────────────────────────────────────────────
  * · Usa el `Modal` de la librería en vez de `react-modal` con un objeto de
@@ -42,7 +43,8 @@ export const FiltersModal = ({collection, isOpen, onClose, ...props}: FiltersMod
        `.map` de abajo se cae en el primer render. */
     const [regions = []] = useRegions();
     const queryParams = useQueryParams();
-    const {region, isMega, isGigantamax} = queryParams;
+    const {region, isMega, isGigantamax, isFromGo} = queryParams;
+    const {selectFilter} = useQueryFilters();
 
     const selectedForm = isMega ? SpecialForm.mega : isGigantamax ? SpecialForm.gmax : null;
 
@@ -109,6 +111,18 @@ export const FiltersModal = ({collection, isOpen, onClose, ...props}: FiltersMod
                                         selected={selectedForm === form}
                                         onClick={() => handleFormChange(form)}/>
                         ))}
+                    </ChipGroup>
+                </section>
+
+                <section className={styles.section}>
+                    <Overline tag={'h3'}>Pokémon GO</Overline>
+                    <ChipGroup label={'Conseguido en Pokémon GO'}>
+                        <ToggleChip label={'Conseguido en GO'}
+                                    selected={isFromGo === 'true'}
+                                    onClick={() => selectFilter('isFromGo', 'true')}/>
+                        <ToggleChip label={'No conseguido en GO'}
+                                    selected={isFromGo === 'false'}
+                                    onClick={() => selectFilter('isFromGo', 'false')}/>
                     </ChipGroup>
                 </section>
 

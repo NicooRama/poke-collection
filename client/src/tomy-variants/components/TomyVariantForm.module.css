@@ -88,11 +88,10 @@
 /*
  * Grilla de poses.
  *
- * `auto-fit` y no `auto-fill`: con ocho variantes en una tarjeta ancha, `fill`
- * dejaría columnas vacías del ancho mínimo y las fotos se quedarían chicas;
- * `fit` reparte el sobrante entre las que hay y las poses se ven lo más grandes
- * que permita el espacio. Es justo lo que se viene a hacer acá — distinguir una
- * pose de otra sin abrir cada una.
+ * `auto-fill` y no `auto-fit`: `fit` colapsa las columnas vacías, y con una sola
+ * variante esa columna ocupaba todo el ancho de la tarjeta. Como la foto es
+ * cuadrada, quedaba gigante. `fill` mantiene las columnas aunque estén vacías, así
+ * que una pose mide lo mismo sola que acompañada.
  *
  * El tope de alto es generoso a propósito: con pocas variantes no recorta nada,
  * y recién cuando son muchas empieza a scrollear en su propia caja en vez de
@@ -100,7 +99,7 @@
  */
 .existingList {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: var(--consus-space-2);
     max-height: 520px;
     overflow-y: auto;

@@ -114,7 +114,7 @@ const filterByBestPokeball = async (
 
 const getNormalizedQuery = (query) => {
     const normalizedQuery = { ...query };
-    const keysToDelete = ['status', 'variant', 'observations', 'variants', 'game', 'bestPokeball'];
+    const keysToDelete = ['status', 'variant', 'observations', 'variants', 'game', 'bestPokeball', 'isFromGo'];
 
     Object.keys(query).forEach(key => {
         keysToDelete.forEach(keyToDelete => {
@@ -149,6 +149,7 @@ const getPokemonsQueryNormalized = (query) => {
     delete pokemonsQuery.observations;
     delete pokemonsQuery.game;
     delete pokemonsQuery.bestPokeball;
+    delete pokemonsQuery.isFromGo;
 
     Object.keys(pokemonsQuery).forEach(key => {
         if (key.startsWith('variants')) {
@@ -251,6 +252,13 @@ const enrichWithCollected = (pokemons: any[], collectedMap: Map<number, any>, qu
     });
 };
 
+/**
+ * Si el pokémon cargado en la colección vino de Pokémon GO. `isFromGo` llega de
+ * la query string ('true' / 'false'); uno que no está cargado cuenta como que no.
+ */
+const matchesFromGo = (pokemon: any, isFromGo: unknown) =>
+    !!pokemon.collected?.isFromGo === (String(isFromGo) === 'true');
+
 const applyCollectionFilters = (pokemons: any[], query: any) => {
     let result = [...pokemons];
     const pokeCollectedQuery = getPokeCollectedQuery(query);
@@ -262,6 +270,10 @@ const applyCollectionFilters = (pokemons: any[], query: any) => {
 
     if (query.observations) {
         result = result.filter(p => p.collected?.observations === query.observations);
+    }
+
+    if (query.isFromGo !== undefined) {
+        result = result.filter(p => matchesFromGo(p, query.isFromGo));
     }
 
     if (variantKeys.length > 0) {
@@ -287,6 +299,10 @@ const applyGroupCollectionFilters = (groups: any[], query: any) => {
 
     if (query.observations) {
         result = result.filter(g => g.pokemons.some(p => p.collected?.observations === query.observations));
+    }
+
+    if (query.isFromGo !== undefined) {
+        result = result.filter(g => g.pokemons.some(p => matchesFromGo(p, query.isFromGo)));
     }
 
     if (variantKeys.length > 0) {
