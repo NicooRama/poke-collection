@@ -13,7 +13,7 @@ services:
     container_name: poke-collection-app
     restart: unless-stopped
     ports:
-      - "9630:8080"
+      - "127.0.0.1:9630:8080"
     env_file:
       - .env.production
     environment:
@@ -35,7 +35,7 @@ services:
     container_name: poke-collection-mcp
     restart: unless-stopped
     ports:
-      - "9631:8081"
+      - "127.0.0.1:9631:8081"
     # Sin env_file a propósito: el MCP no necesita ninguno de los secretos del
     # server (mongo, auth0), sólo la url de la API dentro de la red de compose.
     environment:
