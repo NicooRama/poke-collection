@@ -94,7 +94,8 @@ app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);
 
-if (!process.env.VERCEL) {
+/* En los tests la app se usa con supertest, sin puerto: si escuchara, las suites chocarían. */
+if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
     app.listen(config.port, () => {
         logger.info(`App listening in port: ${config.port}`, {
             action: 'SERVER_START',

@@ -15,7 +15,8 @@ export const validateAdmin = async (req: LoggedRequest & MongoRequest & UserRequ
         return next(e);
     }
 
-    if(role.role === 'admin') {
+    // Un usuario sin rol guardado no es admin (antes `role` null terminaba en un 500).
+    if(role?.role === 'admin') {
         return next();
     }
 
