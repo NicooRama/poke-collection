@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import compression from "compression";
 import bodyParser from "body-parser";
 import {connectToMongo} from "./core/mongo";
-import cors from "cors";
+import {apiRateLimit, bodyParserErrorMiddleware, corsMiddleware, helmetMiddleware} from "./core/security";
 import {config} from "./core/config";
 import {logger} from "./core/logger";
 import {auth0ErrorMiddleware, logId, Result} from "@consus/node-core";
@@ -40,11 +40,18 @@ connectToMongo();
 const baseUrl = '/poke-collection';
 const apiBaseUrl = `${baseUrl}/api`;
 
+/* En producción hay un proxy adelante (nginx, y la red de Docker): se le cree el
+   X-Forwarded-For solo a ese, así el rate limit ve la IP real y no se puede falsear. */
+app.set('trust proxy', 'loopback, uniquelocal');
+
 app.use(logId);
-app.use(cors({credentials: true, origin: true, exposedHeaders: 'X-Total-Count'}));
+app.use(helmetMiddleware);
+app.use(corsMiddleware);
 app.use(compression());
-app.use(bodyParser.urlencoded({extended: false}));
-app.use(bodyParser.json({limit: '50mb'}));
+app.use(bodyParser.urlencoded({extended: false, limit: '1mb'}));
+app.use(bodyParser.json({limit: '5mb'}));
+
+app.use(apiBaseUrl, apiRateLimit);
 
 app.use(`${apiBaseUrl}/users`, userRouter);
 app.use(`${apiBaseUrl}/user/roles`, roleRouter);
@@ -81,6 +88,7 @@ app.get(`**`, (req: Request, res: Response) => {
 });
 
 
+app.use(bodyParserErrorMiddleware);
 app.use(auth0ErrorMiddleware);
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createPokemonCollectionApiErrorHandler(logger));
