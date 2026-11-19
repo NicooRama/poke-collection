@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import {apiAxiosInstance} from "../core/axios";
 import {Collection} from "./collection.interface";
 import {NotifierService} from "../shared/notifier.service";
@@ -21,8 +22,7 @@ export const CollectionService = {
     },
     all: async (params: any = {}) => {
         try {
-            const response = await apiAxiosInstance.get(`${baseUrl}`, {params});
-            return response.data;
+            return getAllPages(`${baseUrl}`, params);
         } catch (e) {
             console.log(e);
             NotifierService.showError(CollectionMessages.LOAD_LIST_ERROR);

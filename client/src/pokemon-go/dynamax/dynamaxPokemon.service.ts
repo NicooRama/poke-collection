@@ -1,3 +1,4 @@
+import {getAllPages} from '../../core/getAllPages';
 import { apiAxiosInstance } from "../../core/axios";
 import { DynamaxPokemon } from "./dynamaxPokemon.interface";
 
@@ -12,8 +13,7 @@ export const DynamaxPokemonService = {
         return response.data;
     },
     all: async (params: any = {}) => {
-        const response = await apiAxiosInstance.get(`${baseUrl}`, { params });
-        return response.data || [];
+        return getAllPages(`${baseUrl}`, params);
     },
     allPaginated: async (
         pageNumber: number,

@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import {apiAxiosInstance} from "../core/axios";
 import {Group, PokemonFigure} from "./group.interface";
 import {GroupMessages} from "./group.messages";
@@ -45,8 +46,7 @@ export const GroupService = {
     },
     all: async (params: any = {}) => {
         try {
-            const response = await apiAxiosInstance.get(`/groups`, {params});
-            const groups = response.data;
+            const groups = await getAllPages(`/groups`, params);
             groups.forEach(calculatePosition);
             return groups;
         } catch (e) {

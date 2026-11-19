@@ -1,3 +1,4 @@
+import {getAllPages} from '../../core/getAllPages';
 import { apiAxiosInstance } from "../../core/axios";
 import { ShadowPokemon } from "./shadowPokemon.interface";
 
@@ -12,8 +13,7 @@ export const ShadowPokemonService = {
         return response.data;
     },
     all: async (params: any = {}) => {
-        const response = await apiAxiosInstance.get(`${baseUrl}`, { params });
-        return response.data || [];
+        return getAllPages(`${baseUrl}`, params);
     },
     allPaginated: async (
         pageNumber: number,

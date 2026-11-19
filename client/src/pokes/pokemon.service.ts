@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import {apiAxiosInstance} from "../core/axios";
 import {NotifierService} from "../shared/notifier.service";
 import {calculatePosition, groupsPerPage} from "../groups/group.service";
@@ -22,14 +23,11 @@ export const getGroupByEvolutionChainIds = async (collectionId: string, generati
     return response.data;
 };
 
-export const getPokemons = async (queryParams: any = {}) => {
-    const response = await apiAxiosInstance.get(`/pokes`, {
-        params: {
-            ...queryParams,
-        }
-    });
-    return response.data || [];
-}
+/**
+ * El catálogo pasa los 1000 pokémon que el server devuelve por pedido: sin
+ * paginar, los últimos (formas gmax, regionales, etc.) no aparecían en los buscadores.
+ */
+export const getPokemons = (queryParams: any = {}) => getAllPages('/pokes', queryParams);
 
 export const getByPokedex = async (collectionId: string, generation: number, pageNumber: number, queryParams: any = {}) => {
     const limit = groupsPerPage;

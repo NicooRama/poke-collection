@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import { apiAxiosInstance } from '../core/axios';
 import { PokemonPokeballs } from './pokemonPokeballs.interface';
 
@@ -12,8 +13,7 @@ export const PokemonPokeballsService = {
     apiAxiosInstance.delete(`/pokemon-pokeballs/${id}`),
 
   all: async (params: any = {}) => {
-    const response = await apiAxiosInstance.get('/pokemon-pokeballs', { params });
-    return response.data || [];
+    return getAllPages('/pokemon-pokeballs', params);
   },
 
   find: async (id: string, params: any = {}) => {
