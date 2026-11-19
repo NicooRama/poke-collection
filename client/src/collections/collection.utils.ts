@@ -28,6 +28,10 @@ export const variantIconMap = {
     shiny,
 }
 
+/** Click derecho en el detalle de una colección: lo que falta se consigue, y lo conseguido pasa a perfecto. */
+export const getRightClickStatus = (status?: Status): Status =>
+    status === 'owned' || status === 'perfect' ? 'perfect' : 'owned';
+
 export const getNextStatus = (status: Status) => {
     let updatedStatus: Status = 'pending';
     if(!status || status === 'pending') updatedStatus = 'owned';
