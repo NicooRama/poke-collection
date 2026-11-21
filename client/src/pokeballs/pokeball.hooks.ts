@@ -70,7 +70,7 @@ export const useUpdatePokeball = (redirect = true): [(values: any) => Promise<Ax
 };
 
 export const usePokeballs = (): [Pokeball[], boolean] => {
-    const { data, isFetching } = useQuery([key], PokeballService.all);
+    const { data, isFetching } = useQuery([key], () => PokeballService.all());
     return [data || [], isFetching];
 };
 

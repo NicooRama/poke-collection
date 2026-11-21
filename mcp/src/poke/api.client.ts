@@ -1,6 +1,9 @@
 import { config } from '../config.js';
 import { logger } from '../logger.js';
 
+/** Tope de `limit` de la API (`DEFAULT_MAX_LIMIT` de @consus/node-core). */
+export const SERVER_MAX_LIMIT = 1000;
+
 interface CacheEntry {
     expiresAt: number;
     value: unknown;
@@ -77,6 +80,28 @@ export class PokeCollectionApiClient {
             throw new Error(`GET ${url} failed: ${describeError(error)}`);
         } finally {
             clearTimeout(timeout);
+        }
+    }
+
+    /**
+     * Una lista entera, página por página.
+     *
+     * Desde @consus/node-core 1.2 la API corta cada pedido en 1000 documentos
+     * aunque no se mande `limit`, y `pokemon-pokeballs` ya pasa de 2000: con un
+     * solo pedido quedaban afuera las asociaciones cargadas más tarde (Dragapult,
+     * por ejemplo). Se pide hasta que vuelve una página incompleta, porque no
+     * todos los endpoints mandan `X-Total-Count`. Cada página pasa por `get`,
+     * así que se cachea igual que antes.
+     */
+    async getAll<T>(path: string, options: GetOptions = {}): Promise<T[]> {
+        const separator = path.includes('?') ? '&' : '?';
+        const items: T[] = [];
+        for (let offset = 0; ; offset += SERVER_MAX_LIMIT) {
+            const page = await this.get<T[]>(`${path}${separator}offset=${offset}&limit=${SERVER_MAX_LIMIT}`, options);
+            items.push(...page);
+            if (page.length < SERVER_MAX_LIMIT) {
+                return items;
+            }
         }
     }
 

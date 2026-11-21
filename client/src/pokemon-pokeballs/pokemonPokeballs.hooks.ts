@@ -41,7 +41,7 @@ export const usePokemonPokeballsFor = (
 export const usePokemonBalls = (): [PokemonPokeballs[], boolean, boolean] => {
   const { data, isError, isLoading } = useQuery(
     [key],
-    PokemonPokeballsService.all,
+    () => PokemonPokeballsService.all(),
   );
 
   return [data || [], isLoading, isError];

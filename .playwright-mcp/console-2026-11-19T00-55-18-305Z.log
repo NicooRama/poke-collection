@@ -1,0 +1,4 @@
+[   17604ms] [INFO] %cDownload the React DevTools for a better development experience: https://reactjs.org/link/react-devtools font-weight:bold @ http://localhost:5173/poke-collection/node_modules/.vite/deps/chunk-PPVFY42G.js?v=1eef7d8d:21580
+[   25422ms] [ERROR] Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin @ https://stocke.ar/icons/favicon-96x96.png:1
+[   25482ms] [ERROR] Failed to load resource: net::ERR_BLOCKED_BY_RESPONSE.NotSameOrigin @ https://stocke.ar/icons/favicon-96x96.png:1
+[   25890ms] [ERROR] Failed to load resource: the server responded with a status of 404 () @ https://dev-stockear.us.auth0.com/favicon.ico:1

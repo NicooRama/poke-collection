@@ -1,0 +1,34 @@
+- main [ref=f1e3]:
+  - generic [ref=f1e4]:
+    - generic [ref=f1e5]:
+      - generic [ref=f1e7] [cursor=pointer]
+      - generic [ref=f1e8]:
+        - generic [ref=f1e9]:
+          - img "Stockear" [ref=f1e10]
+          - heading "Welcome" [level=1] [ref=f1e11]
+          - paragraph [ref=f1e13]: Log in to Stockear to continue to Stockear DEV.
+        - generic [ref=f1e14]:
+          - generic [ref=f1e15]:
+            - generic [ref=f1e18]:
+              - generic [ref=f1e20]:
+                - generic [ref=f1e21]: Email address *
+                - textbox "Email address" [active] [ref=f1e22]
+              - generic [ref=f1e24]:
+                - generic [ref=f1e25]: Password *
+                - textbox "Password" [ref=f1e26]
+                - switch "Show password" [ref=f1e27] [cursor=pointer]
+            - paragraph [ref=f1e28]:
+              - link "Reset password" [ref=f1e29] [cursor=pointer]:
+                - /url: /u/login/password-reset-start/Username-Password-Authentication?state=hKFo2SBjNEJsWFFucFVKLXhYWXIxWXRMcllEMmM0NUhFTFJKY6Fur3VuaXZlcnNhbC1sb2dpbqN0aWTZIFdXOTlRTXhLeXpwQnAtNWpUNG5DX1k1ZFJvTy13enRWo2NpZNkgYWJ1VzhPMUtodWdBQzBHSGZnT1c0MmlUaGZrQVN0b2s
+            - button "Continue" [ref=f1e31] [cursor=pointer]
+          - paragraph [ref=f1e33]:
+            - text: Don't have an account?
+            - link "Sign up" [ref=f1e34] [cursor=pointer]:
+              - /url: /u/signup?state=hKFo2SBjNEJsWFFucFVKLXhYWXIxWXRMcllEMmM0NUhFTFJKY6Fur3VuaXZlcnNhbC1sb2dpbqN0aWTZIFdXOTlRTXhLeXpwQnAtNWpUNG5DX1k1ZFJvTy13enRWo2NpZNkgYWJ1VzhPMUtodWdBQzBHSGZnT1c0MmlUaGZrQVN0b2s
+          - generic [ref=f1e35]: Or
+          - generic [ref=f1e37]:
+            - button "Continue with Google" [ref=f1e39] [cursor=pointer]
+            - button "Continue with Apple" [ref=f1e43] [cursor=pointer]
+            - button "Continue with Facebook" [ref=f1e47] [cursor=pointer]
+    - link "Link to the Auth0 website" [ref=f1e50] [cursor=pointer]:
+      - /url: https://auth0.com/?utm_source=lock&utm_campaign=badge&utm_medium=widget

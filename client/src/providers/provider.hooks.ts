@@ -79,7 +79,7 @@ export const useUpdateProvider = (redirect = true): [(values: any) => Promise<Ax
 }
 
 export const useProviders = () => {
-    const {data, isFetching} = useQuery([key], ProviderService.all);
+    const {data, isFetching} = useQuery([key], () => ProviderService.all());
     return [data || [], isFetching]
 }
 
