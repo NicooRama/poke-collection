@@ -50,4 +50,13 @@ describe('role.middlewares', () => {
         await validateAdmin(req, res, next);
         expect(next).toBeCalledWith(new ApiError(403, 'user is not admin', "Forbidden"));
     });
+
+    it('should throw forbidden because user has no role saved', async () => {
+        const req: any = {user: {_id: '123'}};
+        const next = jest.fn();
+        (RoleService.find as any).mockResolvedValueOnce(null);
+
+        await validateAdmin(req, {} as any, next);
+        expect(next).toBeCalledWith(new ApiError(403, 'user is not admin', "Forbidden"));
+    });
 })

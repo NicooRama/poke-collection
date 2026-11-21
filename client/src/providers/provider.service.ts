@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import {apiAxiosInstance} from "../core/axios";
 import {Provider} from "./provider.interface";
 
@@ -6,8 +7,7 @@ export const ProviderService = {
     update: (provider: Provider) => apiAxiosInstance.patch(`/providers/${provider._id}`, provider),
     create: (provider: Provider) => apiAxiosInstance.post(`/providers`, provider),
     all: async (params: any = {}) => {
-        const response = await apiAxiosInstance.get(`/providers`, {params});
-        return response.data;
+        return getAllPages(`/providers`, params);
     },
     find: async (id: string, params = {}) => {
         const response = await apiAxiosInstance.get(`/providers/${id}`, {params});

@@ -5,24 +5,24 @@ export class PokeCollectionService {
     constructor(private readonly api = new PokeCollectionApiClient()) {}
 
     listPokemons(): Promise<Pokemon[]> {
-        return this.api.get<Pokemon[]>('/api/pokes');
+        return this.api.getAll<Pokemon>('/api/pokes');
     }
 
     listPokeballs(): Promise<Pokeball[]> {
-        return this.api.get<Pokeball[]>('/api/pokeballs');
+        return this.api.getAll<Pokeball>('/api/pokeballs');
     }
 
     listPokemonPokeballs(): Promise<PokemonPokeballs[]> {
-        return this.api.get<PokemonPokeballs[]>('/api/pokemon-pokeballs');
+        return this.api.getAll<PokemonPokeballs>('/api/pokemon-pokeballs');
     }
 
     listPokemonForms(): Promise<PokemonForm[]> {
-        return this.api.get<PokemonForm[]>('/api/pokemon-forms?fields=name,pokemonName,-_id');
+        return this.api.getAll<PokemonForm>('/api/pokemon-forms?fields=name,pokemonName,-_id');
     }
 
     /** Colecciones del usuario dueno de la api key. Proyectado a _id + name. */
     listUserCollections(apiKey: string): Promise<UserCollection[]> {
-        return this.api.get<UserCollection[]>('/api/collections?fields=name', { apiKey });
+        return this.api.getAll<UserCollection>('/api/collections?fields=name', { apiKey });
     }
 
     /** Linea evolutiva de un pokemon dentro de una coleccion del usuario. */

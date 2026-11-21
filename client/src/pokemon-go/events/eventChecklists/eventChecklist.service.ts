@@ -1,3 +1,4 @@
+import {getAllPages} from '../../../core/getAllPages';
 import { EventChecklist } from "./eventChecklist.interface";
 import {apiAxiosInstance} from "../../../core/axios";
 
@@ -11,8 +12,7 @@ export const EventChecklistService = {
     return response.data;
 },
     all: async (params: any = {}) => {
-        const response = await apiAxiosInstance.get(`${baseUrl}`, {params});
-        return response.data || [];
+        return getAllPages(`${baseUrl}`, params);
 },
     allPaginated: async (pageNumber: number, queryParams: any = {}): Promise<{items: EventChecklist[], prevPage?: number, nextPage?: number}> => {
         const limit = 12;

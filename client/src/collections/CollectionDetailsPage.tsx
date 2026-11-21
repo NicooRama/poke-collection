@@ -18,6 +18,7 @@ import {usePokesCollected, useSelectedCollection, useUpdatePokemonCollected} fro
 import {useInfinitePokeChains, useInfinitePokes} from '../pokes/pokemon.hooks';
 import {CollectionVariant, Pokemon, PokemonFromCollection, PokemonVariant} from './collection.interface';
 import {Status} from '../groups/group.interface';
+import {getRightClickStatus} from './collection.utils';
 import {PokemonFromCollectionModal} from './components/PokemonFromCollectionModal/PokemonFromCollectionModal';
 import {CollectionUtilitiesModal} from './components/CollectionUtilitiesModal/CollectionUtilitiesModal';
 import {PokemonCardsSection} from '../pokes/components/PokemonCardsSection/PokemonCardsSection';
@@ -108,18 +109,19 @@ export const CollectionDetailsPage = () => {
         turnPokemonModalOff();
     };
 
-    const updatePokemonAsOwned = (poke: PokemonFromCollection) =>
-        savePokeCollected({...poke, status: 'owned' as Status});
-
     const handleVariantChange = async (poke: PokemonFromCollection, nextStatus: Status, target: CollectionVariant) => {
         const variants = poke.variants || {};
         variants[target.type] = nextStatus;
         await savePokeCollected({...poke, status: poke.status || 'pending', variants});
     };
 
+    /* Click derecho: el que falta pasa a conseguido y el conseguido, a perfecto.
+       Uno perfecto queda como está: antes volvía a conseguido. */
     const handlePokemonRightClick = async (poke: PokemonFromCollection) => {
-        if (!showVariantSelected) return updatePokemonAsOwned(poke);
-        return handleVariantChange(poke, 'owned', showVariantSelected);
+        const current = showVariantSelected ? poke.variants?.[showVariantSelected.type] : poke.status;
+        const next = getRightClickStatus(current);
+        if (!showVariantSelected) return savePokeCollected({...poke, status: next});
+        return handleVariantChange(poke, next, showVariantSelected);
     };
 
     const handleFromGoChange = (poke: PokemonFromCollection) =>

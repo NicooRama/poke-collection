@@ -1,3 +1,4 @@
+import {getAllPages} from '../core/getAllPages';
 import {apiAxiosInstance} from "../core/axios";
 import {Collection} from "./collection.interface";
 import {NotifierService} from "../shared/notifier.service";
@@ -15,14 +16,17 @@ export const CollectionService = {
     /** El listado entero en el orden nuevo, de la primera a la última. */
     reorder: (ids: string[]) => apiAxiosInstance.patch(`${baseUrl}/order`, {ids}),
     updatePokemon: (collectionId: string, pokemonId: string | number, pokemon: any) => apiAxiosInstance.patch(`${baseUrl}/${collectionId}/pokemons/${pokemonId}`, pokemon),
-    pokemons: async (id: string, params = {}) => {
-        const response = await apiAxiosInstance.get(`${baseUrl}/${id}/pokemons`, {params});
-        return response.data;
-    },
+    /**
+     * Todo lo cargado en la colección: el mapa de estados del detalle sale de acá.
+     * Una colección pasa de los 1000 documentos que el server devuelve por pedido,
+     * y lo que quedaba afuera eran las variantes (regionales, hembras, formas),
+     * que se cargan después. Se ordena por `_id` para que las páginas no se pisen.
+     */
+    pokemons: (id: string, params = {}) =>
+        getAllPages(`${baseUrl}/${id}/pokemons`, {sort: '_id', ...params}),
     all: async (params: any = {}) => {
         try {
-            const response = await apiAxiosInstance.get(`${baseUrl}`, {params});
-            return response.data;
+            return getAllPages(`${baseUrl}`, params);
         } catch (e) {
             console.log(e);
             NotifierService.showError(CollectionMessages.LOAD_LIST_ERROR);

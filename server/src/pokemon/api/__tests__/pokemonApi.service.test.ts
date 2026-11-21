@@ -1,172 +1,135 @@
+/**
+ * PokeAPI de mentira: los tests no salen a internet (antes pegaban a pokeapi.co y
+ * dependían de lo que devolviera ese día). Los datos son un recorte de las
+ * respuestas reales con lo que usa el servicio.
+ */
+const artwork = (id: number) => ({
+    front_default: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`,
+    front_shiny: `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/${id}.png`,
+});
+
+const pokemon = (id: number, name: string, {female = false} = {}) => ({
+    id,
+    name,
+    sprites: {front_female: female ? 'female.png' : null, other: {'official-artwork': artwork(id)}},
+    forms: [{name, url: `https://pokeapi.co/api/v2/pokemon-form/${id}/`}],
+});
+
+const specie = (id: number, generation: number, varieties: [number, string][]) => ({
+    id,
+    generation: {url: `https://pokeapi.co/api/v2/generation/${generation}/`},
+    evolution_chain: {url: 'https://pokeapi.co/api/v2/evolution-chain/10/'},
+    pokedex_numbers: [{entry_number: id, pokedex: {name: 'national', url: 'https://pokeapi.co/api/v2/pokedex/1/'}}],
+    varieties: varieties.map(([varietyId, name], index) => ({
+        is_default: index === 0,
+        pokemon: {name, url: `https://pokeapi.co/api/v2/pokemon/${varietyId}/`},
+    })),
+});
+
+const node = (id: number, evolvesTo: any[] = []) => ({
+    species: {url: `https://pokeapi.co/api/v2/pokemon-species/${id}/`},
+    evolves_to: evolvesTo,
+});
+
+const fakeApi: Record<string, any> = {
+    '/pokemon-species/172': specie(172, 2, [[172, 'pichu']]),
+    '/pokemon-species/25': specie(25, 1, [[25, 'pikachu'], [10199, 'pikachu-gmax']]),
+    '/pokemon-species/26': specie(26, 1, [[26, 'raichu'], [10100, 'raichu-alola']]),
+    '/evolution-chain/10': {chain: node(172, [node(25, [node(26)])])},
+    '/pokemon/172': pokemon(172, 'pichu'),
+    '/pokemon/25': pokemon(25, 'pikachu', {female: true}),
+    '/pokemon/10199': pokemon(10199, 'pikachu-gmax'),
+    '/pokemon/26': pokemon(26, 'raichu', {female: true}),
+    '/pokemon/10100': pokemon(10100, 'raichu-alola'),
+};
+
+const mockGet = jest.fn(async (url: string) => {
+    if (!(url in fakeApi)) throw Object.assign(new Error(`404 ${url}`), {response: {status: 404}});
+    return {data: fakeApi[url]};
+});
+
+jest.mock('axios', () => ({
+    __esModule: true,
+    default: {
+        create: () => ({
+            get: (url: string) => mockGet(url),
+            interceptors: {response: {use: jest.fn()}},
+        }),
+    },
+}));
+
+jest.mock('../../../config/redis.config', () => ({
+    generateCacheKey: (prefix: string, params: any) => `${prefix}:${JSON.stringify(params)}`,
+    getCache: jest.fn().mockResolvedValue(null),
+    setCache: jest.fn().mockResolvedValue(undefined),
+}));
+
 import {getPokemon, getPokemonFamilyInfo, getSpecie} from "../pokemonApi.service";
+import {getCache, setCache} from "../../../config/redis.config";
 
 describe('pokemonApi.service', () => {
+    beforeEach(() => {
+        jest.clearAllMocks();
+        (getCache as jest.Mock).mockResolvedValue(null);
+    });
+
     describe('getPokemon', () => {
-        it('should return a pokemon', async () => {
-            //meowth: 52
-            const pokemon = await getPokemon(52);
+        it('lo trae de la API y lo guarda en el cache', async () => {
+            const result = await getPokemon(25);
+            expect(result.name).toBe('pikachu');
+            expect(mockGet).toHaveBeenCalledWith('/pokemon/25');
+            expect(setCache).toHaveBeenCalledWith(expect.stringContaining('pokemon'), fakeApi['/pokemon/25'], expect.any(Number));
+        });
+
+        it('si está en el cache no llama a la API', async () => {
+            (getCache as jest.Mock).mockResolvedValueOnce({name: 'cacheado'});
+            const result = await getPokemon(25);
+            expect(result).toEqual({name: 'cacheado'});
+            expect(mockGet).not.toHaveBeenCalled();
         });
     });
 
     describe('getSpecie', () => {
-        it('should return a specie', async () => {
-            //meowth: 52
-            const pokemon = await getSpecie(52);
+        it('devuelve la especie', async () => {
+            const result = await getSpecie(26);
+            expect(result.id).toBe(26);
+            expect(mockGet).toHaveBeenCalledWith('/pokemon-species/26');
         });
     });
 
-    describe('getPokemonTotalInfo', () => {
-        it('should return oddish chain evolution successfully', () => {
-
+    describe('getPokemonFamilyInfo', () => {
+        it('arma la familia en orden de evolución, con las variedades después de cada especie', async () => {
+            const family = await getPokemonFamilyInfo(25);
+            expect(family.map(p => p.name)).toEqual(['pichu', 'pikachu', 'pikachu-gmax', 'raichu', 'raichu-alola']);
         });
 
-        it('should return eevee chain evolution successfully', () => {
+        it('completa los datos de cada pokémon', async () => {
+            const family = await getPokemonFamilyInfo(25);
+            const byName = Object.fromEntries(family.map(p => [p.name, p]));
 
+            expect(byName['pichu']).toEqual({
+                id: 172,
+                number: 172,
+                name: 'pichu',
+                specieId: 172,
+                evolutionChainId: 10,
+                generation: 2,
+                image: {normal: artwork(172).front_default, shiny: artwork(172).front_shiny},
+                region: 'original',
+                gender: 'male',
+                hasFemaleVariant: false,
+                forms: [{name: 'pichu', url: 'https://pokeapi.co/api/v2/pokemon-form/172/'}],
+                isMega: false,
+                isGigantamax: false,
+                pokedexNumbers: [{entryNumber: 172, pokedex: {name: 'national', url: 'https://pokeapi.co/api/v2/pokedex/1/'}}],
+            });
+            expect(byName['pikachu'].hasFemaleVariant).toBe(true);
+            expect(byName['pikachu-gmax']).toEqual(expect.objectContaining({isGigantamax: true, specieId: 25, number: 10199}));
+            expect(byName['raichu-alola']).toEqual(expect.objectContaining({region: 'alola', specieId: 26, generation: 1}));
         });
 
-        it('should return pikachu chain evolution successfully', async () => {
-            const pokemons = await getPokemonFamilyInfo(25);
-            expect(pokemons).toEqual(
-                [
-                    {
-                        id: 172,
-                        number: 172,
-                        name: 'pichu',
-                        specieId: 172,
-                        evolutionChainId: 10,
-                        generation: 2,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/172.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/172.png'
-                        },
-                        region: 'original'
-                    },
-                    {
-                        id: 25,
-                        number: 25,
-                        name: 'pikachu',
-                        specieId: 25,
-                        evolutionChainId: 10,
-                        generation: 1,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/25.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/25.png'
-                        },
-                        region: 'original'
-                    },
-                    {
-                        id: 26,
-                        number: 26,
-                        name: 'raichu',
-                        specieId: 26,
-                        evolutionChainId: 10,
-                        generation: 1,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/26.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/26.png'
-                        },
-                        region: 'original'
-                    },
-                    {
-                        id: 10100,
-                        number: 10100,
-                        name: 'raichu-alola',
-                        specieId: 26,
-                        evolutionChainId: 10,
-                        generation: 7,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10100.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10100.png'
-                        },
-                        region: 'alola'
-                    }
-                ]
-            )
+        it('falla si la especie no existe', async () => {
+            await expect(getPokemonFamilyInfo(99999)).rejects.toThrow('404');
         });
-        it('should return meowth chain evolution successfully', async () => {
-            const pokemons = await getPokemonFamilyInfo(52);
-            expect(pokemons).toEqual(
-                [
-                    {
-                        id: 52,
-                        number: 52,
-                        name: 'meowth',
-                        specieId: 52,
-                        evolutionChainId: 22,
-                        generation: 1,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/52.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/52.png'
-                        },
-                        region: 'original'
-                    },
-                    {
-                        id: 10107,
-                        number: 10107,
-                        name: 'meowth-alola',
-                        specieId: 52,
-                        evolutionChainId: 22,
-                        generation: 7,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10107.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10107.png'
-                        },
-                        region: 'alola'
-                    },
-                    {
-                        id: 10161,
-                        number: 10161,
-                        name: 'meowth-galar',
-                        specieId: 52,
-                        evolutionChainId: 22,
-                        generation: 8,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10161.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10161.png'
-                        },
-                        region: 'galar'
-                    },
-                    {
-                        id: 53,
-                        number: 53,
-                        name: 'persian',
-                        specieId: 53,
-                        evolutionChainId: 22,
-                        generation: 1,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/53.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/53.png'
-                        },
-                        region: 'original'
-                    },
-                    {
-                        id: 10108,
-                        number: 10108,
-                        name: 'persian-alola',
-                        specieId: 53,
-                        evolutionChainId: 22,
-                        generation: 7,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10108.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/10108.png'
-                        },
-                        region: 'alola'
-                    },
-                    {
-                        id: 863,
-                        number: 863,
-                        name: 'perrserker',
-                        specieId: 863,
-                        evolutionChainId: 22,
-                        generation: 8,
-                        image: {
-                            normal: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/863.png',
-                            shiny: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/shiny/863.png'
-                        },
-                        region: 'original'
-                    }
-                ]
-            )
-        });
-    })
+    });
 });

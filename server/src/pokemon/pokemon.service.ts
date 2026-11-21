@@ -195,9 +195,9 @@ const filterByQuery = (pokemons: any[], query: any): any[] => {
                     : [strValue];
                 const pokeName = String(p[key] ?? '').toLowerCase();
                 if (!names.some(n => pokeName.startsWith(n.trim().toLowerCase()))) return false;
-            } else if (strValue.startsWith('contains:')) {
-                const search = strValue.slice('contains:'.length).toLowerCase();
-                if (!String(p[key] ?? '').toLowerCase().includes(search)) return false;
+            } else if (value instanceof RegExp) {
+                // `contains:` ya llega convertido en RegExp por el parseQueryParams de node-core.
+                if (!value.test(String(p[key] ?? ''))) return false;
             } else {
                 if (p[key] !== value) return false;
             }

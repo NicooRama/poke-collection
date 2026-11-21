@@ -10,19 +10,10 @@ jest.mock('../role.controller', () => ({
     }
 }));
 
-jest.mock('mongoose', () => (
-    {
-        model: jest.fn().mockReturnThis(),
-        Schema: class SchemaMock { static Types = {Mixed: {}}; public obj = {}; constructor(){}},        connect: jest.fn(),
-        disconnect: jest.fn(),
-        Types: {
-            ObjectId: jest.fn().mockImplementation((id) => ({toString: () => id})),
-        }
-    }
-));
+jest.mock('mongoose', () => require('../../../test/mocks/mongoose.mock').mongooseMock());
 
 describe('role.router', () => {
-    const baseUrl = '/api/user/roles';
+    const baseUrl = '/poke-collection/api/user/roles';
     const exampleEntity = {
         userId: '1',
         role: 'admin'

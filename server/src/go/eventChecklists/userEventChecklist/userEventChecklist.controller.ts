@@ -6,6 +6,9 @@ import {NextFunction, Response} from "express";
 
 const logging = apiLogging(logger, 'UserEventChecklist');
 
+/* La descripción se compara tal cual: escapada, ningún carácter se toma como regex. */
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 export const userEventChecklistController: any = {};
 
 //if it doesn't exists, create it and return it
@@ -58,7 +61,7 @@ userEventChecklistController.upsertPokemonInChecklist = async (req: LoggedReques
                 $set,
             },
             {
-                arrayFilters: [{ 'elem.id': pokemon.id, 'elem.description': { $regex: new RegExp(`^${pokemon.description.replace('(', '\\(').replace(')','\\)')}$`, 'i') } }]
+                arrayFilters: [{ 'elem.id': pokemon.id, 'elem.description': { $regex: new RegExp(`^${escapeRegExp(pokemon.description)}$`, 'i') } }]
             }
         );
 

@@ -1,213 +1,106 @@
-import { monthEventController } from "../monthEvent.controller";
-import {closeAll} from "../../test/utils/test.utils";
-import {validateMonthEventOwnership} from "../monthEvent.validation";
-import { monthEventMessages } from "../monthEvent.messages";
-import {UserRouterTester} from "../../test/utils/router.tester";
+import request from "supertest";
+import app from "../../../app";
+import {monthEventController} from "../monthEvent.controller";
+import {validateAdmin} from "../../../user/roles/role.middlewares";
+import {EventType} from "../monthEvent.types";
+import {ApiError} from "@consus/node-core";
 
-jest.mock("@consus/node-core", () => {7
-    const originalModule = jest.requireActual("@consus/node-core");
+jest.mock('mongoose', () => require('../../../test/mocks/mongoose.mock').mongooseMock());
 
+jest.mock('../monthEvent.controller', () => {
+    const handler = () => jest.fn((req, res) => res.json({data: req.body}));
     return {
-        ...originalModule,
-        ApiController: jest.fn().mockReturnValue({
-            all: jest.fn().mockImplementation((req, res, next) => {
-                return res.json([]);
-            }),
-            find: jest.fn().mockImplementation(() => {
-            }),
-            create: jest.fn().mockImplementation((req,res,next) => {
-            }),
-            createMany: jest.fn().mockImplementation((req,res,next) => {
-            }),
-            update: jest.fn().mockImplementation(() => {
-            }),
-            remove: jest.fn().mockImplementation(() => {
-            }),
-        }),
-        validateExists: jest.fn().mockReturnValue((req, res, next) => {
-            return next();
-        }),
-        validateOwnership: jest.fn().mockReturnValue((req, res, next) => {
-            return next();
-        }),
-        checkExists: jest.fn().mockReturnValue((req, res, next) => {
-            return next();
-        }),
-    }
+        monthEventController: {
+            all: handler(), find: handler(), current: handler(), next: handler(),
+            create: handler(), update: handler(), remove: handler(),
+        },
+    };
 });
 
-jest.mock('mongoose', () => (
-    {
-        model: jest.fn().mockReturnThis(),
-        Schema: class SchemaMock { static Types = {Mixed: {}}; public obj = {}; constructor(){}},        connect: jest.fn(),
-        disconnect: jest.fn(),
-        Types: {
-            ObjectId: jest.fn().mockImplementation((id) => ({toString: () => id})),
-        }
-    }
-));
+jest.mock('../../../user/roles/role.middlewares', () => ({
+    validateAdmin: jest.fn((req, res, next) => next()),
+}));
 
-jest.mock("../monthEvent.validation", ()=>(
-    {
-        ...jest.requireActual("../monthEvent.validation"),
-        __esModule: true,
-        validateMonthEventOwnership: jest.fn().mockImplementation((req, res, next) => {
-            return next();
-        })
-    }
-))
+const BASE = '/poke-collection/api/go/month-events';
+const AUTH = {Authorization: 'Bearer TOKEN'};
+const validEvent = {
+    name: 'Community Day',
+    startDate: '2026-11-22T14:00:00.000Z',
+    endDate: '2026-11-22T17:00:00.000Z',
+    type: EventType.CommunityDay,
+};
+const controller = monthEventController as any;
+const notAdmin = () => (validateAdmin as jest.Mock).mockImplementationOnce(
+    (req, res, next) => next(new ApiError(403, 'user is not admin', 'Forbidden')),
+);
 
-jest.mock('../monthEvent.controller', () => (
-    {
-        monthEventController: {
-            all: jest.fn().mockImplementation((req, res, next) => {
-                return res.json([]);
-            }),
-            find: jest.fn().mockImplementation((req, res, next) => {
-                return res.json({});
-            }),
-            create: jest.fn().mockImplementation((req, res, next) => {
-                return res.json({data: req.body, message: monthEventMessages.SAVE_SUCCESSFULLY})
-            }),
-            createMany: jest.fn().mockImplementation((req, res, next) => {
-                return res.json({data: req.body, message: monthEventMessages.SAVE_SUCCESSFULLY})
-            }),
-            update: jest.fn().mockImplementation((req, res, next) => {
-                return res.json({data: req.body, message: monthEventMessages.UPDATED_SUCCESSFULLY})
-            }),
-            remove: jest.fn().mockImplementation((req, res, next) => {
-                return res.json({data: {_id: req.params.id}});
-            }),
-        }
-    }
-));
+describe('monthEvent.router', () => {
+    beforeEach(() => jest.clearAllMocks());
 
-describe("monthEvent.router", () => {
-    const baseUrl = '/api/debts';
-    const exampleEntity = {
-    };
-    const invalidCreateExampleEntity = {
-    };
-    const invalidUpdateExampleEntity = {
-    };
-    const controller = monthEventController;
-    const validateOwnershipFunc = validateMonthEventOwnership;
-
-    const tester = new UserRouterTester(baseUrl, {
-        exampleEntity,
-        invalidCreateExampleEntity,
-        invalidUpdateExampleEntity,
-        controller,
-        validateOwnershipFunc,
-    });
-
-    beforeEach(() => {
-        (validateOwnershipFunc as any).mockImplementation((req, res, next) => {
-            return next();
-        });
-        controller.all.mockImplementation((req, res, next) => {
-            return res.json([]);
-        });
-        controller.find.mockImplementation((req, res, next) => {
-            return res.find([]);
-        });
-        controller.create.mockImplementation((req, res, next) => {
-            return res.json({data: req.body, message: "Message"})
-        })
-        controller.createMany.mockImplementation((req, res, next) => {
-            return res.json({data: req.body, message: "Message"})
-        })
-        controller.update.mockImplementation((req, res, next) => {
-            return res.json({data: req.body, message: "Message"})
-        })
-        controller.remove.mockImplementation((req, res, next) => {
-            return res.json({data: {_id: req.params.id}});
-        })
-    })
-
-    beforeAll(() => {
-    });
-
-    afterAll(async () => {
-        await closeAll();
-    });
-
-    describe('', () => {
-        describe('get', () => {
-            it('should response with 401 because user token is not present', async function () {
-                await tester.testGetUnauthorized();
-            });
-
-            it('should response with 200 and empty array', async function () {
-                await tester.testGetEmptyArray();
-            });
-
-            it('should response with 200 and array with one element', async () => {
-                await tester.testGetArrayWithOneElement();
-            });
-        });
-
-        describe('post', () => {
-            it('should response with 401 because user token is not present', async function () {
-                await tester.testPostUnauthorized();
-            });
-
-            it('should return 400 because body is invalid', async function () {
-                await tester.testPostInvalidBody();
-            });
-
-            it('should return 200 , the created entity and the message because body is valid', async () => {
-                await tester.testPostValidBody();
-            });
+    describe('lectura pública', () => {
+        it.each([
+            ['', 'all'],
+            ['/current', 'current'],
+            ['/next', 'next'],
+            ['/abc123', 'find'],
+        ])('GET %s responde sin token', async (path, handler) => {
+            const response = await request(app).get(`${BASE}${path}`);
+            expect(response.statusCode).toBe(200);
+            expect(controller[handler]).toHaveBeenCalled();
         });
     });
 
-    describe('/:id', () => {
-        describe('get', () => {
-            it('should response with 401 because user token is not present', async function () {
-                await tester.testGetByIdUnauthorized();
-            });
-
-            it('should calls validate ownership', async function () {
-                await tester.testGetByIdWithValidateOwnershipError();
-            });
-
-            it('should returns 200 and null because product config does not exist', async function () {
-                await tester.testGetByIdNotFound();
-            });
-
-            it('should returns 200 and entity because product config exist', async function () {
-                await tester.testGetById();
-            });
+    describe('escritura (solo admin)', () => {
+        it('sin token: 401', async () => {
+            const response = await request(app).post(BASE).send(validEvent);
+            expect(response.statusCode).toBe(401);
+            expect(controller.create).not.toHaveBeenCalled();
         });
 
-        describe('patch', () => {
-            it('should response with 401 because user token is not present', async function () {
-                await tester.testPatchByIdUnauthorized();
-            });
+        it('con token pero sin ser admin: 403', async () => {
+            notAdmin();
+            const response = await request(app).post(BASE).set(AUTH).send(validEvent);
+            expect(response.statusCode).toBe(403);
+            expect(controller.create).not.toHaveBeenCalled();
+        });
 
-            it('should calls validate ownership', async function () {
-                await tester.testPatchByIdWithValidateOwnershipError();
-            });
+        it('body inválido: 400', async () => {
+            const response = await request(app).post(BASE).set(AUTH).send({name: 'Sin fechas'});
+            expect(response.statusCode).toBe(400);
+            expect(controller.create).not.toHaveBeenCalled();
+        });
 
-            it('should return 400 because body is invalid', async function () {
-                await tester.testPatchInvalidBody();
-            });
+        it('admin con body válido: crea', async () => {
+            const response = await request(app).post(BASE).set(AUTH).send(validEvent);
+            expect(response.statusCode).toBe(200);
+            expect(validateAdmin).toHaveBeenCalled();
+            expect(controller.create).toHaveBeenCalled();
+        });
 
-            it('should return 200, the updated entity and the message because body is valid', async () => {
-                await tester.testPatchValidBody();
-            });
+        it('PATCH con un campo inválido: 400', async () => {
+            const response = await request(app).patch(`${BASE}/abc123`).set(AUTH).send({type: 'party'});
+            expect(response.statusCode).toBe(400);
+            expect(controller.update).not.toHaveBeenCalled();
+        });
 
-        })
+        // El esquema de edición pide el evento completo (no hay PATCH parcial).
+        it('PATCH válido: actualiza', async () => {
+            const response = await request(app).patch(`${BASE}/abc123`).set(AUTH).send({...validEvent, name: 'Otro nombre'});
+            expect(response.statusCode).toBe(200);
+            expect(controller.update).toHaveBeenCalled();
+        });
 
-        describe('delete', () => {
-            it('should response with 401 because user token is not present', async function () {
-                await tester.testDeleteByIdUnauthorized();
-            });
+        it('DELETE sin ser admin: 403', async () => {
+            notAdmin();
+            const response = await request(app).delete(`${BASE}/abc123`).set(AUTH);
+            expect(response.statusCode).toBe(403);
+            expect(controller.remove).not.toHaveBeenCalled();
+        });
 
-            it('should calls validate ownership', async function () {
-                await tester.testDeleteByIdWithValidateOwnershipError();
-            });
-        })
+        it('DELETE admin: borra', async () => {
+            const response = await request(app).delete(`${BASE}/abc123`).set(AUTH);
+            expect(response.statusCode).toBe(200);
+            expect(controller.remove).toHaveBeenCalled();
+        });
     });
 });
