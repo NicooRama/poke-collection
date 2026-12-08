@@ -13,6 +13,7 @@ import {
     ToggleChip,
 } from '@consus/react-ui';
 import {useInView} from 'react-intersection-observer';
+import {toast} from 'react-toastify';
 import {useIsAdmin} from '../../authentication/role/role.hooks';
 import {useGoCatalog, useGoStates, useSyncGoCatalog, useUpdateGoSlot} from './goCollection.hooks';
 import {GoBackground, GoPokemon, GoSlotChange, GoSlotStatus} from './goCollection.interface';
@@ -172,6 +173,13 @@ export const GoCollectionPage = () => {
         return {owned, transfer, total};
     }, [cells, states]);
 
+    /* La búsqueda para pegar en GO: los números de pokédex de lo que se ve
+       ("3,6,9,15"). GO no distingue formas, género ni fondos: es por especie. */
+    const dexNumbers = [...new Set(filtered.map(cell => cell.pokemon.dexNr))].sort((a, b) => a - b);
+    const copySearch = () => navigator.clipboard.writeText(dexNumbers.join(','))
+        .then(() => toast.success(`Búsqueda copiada: ${dexNumbers.length} pokémon`))
+        .catch(() => toast.error('No se pudo copiar la búsqueda'));
+
     /* Al cambiar de vista vuelve a la primera tanda. */
     useEffect(() => setLimit(PAGE), [search, view, statusFilter, background, backgroundShiny]);
     useEffect(() => {
@@ -264,6 +272,14 @@ export const GoCollectionPage = () => {
                                               onChange={setBackgroundShiny}
                                               size={'sm'}/>
                         )}
+                        <Button variant={'outline'}
+                                size={'sm'}
+                                className={styles.copyButton}
+                                onClick={copySearch}
+                                disabled={loading || !dexNumbers.length}
+                                title={`Copia "${dexNumbers.slice(0, 6).join(',')}${dexNumbers.length > 6 ? ',…' : ''}" para pegar en el buscador de Pokémon GO`}>
+                            Copiar búsqueda para GO
+                        </Button>
                     </div>
                 </PageHeaderRow>
             </PageHeaderBar>

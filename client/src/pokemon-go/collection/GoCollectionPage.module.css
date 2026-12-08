@@ -33,6 +33,13 @@
     gap: var(--consus-space-4);
     flex-wrap: wrap;
     min-width: 0;
+    flex: 1;
+}
+
+/* A la derecha de los filtros. */
+.copyButton {
+    margin-left: auto;
+    flex-shrink: 0;
 }
 
 .backgroundFilter {
