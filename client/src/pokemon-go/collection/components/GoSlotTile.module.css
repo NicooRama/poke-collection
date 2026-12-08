@@ -204,18 +204,3 @@
 .tile[data-size='sm'] .status {
     display: none;
 }
-
-.info {
-    position: absolute;
-    top: 4px;
-    left: 4px;
-    width: 24px;
-    height: 24px;
-    border: none;
-    border-radius: 50%;
-    background: var(--consus-bg-surface-raised, var(--consus-bg-surface));
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-    color: inherit;
-    cursor: pointer;
-    line-height: 1;
-}

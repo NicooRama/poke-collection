@@ -168,7 +168,7 @@ export interface GoCollectionState {
      * Una entrada por casilla marcada. Las claves son:
      * `normal`, `shiny`, `hundo`, `lucky`, `xxl`, `xxs`,
      * `gmax`, `dynamax`, `shadow`, `purified` (y las cuatro con `:shiny`),
-     * `mega:<KEY>`, `costume:<code>` / `costume:<code>:shiny`,
+     * `mega:<KEY>` / `mega:<KEY>:shiny`, `costume:<code>` / `costume:<code>:shiny`,
      * `bg:<key>` / `bg:<key>:shiny`.
      */
     slots: Record<string, GoSlotStatus>;

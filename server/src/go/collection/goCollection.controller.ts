@@ -59,7 +59,7 @@ const isValidSlot = async (pokemon: any, slot: string): Promise<boolean> => {
         case 'shadow': case 'purified':
             return (!value || value === 'shiny') && pokemon.shadow;
         case 'mega':
-            return !shiny && pokemon.megas.some((mega: any) => mega.key === value);
+            return (!shiny || shiny === 'shiny') && pokemon.megas.some((mega: any) => mega.key === value);
         case 'costume':
             return (!shiny || shiny === 'shiny') && !!(await GoCostumeModel.exists({key: `${pokemon.key}:${value}`}));
         case 'bg': {

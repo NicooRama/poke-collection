@@ -171,7 +171,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         throw new Error(`pokedex.json vino incompleto (${Array.isArray(pokedex) ? pokedex.length : typeof pokedex} entradas)`);
     }
 
-    const {pokemons, costumes, warnings: pokemonWarnings} = buildPokemons(pokedex, context);
+    const {pokemons, costumes, defaultKeyByDex, warnings: pokemonWarnings} = buildPokemons(pokedex, context);
     warnings.push(...pokemonWarnings);
 
     /* Nombres de Bulbapedia para los disfraces que cruzan. */
@@ -189,6 +189,11 @@ const runSync = async (syncId: any, storeImages: boolean) => {
     const pokemonKeysByDex = new Map<number, string[]>();
     pokemons.filter(pokemon => pokemon.kind !== 'female').forEach(pokemon => {
         pokemonKeysByDex.set(pokemon.dexNr, [...(pokemonKeysByDex.get(pokemon.dexNr) || []), pokemon.key]);
+    });
+    /* La forma por defecto va primero: es la que toma un código sin sufijo. */
+    pokemonKeysByDex.forEach((keys, dexNr) => {
+        const defaultKey = defaultKeyByDex.get(dexNr);
+        if (defaultKey && keys.includes(defaultKey)) pokemonKeysByDex.set(dexNr, [defaultKey, ...keys.filter(key => key !== defaultKey)]);
     });
     const costumeKeysByDex = new Map<number, Map<string, string>>();
     costumes.forEach(costume => {

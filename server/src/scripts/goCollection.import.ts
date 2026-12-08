@@ -24,7 +24,7 @@ import {GoCollectionStateModel, GoCostumeModel, GoPokemonModel, GoSlotStatus} fr
  *   colección `dynamax`, a `dynamax`/`gmax`; en una `shadow`, se ignora.
  * - Variantes `shadow`/`purified` → esas casillas, con `:shiny` si el registro es shiny.
  * - Variantes `lucky`/`hundo`/`xxl`/`xxs` → esas casillas.
- * - Entradas de mega (charizard-mega-x) → `mega:<KEY>`; de gigamax (`-gmax`) → `gmax`.
+ * - Entradas de mega (charizard-mega-x) → `mega:<KEY>` (`:shiny` si es shiny); de gigamax (`-gmax`) → `gmax`.
  * - `owned`/`perfect` → "la tengo"; `shipped` → "en camino". Nunca baja un
  *   estado: si ya estaba "la tengo", un "en camino" no lo pisa.
  */
@@ -143,7 +143,7 @@ const main = async () => {
             const variants = record.variants || {};
 
             if (special?.startsWith('mega:')) {
-                if (status && !shiny) add(key, special, status);
+                if (status) add(key, `${special}${shiny}`, status);
                 continue;
             }
             if (collection.type === 'dynamax' || special === 'gmax') {

@@ -54,8 +54,14 @@ export const toPokeApiName = (formId: string) => {
  *  KANTO_2020_NOEVOLVE) con Bulbapedia (Holiday2016, Kanto2020). */
 export const normalizeCode = (code: string) => code.toLowerCase().replace(/noevolve/g, '').replace(/[^a-z0-9]/g, '');
 
+/** Donde la imagen de la especie en pokemon-go-api no es la forma común. */
+const DEFAULT_FORMS: Record<number, string> = {710: 'PUMPKABOO_AVERAGE', 711: 'GOURGEIST_AVERAGE'};
+
 export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
     const pokemons: GoPokemonDraft[] = [];
+    /** La tarjeta que representa a la especie cuando no se aclara la forma
+     *  (Bulbapedia escribe "555" para el Darmanitan normal, no el de Galar). */
+    const defaultKeyByDex = new Map<number, string>();
     const costumes: GoCostumeDraft[] = [];
     const warnings: string[] = [];
 
@@ -89,6 +95,16 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
            (Burmy = Burmy planta) también sobra. */
         const baseImage = entry.assets?.image;
         const baseDuplicated = !baseImage || regionForms.some(form => form.assets?.image === baseImage);
+        /* Sin tarjeta base, la forma por defecto es la que tiene la imagen de la
+           especie (Darmanitan estándar, Zacian heroico, Flabébé roja); si
+           ninguna coincide, la primera que no sea regional. */
+        const defaultForm = regionForms.find(form => form.formId === DEFAULT_FORMS[dexNr])
+            || regionForms.find(form => form.assets?.image === baseImage)
+            || regionForms.find(form => regionOf(form.formId) === 'original')
+            || regionForms[0];
+        const defaultKey: string = !baseDuplicated || regionForms.length === 0 ? entry.id : defaultForm?.formId ?? entry.id;
+        defaultKeyByDex.set(dexNr, defaultKey);
+
         if (!baseDuplicated || regionForms.length === 0) {
             pokemons.push({
                 ...common,
@@ -168,7 +184,7 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
            evento (Pikachu volador, con tiara, de los Worlds...) que no son una
            forma del juego. Se guardan una sola vez aunque exista la hembra. */
         const seen = new Set<string>();
-        const baseKey = baseDuplicated && regionForms.length ? regionForms[0].formId : entry.id;
+        const baseKey = defaultKey;
         assetForms.forEach((form, index) => {
             const code = form.costume || form.form;
             if (!code || seen.has(code)) return;
@@ -199,7 +215,7 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
         warnings.push(`Formas regionales sin cruce con PokeAPI: ${missing.map(pokemon => pokemon.key).join(', ')}`);
     }
 
-    return {pokemons, costumes, warnings};
+    return {pokemons, costumes, defaultKeyByDex, warnings};
 };
 
 // ---- Wikitext ----
@@ -297,6 +313,19 @@ const BULBA_FORM_SUFFIXES: Record<string, string[]> = {
     o: ['ORIGIN'], dm: ['DUSK_MANE'], dw: ['DAWN_WINGS'], t: ['THERIAN'], i: ['INCARNATE'],
 };
 
+/** Formas cuya letra en Bulbapedia no es la inicial: Genesect va por el color del cartucho. */
+const BULBA_FORM_LETTERS: Record<number, Record<string, string>> = {
+    649: {R: 'BURN', W: 'CHILL', B: 'DOUSE', Y: 'SHOCK'},
+};
+
+/** Cuántos tokens comparten todas las keys (TAUROS_PALDEA_AQUA, TAUROS → 1). */
+const commonPrefixTokens = (keys: string[]) => {
+    const split = keys.map(key => key.split('_'));
+    let count = 0;
+    while (split.every(tokens => tokens.length > count && tokens[count] === split[0][count])) count++;
+    return count;
+};
+
 const slugify = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
     .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -323,8 +352,23 @@ const resolveEligible = (code: string, index: BackgroundIndex): { pokemonKey?: s
     }
 
     const wanted = BULBA_FORM_SUFFIXES[suffix.toLowerCase()];
-    const formKey = wanted && keys.find(key => wanted.some(part => key.endsWith(`_${part}`)));
+    /* 555G es DARMANITAN_GALARIAN_STANDARD: la región puede no ir al final. */
+    const formKey = wanted && (keys.find(key => wanted.some(part => key.endsWith(`_${part}`)))
+        || keys.find(key => wanted.some(part => key.includes(`_${part}_`))));
     if (formKey) return {pokemonKey: formKey};
+
+    const letters = suffix.trim().toUpperCase();
+    const byLetter = BULBA_FORM_LETTERS[dexNr]?.[letters];
+    const letterKey = byLetter && keys.find(key => key.endsWith(`_${byLetter}`));
+    if (letterKey) return {pokemonKey: letterKey};
+    /* 849L = Toxtricity Low Key, 386A = Deoxys Attack, 646B = Kyurem Black,
+       669Y = Flabébé Yellow, 888C = Zacian Crowned, 128PA = Tauros Paldea Aqua:
+       las iniciales de la forma. Solo si hay una sola candidata. */
+    if (/^[A-Z]{1,2}$/.test(letters) && keys.length > 1) {
+        const prefix = commonPrefixTokens(keys);
+        const candidates = keys.filter(key => key.split('_').slice(prefix).map(token => token[0]).join('').startsWith(letters));
+        if (candidates.length === 1) return {pokemonKey: candidates[0]};
+    }
 
     const normalized = normalizeCode(suffix);
     const formByName = keys.find(key => normalizeCode(key.split('_').slice(1).join('_')) === normalized);

@@ -11,25 +11,28 @@ interface GoSlotTileProps {
     /** El texto de abajo. Por defecto, el de la casilla. */
     label?: string;
     sublabel?: string;
-    onClick: () => void;
-    onInfo?: () => void;
+    /** Pasa la casilla al estado siguiente: click derecho, o click izquierdo si no hay `onOpen`. */
+    onToggle: () => void;
+    /** Abre el detalle del pokémon con el click izquierdo (en la grilla). */
+    onOpen?: () => void;
     size?: 'sm' | 'md';
 }
 
-/**
- * Una casilla: el sprite con el estado de color. Gris = me falta, verde = la
- * tengo, amarillo = en camino. Un toque pasa al estado siguiente.
- */
 /** Algunos sprites (sobre todo shinies de disfraces) no existen en pokemon-go-api. */
 const hideBroken = (event: SyntheticEvent<HTMLImageElement>) => {
     event.currentTarget.style.visibility = 'hidden';
 };
 
-export const GoSlotTile = ({slot, status, label, sublabel, onClick, onInfo, size = 'md'}: GoSlotTileProps) => {
+/**
+ * Una casilla: el sprite con el estado de color. Gris = me falta, verde = la
+ * tengo, amarillo = en camino. En la grilla el click izquierdo abre el
+ * detalle y el derecho cambia el estado; en el detalle, cualquiera lo cambia.
+ */
+export const GoSlotTile = ({slot, status, label, sublabel, onToggle, onOpen, size = 'md'}: GoSlotTileProps) => {
     const state = status || 'pending';
-    const handleInfo = (event: MouseEvent) => {
-        event.stopPropagation();
-        onInfo?.();
+    const handleContextMenu = (event: MouseEvent) => {
+        event.preventDefault();
+        onToggle();
     };
     return (
         <div className={styles.wrapper}>
@@ -37,8 +40,9 @@ export const GoSlotTile = ({slot, status, label, sublabel, onClick, onInfo, size
                     className={styles.tile}
                     data-status={state}
                     data-size={size}
-                    onClick={onClick}
-                    title={`${slot.label}: ${STATUS_LABEL[state]}. Tocá para cambiar.`}
+                    onClick={onOpen || onToggle}
+                    onContextMenu={handleContextMenu}
+                    title={`${slot.label}: ${STATUS_LABEL[state]}. ${onOpen ? 'Click para ver el detalle, click derecho para cambiar el estado.' : 'Click para cambiar el estado.'}`}
                     aria-label={`${label || slot.label}: ${STATUS_LABEL[state]}`}>
                 <span className={styles.art}
                       data-tone={slot.tone}
@@ -52,11 +56,6 @@ export const GoSlotTile = ({slot, status, label, sublabel, onClick, onInfo, size
                 {sublabel && <span className={styles.sublabel}>{sublabel}</span>}
                 <span className={styles.status}>{STATUS_LABEL[state]}</span>
             </button>
-            {onInfo && (
-                <button type={'button'} className={styles.info} onClick={handleInfo} aria-label={'Ver todas las variantes'}>
-                    ⋯
-                </button>
-            )}
         </div>
     );
 };

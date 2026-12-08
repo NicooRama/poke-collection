@@ -21,10 +21,13 @@ import {
     buildCatalogIndex,
     displayName,
     GoCell,
+    GoSlotDef,
     GoViewMode,
     nextStatus,
     backgroundStyle,
+    slotId,
     slotsForView,
+    slotStatus,
     VIEW_MODES,
 } from './goCollection.slots';
 import {GoPokemonCard, GoProgress} from './components/GoPokemonCard';
@@ -42,6 +45,9 @@ const STATUS_FILTERS: { value: StatusFilter, label: string }[] = [
     {value: 'transfer', label: 'En camino'},
 ];
 
+/** ♂/♀ al lado del nombre en la grilla, para las especies con hembra distinta. */
+const genderMark = (slot: GoSlotDef) => slot.female ? ' ♀' : slot.label.endsWith('♂') ? ' ♂' : '';
+
 const NO_BACKGROUND = {key: '', name: 'Sin filtro de fondo'} as GoBackground;
 const PAGE = 120;
 
@@ -56,7 +62,9 @@ const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, ''
  *
  * - "Todas": una tarjeta por pokémon con su progreso; tocarla abre el detalle.
  * - Una variante ("100%", "Shiny"...): una tarjeta por casilla, y tocarla la
- *   marca directo. El botón ⋯ abre el detalle.
+ *   abre el detalle; el click derecho la marca directo.
+ * - Las especies con hembra distinta (Venusaur, Pikachu...) son una sola
+ *   tarjeta: sus casillas ♀ guardan el estado en `<KEY>_FEMALE`.
  * - Con un fondo elegido, la grilla son las casillas de ese fondo.
  */
 export const GoCollectionPage = () => {
@@ -76,32 +84,35 @@ export const GoCollectionPage = () => {
     const [limit, setLimit] = useState(PAGE);
     const {ref: loadMoreRef, inView} = useInView();
 
-    const pokemons = catalog?.pokemons || [];
-    const index = useMemo(() => buildCatalogIndex(catalog?.costumes || [], catalog?.backgrounds || []), [catalog]);
-    const pokemonByKey = useMemo(() => new Map(pokemons.map(pokemon => [pokemon.key, pokemon])), [pokemons]);
+    const allPokemons = catalog?.pokemons || [];
+    const index = useMemo(() => buildCatalogIndex(allPokemons, catalog?.costumes || [], catalog?.backgrounds || []), [catalog]);
+    /* La hembra no es tarjeta propia: sus casillas van en la del macho. */
+    const pokemons = useMemo(() => allPokemons.filter(pokemon => pokemon.kind !== 'female'), [allPokemons]);
+    const pokemonByKey = useMemo(() => new Map(allPokemons.map(pokemon => [pokemon.key, pokemon])), [allPokemons]);
 
     /* Cuántos pokémon de cada fondo tengo, para mostrarlo en el panel de fondos. */
     const backgroundProgress = useMemo(() => {
         const result: Record<string, GoBackgroundProgress> = {};
-        (catalog?.backgrounds || []).forEach(item => {
-            const keys = [...new Set(item.eligible.map(eligible => eligible.pokemonKey))].filter(key => pokemonByKey.has(key));
-            result[item.key] = {
-                total: keys.length,
-                owned: keys.filter(key => states[key]?.[`bg:${item.key}`] === 'owned').length,
-            };
+        (catalog?.backgrounds || []).forEach(item => result[item.key] = {total: 0, owned: 0});
+        /* Del índice y no de `eligible`: ahí la hembra también tiene los fondos del macho. */
+        Object.entries(index.backgroundsByPokemon).forEach(([pokemonKey, items]) => {
+            if (!pokemonByKey.has(pokemonKey)) return;
+            items.forEach(({background: item}) => {
+                result[item.key].total++;
+                if (states[pokemonKey]?.[`bg:${item.key}`] === 'owned') result[item.key].owned++;
+            });
         });
         return result;
-    }, [catalog, pokemonByKey, states]);
+    }, [catalog, index, pokemonByKey, states]);
 
-    const statusOf = (pokemon: GoPokemon, slot: string): GoSlotStatus | undefined => states[pokemon.key]?.[slot];
+    const statusOf = (slot: GoSlotDef): GoSlotStatus | undefined => slotStatus(states, slot);
 
     const progressOf = (pokemon: GoPokemon): GoProgress => {
         const slots = allSlots(pokemon, index);
-        const marked = states[pokemon.key] || {};
         return {
             total: slots.length,
-            owned: slots.filter(slot => marked[slot.slot] === 'owned').length,
-            transfer: slots.filter(slot => marked[slot.slot] === 'transfer').length,
+            owned: slots.filter(slot => statusOf(slot) === 'owned').length,
+            transfer: slots.filter(slot => statusOf(slot) === 'transfer').length,
         };
     };
 
@@ -118,22 +129,19 @@ export const GoCollectionPage = () => {
         const visible = pokemons.filter(matchesSearch);
         if (background.key) {
             const shiny = backgroundShiny === 'shiny';
-            return visible.flatMap(pokemon => {
-                const slots = (index.backgroundsByPokemon[pokemon.key] || [])
-                    .filter(item => item.background.key === background.key && (!shiny || item.shiny));
-                if (!slots.length) return [];
-                const slotKey = `bg:${background.key}${shiny ? ':shiny' : ''}`;
-                const slot = allSlots(pokemon, index).find(item => item.slot === slotKey);
-                return slot ? [{id: `${pokemon.key}/${slotKey}`, pokemon, slot}] : [];
-            });
+            const slotKey = `bg:${background.key}${shiny ? ':shiny' : ''}`;
+            /* Puede haber dos: la del macho y la de la hembra. */
+            return visible.flatMap(pokemon => allSlots(pokemon, index)
+                .filter(item => item.slot === slotKey)
+                .map(slot => ({id: slotId(slot), pokemon, slot})));
         }
         if (view === 'all') return visible.map(pokemon => ({id: pokemon.key, pokemon}));
         return visible.flatMap(pokemon => slotsForView(pokemon, view, index)
-            .map(slot => ({id: `${pokemon.key}/${slot.slot}`, pokemon, slot})));
+            .map(slot => ({id: slotId(slot), pokemon, slot})));
     }, [pokemons, matchesSearch, background, backgroundShiny, view, index]);
 
     const cellStatus = (cell: GoCell): StatusFilter => {
-        if (cell.slot) return statusOf(cell.pokemon, cell.slot.slot) || 'missing';
+        if (cell.slot) return statusOf(cell.slot) || 'missing';
         const {owned, transfer, total} = progressOf(cell.pokemon);
         if (total && owned === total) return 'owned';
         return transfer ? 'transfer' : 'missing';
@@ -151,7 +159,7 @@ export const GoCollectionPage = () => {
         cells.forEach(cell => {
             if (cell.slot) {
                 total++;
-                const status = statusOf(cell.pokemon, cell.slot.slot);
+                const status = statusOf(cell.slot);
                 if (status === 'owned') owned++;
                 if (status === 'transfer') transfer++;
             } else {
@@ -298,11 +306,11 @@ export const GoCollectionPage = () => {
                             {filtered.slice(0, limit).map(cell => cell.slot ? (
                                 <GoSlotTile key={cell.id}
                                             slot={cell.slot}
-                                            label={displayName(cell.pokemon)}
-                                            sublabel={view === 'mega' && !background.key ? cell.slot.label : undefined}
-                                            status={statusOf(cell.pokemon, cell.slot.slot)}
-                                            onClick={() => change(cell.pokemon.key, cell.slot!.slot, nextStatus(statusOf(cell.pokemon, cell.slot!.slot)))}
-                                            onInfo={() => setOpenKey(cell.pokemon.key)}/>
+                                            label={`${displayName(cell.pokemon)}${genderMark(cell.slot)}`}
+                                            sublabel={view.startsWith('mega') && !background.key ? cell.slot.label : undefined}
+                                            status={statusOf(cell.slot)}
+                                            onToggle={() => change(cell.slot!.pokemonKey, cell.slot!.slot, nextStatus(statusOf(cell.slot!)))}
+                                            onOpen={() => setOpenKey(cell.pokemon.key)}/>
                             ) : (
                                 <GoPokemonCard key={cell.id}
                                                pokemon={cell.pokemon}
