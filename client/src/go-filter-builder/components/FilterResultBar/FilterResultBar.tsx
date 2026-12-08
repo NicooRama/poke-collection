@@ -1,5 +1,5 @@
 import {Fragment, useEffect, useState} from 'react';
-import {Button, Input, Overline, StickyActionBar, Text} from '@consus/react-ui';
+import {Button, Input, Modal, Overline, StickyActionBar, Text} from '@consus/react-ui';
 import {useTranslation} from 'react-i18next';
 import {faCopy, faFloppyDisk} from '@fortawesome/free-regular-svg-icons';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
@@ -61,6 +61,9 @@ export const FilterResultBar = ({
     const isLoggedIn = useLoggedIn();
     const [value, setValue] = useState(filter);
     const [saving, setSaving] = useState(false);
+    /** El diálogo que pide el nombre antes de guardar. */
+    const [naming, setNaming] = useState(false);
+    const [name, setName] = useState('');
 
     /* La cadena es editable a mano, pero cada cambio en los controles la pisa:
        lo que se ve tiene que ser lo que arman los filtros de arriba. */
@@ -80,16 +83,22 @@ export const FilterResultBar = ({
         }
     };
 
-    const save = async () => {
+    const startSave = () => {
         if (!value.trim()) {
             toast.error(t('go.filter.page.save.empty'));
             return;
         }
 
+        setName('');
+        setNaming(true);
+    };
+
+    const save = async () => {
         try {
             setSaving(true);
-            await UserFilterService.create(value);
+            await UserFilterService.create(value, name.trim());
             toast.success(t('go.filter.page.save.success'));
+            setNaming(false);
             onSaved?.();
         } catch (e) {
             toast.error(t('go.filter.page.save.error'));
@@ -141,7 +150,7 @@ export const FilterResultBar = ({
                             <Button variant={'solid'}
                                     intent={'brand'}
                                     loading={saving}
-                                    onClick={save}
+                                    onClick={startSave}
                                     disabled={!value}
                                     iconStart={<FontAwesomeIcon icon={faFloppyDisk}/>}>
                                 {t('go.filter.page.save.action')}
@@ -154,6 +163,36 @@ export const FilterResultBar = ({
                     <Text size={'xs'} color={'muted'}>{t('go.filter.page.hint')}</Text>
                 )}
             </div>
+
+            <Modal open={naming}
+                   onClose={() => setNaming(false)}
+                   title={t('go.filter.page.save.title')}
+                   description={value}
+                   size={'sm'}
+                   footer={
+                       <>
+                           <Button variant={'ghost'} intent={'neutral'} onClick={() => setNaming(false)}>
+                               {t('go.filter.page.save.cancel')}
+                           </Button>
+                           <Button variant={'solid'} intent={'brand'} loading={saving} onClick={save}>
+                               {t('go.filter.page.save.action')}
+                           </Button>
+                       </>
+                   }>
+                {/* Un form para que Enter guarde. El nombre es opcional: sin él la
+                    lista muestra la cadena, como antes. */}
+                <form onSubmit={(event) => {
+                    event.preventDefault();
+                    save();
+                }}>
+                    <Input label={t('go.filter.page.save.name')}
+                           value={name}
+                           onTextChange={setName}
+                           maxLength={60}
+                           autoFocus={true}
+                           placeholder={t('go.filter.page.save.namePlaceholder')}/>
+                </form>
+            </Modal>
         </StickyActionBar>
     );
 };

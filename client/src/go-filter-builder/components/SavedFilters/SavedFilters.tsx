@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
-import {EmptyState, IconButton, Loader, Modal, Text, TrashButton} from '@consus/react-ui';
+import {EmptyState, IconButton, Input, Loader, Modal, Text, TrashButton} from '@consus/react-ui';
 import {useTranslation} from 'react-i18next';
-import {faCopy} from '@fortawesome/free-solid-svg-icons';
+import {faCheck, faCopy, faPen, faXmark} from '@fortawesome/free-solid-svg-icons';
 import {toast} from 'react-toastify';
 import {UserFilter} from '../../userFilter.interface';
 import {UserFilterService} from '../../userFilter.service';
@@ -30,6 +30,9 @@ export const SavedFilters = ({isOpen, onClose, refreshTrigger, onUse}: SavedFilt
     const isLoggedIn = useLoggedIn();
     const [filters, setFilters] = useState<UserFilter[]>([]);
     const [loading, setLoading] = useState(false);
+    /** El filtro que se está renombrando, y el nombre que se va escribiendo. */
+    const [editingId, setEditingId] = useState<string | undefined>(undefined);
+    const [draft, setDraft] = useState('');
 
     useEffect(() => {
         if (!isLoggedIn) return;
@@ -56,6 +59,24 @@ export const SavedFilters = ({isOpen, onClose, refreshTrigger, onUse}: SavedFilt
             toast.success(t('go.filter.page.saved.delete.success'));
         } catch (e) {
             toast.error(t('go.filter.page.saved.delete.error'));
+        }
+    };
+
+    const startRename = (filter: UserFilter, event: React.MouseEvent) => {
+        event.stopPropagation();
+        setEditingId(filter._id);
+        setDraft(filter.name || '');
+    };
+
+    const rename = async (id: string) => {
+        const name = draft.trim();
+        try {
+            await UserFilterService.rename(id, name);
+            setFilters((current) => current.map((filter) => filter._id === id ? {...filter, name} : filter));
+            setEditingId(undefined);
+            toast.success(t('go.filter.page.saved.rename.success'));
+        } catch (e) {
+            toast.error(t('go.filter.page.saved.rename.error'));
         }
     };
 
@@ -96,16 +117,63 @@ export const SavedFilters = ({isOpen, onClose, refreshTrigger, onUse}: SavedFilt
 
                                 Es un `<button>` de verdad y no un `Text` con
                                 `onClick`: tiene que llegarle el teclado. */}
-                            <button type={'button'}
-                                    className={styles.savedText}
-                                    title={filter.filter}
-                                    onClick={() => {
-                                        onUse?.(filter.filter);
-                                        onClose();
-                                    }}>
-                                <Text size={'sm'} truncate={true}>{filter.filter}</Text>
-                            </button>
-                            <div className={styles.savedActions}>
+                            {editingId === filter._id ? (
+                                <form className={styles.savedRename}
+                                      onSubmit={(event) => {
+                                          event.preventDefault();
+                                          rename(filter._id);
+                                      }}>
+                                    <Input value={draft}
+                                           onTextChange={setDraft}
+                                           size={'sm'}
+                                           maxLength={60}
+                                           autoFocus={true}
+                                           aria-label={t('go.filter.page.save.name')}
+                                           placeholder={t('go.filter.page.save.namePlaceholder')}
+                                           onKeyDown={(event) => {
+                                               /* Escape acá cancela el renombre y no cierra el modal. */
+                                               if (event.key === 'Escape') {
+                                                   event.preventDefault();
+                                                   event.stopPropagation();
+                                                   setEditingId(undefined);
+                                               }
+                                           }}/>
+                                    <IconButton icon={faCheck}
+                                                size={'sm'}
+                                                variant={'ghost'}
+                                                type={'submit'}
+                                                aria-label={t('go.filter.page.saved.rename.confirm')}/>
+                                    <IconButton icon={faXmark}
+                                                size={'sm'}
+                                                variant={'ghost'}
+                                                aria-label={t('go.filter.page.save.cancel')}
+                                                onClick={() => setEditingId(undefined)}/>
+                                </form>
+                            ) : (
+                                <button type={'button'}
+                                        className={styles.savedText}
+                                        title={filter.filter}
+                                        onClick={() => {
+                                            onUse?.(filter.filter);
+                                            onClose();
+                                        }}>
+                                    {/* Con nombre, el nombre manda y la cadena queda
+                                        abajo, más chica. Sin nombre, la cadena sola. */}
+                                    {filter.name && <Text size={'sm'} weight={'semiBold'} truncate={true}>{filter.name}</Text>}
+                                    <Text size={filter.name ? 'xs' : 'sm'}
+                                          color={filter.name ? 'muted' : undefined}
+                                          truncate={true}
+                                          className={styles.savedFilterString}>
+                                        {filter.filter}
+                                    </Text>
+                                </button>
+                            )}
+                            <div className={styles.savedActions} hidden={editingId === filter._id}>
+                                <IconButton icon={faPen}
+                                            size={'sm'}
+                                            variant={'ghost'}
+                                            aria-label={t('go.filter.page.saved.rename.action')}
+                                            onClick={(event) => startRename(filter, event)}/>
                                 <IconButton icon={faCopy}
                                             size={'sm'}
                                             variant={'ghost'}

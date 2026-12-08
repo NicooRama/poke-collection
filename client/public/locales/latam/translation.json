@@ -49,7 +49,11 @@
           "error": "Ocurrió un error al guardar el filtro",
           "success": "Filtro guardado exitosamente",
           "notLoggedIn": "Debes iniciar sesión para guardar filtros",
-          "action": "Guardar"
+          "action": "Guardar",
+          "title": "Guardar filtro",
+          "name": "Nombre",
+          "namePlaceholder": "Ej.: Para transferir",
+          "cancel": "Cancelar"
         },
         "saved": {
           "title": "Filtros Guardados",
@@ -63,7 +67,13 @@
             "success": "Filtro eliminado exitosamente",
             "action": "Eliminar"
           },
-          "emptyHint": "Guardá el filtro que estás armando y va a aparecer acá."
+          "emptyHint": "Guardá el filtro que estás armando y va a aparecer acá.",
+          "rename": {
+            "action": "Renombrar",
+            "confirm": "Guardar nombre",
+            "success": "Nombre actualizado",
+            "error": "Ocurrió un error al renombrar el filtro"
+          }
         },
         "pokemon": {
           "title": "Armador de filtros",

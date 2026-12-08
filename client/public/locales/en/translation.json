@@ -49,7 +49,11 @@
           "error": "An error occurred while saving the filter",
           "success": "Filter saved successfully",
           "notLoggedIn": "You must be logged in to save filters",
-          "action": "Save"
+          "action": "Save",
+          "title": "Save filter",
+          "name": "Name",
+          "namePlaceholder": "E.g.: To transfer",
+          "cancel": "Cancel"
         },
         "saved": {
           "title": "Saved Filters",
@@ -63,7 +67,13 @@
             "success": "Filter deleted successfully",
             "action": "Delete"
           },
-          "emptyHint": "Save the filter you are building and it will show up here."
+          "emptyHint": "Save the filter you are building and it will show up here.",
+          "rename": {
+            "action": "Rename",
+            "confirm": "Save name",
+            "success": "Name updated",
+            "error": "An error occurred while renaming the filter"
+          }
         },
         "pokemon": {
           "title": "Filter builder",

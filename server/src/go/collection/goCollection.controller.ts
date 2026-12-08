@@ -65,8 +65,13 @@ const isValidSlot = async (pokemon: any, slot: string): Promise<boolean> => {
         case 'bg': {
             if (shiny && shiny !== 'shiny') return false;
             const background = await GoBackgroundModel.findOne({key: value}, {eligible: 1}).lean();
-            const eligible = background?.eligible.find((item: any) => item.pokemonKey === pokemon.key);
-            return !!eligible && (!shiny || !!eligible.shiny);
+            /* Macho y hembra comparten fondos (igual que en `buildCatalogIndex` del
+               cliente): Bulbapedia casi siempre lista solo la especie. */
+            const keys = pokemon.key.endsWith('_FEMALE')
+                ? [pokemon.key, pokemon.key.replace(/_FEMALE$/, '')]
+                : [pokemon.key, `${pokemon.key}_FEMALE`];
+            const eligible = background?.eligible.filter((item: any) => keys.includes(item.pokemonKey)) || [];
+            return eligible.length > 0 && (!shiny || eligible.some((item: any) => item.shiny));
         }
         default:
             return false;

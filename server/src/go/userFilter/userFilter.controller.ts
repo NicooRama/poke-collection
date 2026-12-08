@@ -23,10 +23,10 @@ const all = async (req: LoggedRequest & MongoRequest & UserRequest, res: Respons
 const create = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     logging.create.start(req);
     const userId = req.user._id;
-    const { filter } = req.body;
+    const { filter, name } = req.body;
     
     try {
-        const newFilter = await new UserFilterModel({ userId, filter }).save();
+        const newFilter = await new UserFilterModel({ userId, filter, name }).save();
         res.status(201).json({
             message: userFilterMessages.SAVE_SUCCESSFULLY,
             data: newFilter
@@ -34,6 +34,28 @@ const create = async (req: LoggedRequest & MongoRequest & UserRequest, res: Resp
         logging.create.finish(req);
     } catch (e) {
         logging.create.error(req, e);
+        return next(e);
+    }
+}
+
+const rename = async (req: LoggedRequest & MongoRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
+    logging.update.start(req);
+    const userId = req.user._id;
+    const { id } = req.params;
+    const { name } = req.body;
+
+    try {
+        const filter = await UserFilterModel.findOneAndUpdate({ _id: id, userId }, { name }, { new: true }).lean();
+
+        if (!filter) {
+            res.status(404).json({ message: userFilterMessages.NOT_FOUND });
+            return;
+        }
+
+        res.json({ message: userFilterMessages.RENAMED_SUCCESSFULLY, data: filter });
+        logging.update.finish(req);
+    } catch (e) {
+        logging.update.error(req, e);
         return next(e);
     }
 }
@@ -62,5 +84,6 @@ const remove = async (req: LoggedRequest & MongoRequest & UserRequest, res: Resp
 export const userFilterController = {
     all,
     create,
+    rename,
     remove,
 }

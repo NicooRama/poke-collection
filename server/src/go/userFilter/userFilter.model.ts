@@ -10,7 +10,12 @@ export const UserFilterSchema: Schema = new Schema(
         filter: {
             type: String,
             required: true,
-        }
+        },
+        name: {
+            type: String,
+            trim: true,
+            default: "",
+        },
     },
     {
         timestamps: true,
