@@ -1,0 +1,214 @@
+/*
+ * La página llena el alto del shell. Ver `src/routes.module.css`.
+ */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+}
+
+.headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-3);
+}
+
+/* El ancho del buscador lo pone su prop `width`: con CSS el input interno
+   quedaba más ancho que su caja y se montaba sobre este botón. */
+.syncButton {
+    flex-shrink: 0;
+}
+
+.filters {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    flex-wrap: wrap;
+    min-width: 0;
+}
+
+.backgroundFilter {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-1);
+    min-width: 0;
+}
+
+/* Abre el panel de fondos; elegido uno, muestra su miniatura. */
+.backgroundButton {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-width: 0;
+    max-width: 360px;
+    height: 36px;
+    padding: 0 var(--consus-space-3) 0 var(--consus-space-2);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    color: inherit;
+    font: inherit;
+    font-size: var(--consus-text-sm);
+    cursor: pointer;
+}
+
+.backgroundButton:hover {
+    background: var(--consus-bg-neutral-soft);
+}
+
+.backgroundButton[data-active='true'] {
+    border-color: var(--consus-bg-brand-solid);
+    font-weight: 600;
+}
+
+.backgroundButton > span:nth-last-child(2) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.backgroundThumb {
+    flex-shrink: 0;
+    width: 40px;
+    height: 24px;
+    border-radius: var(--consus-radius-sm);
+    background-size: cover;
+    background-position: center;
+}
+
+.backgroundChevron {
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--consus-fg-muted);
+}
+
+.backgroundClear {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--consus-fg-muted);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.backgroundClear:hover {
+    background: var(--consus-bg-neutral-soft);
+}
+
+/* Tarjetas chicas: son ~1400 y se recorren con la vista, no se leen. */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    gap: var(--consus-space-3);
+}
+
+/*
+ * Las imágenes de los fondos son de 512×512. Estiradas a todo el ancho con
+ * `cover` se ampliaban cuatro veces y se pixelaban: la imagen va a su tamaño
+ * en un recuadro, y el ancho lo llena una copia desenfocada (el blur esconde
+ * la falta de resolución).
+ */
+.banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-4);
+    padding: var(--consus-space-3);
+    border-radius: var(--consus-radius-lg);
+    background-color: #1d1d29;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.bannerBackdrop {
+    position: absolute;
+    inset: -40px;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+    filter: blur(28px) brightness(0.55) saturate(1.2);
+}
+
+.bannerImage {
+    flex-shrink: 0;
+    width: 128px;
+    height: 128px;
+    /* El tamaño y la posición los pone `backgroundStyle` (sin la franja de abajo). */
+    border-radius: var(--consus-radius-md);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.bannerText {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    color: #fff;
+    font-size: var(--consus-text-sm);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.bannerTitle {
+    font-size: var(--consus-text-lg);
+}
+
+.skeleton {
+    padding: var(--consus-space-5);
+    color: var(--consus-fg-muted);
+}
+
+@media (max-width: 767px) {
+    .bannerImage {
+        width: 88px;
+        height: 88px;
+    }
+
+    /* Una sola fila que scrollea: apilados, los chips se comían media pantalla del encabezado fijo. */
+    .viewChips {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        max-width: 100%;
+        scrollbar-width: none;
+    }
+
+    .viewChips > * {
+        flex-shrink: 0;
+    }
+
+    .headerActions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .backgroundButton {
+        flex: 1;
+        max-width: none;
+    }
+
+    .backgroundFilter,
+    .filters > * {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+    }
+
+    .filters {
+        width: 100%;
+        gap: var(--consus-space-3);
+    }
+
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: var(--consus-space-2);
+    }
+}

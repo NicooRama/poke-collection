@@ -1,0 +1,82 @@
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    width: 100%;
+    padding: var(--consus-space-2) var(--consus-space-2) var(--consus-space-3);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: center;
+}
+
+.card:hover {
+    background: var(--consus-bg-neutral-soft);
+}
+
+.card:focus-visible {
+    outline: 2px solid var(--consus-bg-brand-solid);
+    outline-offset: 2px;
+}
+
+.card[data-complete='true'] {
+    border-color: var(--consus-border-success);
+    background: var(--consus-bg-success-soft);
+}
+
+.number {
+    align-self: flex-start;
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+}
+
+.sprite {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+}
+
+.card[data-started='false'] .sprite {
+    filter: grayscale(0.85) opacity(0.55);
+}
+
+.name {
+    width: 100%;
+    overflow: hidden;
+    font-size: var(--consus-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.bar {
+    display: flex;
+    width: 100%;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--consus-radius-full);
+    background: var(--consus-bg-neutral-soft);
+}
+
+.owned {
+    background: var(--consus-bg-success-solid);
+}
+
+.transfer {
+    background: var(--consus-bg-warning-solid);
+}
+
+.count {
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+}
+
+.transferCount {
+    color: var(--consus-fg-warning);
+    font-weight: 600;
+}

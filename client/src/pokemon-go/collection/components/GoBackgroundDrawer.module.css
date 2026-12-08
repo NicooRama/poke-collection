@@ -1,0 +1,119 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+}
+
+.none {
+    padding: var(--consus-space-3);
+    border: 1px dashed var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.none[data-selected='true'] {
+    border-style: solid;
+    border-color: var(--consus-bg-brand-solid);
+    background: var(--consus-bg-brand-soft);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: var(--consus-text-sm);
+    font-weight: 700;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--consus-space-3);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.card:hover {
+    border-color: var(--consus-border-strong);
+}
+
+.card:focus-visible {
+    outline: 2px solid var(--consus-bg-brand-solid);
+    outline-offset: 2px;
+}
+
+.card[data-selected='true'] {
+    border-color: var(--consus-bg-brand-solid);
+}
+
+.preview {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: var(--consus-bg-surface-sunken);
+    background-size: cover;
+    background-position: center;
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--consus-space-2);
+}
+
+.name {
+    font-size: var(--consus-text-sm);
+    font-weight: 600;
+}
+
+.period {
+    overflow: hidden;
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.count {
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+}
+
+.card[data-complete='true'] .count {
+    color: var(--consus-fg-success);
+    font-weight: 600;
+}
+
+.empty {
+    margin: 0;
+    color: var(--consus-fg-muted);
+}
+
+/* En un teléfono, dos por fila: de a uno cada fondo ocupaba media pantalla. */
+@media (max-width: 767px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--consus-space-2);
+    }
+}

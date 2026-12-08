@@ -16,6 +16,7 @@ import {FriendFilterBuilderPage} from './go-filter-builder/FriendFilterBuilderPa
 import {eventChecklistRoutes} from './pokemon-go/events/eventChecklists/eventChecklist.routes';
 import {pokedexRoutes} from './pokedexs/pokedex.routes';
 import {dynamaxPokemonRoutes} from './pokemon-go/dynamax/dynamaxPokemon.routes';
+import {goCollectionRoutes} from './pokemon-go/collection/goCollection.routes';
 import {shadowPokemonRoutes} from './pokemon-go/shadow/shadowPokemon.routes';
 import {pokemonFormRoutes} from './pokemon-form/pokemonForm.routes';
 import {tomyVariantRoutes} from './tomy-variants/tomyVariant.routes';
@@ -51,6 +52,7 @@ export const Routes = () => {
                 {pokeballRoutes(isLoggedIn)}
                 {pokemonPokeballsRoutes()}
                 {pokemonOverviewRoutes()}
+                {goCollectionRoutes(isLoggedIn)}
                 {dynamaxPokemonRoutes(isLoggedIn)}
                 {shadowPokemonRoutes(isLoggedIn)}
                 {pokemonFormRoutes(isLoggedIn)}

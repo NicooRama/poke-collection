@@ -33,6 +33,8 @@ import { pokemonFormRouter } from './pokemon-form/pokemonForm.router';
 import {tomyVariantRouter} from "./tomy/tomyVariant.router";
 import {apiKeyRouter} from "./apiKey/apiKey.router";
 import {gameRouter} from "./game/game.router";
+import {goCollectionRouter} from "./go/collection/goCollection.router";
+import {scheduleGoCatalogSync} from "./go/collection/goCatalog.cron";
 
 const app = express();
 connectToMongo();
@@ -67,6 +69,7 @@ app.use(`${apiBaseUrl}/go/battle`, goBattleRouter);
 app.use(`${apiBaseUrl}/go/dynamax`, dynamaxPokemonRouter);
 app.use(`${apiBaseUrl}/go/shadow`, shadowPokemonRouter);
 app.use(`${apiBaseUrl}/go/user/filters`, userFilterRouter);
+app.use(`${apiBaseUrl}/go/collection`, goCollectionRouter);
 app.use(`${apiBaseUrl}/pokemon-forms`, pokemonFormRouter);
 app.use(`${apiBaseUrl}/collections`, collectionRouter);
 app.use(`${apiBaseUrl}/providers`, providerRouter);
@@ -96,6 +99,7 @@ uncaughtExceptionHandler(logger);
 
 /* En los tests la app se usa con supertest, sin puerto: si escuchara, las suites chocarían. */
 if (!process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+    scheduleGoCatalogSync();
     app.listen(config.port, () => {
         logger.info(`App listening in port: ${config.port}`, {
             action: 'SERVER_START',

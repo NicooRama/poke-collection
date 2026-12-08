@@ -105,7 +105,10 @@ export const CollectionDetailsPage = () => {
     }, [inView, isGroupView, list.hasNextPage, list.fetching]);
 
     const handleUpdatePokemon = async (updated: PokemonFromCollection) => {
-        await savePokeCollected(updated);
+        /* Como al marcar una variante desde la grilla: si sólo se cargó el
+           estado de una variante, el registro igual necesita un estado propio. */
+        const hasVariantStatus = Object.values(updated.variants || {}).some(Boolean);
+        await savePokeCollected(hasVariantStatus && !updated.status ? {...updated, status: 'pending'} : updated);
         turnPokemonModalOff();
     };
 
@@ -287,6 +290,7 @@ export const CollectionDetailsPage = () => {
                                         isFormView={isFormView}
                                         onChangeFormView={() => setIsFormView(!isFormView)}
                                         variant={variant}
+                                        collectionVariants={collection.variants}
                                         evolutionCondition={pokemon ? evolutionConditions?.get(pokemon.id) : undefined}/>
         </PageContainer>
     );

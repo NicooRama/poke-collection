@@ -1,0 +1,480 @@
+import {GoBackground, GoBackgroundEligible, GoCostume, GoMega, GoPokemon, GoPokemonKind} from "./goCollection.model";
+
+/*
+ * Funciones puras que arman el catálogo de GO a partir de las fuentes:
+ * el `pokedex.json` de pokemon-go-api (Game Master) y el wikitext de dos
+ * páginas de Bulbapedia ("Event Pokémon (GO)" y "Background (GO)").
+ * No tocan la red ni la base: así se pueden probar con un fixture.
+ */
+
+type Catalog<T> = Omit<T, 'active' | 'syncedAt'>;
+export type GoPokemonDraft = Catalog<GoPokemon>;
+export type GoCostumeDraft = Catalog<GoCostume>;
+export type GoBackgroundDraft = Omit<Catalog<GoBackground>, 'image' | 'imageStored'> & { imageFile?: string };
+
+export interface PokemonContext {
+    /** Nombre de PokeAPI → id, para cruzar las formas regionales. */
+    pokeApiIdsByName: Map<string, number>;
+    /** Ids de PokeAPI con shadow, con dynamax y especies (dexNr) con gigamax, de las tablas de la app. */
+    shadowIds: Set<number>;
+    dynamaxIds: Set<number>;
+    gmaxDexNrs: Set<number>;
+}
+
+const REGIONS: Record<string, string> = {ALOLA: 'alola', GALARIAN: 'galar', HISUIAN: 'hisui', PALDEA: 'paldea'};
+const REGION_LABELS: Record<string, string> = {alola: 'Alola', galar: 'Galar', hisui: 'Hisui', paldea: 'Paldea'};
+
+/** Formas del Game Master que NO son disfraces: megas, gigamax, la hembra y
+ *  la forma "S" (la de los shadow de Apex). */
+const NOT_COSTUME_FORMS = new Set(['MEGA', 'MEGA_X', 'MEGA_Y', 'GIGANTAMAX', 'FEMALE', 'S', 'NORMAL']);
+
+/** Los míticos no se pueden intercambiar, así que no pueden ser lucky. Meltan
+ *  y Melmetal sí se intercambian. */
+const TRADEABLE_MYTHICS = new Set([808, 809]);
+
+const humanize = (code: string) => code.toLowerCase().split('_').filter(Boolean)
+    .map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
+
+const typeOf = (type: any): string | undefined => type?.type?.replace('POKEMON_TYPE_', '').toLowerCase();
+
+const regionOf = (formId: string): string => {
+    const found = Object.keys(REGIONS).find(suffix => formId.includes(`_${suffix}`));
+    return found ? REGIONS[found] : 'original';
+};
+
+/** RAICHU_ALOLA → raichu-alola; MR_MIME_GALARIAN → mr-mime-galar. */
+export const toPokeApiName = (formId: string) => {
+    let name = formId.toLowerCase().replace(/_/g, '-');
+    name = name.replace('-galarian', '-galar').replace('-hisuian', '-hisui')
+        .replace(/-paldea-(aqua|blaze|combat)$/, '-paldea-$1-breed');
+    return name;
+};
+
+/** Normaliza un código de disfraz para cruzar el Game Master (HOLIDAY_2016,
+ *  KANTO_2020_NOEVOLVE) con Bulbapedia (Holiday2016, Kanto2020). */
+export const normalizeCode = (code: string) => code.toLowerCase().replace(/noevolve/g, '').replace(/[^a-z0-9]/g, '');
+
+export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
+    const pokemons: GoPokemonDraft[] = [];
+    const costumes: GoCostumeDraft[] = [];
+    const warnings: string[] = [];
+
+    for (const entry of pokedex) {
+        const dexNr: number = entry.dexNr;
+        const baseName: string = entry.names?.English || humanize(entry.formId);
+        /* `_S` es la forma de los shadow de Apex (Lugia, Ho-Oh, los perros...):
+           en el juego es el shadow de la especie, no otra tarjeta. Unown S sí
+           es una letra. */
+        const regionForms: any[] = Object.values<any>(entry.regionForms || {})
+            .filter(form => !(form.formId.endsWith('_S') && dexNr !== 201));
+        const formSuffixes = new Set(regionForms.map(form => form.formId.replace(`${entry.formId}_`, '')));
+        const shadow = context.shadowIds.has(dexNr);
+        const dynamax = context.dynamaxIds.has(dexNr);
+        const lucky = entry.pokemonClass !== 'POKEMON_CLASS_MYTHIC' || TRADEABLE_MYTHICS.has(dexNr);
+        const assetForms: any[] = entry.assetForms || [];
+        const gmaxAsset = assetForms.find(form => form.form === 'GIGANTAMAX' && !form.isFemale);
+        const hasGmax = entry.hasGigantamaxEvolution || context.gmaxDexNrs.has(dexNr);
+
+        const megas: GoMega[] = Object.values(entry.megaEvolutions || {}).map((mega: any) => ({
+            key: mega.id,
+            name: mega.names?.English || humanize(mega.id),
+            image: mega.assets?.image,
+            shinyImage: mega.assets?.shinyImage,
+        }));
+
+        const common = {dexNr, generation: entry.generation, lucky};
+
+        /* Una especie sin imagen propia y con formas (Unown) se representa
+           solo por sus formas; si la base repite la imagen de una forma
+           (Burmy = Burmy planta) también sobra. */
+        const baseImage = entry.assets?.image;
+        const baseDuplicated = !baseImage || regionForms.some(form => form.assets?.image === baseImage);
+        if (!baseDuplicated || regionForms.length === 0) {
+            pokemons.push({
+                ...common,
+                key: entry.id,
+                formId: entry.formId,
+                kind: 'base',
+                name: baseName,
+                nameEs: entry.names?.Spanish,
+                region: 'original',
+                types: [typeOf(entry.primaryType), typeOf(entry.secondaryType)].filter(Boolean) as string[],
+                image: baseImage,
+                shinyImage: entry.assets?.shinyImage,
+                pokemonId: dexNr,
+                order: dexNr * 1000,
+                megas,
+                gmax: hasGmax ? {image: gmaxAsset?.image || baseImage, shinyImage: gmaxAsset?.shinyImage || entry.assets?.shinyImage} : null,
+                dynamax,
+                shadow,
+            });
+        }
+
+        /* La hembra con sprite propio (Pikachu con la cola en corazón). Comparte
+           todo con el macho salvo mega, gigamax, disfraces y fondos. */
+        const female = assetForms.find(form => form.isFemale && !form.form && !form.costume);
+        if (female) {
+            pokemons.push({
+                ...common,
+                key: `${entry.id}_FEMALE`,
+                formId: entry.formId,
+                kind: 'female',
+                name: `${baseName} ♀`,
+                nameEs: entry.names?.Spanish ? `${entry.names.Spanish} ♀` : undefined,
+                region: 'original',
+                types: [typeOf(entry.primaryType), typeOf(entry.secondaryType)].filter(Boolean) as string[],
+                image: female.image,
+                shinyImage: female.shinyImage,
+                pokemonId: dexNr,
+                order: dexNr * 1000 + 1,
+                megas: [],
+                gmax: null,
+                dynamax,
+                shadow,
+            });
+        }
+
+        regionForms.forEach((form, index) => {
+            const region = regionOf(form.formId);
+            const pokemonId = context.pokeApiIdsByName.get(toPokeApiName(form.formId));
+            const suffix = form.formId.replace(`${entry.formId}_`, '');
+            const label = region !== 'original' ? REGION_LABELS[region] : humanize(suffix);
+            pokemons.push({
+                ...common,
+                key: form.formId,
+                formId: form.formId,
+                kind: (region !== 'original' ? 'regional' : 'form') as GoPokemonKind,
+                name: `${form.names?.English || baseName} (${label})`,
+                nameEs: form.names?.Spanish ? `${form.names.Spanish} (${label})` : undefined,
+                region,
+                types: [typeOf(form.primaryType), typeOf(form.secondaryType)].filter(Boolean) as string[],
+                image: form.assets?.image,
+                shinyImage: form.assets?.shinyImage,
+                pokemonId,
+                order: dexNr * 1000 + 10 + index,
+                megas: Object.values(form.megaEvolutions || {}).map((mega: any) => ({
+                    key: mega.id, name: mega.names?.English || humanize(mega.id), image: mega.assets?.image, shinyImage: mega.assets?.shinyImage,
+                })),
+                /* Toxtricity Amped/Low Key: el gigamax es de la forma, no de la especie. */
+                gmax: pokemonId && pokemonId !== dexNr && context.gmaxDexNrs.has(pokemonId)
+                    ? {image: form.assets?.image, shinyImage: form.assets?.shinyImage}
+                    : (pokemonId === dexNr && hasGmax ? {image: gmaxAsset?.image || form.assets?.image, shinyImage: gmaxAsset?.shinyImage || form.assets?.shinyImage} : null),
+                dynamax: pokemonId ? context.dynamaxIds.has(pokemonId) : false,
+                shadow: pokemonId ? context.shadowIds.has(pokemonId) : shadow,
+            });
+        });
+
+        /* Disfraces: lo que el Game Master marca como `costume`, y las formas de
+           evento (Pikachu volador, con tiara, de los Worlds...) que no son una
+           forma del juego. Se guardan una sola vez aunque exista la hembra. */
+        const seen = new Set<string>();
+        const baseKey = baseDuplicated && regionForms.length ? regionForms[0].formId : entry.id;
+        assetForms.forEach((form, index) => {
+            const code = form.costume || form.form;
+            if (!code || seen.has(code)) return;
+            if (!form.costume && (NOT_COSTUME_FORMS.has(form.form) || formSuffixes.has(form.form)
+                || Object.keys(REGIONS).includes(form.form))) return;
+            seen.add(code);
+            costumes.push({
+                key: `${baseKey}:${code}`,
+                pokemonKey: baseKey,
+                dexNr,
+                code,
+                name: humanize(code.replace(/_?NOEVOLVE/, '')),
+                image: form.isFemale ? undefined : form.image,
+                shinyImage: form.isFemale ? undefined : form.shinyImage,
+                order: index,
+            });
+            /* Si solo vino la versión hembra, usamos su imagen. */
+            const added = costumes[costumes.length - 1];
+            if (!added.image) {
+                added.image = form.image;
+                added.shinyImage = form.shinyImage;
+            }
+        });
+    }
+
+    const missing = pokemons.filter(pokemon => pokemon.kind === 'regional' && !pokemon.pokemonId);
+    if (missing.length) {
+        warnings.push(`Formas regionales sin cruce con PokeAPI: ${missing.map(pokemon => pokemon.key).join(', ')}`);
+    }
+
+    return {pokemons, costumes, warnings};
+};
+
+// ---- Wikitext ----
+
+/** Saca un template `{{...}}` respetando los anidados, empezando en `start`. */
+const templateEnd = (text: string, start: number) => {
+    let depth = 0;
+    for (let i = start; i < text.length - 1; i++) {
+        if (text[i] === '{' && text[i + 1] === '{') { depth++; i++; continue; }
+        if (text[i] === '}' && text[i + 1] === '}') { depth--; i++; if (depth === 0) return i + 1; }
+    }
+    return text.length;
+};
+
+/** Todos los templates de primer nivel con ese nombre, con sus parámetros. */
+export const findTemplates = (text: string, name: string) => {
+    const found: { positional: string[], named: Record<string, string> }[] = [];
+    let index = text.indexOf(`{{${name}|`);
+    while (index !== -1) {
+        const end = templateEnd(text, index);
+        const body = text.slice(index + name.length + 3, end - 2);
+        const positional: string[] = [];
+        const named: Record<string, string> = {};
+        body.split('|').forEach(part => {
+            const equals = part.indexOf('=');
+            if (equals > 0 && /^[a-z]+$/.test(part.slice(0, equals))) named[part.slice(0, equals)] = part.slice(equals + 1);
+            else positional.push(part);
+        });
+        found.push({positional, named});
+        index = text.indexOf(`{{${name}|`, end);
+    }
+    return found;
+};
+
+/** Texto plano desde wikitext: links, templates comunes, refs y html. */
+export const stripWiki = (text: string): string => {
+    let result = text.replace(/<!--[\s\S]*?(-->|$)/g, '').replace(/<ref[^>]*\/>/g, '').replace(/<ref[\s\S]*?<\/ref>/g, '');
+    for (let guard = 0; guard < 20 && result.includes('{{'); guard++) {
+        result = result.replace(/\{\{([^{}]*)\}\}/g, (_, inner: string) => {
+            const parts = inner.split('|');
+            const name = parts[0].trim();
+            if (name.startsWith('#') || ['tt', 'Shinystar/GO', 'MSP/GO', 'missing image'].includes(name)) return '';
+            const values = parts.slice(1).filter(part => !/^[a-z]+=/.test(part));
+            return values.length ? values[values.length - 1] : name;
+        });
+    }
+    return result
+        .replace(/\[\[File:[^\]]*\]\]/g, '')
+        .replace(/\[\[(?:[^|\]]*\|)?([^\]]*)\]\]/g, '$1')
+        .replace(/\[https?:\/\/\S+ ([^\]]*)\]/g, '$1')
+        .replace(/<br\s*\/?>/g, ' ')
+        .replace(/<[^>]+>/g, '')
+        .replace(/'''?/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+};
+
+/** Separa una tabla wiki en filas y celdas, sacando los `rowspan=N |`. */
+const tableRows = (table: string) => table.split(/\n\|-[^\n]*/).slice(1).map(row => {
+    const cells: string[] = [];
+    row.split('\n').forEach(line => {
+        if (line.startsWith('|}')) return;
+        if (line.startsWith('|') || line.startsWith('!')) {
+            line.slice(1).split(/\s\|\|\s/).forEach(cell => cells.push(cell.replace(/^\s*(?:rowspan|colspan|style)="?[^|]*\|\s?/, '').trim()));
+        } else if (cells.length) {
+            cells[cells.length - 1] += `\n${line}`;
+        }
+    });
+    return cells;
+});
+
+/** "Event Pokémon (GO)": nombre de cada disfraz por especie y código.
+ *  Devuelve `dexNr → código normalizado → nombre`. */
+export const parseEventNames = (wikitext: string) => {
+    const names = new Map<number, Map<string, string>>();
+    tableRows(wikitext).forEach(cells => {
+        if (cells.length < 3) return;
+        const formName = stripWiki(cells[0]);
+        if (!formName) return;
+        findTemplates(cells.slice(1).join('\n'), 'MSP/GO').forEach(({positional}) => {
+            const code = positional.find(part => /^\d{3,4}/.test(part));
+            if (!code) return;
+            const match = code.match(/^(\d{3,4})(.*)$/)!;
+            const dexNr = Number(match[1]);
+            if (!names.has(dexNr)) names.set(dexNr, new Map());
+            names.get(dexNr)!.set(normalizeCode(match[2]), formName);
+        });
+    });
+    return names;
+};
+
+/** Sufijo del código de Bulbapedia (0026A, 0484O, 0800DM) → sufijo del formId de GO. */
+const BULBA_FORM_SUFFIXES: Record<string, string[]> = {
+    a: ['ALOLA'], g: ['GALARIAN'], h: ['HISUIAN'], p: ['PALDEA', 'PALDEA_COMBAT'],
+    o: ['ORIGIN'], dm: ['DUSK_MANE'], dw: ['DAWN_WINGS'], t: ['THERIAN'], i: ['INCARNATE'],
+};
+
+const slugify = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export interface BackgroundIndex {
+    /** dexNr → keys del catálogo de esa especie (base primero). */
+    pokemonKeysByDex: Map<number, string[]>;
+    /** dexNr → código normalizado → costume key. */
+    costumeKeysByDex: Map<number, Map<string, string>>;
+    /** Todas las keys del catálogo, para encontrar la hembra (`<KEY>_FEMALE`). */
+    allKeys: Set<string>;
+}
+
+const resolveEligible = (code: string, index: BackgroundIndex): { pokemonKey?: string, costumeKey?: string, label?: string } => {
+    const match = code.match(/^(\d{3,4})(.*)$/);
+    if (!match) return {};
+    const dexNr = Number(match[1]);
+    const suffix = match[2];
+    const keys = index.pokemonKeysByDex.get(dexNr) || [];
+    const base = keys[0];
+    if (!suffix) return {pokemonKey: base};
+    /* Bulbapedia marca la hembra con " f". */
+    if (suffix.trim().toLowerCase() === 'f') {
+        return index.allKeys.has(`${base}_FEMALE`) ? {pokemonKey: `${base}_FEMALE`} : {pokemonKey: base, label: '♀'};
+    }
+
+    const wanted = BULBA_FORM_SUFFIXES[suffix.toLowerCase()];
+    const formKey = wanted && keys.find(key => wanted.some(part => key.endsWith(`_${part}`)));
+    if (formKey) return {pokemonKey: formKey};
+
+    const normalized = normalizeCode(suffix);
+    const formByName = keys.find(key => normalizeCode(key.split('_').slice(1).join('_')) === normalized);
+    if (formByName) return {pokemonKey: formByName};
+
+    const costumeKey = index.costumeKeysByDex.get(dexNr)?.get(normalized);
+    if (costumeKey) return {pokemonKey: costumeKey.split(':')[0], costumeKey};
+
+    return {pokemonKey: base, label: suffix};
+};
+
+/** "Background (GO)": fondos de ubicación y especiales con sus elegibles. */
+const MONTHS = 'January|February|March|April|May|June|July|August|September|October|November|December';
+
+/** Una celda de período: "June 23–27, 2025", "February 21–23, 2025 (ticketed) ...", "Anytime". */
+export const isPeriod = (text: string) =>
+    /^anytime$/i.test(text) || new RegExp(`^(${MONTHS}) \\d{1,2}`).test(text);
+
+export const parseBackgrounds = (rawWikitext: string, index: BackgroundIndex) => {
+    /* Los comentarios HTML cruzan celdas: se sacan antes de partir la tabla. */
+    const wikitext = rawWikitext.replace(/<!--[\s\S]*?-->/g, '');
+    const backgrounds: GoBackgroundDraft[] = [];
+    const warnings: string[] = [];
+    const sections: [GoBackground['kind'], string, string][] = [
+        ['location', '===Locations===', '===Special==='],
+        ['special', '===Special===', '==Trivia=='],
+    ];
+
+    for (const [kind, from, to] of sections) {
+        const start = wikitext.indexOf(from);
+        const end = wikitext.indexOf(to, start + 1);
+        if (start === -1 || end === -1) {
+            warnings.push(`No se encontró la sección ${from} en Background (GO)`);
+            continue;
+        }
+        let previous: GoBackgroundDraft | undefined;
+        /*
+         * Los pokémon de una celda. Si uno ya estaba (otra fila del mismo
+         * fondo), se suman sus datos: basta con que alguna fila diga shiny.
+         */
+        const addEligible = (eligible: GoBackgroundEligible[], cell: string, backgroundName: string) => {
+            const unmatched: string[] = [];
+            findTemplates(cell, 'MSP/GO').forEach(({positional, named}) => {
+                const code = positional.find(part => /^\d{3,4}/.test(part));
+                if (!code) return;
+                const resolved = resolveEligible(code, index);
+                if (!resolved.pokemonKey) { unmatched.push(code); return; }
+                const item: GoBackgroundEligible = {
+                    pokemonKey: resolved.pokemonKey,
+                    costumeKey: resolved.costumeKey,
+                    label: resolved.label,
+                    shiny: named.shiny === 'yes',
+                    shadow: named.shadow === 'yes',
+                    dynamax: named.dynamax === 'yes',
+                    evolveOnly: named.how === 'evolve',
+                };
+                const existing = eligible.find(other => other.pokemonKey === item.pokemonKey && other.costumeKey === item.costumeKey && other.label === item.label);
+                if (!existing) { eligible.push(item); return; }
+                existing.shiny ||= item.shiny;
+                existing.shadow ||= item.shadow;
+                existing.dynamax ||= item.dynamax;
+                existing.evolveOnly &&= item.evolveOnly;
+            });
+            if (unmatched.length) warnings.push(`Fondo ${backgroundName}: pokémon sin cruce ${unmatched.join(', ')}`);
+        };
+
+        tableRows(wikitext.slice(start, end)).forEach(cells => {
+            const file = cells[0]?.match(/\[\[File:(GO [^|\]]*background[^|\]]*)/);
+            if (!file) {
+                if (!previous || cells.length < 2) return;
+                /*
+                 * Fila de continuación (rowspan). Si el fondo tiene varios grupos
+                 * de pokémon (Ancients Recovered: Regigigas y después los demás
+                 * regis), la fila trae los suyos adelante:
+                 * [pokémon, garantizado, fuente, período?]. Si no:
+                 * [garantizado, fuente, período?].
+                 */
+                const hasPokemon = cells[0].includes('{{MSP/GO');
+                if (hasPokemon) addEligible(previous.eligible, cells[0], previous.name);
+                /*
+                 * El resto no tiene posición fija: con rowspan/colspan las
+                 * columnas que vienen de arriba no se repiten. Se clasifica cada
+                 * celda por lo que dice: Sí/No (garantizado) se descarta, una
+                 * fecha va al período y lo demás es la fuente.
+                 */
+                const join = (current: string | undefined, extra: string) =>
+                    extra && !current?.includes(extra) ? [current, extra].filter(Boolean).join(' · ') : current;
+                (hasPokemon ? cells.slice(1) : cells).map(cell => stripWiki(cell)).forEach(text => {
+                    if (!text || /^(yes|no)$/i.test(text)) return;
+                    if (isPeriod(text)) previous!.period = join(previous!.period, text);
+                    else previous!.source = join(previous!.source, text);
+                });
+                return;
+            }
+            /* Algunos nombres son templates sin texto útil ({{aniseries|HZ}}): ahí
+               sirve más el nombre del archivo ("GO Horizons background.png"). */
+            const cellName = stripWiki(cells[1] || '');
+            const fileName = file[1].replace(/^GO | background.*$/g, '').trim();
+            const name = cellName.length > 3 ? cellName : fileName;
+            const eligible: GoBackgroundEligible[] = [];
+            addEligible(eligible, cells[2] || '', name);
+
+            const period = cells.length >= 6 ? stripWiki(cells[5]) : previous?.period;
+            const draft: GoBackgroundDraft = {
+                key: `${kind}-${slugify(name)}`,
+                name,
+                kind,
+                location: kind === 'location' ? name : undefined,
+                period,
+                source: cells[4] ? stripWiki(cells[4]) : undefined,
+                imageFile: file[1].trim(),
+                eligible,
+                order: backgrounds.length,
+            };
+            /* El mismo fondo en dos filas (Ultra Wormhole) se junta. */
+            const existing = backgrounds.find(background => background.key === draft.key);
+            if (existing) {
+                draft.eligible.forEach(item => existing.eligible.push(item));
+                previous = existing;
+                return;
+            }
+            backgrounds.push(draft);
+            previous = draft;
+        });
+    }
+
+    return {backgrounds, warnings};
+};
+
+/**
+ * Bulbapedia marca el shiny solo en la forma que sale con el fondo (Bulbasaur
+ * `shiny=yes`); sus evoluciones vienen como `how=evolve` sin el dato. Pero
+ * evolucionar un shiny con fondo conserva las dos cosas: la evolución hereda el
+ * shiny de cualquier pokémon de su familia que en ese fondo pueda salir shiny.
+ */
+export const inheritEvolutionShiny = (backgrounds: { eligible: GoBackgroundEligible[] }[], familyOf: (pokemonKey: string) => number | undefined) => {
+    let inherited = 0;
+    backgrounds.forEach(background => {
+        const shinyFamilies = new Set(background.eligible
+            .filter(item => item.shiny && !item.evolveOnly)
+            .map(item => familyOf(item.pokemonKey))
+            .filter(family => family !== undefined));
+        background.eligible.forEach(item => {
+            if (!item.evolveOnly || item.shiny) return;
+            const family = familyOf(item.pokemonKey);
+            if (family !== undefined && shinyFamilies.has(family)) {
+                item.shiny = true;
+                inherited++;
+            }
+        });
+    });
+    return inherited;
+};

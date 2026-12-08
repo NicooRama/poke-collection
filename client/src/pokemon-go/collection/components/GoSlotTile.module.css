@@ -1,0 +1,221 @@
+.wrapper {
+    position: relative;
+    min-width: 0;
+}
+
+.tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--consus-space-1);
+    width: 100%;
+    padding: var(--consus-space-2);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    background: var(--consus-bg-surface);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 120ms, border-color 120ms;
+}
+
+.tile:hover {
+    background: var(--consus-bg-neutral-soft);
+}
+
+.tile:focus-visible {
+    outline: 2px solid var(--consus-bg-brand-solid);
+    outline-offset: 2px;
+}
+
+.tile[data-status='owned'] {
+    background: var(--consus-bg-success-soft);
+    border-color: var(--consus-border-success);
+}
+
+.tile[data-status='owned']:hover {
+    background: var(--consus-bg-success-soft-hover);
+}
+
+.tile[data-status='transfer'] {
+    background: var(--consus-bg-warning-soft);
+    border-color: var(--consus-border-warning);
+}
+
+.tile[data-status='transfer']:hover {
+    background: var(--consus-bg-warning-soft-hover);
+}
+
+.art {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: var(--consus-radius-sm);
+    background-size: cover;
+    background-position: center;
+}
+
+.sprite {
+    width: 80%;
+    height: 80%;
+    object-fit: contain;
+    image-rendering: auto;
+}
+
+/* Lo que falta se ve apagado, así la grilla se lee de un vistazo. */
+.tile[data-status='pending'] .sprite {
+    filter: grayscale(0.85) opacity(0.55);
+}
+
+.art[data-tone='shadow'] .sprite {
+    filter: drop-shadow(0 0 6px #7b2fbe) drop-shadow(0 0 2px #3c0f66);
+}
+
+.art[data-tone='purified'] .sprite {
+    filter: drop-shadow(0 0 6px #9fd8ff) drop-shadow(0 0 2px #ffffff);
+}
+
+.art[data-tone='lucky'] {
+    background: radial-gradient(circle, rgba(255, 214, 92, 0.55) 0%, rgba(255, 214, 92, 0) 70%);
+}
+
+.art[data-tone='dynamax'] .sprite,
+.art[data-tone='gmax'] .sprite {
+    filter: drop-shadow(0 0 6px #e8336f);
+}
+
+.art[data-tone='xxl'] .sprite {
+    width: 96%;
+    height: 96%;
+}
+
+.art[data-tone='xxs'] .sprite {
+    width: 50%;
+    height: 50%;
+}
+
+/* Apagadas, pero con el halo: si no, oscuro y purificado se ven iguales que la normal. */
+.tile[data-status='pending'] .art[data-tone='shadow'] .sprite {
+    filter: grayscale(0.6) opacity(0.6) drop-shadow(0 0 6px #7b2fbe);
+}
+
+.tile[data-status='pending'] .art[data-tone='purified'] .sprite {
+    filter: grayscale(0.6) opacity(0.6) drop-shadow(0 0 6px #6cc4ff);
+}
+
+.tile[data-status='pending'] .art[data-tone='dynamax'] .sprite,
+.tile[data-status='pending'] .art[data-tone='gmax'] .sprite {
+    filter: grayscale(0.6) opacity(0.6) drop-shadow(0 0 6px #e8336f);
+}
+
+/*
+ * Casillas de fondo. La franja lisa de abajo de cada imagen (de 0 a ~35%
+ * según el fondo) la deja afuera `backgroundStyle`, con lo que midió la
+ * sincronización.
+ */
+.art[data-has-background='true'] {
+    align-items: flex-end;
+    padding-bottom: 6%;
+    overflow: hidden;
+}
+
+/*
+ * El pokémon va a todo color, con contorno blanco y sombra, para que se
+ * despegue de fondos oscuros o cargados. Lo que falta se marca oscureciendo
+ * el fondo, no apagando al pokémon: apagado sobre un fondo oscuro no se veía.
+ */
+.art[data-has-background='true'] .sprite,
+.tile[data-status='pending'] .art[data-has-background='true'] .sprite {
+    position: relative;
+    z-index: 1;
+    width: 78%;
+    height: 78%;
+    filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.7));
+}
+
+.tile[data-status='pending'] .art[data-has-background='true']::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.art[data-has-background='true'] .shiny,
+.art[data-has-background='true'] .badge {
+    z-index: 2;
+}
+
+.shiny {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    color: #e0a100;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.badge {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    padding: 0 4px;
+    border-radius: 4px;
+    background: var(--consus-bg-inverse);
+    color: var(--consus-fg-inverse);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.label {
+    width: 100%;
+    overflow: hidden;
+    font-size: var(--consus-text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sublabel {
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+    opacity: 0.8;
+}
+
+.status {
+    font-size: var(--consus-text-xxs);
+    color: var(--consus-fg-muted);
+}
+
+.tile[data-status='owned'] .status {
+    color: var(--consus-fg-success);
+    font-weight: 600;
+}
+
+.tile[data-status='transfer'] .status {
+    color: var(--consus-fg-warning);
+    font-weight: 600;
+}
+
+.tile[data-size='sm'] .status {
+    display: none;
+}
+
+.info {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: var(--consus-bg-surface-raised, var(--consus-bg-surface));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    color: inherit;
+    cursor: pointer;
+    line-height: 1;
+}

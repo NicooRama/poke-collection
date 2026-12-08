@@ -1,0 +1,332 @@
+import {useEffect, useMemo, useState} from 'react';
+import {
+    Button,
+    ChipGroup,
+    EmptyState,
+    PageContainer,
+    PageHeaderBar,
+    PageHeaderRow,
+    PageHeaderTitle,
+    SearchField,
+    SegmentedControl,
+    SkeletonLoader,
+    ToggleChip,
+} from '@consus/react-ui';
+import {useInView} from 'react-intersection-observer';
+import {useIsAdmin} from '../../authentication/role/role.hooks';
+import {useGoCatalog, useGoStates, useSyncGoCatalog, useUpdateGoSlot} from './goCollection.hooks';
+import {GoBackground, GoPokemon, GoSlotChange, GoSlotStatus} from './goCollection.interface';
+import {
+    allSlots,
+    buildCatalogIndex,
+    displayName,
+    GoCell,
+    GoViewMode,
+    nextStatus,
+    backgroundStyle,
+    slotsForView,
+    VIEW_MODES,
+} from './goCollection.slots';
+import {GoPokemonCard, GoProgress} from './components/GoPokemonCard';
+import {GoSlotTile} from './components/GoSlotTile';
+import {GoPokemonDrawer} from './components/GoPokemonDrawer';
+import {GoBackgroundDrawer, GoBackgroundProgress} from './components/GoBackgroundDrawer';
+import styles from './GoCollectionPage.module.css';
+
+type StatusFilter = 'any' | 'missing' | 'owned' | 'transfer';
+
+const STATUS_FILTERS: { value: StatusFilter, label: string }[] = [
+    {value: 'any', label: 'Todos'},
+    {value: 'missing', label: 'Me faltan'},
+    {value: 'owned', label: 'Los tengo'},
+    {value: 'transfer', label: 'En camino'},
+];
+
+const NO_BACKGROUND = {key: '', name: 'Sin filtro de fondo'} as GoBackground;
+const PAGE = 120;
+
+const normalize = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+/**
+ * La colección de Pokémon GO: todas las variantes de cada pokémon.
+ *
+ * El catálogo es uno solo (lo arma la sincronización de los lunes) y llega
+ * entero: la búsqueda, los filtros y los contadores se resuelven en memoria.
+ * Por usuario solo viajan los estados de las casillas marcadas.
+ *
+ * - "Todas": una tarjeta por pokémon con su progreso; tocarla abre el detalle.
+ * - Una variante ("100%", "Shiny"...): una tarjeta por casilla, y tocarla la
+ *   marca directo. El botón ⋯ abre el detalle.
+ * - Con un fondo elegido, la grilla son las casillas de ese fondo.
+ */
+export const GoCollectionPage = () => {
+    const [catalog, loadingCatalog] = useGoCatalog();
+    const [states, loadingStates] = useGoStates();
+    const updateSlot = useUpdateGoSlot();
+    const [isAdmin] = useIsAdmin();
+    const [sync, syncing] = useSyncGoCatalog();
+
+    const [search, setSearch] = useState('');
+    const [view, setView] = useState<GoViewMode>('all');
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>('any');
+    const [background, setBackground] = useState<GoBackground>(NO_BACKGROUND);
+    const [backgroundShiny, setBackgroundShiny] = useState<'normal' | 'shiny'>('normal');
+    const [openKey, setOpenKey] = useState<string>();
+    const [backgroundsOpen, setBackgroundsOpen] = useState(false);
+    const [limit, setLimit] = useState(PAGE);
+    const {ref: loadMoreRef, inView} = useInView();
+
+    const pokemons = catalog?.pokemons || [];
+    const index = useMemo(() => buildCatalogIndex(catalog?.costumes || [], catalog?.backgrounds || []), [catalog]);
+    const pokemonByKey = useMemo(() => new Map(pokemons.map(pokemon => [pokemon.key, pokemon])), [pokemons]);
+
+    /* Cuántos pokémon de cada fondo tengo, para mostrarlo en el panel de fondos. */
+    const backgroundProgress = useMemo(() => {
+        const result: Record<string, GoBackgroundProgress> = {};
+        (catalog?.backgrounds || []).forEach(item => {
+            const keys = [...new Set(item.eligible.map(eligible => eligible.pokemonKey))].filter(key => pokemonByKey.has(key));
+            result[item.key] = {
+                total: keys.length,
+                owned: keys.filter(key => states[key]?.[`bg:${item.key}`] === 'owned').length,
+            };
+        });
+        return result;
+    }, [catalog, pokemonByKey, states]);
+
+    const statusOf = (pokemon: GoPokemon, slot: string): GoSlotStatus | undefined => states[pokemon.key]?.[slot];
+
+    const progressOf = (pokemon: GoPokemon): GoProgress => {
+        const slots = allSlots(pokemon, index);
+        const marked = states[pokemon.key] || {};
+        return {
+            total: slots.length,
+            owned: slots.filter(slot => marked[slot.slot] === 'owned').length,
+            transfer: slots.filter(slot => marked[slot.slot] === 'transfer').length,
+        };
+    };
+
+    const matchesSearch = useMemo(() => {
+        const term = normalize(search.trim());
+        if (!term) return () => true;
+        return (pokemon: GoPokemon) => String(pokemon.dexNr) === term.replace(/^#0*/, '')
+            || normalize(pokemon.name).includes(term)
+            || normalize(pokemon.nameEs || '').includes(term);
+    }, [search]);
+
+    /* Las tarjetas de la vista actual, antes de filtrar por estado. */
+    const cells: GoCell[] = useMemo(() => {
+        const visible = pokemons.filter(matchesSearch);
+        if (background.key) {
+            const shiny = backgroundShiny === 'shiny';
+            return visible.flatMap(pokemon => {
+                const slots = (index.backgroundsByPokemon[pokemon.key] || [])
+                    .filter(item => item.background.key === background.key && (!shiny || item.shiny));
+                if (!slots.length) return [];
+                const slotKey = `bg:${background.key}${shiny ? ':shiny' : ''}`;
+                const slot = allSlots(pokemon, index).find(item => item.slot === slotKey);
+                return slot ? [{id: `${pokemon.key}/${slotKey}`, pokemon, slot}] : [];
+            });
+        }
+        if (view === 'all') return visible.map(pokemon => ({id: pokemon.key, pokemon}));
+        return visible.flatMap(pokemon => slotsForView(pokemon, view, index)
+            .map(slot => ({id: `${pokemon.key}/${slot.slot}`, pokemon, slot})));
+    }, [pokemons, matchesSearch, background, backgroundShiny, view, index]);
+
+    const cellStatus = (cell: GoCell): StatusFilter => {
+        if (cell.slot) return statusOf(cell.pokemon, cell.slot.slot) || 'missing';
+        const {owned, transfer, total} = progressOf(cell.pokemon);
+        if (total && owned === total) return 'owned';
+        return transfer ? 'transfer' : 'missing';
+    };
+
+    const filtered = statusFilter === 'any' ? cells : cells.filter(cell => {
+        const status = cellStatus(cell);
+        if (statusFilter === 'transfer' && !cell.slot) return progressOf(cell.pokemon).transfer > 0;
+        return status === statusFilter;
+    });
+
+    /* El contador del encabezado: casillas de la vista actual. */
+    const counter = useMemo(() => {
+        let owned = 0, transfer = 0, total = 0;
+        cells.forEach(cell => {
+            if (cell.slot) {
+                total++;
+                const status = statusOf(cell.pokemon, cell.slot.slot);
+                if (status === 'owned') owned++;
+                if (status === 'transfer') transfer++;
+            } else {
+                const progress = progressOf(cell.pokemon);
+                owned += progress.owned;
+                transfer += progress.transfer;
+                total += progress.total;
+            }
+        });
+        return {owned, transfer, total};
+    }, [cells, states]);
+
+    /* Al cambiar de vista vuelve a la primera tanda. */
+    useEffect(() => setLimit(PAGE), [search, view, statusFilter, background, backgroundShiny]);
+    useEffect(() => {
+        if (inView && limit < filtered.length) setLimit(limit + PAGE);
+    }, [inView, limit, filtered.length]);
+
+    const change = (pokemonKey: string, slot: string, status: GoSlotChange) => updateSlot({pokemonKey, slot, status});
+
+    const clearAll = () => {
+        setSearch('');
+        setView('all');
+        setStatusFilter('any');
+        setBackground(NO_BACKGROUND);
+    };
+
+    const hasFilters = !!search || view !== 'all' || statusFilter !== 'any' || !!background.key;
+    const loading = loadingCatalog || loadingStates;
+    const lastSync = catalog?.lastSync;
+    const percent = counter.total ? Math.round((counter.owned / counter.total) * 100) : 0;
+
+    return (
+        <PageContainer rhythm={'none'} className={styles.page}>
+            <PageHeaderBar>
+                <PageHeaderRow align={'end'}>
+                    <PageHeaderTitle title={'Colección Pokémon GO'}
+                                     subtitle={loading
+                                         ? 'Cargando…'
+                                         : `${counter.owned} de ${counter.total} (${percent}%)${counter.transfer ? ` · ${counter.transfer} en camino` : ''}`}/>
+                    <div className={styles.headerActions}>
+                        <SearchField value={search}
+                                     onChange={setSearch}
+                                     placeholder={'Buscar por nombre o número…'}
+                                     width={260}/>
+                        {isAdmin && (
+                            <Button variant={'outline'}
+                                    className={styles.syncButton}
+                                    onClick={() => sync()}
+                                    disabled={syncing || lastSync?.status === 'running'}
+                                    title={lastSync ? `Última: ${new Date(lastSync.finishedAt || lastSync.startedAt).toLocaleString()} (${lastSync.status})` : 'Nunca se sincronizó'}>
+                                {lastSync?.status === 'running' ? 'Sincronizando…' : 'Sincronizar catálogo'}
+                            </Button>
+                        )}
+                    </div>
+                </PageHeaderRow>
+
+                {!background.key && (
+                    <PageHeaderRow>
+                        <ChipGroup label={'Ver'} scrollOnMobile className={styles.viewChips}>
+                            {VIEW_MODES.map(mode => (
+                                <ToggleChip key={mode.value}
+                                            label={mode.label}
+                                            selected={view === mode.value}
+                                            onClick={() => setView(mode.value)}/>
+                            ))}
+                        </ChipGroup>
+                    </PageHeaderRow>
+                )}
+
+                <PageHeaderRow>
+                    <div className={styles.filters}>
+                        <SegmentedControl label={'Estado'}
+                                          options={STATUS_FILTERS}
+                                          value={statusFilter}
+                                          onChange={setStatusFilter}
+                                          size={'sm'}/>
+                        <div className={styles.backgroundFilter}>
+                            <button type={'button'}
+                                    className={styles.backgroundButton}
+                                    data-active={!!background.key}
+                                    onClick={() => setBackgroundsOpen(true)}>
+                                {background.key && background.image && (
+                                    <span className={styles.backgroundThumb} style={backgroundStyle(background, 40 / 24)}/>
+                                )}
+                                <span>{background.key ? background.name : 'Filtrar por fondo'}</span>
+                                <span aria-hidden className={styles.backgroundChevron}>›</span>
+                            </button>
+                            {background.key && (
+                                <button type={'button'}
+                                        className={styles.backgroundClear}
+                                        onClick={() => setBackground(NO_BACKGROUND)}
+                                        aria-label={'Quitar filtro de fondo'}>
+                                    ×
+                                </button>
+                            )}
+                        </div>
+                        {background.key && (
+                            <SegmentedControl label={'Variante del fondo'}
+                                              options={[{value: 'normal', label: 'Normal'}, {value: 'shiny', label: 'Shiny'}]}
+                                              value={backgroundShiny}
+                                              onChange={setBackgroundShiny}
+                                              size={'sm'}/>
+                        )}
+                    </div>
+                </PageHeaderRow>
+            </PageHeaderBar>
+
+            <div className={styles.body}>
+                {background.key && (
+                    <div className={styles.banner}>
+                        {background.image && (
+                            <>
+                                <span className={styles.bannerBackdrop}
+                                      style={backgroundStyle(background, 8)}
+                                      aria-hidden/>
+                                <span className={styles.bannerImage}
+                                      style={backgroundStyle(background)}
+                                      aria-hidden/>
+                            </>
+                        )}
+                        <div className={styles.bannerText}>
+                            <strong className={styles.bannerTitle}>{background.name}</strong>
+                            {background.source && <span>{background.source}</span>}
+                            {background.period && <span>{background.period}</span>}
+                        </div>
+                    </div>
+                )}
+
+                <SkeletonLoader loading={loading} skeleton={<div className={styles.skeleton}>Cargando catálogo…</div>}>
+                    {!pokemons.length ? (
+                        <EmptyState title={'El catálogo está vacío'}
+                                    description={isAdmin
+                                        ? 'Sincronizá el catálogo para cargar los pokémon de GO.'
+                                        : 'Todavía no se cargó el catálogo de GO.'}
+                                    headingLevel={2}/>
+                    ) : !filtered.length ? (
+                        <EmptyState title={'Ninguna casilla coincide'}
+                                    description={'Probá quitando alguno de los filtros.'}
+                                    headingLevel={2}
+                                    action={hasFilters ? <Button variant={'outline'} onClick={clearAll}>Limpiar filtros</Button> : undefined}/>
+                    ) : (
+                        <div className={styles.grid}>
+                            {filtered.slice(0, limit).map(cell => cell.slot ? (
+                                <GoSlotTile key={cell.id}
+                                            slot={cell.slot}
+                                            label={displayName(cell.pokemon)}
+                                            sublabel={view === 'mega' && !background.key ? cell.slot.label : undefined}
+                                            status={statusOf(cell.pokemon, cell.slot.slot)}
+                                            onClick={() => change(cell.pokemon.key, cell.slot!.slot, nextStatus(statusOf(cell.pokemon, cell.slot!.slot)))}
+                                            onInfo={() => setOpenKey(cell.pokemon.key)}/>
+                            ) : (
+                                <GoPokemonCard key={cell.id}
+                                               pokemon={cell.pokemon}
+                                               progress={progressOf(cell.pokemon)}
+                                               onOpen={() => setOpenKey(cell.pokemon.key)}/>
+                            ))}
+                        </div>
+                    )}
+                </SkeletonLoader>
+                <div ref={loadMoreRef}/>
+            </div>
+
+            <GoBackgroundDrawer open={backgroundsOpen}
+                                onClose={() => setBackgroundsOpen(false)}
+                                backgrounds={catalog?.backgrounds || []}
+                                selectedKey={background.key || undefined}
+                                progress={backgroundProgress}
+                                onSelect={(item) => setBackground(item || NO_BACKGROUND)}/>
+
+            <GoPokemonDrawer pokemon={openKey ? pokemonByKey.get(openKey) : undefined}
+                             index={index}
+                             states={states}
+                             onClose={() => setOpenKey(undefined)}
+                             onChange={change}/>
+        </PageContainer>
+    );
+};

@@ -1,5 +1,5 @@
 import React from 'react';
-import {Pokemon, PokemonFromCollection, EvolutionCondition} from "../../collection.interface";
+import {Pokemon, PokemonFromCollection, EvolutionCondition, CollectionVariant} from "../../collection.interface";
 import {PokemonModal} from "../../../pokes/components/PokemonModal/PokemonModal";
 import {PokemonFromCollectionForm} from "../PokemonFromCollectionForm/PokemonFromCollectionForm";
 import {PokemonFromCollectionDetails} from "./PokemonFromCollectionDetails";
@@ -15,6 +15,8 @@ export interface PokemonFromCollectionModalProps {
     "data-testid"?: string;
     variant: 'normal' | 'shiny';
     evolutionCondition?: EvolutionCondition;
+    /** Las variantes de la colección, para cambiarles el estado desde el formulario. */
+    collectionVariants?: CollectionVariant[];
 }
 
 export const PokemonFromCollectionModal = ({
@@ -27,6 +29,7 @@ export const PokemonFromCollectionModal = ({
                                                onChangeFormView,
                                                variant,
                                                evolutionCondition,
+                                               collectionVariants,
                                                ...props}:PokemonFromCollectionModalProps) => {
     return(<PokemonModal
         pokemon={pokemon as Pokemon}
@@ -35,7 +38,7 @@ export const PokemonFromCollectionModal = ({
         onFormSubmit={onFormSubmit}
         isFormView={isFormView}
         onChangeFormView={onChangeFormView}
-        formComponent={<PokemonFromCollectionForm pokemon={pokemonCollected} onSubmit={onFormSubmit} />}
+        formComponent={<PokemonFromCollectionForm pokemon={pokemonCollected} variants={collectionVariants} onSubmit={onFormSubmit} />}
         detailsComponent={pokemon ? <PokemonFromCollectionDetails pokemon={pokemon} variant={variant} evolutionCondition={evolutionCondition} /> : <div />}
         imageVariant={variant}
         {...props}

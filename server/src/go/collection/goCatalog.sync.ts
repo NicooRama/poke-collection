@@ -1,0 +1,261 @@
+import axios from "axios";
+import {Result} from "@consus/node-core";
+import {logger} from "../../core/logger";
+import {getAllPokemonData} from "../../pokemon/api/pokemonApi.service";
+import {ShadowPokemonModel} from "../shadow/shadowPokemon.model";
+import {DynamaxPokemonModel} from "../dynamax/dynamaxPokemon.model";
+import {GO_BACKGROUND_PATH, storageService} from "../../shared/storage.service";
+import {
+    GoBackgroundModel,
+    GoCatalogSync,
+    GoCatalogSyncModel,
+    GoCostumeModel,
+    GoPokemonModel,
+} from "./goCollection.model";
+import {detectBottomBand} from "./goBackground.image";
+import {buildPokemons, inheritEvolutionShiny, normalizeCode, parseBackgrounds, parseEventNames} from "./goCatalog.parse";
+
+/*
+ * Sincronización del catálogo de Pokémon GO. La corre el cron de los lunes
+ * (goCatalog.cron.ts), un admin desde la API o el script
+ * `scripts/goCatalog.sync.ts`.
+ *
+ * Es idempotente: hace upsert por `key`, marca `active: false` lo que dejó de
+ * aparecer (no borra nada) y nunca toca los estados de los usuarios.
+ */
+
+const POKEDEX_URL = 'https://pokemon-go-api.github.io/pokemon-go-api/api/pokedex.json';
+const BULBAPEDIA_API = 'https://bulbapedia.bulbagarden.net/w/api.php';
+/* Bulbapedia pide identificarse; sin mail ni datos personales. */
+const USER_AGENT = 'poke-collection-go-sync/1.0 (weekly catalog sync)';
+/* Si una corrida quedó colgada (se cayó el server), a la hora se libera el lock. */
+const LOCK_TIMEOUT_MS = 60 * 60 * 1000;
+
+const http = axios.create({timeout: 60000, headers: {'User-Agent': USER_AGENT}});
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * Bulbapedia está detrás de Cloudflare, que rechaza (403) el cliente `https`
+ * de Node —y con él a axios— por la huella de la conexión, aunque el
+ * User-Agent sea el mismo. El `fetch` nativo (undici) pasa. Node 18+.
+ */
+const bulbapedia = async (params: Record<string, string>): Promise<any> => {
+    const url = `${BULBAPEDIA_API}?${new URLSearchParams(params).toString()}`;
+    const response = await (globalThis as any).fetch(url, {headers: {'User-Agent': USER_AGENT}});
+    if (!response.ok) throw new Error(`Bulbapedia respondió ${response.status} para ${params.page || params.titles?.slice(0, 60)}`);
+    return response.json();
+};
+
+const fetchWikitext = async (page: string): Promise<string> => {
+    const data = await bulbapedia({action: 'parse', page, prop: 'wikitext', format: 'json'});
+    const text = data?.parse?.wikitext?.['*'];
+    if (!text) throw new Error(`Bulbapedia no devolvió la página ${page}`);
+    return text;
+};
+
+/** Las URLs reales de los archivos, de a 50 por request como permite la API. */
+const fetchImageUrls = async (files: string[]): Promise<Map<string, string>> => {
+    const urls = new Map<string, string>();
+    for (let i = 0; i < files.length; i += 50) {
+        const titles = files.slice(i, i + 50).map(file => `File:${file}`).join('|');
+        const data = await bulbapedia({action: 'query', titles, prop: 'imageinfo', iiprop: 'url', format: 'json'});
+        Object.values<any>(data?.query?.pages || {}).forEach(page => {
+            const url = page.imageinfo?.[0]?.url;
+            if (url) urls.set(page.title.replace(/^File:/, '').replace(/_/g, ' '), url);
+        });
+        await sleep(500);
+    }
+    return urls;
+};
+
+/** Ids de las tablas de shadow y dynamax que mantenés desde la app. */
+const buildContext = async () => {
+    const appPokemons: any[] = await getAllPokemonData();
+    const pokeApiIdsByName = new Map<string, number>(appPokemons.map(pokemon => [pokemon.name, Number(pokemon.id)]));
+    const shadows = await ShadowPokemonModel.find({}, {id: 1}).lean();
+    const dynamax = await DynamaxPokemonModel.find({}, {id: 1, name: 1, type: 1}).lean();
+
+    /* Los gigamax de la tabla son entradas como `kingler-gmax`: vamos a la especie. */
+    const gmaxDexNrs = new Set<number>();
+    dynamax.filter((item: any) => item.type === 'gigantamax').forEach((item: any) => {
+        const id = pokeApiIdsByName.get(String(item.name).replace(/-gmax$/, ''));
+        if (id) gmaxDexNrs.add(id);
+    });
+
+    /* Cadena evolutiva por número de pokédex, para que las evoluciones hereden el shiny de los fondos. */
+    const chainByDex = new Map<number, number>();
+    appPokemons.forEach(pokemon => {
+        const dexNr = Number(pokemon.specieId || pokemon.id);
+        if (pokemon.evolutionChainId && !chainByDex.has(dexNr)) chainByDex.set(dexNr, Number(pokemon.evolutionChainId));
+    });
+
+    return {
+        chainByDex,
+        pokeApiIdsByName,
+        shadowIds: new Set<number>(shadows.map((item: any) => Number(item.id))),
+        dynamaxIds: new Set<number>(dynamax.filter((item: any) => item.type !== 'gigantamax').map((item: any) => Number(item.id))),
+        gmaxDexNrs,
+    };
+};
+
+/** Upsert por `key` y desactiva lo que no vino en esta corrida. */
+const upsertAll = async (model: any, items: any[], syncedAt: Date) => {
+    if (items.length) {
+        await model.bulkWrite(items.map(item => ({
+            updateOne: {filter: {key: item.key}, update: {$set: {...item, active: true, syncedAt}}, upsert: true},
+        })));
+    }
+    const deactivated = await model.updateMany({key: {$nin: items.map(item => item.key)}, active: true}, {$set: {active: false}});
+    return deactivated.modifiedCount || 0;
+};
+
+/**
+ * Copia al storage las imágenes de fondo nuevas o cambiadas y mide su franja
+ * negra de abajo (`cropBottom`). Lo que no cambió desde la corrida anterior
+ * se reusa sin bajar nada. Si el storage falla, queda la URL de Bulbapedia y
+ * se reintenta en la próxima corrida.
+ */
+const storeBackgroundImages = async (backgrounds: any[], warnings: string[], storeImages: boolean) => {
+    const existing = new Map<string, any>((await GoBackgroundModel.find({}, {key: 1, image: 1, sourceImage: 1, imageStored: 1, cropBottom: 1}).lean())
+        .map((item: any) => [item.key, item]));
+    let stored = 0;
+    if (storeImages) try {
+        await storageService.createFolder('GoBackgrounds', 'PokeCollection/Pokemons');
+    } catch {
+        /* Ya existe, o el storage no responde: lo vemos al subir. */
+    }
+    for (const background of backgrounds) {
+        const previous = existing.get(background.key);
+        const sameSource = previous?.sourceImage === background.sourceImage;
+        const reuseImage = sameSource && previous?.imageStored;
+        const reuseCrop = sameSource && typeof previous?.cropBottom === 'number';
+
+        background.image = reuseImage ? previous.image : background.sourceImage;
+        background.imageStored = !!reuseImage;
+        if (reuseCrop) background.cropBottom = previous.cropBottom;
+
+        const upload = !reuseImage && storeImages;
+        if (!background.sourceImage || (!upload && reuseCrop)) continue;
+        try {
+            /* La bajamos nosotros: el storage la pediría con el cliente `https`
+               de Node y Cloudflare se lo rechaza, igual que a axios. */
+            const image = await (globalThis as any).fetch(background.sourceImage, {headers: {'User-Agent': USER_AGENT}});
+            if (!image.ok) throw new Error(`Bulbapedia respondió ${image.status}`);
+            const buffer = Buffer.from(await image.arrayBuffer());
+            if (!reuseCrop) background.cropBottom = detectBottomBand(buffer);
+            if (upload) {
+                const type = image.headers.get('content-type') || 'image/png';
+                const response = await storageService.uploadGoBackgroundImageByBase64(background.key, `data:${type};base64,${buffer.toString('base64')}`);
+                background.image = response.data.previewLink;
+                background.imageStored = true;
+                stored++;
+            }
+            await sleep(150);
+        } catch (error: any) {
+            warnings.push(`No se pudo procesar la imagen de ${background.name} (${GO_BACKGROUND_PATH}): ${error?.message}`);
+        }
+    }
+    return stored;
+};
+
+const runSync = async (syncId: any, storeImages: boolean) => {
+    const warnings: string[] = [];
+    const syncedAt = new Date();
+
+    const [{data: pokedex}, context] = await Promise.all([http.get(POKEDEX_URL), buildContext()]);
+    /* De a una y con pausa: Bulbapedia pide no martillar la API. */
+    const eventText = await fetchWikitext('Event_Pokémon_(GO)');
+    await sleep(1000);
+    const backgroundText = await fetchWikitext('Background_(GO)');
+    if (!Array.isArray(pokedex) || pokedex.length < 500) {
+        throw new Error(`pokedex.json vino incompleto (${Array.isArray(pokedex) ? pokedex.length : typeof pokedex} entradas)`);
+    }
+
+    const {pokemons, costumes, warnings: pokemonWarnings} = buildPokemons(pokedex, context);
+    warnings.push(...pokemonWarnings);
+
+    /* Nombres de Bulbapedia para los disfraces que cruzan. */
+    const eventNames = parseEventNames(eventText);
+    let named = 0;
+    costumes.forEach(costume => {
+        const name = eventNames.get(costume.dexNr)?.get(normalizeCode(costume.code));
+        if (name) {
+            costume.name = name;
+            named++;
+        }
+    });
+
+    const allKeys = new Set(pokemons.map(pokemon => pokemon.key));
+    const pokemonKeysByDex = new Map<number, string[]>();
+    pokemons.filter(pokemon => pokemon.kind !== 'female').forEach(pokemon => {
+        pokemonKeysByDex.set(pokemon.dexNr, [...(pokemonKeysByDex.get(pokemon.dexNr) || []), pokemon.key]);
+    });
+    const costumeKeysByDex = new Map<number, Map<string, string>>();
+    costumes.forEach(costume => {
+        if (!costumeKeysByDex.has(costume.dexNr)) costumeKeysByDex.set(costume.dexNr, new Map());
+        costumeKeysByDex.get(costume.dexNr)!.set(normalizeCode(costume.code), costume.key);
+    });
+    const {backgrounds: drafts, warnings: backgroundWarnings} = parseBackgrounds(backgroundText, {pokemonKeysByDex, costumeKeysByDex, allKeys});
+    warnings.push(...backgroundWarnings);
+    const dexByKey = new Map(pokemons.map(pokemon => [pokemon.key, pokemon.dexNr]));
+    const shinyInherited = inheritEvolutionShiny(drafts, key => {
+        const dexNr = dexByKey.get(key);
+        return dexNr === undefined ? undefined : context.chainByDex.get(dexNr) ?? -dexNr;
+    });
+    /* Si Bulbapedia cambió el formato de la tabla, no pisamos los fondos que había. */
+    if (drafts.length < 20) {
+        throw new Error(`Background (GO) devolvió solo ${drafts.length} fondos: ¿cambió el formato de la página?`);
+    }
+
+    const imageUrls = await fetchImageUrls([...new Set(drafts.map(draft => draft.imageFile).filter(Boolean) as string[])]);
+    const backgrounds = drafts.map(({imageFile, ...draft}) => ({
+        ...draft,
+        sourceImage: imageFile ? imageUrls.get(imageFile) : undefined,
+    }));
+    const imagesStored = await storeBackgroundImages(backgrounds, warnings, storeImages);
+
+    const counts = {
+        pokemons: pokemons.length,
+        costumes: costumes.length,
+        costumesNamedFromBulbapedia: named,
+        backgrounds: backgrounds.length,
+        backgroundEligible: backgrounds.reduce((total, background) => total + background.eligible.length, 0),
+        backgroundShinyInherited: shinyInherited,
+        backgroundImagesStored: imagesStored,
+        pokemonsDeactivated: await upsertAll(GoPokemonModel, pokemons, syncedAt),
+        costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt),
+        backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt),
+    };
+
+    await GoCatalogSyncModel.updateOne({_id: syncId}, {$set: {status: 'success', finishedAt: new Date(), counts, warnings}});
+    return {counts, warnings};
+};
+
+/**
+ * Corre la sincronización si no hay otra en curso. Con `storeImages: false`
+ * no copia imágenes al storage (el script contra prod corre fuera del
+ * contenedor y no llega al storage de prod): quedan las de Bulbapedia hasta la
+ * próxima corrida del server.
+ * Devuelve `null` si estaba
+ * bloqueada. Los errores quedan guardados en `goCatalogSyncs` y se relanzan.
+ */
+export const syncGoCatalog = async (trigger: GoCatalogSync['trigger'], {storeImages = true} = {}) => {
+    const running = await GoCatalogSyncModel.findOne({status: 'running', startedAt: {$gt: new Date(Date.now() - LOCK_TIMEOUT_MS)}}).lean();
+    if (running) {
+        logger.info('Go catalog sync skipped: another run in progress', {action: 'GO_CATALOG_SYNC', result: Result.SUCCESS});
+        return null;
+    }
+    const sync = await GoCatalogSyncModel.create({trigger, status: 'running', startedAt: new Date()});
+    logger.info('Go catalog sync started', {action: 'GO_CATALOG_SYNC', result: Result.IN_PROGRESS, params: {trigger}});
+    try {
+        const result = await runSync(sync._id, storeImages);
+        logger.info('Go catalog sync finished', {action: 'GO_CATALOG_SYNC', result: Result.SUCCESS, params: result.counts});
+        return result;
+    } catch (error: any) {
+        await GoCatalogSyncModel.updateOne({_id: sync._id}, {$set: {status: 'error', finishedAt: new Date(), error: error?.message || String(error)}});
+        logger.error('Go catalog sync failed', {action: 'GO_CATALOG_SYNC', error});
+        throw error;
+    }
+};
+
+export const lastGoCatalogSync = () => GoCatalogSyncModel.findOne({}).sort({startedAt: -1}).lean();

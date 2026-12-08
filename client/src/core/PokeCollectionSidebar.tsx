@@ -19,6 +19,7 @@ import {
     faCubes,
     faExpand,
     faFilter,
+    faGrip,
     faMagnifyingGlassChart,
     faGamepad,
     faKey,
@@ -246,6 +247,12 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
             id: 'go',
             title: t('sidebar.goSection.title'),
             items: [
+                ...(isLoggedIn ? [{
+                    id: 'go-collection',
+                    to: '/go/coleccion',
+                    label: 'Colección GO',
+                    icon: fontAwesomeToIcon(faGrip),
+                }] : []),
                 {
                     id: 'go-pokemon-filters',
                     to: go.pokemonFilters,

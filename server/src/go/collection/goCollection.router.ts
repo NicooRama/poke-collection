@@ -1,0 +1,23 @@
+import {Router} from "express";
+import Joi from "joi";
+import {validateBody} from "@consus/node-core";
+import {validateToken} from "../../user/user.middleware";
+import {validateAdmin} from "../../user/roles/role.middlewares";
+import {goCollectionController} from "./goCollection.controller";
+
+/* Mongo no acepta claves con `.` ni que empiecen con `$`: las casillas son
+   letras, números, `_`, `-` y `:` (mega:CHARIZARD_MEGA_X, bg:special-ultra-wormhole:shiny). */
+const slotUpdateSchema = Joi.object({
+    slot: Joi.string().pattern(/^[A-Za-z0-9_\-:]+$/).max(160).required(),
+    status: Joi.string().valid('owned', 'transfer', 'pending').required(),
+});
+
+export const goCollectionRouter = Router();
+
+/* El catálogo es público: sin sesión se ve todo como "me falta". */
+goCollectionRouter.get('/catalog', goCollectionController.catalog);
+
+goCollectionRouter.use(validateToken);
+goCollectionRouter.get('/states', goCollectionController.states);
+goCollectionRouter.patch('/states/:pokemonKey', [validateBody(slotUpdateSchema, 'required')], goCollectionController.updateSlot);
+goCollectionRouter.post('/sync', [validateAdmin], goCollectionController.sync);

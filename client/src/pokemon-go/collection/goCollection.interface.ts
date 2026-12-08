@@ -1,0 +1,91 @@
+/** Ver `server/src/go/collection/goCollection.model.ts`. */
+export type GoPokemonKind = 'base' | 'female' | 'regional' | 'form';
+
+export interface GoMega {
+    key: string;
+    name: string;
+    image?: string;
+    shinyImage?: string;
+}
+
+export interface GoPokemon {
+    key: string;
+    dexNr: number;
+    formId: string;
+    kind: GoPokemonKind;
+    name: string;
+    nameEs?: string;
+    generation: number;
+    region: string;
+    types: string[];
+    image?: string;
+    shinyImage?: string;
+    pokemonId?: number;
+    order: number;
+    megas: GoMega[];
+    gmax?: { image?: string, shinyImage?: string } | null;
+    dynamax: boolean;
+    shadow: boolean;
+    lucky: boolean;
+}
+
+export interface GoCostume {
+    key: string;
+    pokemonKey: string;
+    dexNr: number;
+    code: string;
+    name: string;
+    image?: string;
+    shinyImage?: string;
+}
+
+export interface GoBackgroundEligible {
+    pokemonKey: string;
+    costumeKey?: string;
+    label?: string;
+    shiny: boolean;
+    shadow: boolean;
+    dynamax: boolean;
+    evolveOnly: boolean;
+}
+
+export interface GoBackground {
+    key: string;
+    name: string;
+    kind: 'location' | 'special';
+    location?: string;
+    period?: string;
+    source?: string;
+    image?: string;
+    /** Fracción de abajo de la imagen que es una franja lisa (se recorta). */
+    cropBottom?: number;
+    eligible: GoBackgroundEligible[];
+}
+
+export interface GoCatalogLastSync {
+    status: 'running' | 'success' | 'error';
+    startedAt: string;
+    finishedAt?: string;
+    counts?: Record<string, number>;
+    warnings: number;
+    error?: string;
+}
+
+export interface GoCatalog {
+    pokemons: GoPokemon[];
+    costumes: GoCostume[];
+    backgrounds: GoBackground[];
+    lastSync: GoCatalogLastSync | null;
+}
+
+/** `owned` = la tengo, `transfer` = en camino. Sin valor, me falta. */
+export type GoSlotStatus = 'owned' | 'transfer';
+export type GoSlotChange = GoSlotStatus | 'pending';
+
+export interface GoCollectionState {
+    pokemonKey: string;
+    slots: Record<string, GoSlotStatus>;
+}
+
+/** pokemonKey → casilla → estado. */
+export type GoStatesMap = Record<string, Record<string, GoSlotStatus>>;

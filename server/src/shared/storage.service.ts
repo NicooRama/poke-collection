@@ -28,8 +28,16 @@ const uploadPokemonVariantImageByUrl = (name: string, url: string) => {
     return uploadFileByUrl(name, url, POKEMON_VARIANT_PATH);
 };
 
+export const GO_BACKGROUND_PATH = "PokeCollection/Pokemons/GoBackgrounds";
+
+/** Los fondos de Pokémon GO se copian desde Bulbapedia para no enlazarlos directo. */
+const uploadGoBackgroundImageByBase64 = (name: string, data: string) => {
+    return uploadFileByBase64(name, data, GO_BACKGROUND_PATH);
+};
+
 export const storageService = {
     createFolder,
+    uploadGoBackgroundImageByBase64,
     uploadPokemonVariantImageByBase64,
     uploadPokemonVariantImageByUrl,
 };

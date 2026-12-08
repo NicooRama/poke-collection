@@ -1,0 +1,42 @@
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-5);
+}
+
+.summary {
+    margin: 0;
+    font-size: var(--consus-text-sm);
+}
+
+.transfer {
+    color: var(--consus-fg-warning);
+    font-weight: 600;
+}
+
+.hint {
+    font-size: var(--consus-text-xs);
+    color: var(--consus-fg-muted);
+}
+
+.section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.sectionTitle {
+    margin: 0;
+    font-size: var(--consus-text-sm);
+    font-weight: 700;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--consus-space-2);
+}
+
+.grid[data-wide='true'] {
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
