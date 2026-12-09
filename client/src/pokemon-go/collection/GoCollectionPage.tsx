@@ -176,7 +176,9 @@ export const GoCollectionPage = () => {
     /* La búsqueda para pegar en GO: los números de pokédex de lo que se ve
        ("3,6,9,15"). GO no distingue formas, género ni fondos: es por especie. */
     const dexNumbers = [...new Set(filtered.map(cell => cell.pokemon.dexNr))].sort((a, b) => a - b);
-    const copySearch = () => navigator.clipboard.writeText(dexNumbers.join(','))
+    /* Filtrando por fondo, GO necesita `&background` para traer solo los que lo tienen. */
+    const searchString = `${dexNumbers.join(',')}${background.key ? '&background' : ''}`;
+    const copySearch = () => navigator.clipboard.writeText(searchString)
         .then(() => toast.success(`Búsqueda copiada: ${dexNumbers.length} pokémon`))
         .catch(() => toast.error('No se pudo copiar la búsqueda'));
 
@@ -277,7 +279,7 @@ export const GoCollectionPage = () => {
                                 className={styles.copyButton}
                                 onClick={copySearch}
                                 disabled={loading || !dexNumbers.length}
-                                title={`Copia "${dexNumbers.slice(0, 6).join(',')}${dexNumbers.length > 6 ? ',…' : ''}" para pegar en el buscador de Pokémon GO`}>
+                                title={`Copia "${dexNumbers.slice(0, 6).join(',')}${dexNumbers.length > 6 ? ',…' : ''}${background.key ? '&background' : ''}" para pegar en el buscador de Pokémon GO`}>
                             Copiar búsqueda para GO
                         </Button>
                     </div>
