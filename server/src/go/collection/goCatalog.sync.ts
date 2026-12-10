@@ -98,14 +98,14 @@ const buildContext = async () => {
     };
 };
 
-/** Upsert por `key` y desactiva lo que no vino en esta corrida. */
-const upsertAll = async (model: any, items: any[], syncedAt: Date) => {
+/** Upsert por `key` y desactiva lo que no vino en esta corrida (salvo lo que matchea `keep`). */
+const upsertAll = async (model: any, items: any[], syncedAt: Date, keep: Record<string, unknown> = {}) => {
     if (items.length) {
         await model.bulkWrite(items.map(item => ({
             updateOne: {filter: {key: item.key}, update: {$set: {...item, active: true, syncedAt}}, upsert: true},
         })));
     }
-    const deactivated = await model.updateMany({key: {$nin: items.map(item => item.key)}, active: true}, {$set: {active: false}});
+    const deactivated = await model.updateMany({...keep, key: {$nin: items.map(item => item.key)}, active: true}, {$set: {active: false}});
     return deactivated.modifiedCount || 0;
 };
 
@@ -229,7 +229,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         backgroundImagesStored: imagesStored,
         pokemonsDeactivated: await upsertAll(GoPokemonModel, pokemons, syncedAt),
         costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt),
-        backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt),
+        backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt, {manual: {$ne: true}}),
     };
 
     await GoCatalogSyncModel.updateOne({_id: syncId}, {$set: {status: 'success', finishedAt: new Date(), counts, warnings}});

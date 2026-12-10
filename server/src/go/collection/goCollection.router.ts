@@ -4,6 +4,7 @@ import {validateBody} from "@consus/node-core";
 import {validateToken} from "../../user/user.middleware";
 import {validateAdmin} from "../../user/roles/role.middlewares";
 import {goCollectionController} from "./goCollection.controller";
+import {goBackgroundAdminController, goBackgroundSchema} from "./goBackground.admin";
 
 /* Mongo no acepta claves con `.` ni que empiecen con `$`: las casillas son
    letras, números, `_`, `-` y `:` (mega:CHARIZARD_MEGA_X, bg:special-ultra-wormhole:shiny). */
@@ -21,3 +22,9 @@ goCollectionRouter.use(validateToken);
 goCollectionRouter.get('/states', goCollectionController.states);
 goCollectionRouter.patch('/states/:pokemonKey', [validateBody(slotUpdateSchema, 'required')], goCollectionController.updateSlot);
 goCollectionRouter.post('/sync', [validateAdmin], goCollectionController.sync);
+
+/* Backoffice: fondos que Bulbapedia todavía no lista. */
+goCollectionRouter.get('/backgrounds/manual', [validateAdmin], goBackgroundAdminController.list);
+goCollectionRouter.post('/backgrounds/manual', [validateAdmin, validateBody(goBackgroundSchema)], goBackgroundAdminController.create);
+goCollectionRouter.put('/backgrounds/manual/:key', [validateAdmin, validateBody(goBackgroundSchema)], goBackgroundAdminController.update);
+goCollectionRouter.delete('/backgrounds/manual/:key', [validateAdmin], goBackgroundAdminController.remove);

@@ -3,7 +3,7 @@ import {useMutation, useQuery, useQueryClient} from 'react-query';
 import {useLoggedIn} from '../../authentication/authentication.hooks';
 import {NotifierService} from '../../shared/notifier.service';
 import {GoCollectionService} from './goCollection.service';
-import {GoCatalog, GoCollectionState, GoSlotChange, GoStatesMap} from './goCollection.interface';
+import {GoBackground, GoCatalog, GoCollectionState, GoSlotChange, GoStatesMap} from './goCollection.interface';
 
 const catalogKey = 'goCatalog';
 const statesKey = 'goCollectionStates';
@@ -70,4 +70,35 @@ export const useSyncGoCatalog = (): [() => Promise<unknown>, boolean] => {
         onError: () => NotifierService.showError('No se pudo iniciar la sincronización'),
     });
     return [mutation.mutateAsync, mutation.isLoading];
+};
+
+const manualBackgroundsKey = 'goManualBackgrounds';
+
+/** Fondos cargados a mano (backoffice). */
+export const useManualBackgrounds = (enabled: boolean): [GoBackground[], boolean] => {
+    const {data, isLoading} = useQuery(manualBackgroundsKey, GoCollectionService.manualBackgrounds, {enabled, refetchOnWindowFocus: false});
+    return [data || [], isLoading];
+};
+
+/** Crear, editar y borrar fondos manuales. Cada cambio refresca la lista y el catálogo. */
+export const useManualBackgroundMutations = () => {
+    const queryClient = useQueryClient();
+    const refresh = () => {
+        queryClient.invalidateQueries(manualBackgroundsKey);
+        queryClient.invalidateQueries(catalogKey);
+    };
+    const errorMessage = (error: any, fallback: string) => error?.response?.data?.title || fallback;
+    const create = useMutation(GoCollectionService.createBackground, {
+        onSuccess: () => { refresh(); NotifierService.showSuccess('Fondo creado'); },
+        onError: (error) => NotifierService.showError(errorMessage(error, 'No se pudo crear el fondo')),
+    });
+    const update = useMutation(GoCollectionService.updateBackground, {
+        onSuccess: () => { refresh(); NotifierService.showSuccess('Fondo actualizado'); },
+        onError: (error) => NotifierService.showError(errorMessage(error, 'No se pudo guardar el fondo')),
+    });
+    const remove = useMutation(GoCollectionService.removeBackground, {
+        onSuccess: () => { refresh(); NotifierService.showSuccess('Fondo borrado'); },
+        onError: (error) => NotifierService.showError(errorMessage(error, 'No se pudo borrar el fondo')),
+    });
+    return {create, update, remove};
 };

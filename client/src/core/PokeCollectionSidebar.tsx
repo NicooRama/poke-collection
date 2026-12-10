@@ -20,6 +20,7 @@ import {
     faExpand,
     faFilter,
     faGrip,
+    faImage,
     faMagnifyingGlassChart,
     faGamepad,
     faKey,
@@ -288,7 +289,14 @@ export const PokeCollectionSidebar = ({children}: {children?: ReactNode}) => {
                     to: '/go/shadow',
                     label: 'Pokémon Shadow',
                     icon: fontAwesomeToIcon(faMask),
-                }
+                },
+                // Backoffice de GO, solo para administradores.
+                ...(isAdmin ? [{
+                    id: 'go-backgrounds-admin',
+                    to: '/go/fondos',
+                    label: 'Fondos GO',
+                    icon: fontAwesomeToIcon(faImage),
+                }] : []),
             ]
         },
         //TODO: fixear y modularizar, no funciona bien

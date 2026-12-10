@@ -1,0 +1,122 @@
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--consus-space-3);
+}
+
+@media (max-width: 600px) {
+    .row {
+        grid-template-columns: 1fr;
+    }
+}
+
+.imageField {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.preview {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--consus-radius-md);
+    border: 1px solid var(--consus-border-default);
+}
+
+.pokemonSection {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-2);
+}
+
+.pokemonHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.results,
+.selected {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+}
+
+.results {
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+    padding: var(--consus-space-1);
+}
+
+.result {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    width: 100%;
+    padding: var(--consus-space-1) var(--consus-space-2);
+    border: 0;
+    border-radius: var(--consus-radius-sm);
+    background: none;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.result:hover,
+.result:focus-visible {
+    background: var(--consus-surface-muted, rgba(0, 0, 0, 0.05));
+}
+
+.result img,
+.selectedItem img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.dexRow {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--consus-space-2);
+}
+
+.dexRow > :first-child {
+    flex: 1;
+}
+
+.selectedItem {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    padding: var(--consus-space-1) var(--consus-space-2);
+    border: 1px solid var(--consus-border-default);
+    border-radius: var(--consus-radius-md);
+}
+
+.selectedName {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--consus-space-2);
+    flex-wrap: wrap;
+}
+
+.footer > :first-child:not(button) {
+    margin-right: auto;
+}

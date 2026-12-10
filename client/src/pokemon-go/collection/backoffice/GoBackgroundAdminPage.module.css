@@ -1,0 +1,47 @@
+/* Igual que las otras páginas del backoffice (ver TomyVariantListPage): la
+   página llena el alto del shell y el cuerpo lleva su propio aire. */
+.page {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+}
+
+.body {
+    display: flex;
+    flex: 1 0 auto;
+    flex-direction: column;
+    gap: var(--consus-space-4);
+    padding-block: var(--consus-space-5);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-3);
+}
+
+.image {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--consus-radius-md);
+    background-color: var(--consus-surface-muted, rgba(0, 0, 0, 0.05));
+}
+
+.info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--consus-space-1);
+    min-width: 0;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    gap: var(--consus-space-2);
+    min-width: 0;
+}
+
+.actions {
+    display: flex;
+    gap: var(--consus-space-2);
+    margin-top: auto;
+}

@@ -126,6 +126,8 @@ export interface GoBackground {
     eligible: GoBackgroundEligible[];
     order: number;
     active: boolean;
+    /** Cargado a mano desde el backoffice (no está en Bulbapedia): la sincronización no lo toca. */
+    manual?: boolean;
     syncedAt: Date;
 }
 
@@ -152,6 +154,7 @@ const GoBackgroundSchema = new Schema<GoBackground & Document>({
     }],
     order: Number,
     active: {type: Boolean, default: true},
+    manual: {type: Boolean, default: false},
     syncedAt: Date,
 });
 

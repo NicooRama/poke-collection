@@ -60,6 +60,22 @@ export interface GoBackground {
     /** Fracción de abajo de la imagen que es una franja lisa (se recorta). */
     cropBottom?: number;
     eligible: GoBackgroundEligible[];
+    /** Cargado a mano desde el backoffice: Bulbapedia no lo lista. */
+    manual?: boolean;
+    active?: boolean;
+}
+
+/** Lo que manda el backoffice para crear o editar un fondo manual. */
+export interface GoBackgroundInput {
+    name: string;
+    kind: GoBackground['kind'];
+    location?: string;
+    period?: string;
+    source?: string;
+    /** Data URL de un archivo, URL http(s), o la URL actual para no cambiarla. */
+    image: string;
+    eligible: { pokemonKey: string, shiny: boolean }[];
+    active: boolean;
 }
 
 export interface GoCatalogLastSync {
