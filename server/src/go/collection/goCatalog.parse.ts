@@ -19,7 +19,23 @@ export interface PokemonContext {
     shadowIds: Set<number>;
     dynamaxIds: Set<number>;
     gmaxDexNrs: Set<number>;
+    /** Número de pokédex → cadena evolutiva, para `familyId`. */
+    chainByDex?: Map<number, number>;
+    /** Patrones de Spinda publicados (1 = SPINDA_00), sacados de "Spinda (GO)".
+     *  Sin ellos quedan los que tienen imagen. */
+    spindaPatterns?: number[];
 }
+
+export const SPINDA_DEX = 327;
+
+/** "Spinda (GO)": los patrones publicados, por los sprites de la página
+ *  ("Spinda (Pattern 3)"). El Game Master trae veinte, la mayoría sin salir. */
+export const parseSpindaPatterns = (wikitext: string): number[] => {
+    const patterns = findTemplates(wikitext, 'Spritebox/GO')
+        .map(({named}) => Number(named.name?.match(/Pattern (\d+)/)?.[1]))
+        .filter(pattern => pattern > 0);
+    return [...new Set(patterns)].sort((a, b) => a - b);
+};
 
 const REGIONS: Record<string, string> = {ALOLA: 'alola', GALARIAN: 'galar', HISUIAN: 'hisui', PALDEA: 'paldea'};
 const REGION_LABELS: Record<string, string> = {alola: 'Alola', galar: 'Galar', hisui: 'Hisui', paldea: 'Paldea'};
@@ -54,6 +70,12 @@ export const toPokeApiName = (formId: string) => {
  *  KANTO_2020_NOEVOLVE) con Bulbapedia (Holiday2016, Kanto2020). */
 export const normalizeCode = (code: string) => code.toLowerCase().replace(/noevolve/g, '').replace(/[^a-z0-9]/g, '');
 
+/** SPINDA_04 es el patrón 5. */
+const isReleasedSpinda = (form: any, patterns?: number[]) => {
+    const pattern = Number(form.formId.replace(/^SPINDA_/, '')) + 1;
+    return patterns?.length ? patterns.includes(pattern) : !!form.assets?.image;
+};
+
 /** Donde la imagen de la especie en pokemon-go-api no es la forma común. */
 const DEFAULT_FORMS: Record<number, string> = {710: 'PUMPKABOO_AVERAGE', 711: 'GOURGEIST_AVERAGE'};
 
@@ -72,7 +94,8 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
            en el juego es el shadow de la especie, no otra tarjeta. Unown S sí
            es una letra. */
         const regionForms: any[] = Object.values<any>(entry.regionForms || {})
-            .filter(form => !(form.formId.endsWith('_S') && dexNr !== 201));
+            .filter(form => !(form.formId.endsWith('_S') && dexNr !== 201))
+            .filter(form => dexNr !== SPINDA_DEX || isReleasedSpinda(form, context.spindaPatterns));
         const formSuffixes = new Set(regionForms.map(form => form.formId.replace(`${entry.formId}_`, '')));
         const shadow = context.shadowIds.has(dexNr);
         const dynamax = context.dynamaxIds.has(dexNr);
@@ -88,7 +111,7 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
             shinyImage: mega.assets?.shinyImage,
         }));
 
-        const common = {dexNr, generation: entry.generation, lucky};
+        const common = {dexNr, generation: entry.generation, lucky, familyId: context.chainByDex?.get(dexNr)};
 
         /* Una especie sin imagen propia y con formas (Unown) se representa
            solo por sus formas; si la base repite la imagen de una forma
@@ -154,14 +177,16 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
             const region = regionOf(form.formId);
             const pokemonId = context.pokeApiIdsByName.get(toPokeApiName(form.formId));
             const suffix = form.formId.replace(`${entry.formId}_`, '');
-            const label = region !== 'original' ? REGION_LABELS[region] : humanize(suffix);
+            const pattern = dexNr === SPINDA_DEX ? Number(suffix) + 1 : 0;
+            const label = region !== 'original' ? REGION_LABELS[region] : pattern ? `Pattern ${pattern}` : humanize(suffix);
+            const labelEs = pattern ? `Patrón ${pattern}` : label;
             pokemons.push({
                 ...common,
                 key: form.formId,
                 formId: form.formId,
                 kind: (region !== 'original' ? 'regional' : 'form') as GoPokemonKind,
                 name: `${form.names?.English || baseName} (${label})`,
-                nameEs: form.names?.Spanish ? `${form.names.Spanish} (${label})` : undefined,
+                nameEs: form.names?.Spanish ? `${form.names.Spanish} (${labelEs})` : undefined,
                 region,
                 types: [typeOf(form.primaryType), typeOf(form.secondaryType)].filter(Boolean) as string[],
                 image: form.assets?.image,
@@ -316,6 +341,8 @@ const BULBA_FORM_SUFFIXES: Record<string, string[]> = {
 /** Formas cuya letra en Bulbapedia no es la inicial: Genesect va por el color del cartucho. */
 const BULBA_FORM_LETTERS: Record<number, Record<string, string>> = {
     649: {R: 'BURN', W: 'CHILL', B: 'DOUSE', Y: 'SHOCK'},
+    /* Spinda: 0327 es el patrón 1, 0327B el 2... → SPINDA_00, SPINDA_01... */
+    [SPINDA_DEX]: Object.fromEntries('ABCDEFGHIJKLMNOPQRST'.split('').map((letter, index) => [letter, String(index).padStart(2, '0')])),
 };
 
 /** Cuántos tokens comparten todas las keys (TAUROS_PALDEA_AQUA, TAUROS → 1). */

@@ -1,6 +1,7 @@
 import {useEffect, useMemo, useState} from 'react';
 import {
     Button,
+    Checkbox,
     ChipGroup,
     EmptyState,
     PageContainer,
@@ -76,6 +77,7 @@ export const GoCollectionPage = () => {
     const [sync, syncing] = useSyncGoCatalog();
 
     const [search, setSearch] = useState('');
+    const [withEvolutions, setWithEvolutions] = useState(false);
     const [view, setView] = useState<GoViewMode>('all');
     const [statusFilter, setStatusFilter] = useState<StatusFilter>('any');
     const [background, setBackground] = useState<GoBackground>(NO_BACKGROUND);
@@ -117,13 +119,25 @@ export const GoCollectionPage = () => {
         };
     };
 
+    /* Varios términos separados por coma ("pikachu,9,weedle"): número exacto o
+       parte del nombre. Con "Buscar evoluciones" suma la línea evolutiva entera. */
     const matchesSearch = useMemo(() => {
-        const term = normalize(search.trim());
-        if (!term) return () => true;
-        return (pokemon: GoPokemon) => String(pokemon.dexNr) === term.replace(/^#0*/, '')
+        const terms = search.split(',').map(term => normalize(term.trim())).filter(Boolean);
+        if (!terms.length) return () => true;
+        const matchesTerm = (pokemon: GoPokemon, term: string) => String(pokemon.dexNr) === term.replace(/^#0*/, '')
             || normalize(pokemon.name).includes(term)
             || normalize(pokemon.nameEs || '').includes(term);
-    }, [search]);
+        const matches = (pokemon: GoPokemon) => terms.some(term => matchesTerm(pokemon, term));
+        if (!withEvolutions) return matches;
+        /* Sin `familyId` (catálogo sin resincronizar) queda solo la especie. */
+        const families = new Set<number>();
+        const dexNrs = new Set<number>();
+        pokemons.filter(matches).forEach(pokemon => {
+            if (pokemon.familyId) families.add(pokemon.familyId);
+            dexNrs.add(pokemon.dexNr);
+        });
+        return (pokemon: GoPokemon) => dexNrs.has(pokemon.dexNr) || (!!pokemon.familyId && families.has(pokemon.familyId));
+    }, [search, withEvolutions, pokemons]);
 
     /* Las tarjetas de la vista actual, antes de filtrar por estado. */
     const cells: GoCell[] = useMemo(() => {
@@ -183,7 +197,7 @@ export const GoCollectionPage = () => {
         .catch(() => toast.error('No se pudo copiar la búsqueda'));
 
     /* Al cambiar de vista vuelve a la primera tanda. */
-    useEffect(() => setLimit(PAGE), [search, view, statusFilter, background, backgroundShiny]);
+    useEffect(() => setLimit(PAGE), [search, withEvolutions, view, statusFilter, background, backgroundShiny]);
     useEffect(() => {
         if (inView && limit < filtered.length) setLimit(limit + PAGE);
     }, [inView, limit, filtered.length]);
@@ -213,8 +227,11 @@ export const GoCollectionPage = () => {
                     <div className={styles.headerActions}>
                         <SearchField value={search}
                                      onChange={setSearch}
-                                     placeholder={'Buscar por nombre o número…'}
+                                     placeholder={'Nombres o números: pikachu,9,50'}
                                      width={260}/>
+                        <Checkbox checked={withEvolutions} onChange={setWithEvolutions}>
+                            Buscar evoluciones
+                        </Checkbox>
                         {isAdmin && (
                             <Button variant={'outline'}
                                     className={styles.syncButton}
@@ -326,6 +343,7 @@ export const GoCollectionPage = () => {
                                             slot={cell.slot}
                                             label={`${displayName(cell.pokemon)}${genderMark(cell.slot)}`}
                                             sublabel={view.startsWith('mega') && !background.key ? cell.slot.label : undefined}
+                                            dexNr={cell.pokemon.dexNr}
                                             status={statusOf(cell.slot)}
                                             onToggle={() => change(cell.slot!.pokemonKey, cell.slot!.slot, nextStatus(statusOf(cell.slot!)))}
                                             onOpen={() => setOpenKey(cell.pokemon.key)}/>

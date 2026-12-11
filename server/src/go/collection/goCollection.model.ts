@@ -35,6 +35,8 @@ export interface GoPokemon {
     shinyImage?: string;
     /** Id de PokeAPI (el que usa el resto de la app), si se pudo cruzar. */
     pokemonId?: number;
+    /** Cadena evolutiva de PokeAPI: la comparten todos los de la línea. */
+    familyId?: number;
     order: number;
     megas: GoMega[];
     gmax?: { image?: string, shinyImage?: string } | null;
@@ -58,6 +60,7 @@ const GoPokemonSchema = new Schema<GoPokemon & Document>({
     image: String,
     shinyImage: String,
     pokemonId: Number,
+    familyId: Number,
     order: Number,
     megas: [{_id: false, key: String, name: String, image: String, shinyImage: String}],
     gmax: {type: new Schema({image: String, shinyImage: String}, {_id: false}), default: null},

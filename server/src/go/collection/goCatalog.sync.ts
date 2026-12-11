@@ -13,7 +13,14 @@ import {
     GoPokemonModel,
 } from "./goCollection.model";
 import {detectBottomBand} from "./goBackground.image";
-import {buildPokemons, inheritEvolutionShiny, normalizeCode, parseBackgrounds, parseEventNames} from "./goCatalog.parse";
+import {
+    buildPokemons,
+    inheritEvolutionShiny,
+    normalizeCode,
+    parseBackgrounds,
+    parseEventNames,
+    parseSpindaPatterns,
+} from "./goCatalog.parse";
 
 /*
  * Sincronización del catálogo de Pokémon GO. La corre el cron de los lunes
@@ -167,11 +174,20 @@ const runSync = async (syncId: any, storeImages: boolean) => {
     const eventText = await fetchWikitext('Event_Pokémon_(GO)');
     await sleep(1000);
     const backgroundText = await fetchWikitext('Background_(GO)');
+    await sleep(1000);
+    /* Si falla, Spinda queda con los patrones que tienen imagen. */
+    let spindaPatterns: number[] = [];
+    try {
+        spindaPatterns = parseSpindaPatterns(await fetchWikitext('Spinda_(GO)'));
+    } catch (error: any) {
+        warnings.push(`No se pudieron leer los patrones de Spinda: ${error?.message}`);
+    }
+    if (!spindaPatterns.length) warnings.push('Spinda (GO) no trajo patrones: quedan los que tienen imagen');
     if (!Array.isArray(pokedex) || pokedex.length < 500) {
         throw new Error(`pokedex.json vino incompleto (${Array.isArray(pokedex) ? pokedex.length : typeof pokedex} entradas)`);
     }
 
-    const {pokemons, costumes, defaultKeyByDex, warnings: pokemonWarnings} = buildPokemons(pokedex, context);
+    const {pokemons, costumes, defaultKeyByDex, warnings: pokemonWarnings} = buildPokemons(pokedex, {...context, spindaPatterns});
     warnings.push(...pokemonWarnings);
 
     /* Nombres de Bulbapedia para los disfraces que cruzan. */

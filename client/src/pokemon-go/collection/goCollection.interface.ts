@@ -21,6 +21,8 @@ export interface GoPokemon {
     image?: string;
     shinyImage?: string;
     pokemonId?: number;
+    /** Cadena evolutiva: la comparten todos los de la línea. */
+    familyId?: number;
     order: number;
     megas: GoMega[];
     gmax?: { image?: string, shinyImage?: string } | null;
