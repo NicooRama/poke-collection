@@ -70,6 +70,13 @@ export const toPokeApiName = (formId: string) => {
  *  KANTO_2020_NOEVOLVE) con Bulbapedia (Holiday2016, Kanto2020). */
 export const normalizeCode = (code: string) => code.toLowerCase().replace(/noevolve/g, '').replace(/[^a-z0-9]/g, '');
 
+/** La imagen de una forma en `assetForms` (sin disfraz ni hembra), por formId o sufijo. */
+const assetOf = (assetForms: any[], formId: string, speciesFormId: string) => {
+    const suffix = formId.replace(`${speciesFormId}_`, '');
+    const found = assetForms.find(form => !form.costume && !form.isFemale && (form.form === formId || form.form === suffix));
+    return found?.image ? {image: found.image, shinyImage: found.shinyImage} : undefined;
+};
+
 /** SPINDA_04 es el patrón 5. */
 const isReleasedSpinda = (form: any, patterns?: number[]) => {
     const pattern = Number(form.formId.replace(/^SPINDA_/, '')) + 1;
@@ -93,14 +100,18 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
         /* `_S` es la forma de los shadow de Apex (Lugia, Ho-Oh, los perros...):
            en el juego es el shadow de la especie, no otra tarjeta. Unown S sí
            es una letra. */
+        const assetForms: any[] = entry.assetForms || [];
+        /* Unown, Burmy y Wormadam traen la forma con `assets: null`: la imagen
+           está en `assetForms`, con `form` igual al formId (UNOWN_A). */
         const regionForms: any[] = Object.values<any>(entry.regionForms || {})
+            .map(form => form.assets?.image ? form : {...form, assets: assetOf(assetForms, form.formId, entry.formId) || form.assets})
             .filter(form => !(form.formId.endsWith('_S') && dexNr !== 201))
             .filter(form => dexNr !== SPINDA_DEX || isReleasedSpinda(form, context.spindaPatterns));
         const formSuffixes = new Set(regionForms.map(form => form.formId.replace(`${entry.formId}_`, '')));
         const shadow = context.shadowIds.has(dexNr);
         const dynamax = context.dynamaxIds.has(dexNr);
         const lucky = entry.pokemonClass !== 'POKEMON_CLASS_MYTHIC' || TRADEABLE_MYTHICS.has(dexNr);
-        const assetForms: any[] = entry.assetForms || [];
+        const formIds = new Set(regionForms.map(form => form.formId));
         const gmaxAsset = assetForms.find(form => form.form === 'GIGANTAMAX' && !form.isFemale);
         const hasGmax = entry.hasGigantamaxEvolution || context.gmaxDexNrs.has(dexNr);
 
@@ -213,7 +224,7 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
         assetForms.forEach((form, index) => {
             const code = form.costume || form.form;
             if (!code || seen.has(code)) return;
-            if (!form.costume && (NOT_COSTUME_FORMS.has(form.form) || formSuffixes.has(form.form)
+            if (!form.costume && (NOT_COSTUME_FORMS.has(form.form) || formSuffixes.has(form.form) || formIds.has(form.form)
                 || Object.keys(REGIONS).includes(form.form))) return;
             seen.add(code);
             costumes.push({
