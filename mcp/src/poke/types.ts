@@ -95,6 +95,28 @@ export interface CollectionSummary {
     variants: CollectionVariant[];
 }
 
+/** Estado del 100% en la colección de GO: `transfer` = en camino, `null` = falta. */
+export type GoHundoStatus = 'owned' | 'transfer' | null;
+
+export interface GoHundoPokemon {
+    /** Key del catálogo de GO: es lo que se manda para marcarlo. */
+    key: string;
+    name: string;
+    nameEs?: string;
+    dexNr: number;
+    kind: 'base' | 'female' | 'regional' | 'form';
+    /** 'female' en la hembra de las especies con diferencia de género (key `<KEY>_FEMALE`). */
+    gender?: 'female';
+    image?: string;
+    hundo: GoHundoStatus;
+}
+
+export interface GoHundoFamily {
+    anchor: { key: string; name: string; nameEs?: string } | null;
+    pokemons: GoHundoPokemon[];
+    summary: { total: number; owned: number; transfer: number; missing: number };
+}
+
 export interface EvolutionLineInCollection {
     collection: CollectionSummary;
     evolutionChainId: number | null;

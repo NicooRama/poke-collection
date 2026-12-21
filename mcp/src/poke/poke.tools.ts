@@ -294,6 +294,82 @@ export const registerPokeCollectionTools = (server: McpServer, service: PokeColl
     );
 
     server.registerTool(
+        'search_go_hundos',
+        {
+            title: 'Buscar los 100% de una familia en la colección de Pokémon GO',
+            description: [
+                'Estado de los 100% (hundos, IV perfectos) de Pokémon GO del usuario, para TODA la familia evolutiva del pokémon nombrado.',
+                'Usalo cuando el usuario pregunte por SUS 100% de GO: "¿tengo el 100 de charmander?", "¿qué 100 me faltan de la familia de eevee?", "¿tengo hundo de gible?".',
+                'Devuelve `pokemons` (cada miembro de la familia, incluidas formas regionales, con su `key` y su estado en `hundo`) y un `summary` con los totales.',
+                'Las especies con diferencia de género tienen DOS casillas: el macho (key normal, ej. PIKACHU) y la hembra (`gender: "female"`, key `<KEY>_FEMALE`, nombre con ♀). Son 100% distintos.',
+                '`hundo`: "owned" = lo tiene, "transfer" = en camino (lo tiene en otra cuenta y lo está pasando), null = le falta.',
+                'No necesita colección: la colección de GO es una sola por usuario (no uses list_user_collections para esto).',
+                'Match por nombre en inglés o castellano, sin importar mayúsculas ni tildes. Si `pokemons` viene vacío, decile al usuario que no lo encontraste: NO reintentes con variantes.',
+                'Requiere api key: identifica al usuario.',
+            ].join('\n'),
+            inputSchema: {
+                name: z.string().describe('Nombre (o parte del nombre) de cualquier pokémon de la familia. Ej: "charmander", "eevee".'),
+            },
+            annotations: { readOnlyHint: true, openWorldHint: false },
+        },
+        async ({ name }, extra) => {
+            const apiKey = resolveApiKey(extra);
+            if (!apiKey) {
+                return errorResult(MISSING_API_KEY);
+            }
+            logger.info('[tool:search_go_hundos]', { name });
+            const result = await service.goHundoFamily(apiKey, { name });
+            logger.info('[tool:search_go_hundos] done', { anchor: result.anchor?.key, ...result.summary });
+            return jsonResult(result);
+        },
+    );
+
+    server.registerTool(
+        'update_go_hundo_status',
+        {
+            title: 'Marcar el 100% de pokémon en la colección de Pokémon GO',
+            description: [
+                'Cambia el estado del 100% (hundo) de uno o varios pokémon en la colección de Pokémon GO del usuario.',
+                'Usalo cuando el usuario diga que consiguió, está pasando o no tiene un 100%: "conseguí el 100 de charmander", "marcá el hundo de gible como en camino", "sacá el 100 de eevee".',
+                '`status`: "owned" = conseguido, "transfer" = en camino, "pending" = vuelve a "me falta".',
+                'Las `pokemon_keys` salen de search_go_hundos: llamala ANTES para resolver el nombre a su key. NUNCA inventes una key.',
+                'Si el nombre es ambiguo dentro de la familia (Vulpix y Vulpix de Alola, o Pikachu macho y Pikachu ♀ hembra) y el usuario no aclaró, preguntá cuál antes de marcar.',
+                'Devuelve `updated` (las keys marcadas) y el estado actualizado de la familia, con el mismo formato que search_go_hundos.',
+                'Requiere api key: identifica al usuario.',
+            ].join('\n'),
+            inputSchema: {
+                pokemon_keys: z
+                    .array(z.string().min(1))
+                    .min(1)
+                    .describe('Keys del catálogo de GO (campo `key` de search_go_hundos). Ej: ["CHARMANDER"].'),
+                status: z
+                    .enum(['owned', 'transfer', 'pending'])
+                    .describe('"owned" = conseguido, "transfer" = en camino, "pending" = me falta (borra la marca).'),
+            },
+            annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+        },
+        async ({ pokemon_keys, status }, extra) => {
+            const apiKey = resolveApiKey(extra);
+            if (!apiKey) {
+                return errorResult(MISSING_API_KEY);
+            }
+            logger.info('[tool:update_go_hundo_status]', { pokemon_keys, status });
+            const keys = [...new Set(pokemon_keys)];
+            try {
+                for (const key of keys) {
+                    await service.setGoHundoStatus(apiKey, key, status);
+                }
+            } catch (error) {
+                logger.warn('[tool:update_go_hundo_status] failed', { error: String(error) });
+                return errorResult(`No se pudo marcar el 100%: ${error instanceof Error ? error.message : String(error)}`);
+            }
+            const family = await service.goHundoFamily(apiKey, { key: keys[0] });
+            logger.info('[tool:update_go_hundo_status] done', { updated: keys.length, ...family.summary });
+            return jsonResult({ updated: keys, status, ...family });
+        },
+    );
+
+    server.registerTool(
         'search_pokemon_in_collection',
         {
             title: 'Buscar un pokémon dentro de una colección',

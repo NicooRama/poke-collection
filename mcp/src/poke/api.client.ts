@@ -84,6 +84,40 @@ export class PokeCollectionApiClient {
     }
 
     /**
+     * Un pedido que escribe (PATCH/POST). Nunca se cachea y siempre va con la
+     * api key del usuario: escribir sin saber de quién es el dato no tiene sentido.
+     * Un error del backend sale con su mensaje (p. ej. "La casilla ... no existe").
+     */
+    async send<T>(method: 'PATCH' | 'POST', path: string, body: unknown, apiKey: string): Promise<T> {
+        const url = `${config.api.url}${path}`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), config.api.timeout);
+        let response: Response;
+        try {
+            response = await fetch(url, {
+                method,
+                headers: {
+                    accept: 'application/json',
+                    'content-type': 'application/json',
+                    'x-api-key': apiKey,
+                },
+                body: JSON.stringify(body),
+                signal: controller.signal,
+            });
+        } catch (error) {
+            throw new Error(`${method} ${url} failed: ${describeError(error)}`);
+        } finally {
+            clearTimeout(timeout);
+        }
+        if (!response.ok) {
+            const detail = await response.text().catch(() => '');
+            throw new Error(`${method} ${url} -> ${response.status} ${response.statusText}${detail ? `: ${detail}` : ''}`);
+        }
+        logger.info('api send ok', { method, path });
+        return (await response.json()) as T;
+    }
+
+    /**
      * Una lista entera, página por página.
      *
      * Desde @consus/node-core 1.2 la API corta cada pedido en 1000 documentos

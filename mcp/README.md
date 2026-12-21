@@ -18,6 +18,8 @@ autenticación; las de colecciones identifican al usuario con una api key (ver [
 | `search_best_pokeballs_for_evolution_line` | `name`, `variant` | Mejores pokébolas de cada pokémon de la línea | — |
 | `list_user_collections` | — | Colecciones del usuario (`_id` + `name`) | api key |
 | `search_pokemon_in_collection` | `collection_id`, `pokemon_name` | El pokémon y su línea evolutiva con el estado en la colección | api key |
+| `search_go_hundos` | `name` | Los 100% de toda la familia evolutiva en la colección de GO (`owned` / `transfer` / `null`) | api key |
+| `update_go_hundo_status` | `pokemon_keys`, `status` | Marca el 100% como `owned`, `transfer` (en camino) o `pending`; devuelve la familia actualizada. Única tool que escribe | api key |
 
 Todas devuelven el resultado como JSON en el `content[0].text` del tool result, y lista vacía cuando no hay match.
 

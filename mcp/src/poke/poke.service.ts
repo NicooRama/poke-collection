@@ -1,5 +1,5 @@
 import { PokeCollectionApiClient } from './api.client.js';
-import { EvolutionLineInCollection, Pokeball, Pokemon, PokemonForm, PokemonPokeballs, UserCollection } from './types.js';
+import { EvolutionLineInCollection, GoHundoFamily, Pokeball, Pokemon, PokemonForm, PokemonPokeballs, UserCollection } from './types.js';
 
 export class PokeCollectionService {
     constructor(private readonly api = new PokeCollectionApiClient()) {}
@@ -31,6 +31,22 @@ export class PokeCollectionService {
         return this.api.get<EvolutionLineInCollection>(
             `/api/collections/${encodeURIComponent(collectionId)}/evolution-line?${query}`,
             { apiKey },
+        );
+    }
+
+    /** Los 100% de la familia evolutiva de un pokémon en la colección de GO. */
+    goHundoFamily(apiKey: string, lookup: { name?: string; key?: string }): Promise<GoHundoFamily> {
+        const query = new URLSearchParams(lookup.key ? { key: lookup.key } : { name: lookup.name ?? '' });
+        return this.api.get<GoHundoFamily>(`/api/go/collection/hundos?${query}`, { apiKey });
+    }
+
+    /** Marca el 100% de un pokémon de GO: `pending` lo vuelve a "me falta". */
+    setGoHundoStatus(apiKey: string, pokemonKey: string, status: 'owned' | 'transfer' | 'pending'): Promise<unknown> {
+        return this.api.send(
+            'PATCH',
+            `/api/go/collection/states/${encodeURIComponent(pokemonKey)}`,
+            { slot: 'hundo', status },
+            apiKey,
         );
     }
 

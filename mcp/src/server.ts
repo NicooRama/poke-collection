@@ -17,8 +17,10 @@ export const createMcpServer = (): McpServer => {
         },
         {
             instructions: [
-                'Servidor MCP de Poke Collection. Expone consultas de solo lectura sobre el catálogo de Pokémon:',
-                'mejores pokébolas por pokémon o por línea evolutiva, formas disponibles, info general y cadenas evolutivas.',
+                'Servidor MCP de Poke Collection. Expone consultas sobre el catálogo de Pokémon:',
+                'mejores pokébolas por pokémon o por línea evolutiva, formas disponibles, info general y cadenas evolutivas;',
+                'el estado de los pokémon en las colecciones del usuario, y los 100% (hundos) de su colección de Pokémon GO,',
+                'que también puede marcar como conseguidos o en camino (update_go_hundo_status es la única tool que escribe).',
                 'Todas las búsquedas por nombre son case-insensitive y por substring; si una tool devuelve una lista vacía,',
                 'no reintentes con variantes del nombre: usá list_pokemon_forms para descubrir los nombres válidos.',
             ].join(' '),

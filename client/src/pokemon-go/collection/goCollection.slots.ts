@@ -113,7 +113,7 @@ const pair = (base: string, label: string, pokemon: GoPokemon, tone?: GoSlotTone
 ];
 
 /** Las casillas que se marcan aparte para la hembra. */
-const GENDERED_SLOTS = new Set(['normal', 'shiny', 'lucky', 'dynamax', 'dynamax:shiny', 'shadow', 'shadow:shiny', 'purified', 'purified:shiny']);
+const GENDERED_SLOTS = new Set(['normal', 'shiny', 'hundo', 'lucky', 'dynamax', 'dynamax:shiny', 'shadow', 'shadow:shiny', 'purified', 'purified:shiny']);
 
 /**
  * Si la especie tiene hembra con sprite propio, cada casilla con género queda

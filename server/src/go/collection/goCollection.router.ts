@@ -2,6 +2,7 @@ import {Router} from "express";
 import Joi from "joi";
 import {validateBody} from "@consus/node-core";
 import {validateToken} from "../../user/user.middleware";
+import {validateTokenOrApiKey} from "../../apiKey/apiKey.middleware";
 import {validateAdmin} from "../../user/roles/role.middlewares";
 import {goCollectionController} from "./goCollection.controller";
 import {goBackgroundAdminController, goBackgroundSchema} from "./goBackground.admin";
@@ -18,9 +19,12 @@ export const goCollectionRouter = Router();
 /* El catálogo es público: sin sesión se ve todo como "me falta". */
 goCollectionRouter.get('/catalog', goCollectionController.catalog);
 
+/* Lo que usa el MCP: además del token de Auth0 aceptan api key (`x-api-key`). */
+goCollectionRouter.get('/hundos', [validateTokenOrApiKey], goCollectionController.hundoFamily);
+goCollectionRouter.patch('/states/:pokemonKey', [validateTokenOrApiKey, validateBody(slotUpdateSchema, 'required')], goCollectionController.updateSlot);
+
 goCollectionRouter.use(validateToken);
 goCollectionRouter.get('/states', goCollectionController.states);
-goCollectionRouter.patch('/states/:pokemonKey', [validateBody(slotUpdateSchema, 'required')], goCollectionController.updateSlot);
 goCollectionRouter.post('/sync', [validateAdmin], goCollectionController.sync);
 
 /* Backoffice: fondos que Bulbapedia todavía no lista. */
