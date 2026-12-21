@@ -191,7 +191,9 @@ export const GoCollectionPage = () => {
        ("3,6,9,15"). GO no distingue formas, género ni fondos: es por especie. */
     const dexNumbers = [...new Set(filtered.map(cell => cell.pokemon.dexNr))].sort((a, b) => a - b);
     /* Filtrando por fondo, GO necesita `&background` para traer solo los que lo tienen. */
-    const searchString = `${dexNumbers.join(',')}${background.key ? '&background' : ''}`;
+    /* Y en la vista de disfraces, `&costume` para que traiga solo los disfrazados. */
+    const searchSuffix = background.key ? '&background' : view.startsWith('costume') ? '&costume' : '';
+    const searchString = `${dexNumbers.join(',')}${searchSuffix}`;
     const copySearch = () => navigator.clipboard.writeText(searchString)
         .then(() => toast.success(`Búsqueda copiada: ${dexNumbers.length} pokémon`))
         .catch(() => toast.error('No se pudo copiar la búsqueda'));
@@ -296,7 +298,7 @@ export const GoCollectionPage = () => {
                                 className={styles.copyButton}
                                 onClick={copySearch}
                                 disabled={loading || !dexNumbers.length}
-                                title={`Copia "${dexNumbers.slice(0, 6).join(',')}${dexNumbers.length > 6 ? ',…' : ''}${background.key ? '&background' : ''}" para pegar en el buscador de Pokémon GO`}>
+                                title={`Copia "${dexNumbers.slice(0, 6).join(',')}${dexNumbers.length > 6 ? ',…' : ''}${searchSuffix}" para pegar en el buscador de Pokémon GO`}>
                             Copiar búsqueda para GO
                         </Button>
                     </div>
@@ -342,7 +344,7 @@ export const GoCollectionPage = () => {
                                 <GoSlotTile key={cell.id}
                                             slot={cell.slot}
                                             label={`${displayName(cell.pokemon)}${genderMark(cell.slot)}`}
-                                            sublabel={view.startsWith('mega') && !background.key ? cell.slot.label : undefined}
+                                            sublabel={(view.startsWith('mega') || view.startsWith('costume')) && !background.key ? cell.slot.label : undefined}
                                             dexNr={cell.pokemon.dexNr}
                                             status={statusOf(cell.slot)}
                                             onToggle={() => change(cell.slot!.pokemonKey, cell.slot!.slot, nextStatus(statusOf(cell.slot!)))}

@@ -209,7 +209,8 @@ export const allSlots = (pokemon: GoPokemon, index: GoCatalogIndex): GoSlotDef[]
 
 /** Las vistas de "una sola variante": la grilla muestra solo esa casilla de cada pokémon. */
 export type GoViewMode = 'all' | 'normal' | 'shiny' | 'hundo' | 'lucky' | 'xxl' | 'xxs' | 'mega' | 'mega:shiny'
-    | 'gmax' | 'gmax:shiny' | 'dynamax' | 'dynamax:shiny' | 'shadow' | 'shadow:shiny' | 'purified' | 'purified:shiny';
+    | 'gmax' | 'gmax:shiny' | 'dynamax' | 'dynamax:shiny' | 'shadow' | 'shadow:shiny' | 'purified' | 'purified:shiny'
+    | 'costume' | 'costume:shiny';
 
 export const VIEW_MODES: { value: GoViewMode, label: string }[] = [
     {value: 'all', label: 'Todas'},
@@ -229,6 +230,8 @@ export const VIEW_MODES: { value: GoViewMode, label: string }[] = [
     {value: 'shadow:shiny', label: 'Oscuro shiny'},
     {value: 'purified', label: 'Purificado'},
     {value: 'purified:shiny', label: 'Purificado shiny'},
+    {value: 'costume', label: 'Disfraces'},
+    {value: 'costume:shiny', label: 'Disfraces shiny'},
 ];
 
 /** Una tarjeta de la grilla: el pokémon entero (vista "Todas") o una casilla suya. */
@@ -239,11 +242,14 @@ export interface GoCell {
     slot?: GoSlotDef;
 }
 
-/** Las casillas de una vista que tiene ese pokémon (las megas pueden ser varias). */
+/** Las casillas de una vista que tiene ese pokémon (las megas y los disfraces
+ *  pueden ser varios: una tarjeta por cada uno). */
 export const slotsForView = (pokemon: GoPokemon, view: GoViewMode, index: GoCatalogIndex): GoSlotDef[] => {
     const slots = allSlots(pokemon, index);
     if (view === 'mega') return slots.filter(slot => slot.slot.startsWith('mega:') && !slot.shiny);
     if (view === 'mega:shiny') return slots.filter(slot => slot.slot.startsWith('mega:') && slot.shiny);
+    if (view === 'costume') return slots.filter(slot => slot.slot.startsWith('costume:') && !slot.shiny);
+    if (view === 'costume:shiny') return slots.filter(slot => slot.slot.startsWith('costume:') && slot.shiny);
     return slots.filter(slot => slot.slot === view);
 };
 
