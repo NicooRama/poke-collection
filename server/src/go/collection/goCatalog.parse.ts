@@ -293,8 +293,11 @@ export const stripWiki = (text: string): string => {
         result = result.replace(/\{\{([^{}]*)\}\}/g, (_, inner: string) => {
             const parts = inner.split('|');
             const name = parts[0].trim();
-            if (name.startsWith('#') || ['tt', 'Shinystar/GO', 'MSP/GO', 'missing image'].includes(name)) return '';
+            /* `anchor` es un ancla invisible: "{{anchor|M01 Clones}}[[Clone]]" se ve "Clone". */
+            if (name.startsWith('#') || ['tt', 'Shinystar/GO', 'MSP/GO', 'missing image', 'anchor'].includes(name)) return '';
             const values = parts.slice(1).filter(part => !/^[a-z]+=/.test(part));
+            /* {{OBP|Detective Pikachu|character}}: el segundo es solo la desambiguación del link. */
+            if (name === 'OBP') return values[0] || '';
             return values.length ? values[values.length - 1] : name;
         });
     }
@@ -323,24 +326,58 @@ const tableRows = (table: string) => table.split(/\n\|-[^\n]*/).slice(1).map(row
     return cells;
 });
 
-/** "Event Pokémon (GO)": nombre de cada disfraz por especie y código.
- *  Devuelve `dexNr → código normalizado → nombre`. */
-export const parseEventNames = (wikitext: string) => {
-    const names = new Map<number, Map<string, string>>();
-    tableRows(wikitext).forEach(cells => {
-        if (cells.length < 3) return;
-        const formName = stripWiki(cells[0]);
-        if (!formName) return;
-        findTemplates(cells.slice(1).join('\n'), 'MSP/GO').forEach(({positional}) => {
-            const code = positional.find(part => /^\d{3,4}/.test(part));
-            if (!code) return;
-            const match = code.match(/^(\d{3,4})(.*)$/)!;
-            const dexNr = Number(match[1]);
-            if (!names.has(dexNr)) names.set(dexNr, new Map());
-            names.get(dexNr)!.set(normalizeCode(match[2]), formName);
+/** Un disfraz de "Event Pokémon (GO)". */
+export interface EventCostume {
+    dexNr: number;
+    /** El sufijo de Bulbapedia (`Visor`, `Jan2020`). */
+    code: string;
+    /** El código completo (`0002Visor`): el archivo es `GO0002Visor.png` y el shiny `GO0002Visor s.png`. */
+    file: string;
+    /** El nombre de la fila ("Pikachu visor"). */
+    name: string;
+}
+
+/**
+ * "Event Pokémon (GO)": cada fila es un disfraz, con los sprites de las
+ * especies que lo tienen (las que aparecen así y las que se consiguen
+ * evolucionando). Trae bastantes más que el Game Master, sobre todo de
+ * evoluciones (Ivysaur y Venusaur con visor de Pikachu).
+ */
+export const parseEventCostumes = (wikitext: string): EventCostume[] => {
+    const result = new Map<string, EventCostume>();
+    let name = '';
+    tableRows(wikitext.replace(/<!--[\s\S]*?(-->|$)/g, '')).forEach(cells => {
+        const first = cells.findIndex(cell => cell.includes('{{MSP/GO|'));
+        if (first === -1) return;
+        /* Las filas que siguen a un `rowspan` no repiten la celda del nombre. */
+        if (first > 0) name = stripWiki(cells[first - 1]);
+        if (!name) return;
+        findTemplates(`${cells[first]}\n${cells[first + 1] || ''}`, 'MSP/GO').forEach(({positional}) => {
+            const file = positional.find(part => /^\d{3,4}[A-Za-z]/.test(part))?.trim();
+            const match = file?.match(/^(\d{3,4})(\S+)$/);
+            if (file && match && !result.has(file)) result.set(file, {dexNr: Number(match[1]), code: match[2], file, name});
         });
     });
-    return names;
+    return [...result.values()];
+};
+
+/** Prefijos de forma en los códigos de disfraz de Bulbapedia: `0710SmHalloween2022`
+ *  es el Pumpkaboo chico, `0854ABow` el Sinistea antiguo, `0194PHoliday2026` el
+ *  Wooper de Paldea. */
+const COSTUME_FORM_PREFIXES: Record<string, string[]> = {
+    A: ['ALOLA', 'ANTIQUE'], G: ['GALARIAN'], H: ['HISUIAN'], P: ['PALDEA'],
+    Sm: ['SMALL'], La: ['LARGE'], Su: ['SUPER'],
+};
+
+/**
+ * La forma de un disfraz de Bulbapedia, entre las keys de su especie. Solo si
+ * la especie tiene esa forma: en `0010GOFest2026` la G no es Galar porque no
+ * hay Caterpie de Galar.
+ */
+export const costumeFormKey = (code: string, keys: string[]): string | undefined => {
+    const prefix = code.match(/^(Sm|La|Su|[AGHP])(?=[A-Z0-9])/)?.[1];
+    const forms = prefix ? COSTUME_FORM_PREFIXES[prefix] : undefined;
+    return forms && keys.find(key => forms.some(form => key.endsWith(`_${form}`) || key.includes(`_${form}_`)));
 };
 
 /** Sufijo del código de Bulbapedia (0026A, 0484O, 0800DM) → sufijo del formId de GO. */

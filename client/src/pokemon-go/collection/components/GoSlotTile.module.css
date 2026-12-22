@@ -1,6 +1,8 @@
+/* Todas las tarjetas de una fila con el mismo alto. */
 .wrapper {
     position: relative;
     min-width: 0;
+    height: 100%;
 }
 
 .tile {
@@ -9,6 +11,7 @@
     align-items: center;
     gap: var(--consus-space-1);
     width: 100%;
+    height: 100%;
     padding: var(--consus-space-2);
     border: 1px solid var(--consus-border-default);
     border-radius: var(--consus-radius-md);
@@ -197,10 +200,19 @@
     text-overflow: ellipsis;
 }
 
+/* Siempre dos líneas de alto, para que el nombre del disfraz no cambie el
+   tamaño de la tarjeta; si es más largo se corta (completo en el title). */
 .sublabel {
+    display: -webkit-box;
+    width: 100%;
+    min-height: calc(2 * 1.3em);
+    overflow: hidden;
     font-size: var(--consus-text-xxs);
+    line-height: 1.3;
     color: var(--consus-fg-muted);
     opacity: 0.8;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
 .status {

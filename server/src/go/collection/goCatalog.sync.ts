@@ -10,15 +10,21 @@ import {
     GoCatalogSync,
     GoCatalogSyncModel,
     GoCostumeModel,
+    GoImageFingerprintModel,
     GoPokemonModel,
 } from "./goCollection.model";
+import {bufferToFingerprint, fingerprint, fingerprintToBuffer, matchCostumes} from "./goCostume.match";
 import {detectBottomBand} from "./goBackground.image";
 import {
     buildPokemons,
     inheritEvolutionShiny,
     normalizeCode,
+    costumeFormKey,
+    EventCostume,
+    GoCostumeDraft,
+    GoPokemonDraft,
     parseBackgrounds,
-    parseEventNames,
+    parseEventCostumes,
     parseSpindaPatterns,
 } from "./goCatalog.parse";
 
@@ -165,6 +171,96 @@ const storeBackgroundImages = async (backgrounds: any[], warnings: string[], sto
     return stored;
 };
 
+/**
+ * Las huellas de los sprites (ver `goCostume.match.ts`). Se guardan por URL:
+ * solo se baja lo que no se vio nunca. Las de Bulbapedia van con nuestro
+ * User-Agent y el `fetch` nativo, como el resto de lo de Bulbapedia.
+ */
+const loadFingerprints = async (urls: string[]) => {
+    const unique = [...new Set(urls)];
+    const result = new Map<string, Float32Array>();
+    const cached = await GoImageFingerprintModel.find({url: {$in: unique}}).lean();
+    const seen = new Set<string>();
+    cached.forEach((item: any) => {
+        seen.add(item.url);
+        if (item.fingerprint) result.set(item.url, bufferToFingerprint(Buffer.from(item.fingerprint.buffer || item.fingerprint)));
+    });
+    for (const url of unique.filter(item => !seen.has(item))) {
+        let value: Float32Array | undefined;
+        try {
+            const response = await (globalThis as any).fetch(url, {headers: {'User-Agent': USER_AGENT}});
+            /* Un 404 se guarda igual (sin huella), para no pedirlo cada semana. */
+            if (response.ok) value = fingerprint(Buffer.from(await response.arrayBuffer()));
+            else if (response.status !== 404) continue;
+        } catch {
+            continue;
+        }
+        if (value) result.set(url, value);
+        await GoImageFingerprintModel.updateOne({url}, {$set: {url, fingerprint: value ? fingerprintToBuffer(value) : undefined, createdAt: new Date()}}, {upsert: true});
+        await sleep(url.includes('bulbagarden') ? 150 : 20);
+    }
+    return result;
+};
+
+/**
+ * Cruza los disfraces del Game Master con los de Bulbapedia: los que cruzan
+ * toman el nombre de Bulbapedia, y los que Bulbapedia tiene y el Game Master
+ * no (evoluciones disfrazadas, como Ivysaur con visor de Pikachu) se agregan
+ * con su imagen. Devuelve los códigos de Bulbapedia de cada disfraz, para
+ * resolver los fondos.
+ */
+const addEventCostumes = async (costumes: GoCostumeDraft[], rawEvents: EventCostume[], pokemons: GoPokemonDraft[], defaultKeyByDex: Map<number, string>) => {
+    /* La forma del disfraz (Pumpkaboo chico, Wooper de Paldea), si la especie la tiene. */
+    const keysByDex = new Map<number, string[]>();
+    pokemons.filter(pokemon => pokemon.kind !== 'female')
+        .forEach(pokemon => keysByDex.set(pokemon.dexNr, [...(keysByDex.get(pokemon.dexNr) || []), pokemon.key]));
+    const events = rawEvents.map(event => ({
+        ...event,
+        pokemonKey: costumeFormKey(event.code, keysByDex.get(event.dexNr) || []) || defaultKeyByDex.get(event.dexNr),
+    }));
+    const files = events.flatMap(event => [`GO${event.file}.png`, `GO${event.file} s.png`]);
+    const imageUrls = await fetchImageUrls(files);
+    const imageOf = (event: EventCostume) => imageUrls.get(`GO${event.file}.png`);
+    const shinyOf = (event: EventCostume) => imageUrls.get(`GO${event.file} s.png`);
+
+    const fingerprints = await loadFingerprints([
+        ...costumes.map(costume => costume.image).filter(Boolean) as string[],
+        ...events.map(imageOf).filter(Boolean) as string[],
+    ]);
+    const matches = matchCostumes(costumes, events.map(event => ({...event, image: imageOf(event)})), fingerprints);
+    const byKey = new Map(costumes.map(costume => [costume.key, costume]));
+
+    let named = 0, added = 0;
+    events.forEach((event, index) => {
+        const matched = byKey.get(matches.get(event.file) || '');
+        if (matched) {
+            matched.name = event.name;
+            matched.bulbapediaFile = event.file;
+            named++;
+            return;
+        }
+        const pokemonKey = event.pokemonKey;
+        const image = imageOf(event);
+        if (!pokemonKey || !image) return;
+        /* Prefijo propio: no choca con los códigos del Game Master y se nota de dónde vino. */
+        const code = `BP_${event.code}`;
+        costumes.push({
+            key: `${pokemonKey}:${code}`,
+            pokemonKey,
+            dexNr: event.dexNr,
+            code,
+            name: event.name,
+            image,
+            shinyImage: shinyOf(event),
+            order: 1000 + index,
+            source: 'bulbapedia',
+            bulbapediaFile: event.file,
+        });
+        added++;
+    });
+    return {named, added};
+};
+
 const runSync = async (syncId: any, storeImages: boolean) => {
     const warnings: string[] = [];
     const syncedAt = new Date();
@@ -190,16 +286,16 @@ const runSync = async (syncId: any, storeImages: boolean) => {
     const {pokemons, costumes, defaultKeyByDex, warnings: pokemonWarnings} = buildPokemons(pokedex, {...context, spindaPatterns});
     warnings.push(...pokemonWarnings);
 
-    /* Nombres de Bulbapedia para los disfraces que cruzan. */
-    const eventNames = parseEventNames(eventText);
-    let named = 0;
-    costumes.forEach(costume => {
-        const name = eventNames.get(costume.dexNr)?.get(normalizeCode(costume.code));
-        if (name) {
-            costume.name = name;
-            named++;
-        }
-    });
+    costumes.forEach(costume => costume.source = 'gamemaster');
+    /* Si falla Bulbapedia quedan los del Game Master con su código como nombre. */
+    let named = 0, costumesFromBulbapedia = 0;
+    try {
+        const result = await addEventCostumes(costumes, parseEventCostumes(eventText), pokemons, defaultKeyByDex);
+        named = result.named;
+        costumesFromBulbapedia = result.added;
+    } catch (error: any) {
+        warnings.push(`No se pudieron cruzar los disfraces con Bulbapedia: ${error?.message}`);
+    }
 
     const allKeys = new Set(pokemons.map(pokemon => pokemon.key));
     const pokemonKeysByDex = new Map<number, string[]>();
@@ -214,7 +310,10 @@ const runSync = async (syncId: any, storeImages: boolean) => {
     const costumeKeysByDex = new Map<number, Map<string, string>>();
     costumes.forEach(costume => {
         if (!costumeKeysByDex.has(costume.dexNr)) costumeKeysByDex.set(costume.dexNr, new Map());
-        costumeKeysByDex.get(costume.dexNr)!.set(normalizeCode(costume.code), costume.key);
+        const codes = costumeKeysByDex.get(costume.dexNr)!;
+        codes.set(normalizeCode(costume.code), costume.key);
+        /* "Background (GO)" usa los códigos de Bulbapedia (`0001V20`). */
+        if (costume.bulbapediaFile) codes.set(normalizeCode(costume.bulbapediaFile.replace(/^\d{3,4}/, '')), costume.key);
     });
     const {backgrounds: drafts, warnings: backgroundWarnings} = parseBackgrounds(backgroundText, {pokemonKeysByDex, costumeKeysByDex, allKeys});
     warnings.push(...backgroundWarnings);
@@ -239,6 +338,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         pokemons: pokemons.length,
         costumes: costumes.length,
         costumesNamedFromBulbapedia: named,
+        costumesFromBulbapedia,
         backgrounds: backgrounds.length,
         backgroundEligible: backgrounds.reduce((total, background) => total + background.eligible.length, 0),
         backgroundShinyInherited: shinyInherited,

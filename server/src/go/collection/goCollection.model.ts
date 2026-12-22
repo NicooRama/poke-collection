@@ -83,6 +83,11 @@ export interface GoCostume {
     image?: string;
     shinyImage?: string;
     order: number;
+    /** `gamemaster` (pokemon-go-api) o `bulbapedia` (no está en el Game Master:
+     *  sobre todo evoluciones disfrazadas). */
+    source?: 'gamemaster' | 'bulbapedia';
+    /** El código de Bulbapedia con el que se cruzó (`0001V20`). */
+    bulbapediaFile?: string;
     active: boolean;
     syncedAt: Date;
 }
@@ -96,6 +101,8 @@ const GoCostumeSchema = new Schema<GoCostume & Document>({
     image: String,
     shinyImage: String,
     order: Number,
+    source: {type: String, default: 'gamemaster'},
+    bulbapediaFile: String,
     active: {type: Boolean, default: true},
     syncedAt: Date,
 });
@@ -211,3 +218,19 @@ const GoCatalogSyncSchema = new Schema<GoCatalogSync & Document>({
 });
 
 export const GoCatalogSyncModel = model<GoCatalogSync & Document>('GoCatalogSync', GoCatalogSyncSchema, 'goCatalogSyncs');
+
+/** Huella de un sprite (ver `goCostume.match.ts`), para no bajarlo de nuevo en
+ *  cada sincronización. Sin `fingerprint`: la imagen no existe o no se pudo leer. */
+export interface GoImageFingerprint {
+    url: string;
+    fingerprint?: Buffer;
+    createdAt: Date;
+}
+
+const GoImageFingerprintSchema = new Schema<GoImageFingerprint & Document>({
+    url: {type: String, required: true, unique: true},
+    fingerprint: Buffer,
+    createdAt: {type: Date, default: Date.now},
+});
+
+export const GoImageFingerprintModel = model<GoImageFingerprint & Document>('GoImageFingerprint', GoImageFingerprintSchema, 'goImageFingerprints');
