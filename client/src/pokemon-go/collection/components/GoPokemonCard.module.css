@@ -36,8 +36,9 @@
 }
 
 .sprite {
-    width: 72px;
-    height: 72px;
+    /* Lo pone la grilla según el tamaño elegido. */
+    width: var(--go-card-sprite, 72px);
+    height: var(--go-card-sprite, 72px);
     object-fit: contain;
 }
 

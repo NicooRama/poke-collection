@@ -50,6 +50,21 @@ const STATUS_FILTERS: { value: StatusFilter, label: string }[] = [
 /** ♂/♀ al lado del nombre en la grilla, para las especies con hembra distinta. */
 const genderMark = (slot: GoSlotDef) => slot.female ? ' ♀' : slot.label.endsWith('♂') ? ' ♂' : '';
 
+type CardSize = 'sm' | 'md' | 'lg';
+
+const CARD_SIZES: { value: CardSize, label: string }[] = [
+    {value: 'sm', label: 'Chicas'},
+    {value: 'md', label: 'Medianas'},
+    {value: 'lg', label: 'Grandes'},
+];
+
+/* Se recuerda entre visitas: es una preferencia de cómo mirar la grilla. */
+const CARD_SIZE_KEY = 'go-collection-card-size';
+const storedCardSize = (): CardSize => {
+    const stored = localStorage.getItem(CARD_SIZE_KEY);
+    return CARD_SIZES.some(size => size.value === stored) ? stored as CardSize : 'sm';
+};
+
 const NO_BACKGROUND = {key: '', name: 'Sin filtro de fondo'} as GoBackground;
 const PAGE = 120;
 
@@ -85,6 +100,8 @@ export const GoCollectionPage = () => {
     const [openKey, setOpenKey] = useState<string>();
     const [backgroundsOpen, setBackgroundsOpen] = useState(false);
     const [limit, setLimit] = useState(PAGE);
+    const [cardSize, setCardSize] = useState<CardSize>(storedCardSize);
+    useEffect(() => localStorage.setItem(CARD_SIZE_KEY, cardSize), [cardSize]);
     const {ref: loadMoreRef, inView} = useInView();
 
     const allPokemons = catalog?.pokemons || [];
@@ -293,6 +310,12 @@ export const GoCollectionPage = () => {
                                               onChange={setBackgroundShiny}
                                               size={'sm'}/>
                         )}
+                        <SegmentedControl label={'Tamaño'}
+                                          options={CARD_SIZES}
+                                          value={cardSize}
+                                          onChange={setCardSize}
+                                          size={'sm'}
+                                          className={styles.sizeControl}/>
                         <Button variant={'outline'}
                                 size={'sm'}
                                 className={styles.copyButton}
@@ -339,7 +362,7 @@ export const GoCollectionPage = () => {
                                     headingLevel={2}
                                     action={hasFilters ? <Button variant={'outline'} onClick={clearAll}>Limpiar filtros</Button> : undefined}/>
                     ) : (
-                        <div className={styles.grid}>
+                        <div className={styles.grid} data-size={cardSize}>
                             {filtered.slice(0, limit).map(cell => cell.slot ? (
                                 <GoSlotTile key={cell.id}
                                             slot={cell.slot}

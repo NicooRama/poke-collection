@@ -35,9 +35,17 @@ const uploadGoBackgroundImageByBase64 = (name: string, data: string) => {
     return uploadFileByBase64(name, data, GO_BACKGROUND_PATH);
 };
 
+export const GO_COSTUME_PATH = "PokeCollection/Pokemons/GoCostumes";
+
+/** Los disfraces que solo tiene Bulbapedia, por el mismo motivo que los fondos. */
+const uploadGoCostumeImageByBase64 = (name: string, data: string) => {
+    return uploadFileByBase64(name, data, GO_COSTUME_PATH);
+};
+
 export const storageService = {
     createFolder,
     uploadGoBackgroundImageByBase64,
+    uploadGoCostumeImageByBase64,
     uploadPokemonVariantImageByBase64,
     uploadPokemonVariantImageByUrl,
 };

@@ -234,3 +234,19 @@ const GoImageFingerprintSchema = new Schema<GoImageFingerprint & Document>({
 });
 
 export const GoImageFingerprintModel = model<GoImageFingerprint & Document>('GoImageFingerprint', GoImageFingerprintSchema, 'goImageFingerprints');
+
+/** Imágenes de Bulbapedia copiadas al storage: Bulbapedia (Cloudflare) no deja
+ *  enlazarlas desde el navegador. `url` es la original. */
+export interface GoStoredImage {
+    url: string;
+    storedUrl: string;
+    createdAt: Date;
+}
+
+const GoStoredImageSchema = new Schema<GoStoredImage & Document>({
+    url: {type: String, required: true, unique: true},
+    storedUrl: {type: String, required: true},
+    createdAt: {type: Date, default: Date.now},
+});
+
+export const GoStoredImageModel = model<GoStoredImage & Document>('GoStoredImage', GoStoredImageSchema, 'goStoredImages');

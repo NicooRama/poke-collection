@@ -4,13 +4,14 @@ import {logger} from "../../core/logger";
 import {getAllPokemonData} from "../../pokemon/api/pokemonApi.service";
 import {ShadowPokemonModel} from "../shadow/shadowPokemon.model";
 import {DynamaxPokemonModel} from "../dynamax/dynamaxPokemon.model";
-import {GO_BACKGROUND_PATH, storageService} from "../../shared/storage.service";
+import {GO_BACKGROUND_PATH, GO_COSTUME_PATH, storageService} from "../../shared/storage.service";
 import {
     GoBackgroundModel,
     GoCatalogSync,
     GoCatalogSyncModel,
     GoCostumeModel,
     GoImageFingerprintModel,
+    GoStoredImageModel,
     GoPokemonModel,
 } from "./goCollection.model";
 import {bufferToFingerprint, fingerprint, fingerprintToBuffer, matchCostumes} from "./goCostume.match";
@@ -181,6 +182,48 @@ const storeBackgroundImages = async (backgrounds: any[], warnings: string[], sto
 };
 
 /**
+ * Copia al storage las imágenes de los disfraces que vienen de Bulbapedia:
+ * Cloudflare no deja que el navegador las pida desde otro sitio (403). Cada
+ * URL se copia una sola vez (`goStoredImages`). Si el storage falla o no se
+ * puede copiar (el script contra prod), queda la URL de Bulbapedia y se
+ * reintenta en la próxima corrida.
+ */
+const storeCostumeImages = async (costumes: GoCostumeDraft[], warnings: string[], storeImages: boolean) => {
+    const fields = ['image', 'shinyImage'] as const;
+    const urls = [...new Set(costumes.flatMap(costume => fields.map(field => costume[field]))
+        .filter((url): url is string => !!url && url.includes('bulbagarden')))];
+    const stored = new Map<string, string>((await GoStoredImageModel.find({url: {$in: urls}}).lean())
+        .map((item: any) => [item.url, item.storedUrl]));
+    let count = 0;
+    if (storeImages && urls.some(url => !stored.has(url))) try {
+        await storageService.createFolder('GoCostumes', 'PokeCollection/Pokemons');
+    } catch {
+        /* Ya existe, o el storage no responde: lo vemos al subir. */
+    }
+    for (const url of urls.filter(item => storeImages && !stored.has(item))) {
+        try {
+            const response = await (globalThis as any).fetch(url, {headers: {'User-Agent': USER_AGENT}});
+            if (!response.ok) throw new Error(`Bulbapedia respondió ${response.status}`);
+            const buffer = Buffer.from(await response.arrayBuffer());
+            const type = response.headers.get('content-type') || 'image/png';
+            const name = decodeURIComponent(url.split('/').pop() || '').replace(/\.[a-z]+$/i, '');
+            const upload = await storageService.uploadGoCostumeImageByBase64(name, `data:${type};base64,${buffer.toString('base64')}`);
+            stored.set(url, upload.data.previewLink);
+            await GoStoredImageModel.updateOne({url}, {$set: {url, storedUrl: upload.data.previewLink, createdAt: new Date()}}, {upsert: true});
+            count++;
+            await sleep(150);
+        } catch (error: any) {
+            warnings.push(`No se pudo copiar la imagen ${url} (${GO_COSTUME_PATH}): ${error?.message}`);
+        }
+    }
+    costumes.forEach(costume => fields.forEach(field => {
+        const url = costume[field];
+        if (url && stored.has(url)) costume[field] = stored.get(url);
+    }));
+    return count;
+};
+
+/**
  * Las huellas de los sprites (ver `goCostume.match.ts`). Se guardan por URL:
  * solo se baja lo que no se vio nunca. Las de Bulbapedia van con nuestro
  * User-Agent y el `fetch` nativo, como el resto de lo de Bulbapedia.
@@ -297,11 +340,17 @@ const runSync = async (syncId: any, storeImages: boolean) => {
 
     costumes.forEach(costume => costume.source = 'gamemaster');
     /* Si falla Bulbapedia quedan los del Game Master con su código como nombre. */
-    let named = 0, costumesFromBulbapedia = 0;
+    let named = 0, costumesFromBulbapedia = 0, costumesNotInBulbapedia = 0;
     try {
         const result = await addEventCostumes(costumes, parseEventCostumes(eventText), pokemons, defaultKeyByDex);
         named = result.named;
         costumesFromBulbapedia = result.added;
+        /* Lo del Game Master que Bulbapedia no tiene no es un disfraz que se pueda
+         * conseguir: formas (Kyogre primigenio, Xerneas neutral) o cosas que nunca
+         * salieron (Pikachu `PI`). Quedan inactivos. Solo si el cruce anduvo. */
+        const notInBulbapedia = costumes.filter(costume => !costume.bulbapediaFile);
+        costumesNotInBulbapedia = notInBulbapedia.length;
+        notInBulbapedia.forEach(costume => costumes.splice(costumes.indexOf(costume), 1));
     } catch (error: any) {
         warnings.push(`No se pudieron cruzar los disfraces con Bulbapedia: ${error?.message}`);
     }
@@ -343,16 +392,19 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         sourceImage: imageFile ? imageUrls.get(imageFile) : undefined,
     }));
     const imagesStored = await storeBackgroundImages(backgrounds, warnings, storeImages);
+    const costumeImagesStored = await storeCostumeImages(costumes, warnings, storeImages);
 
     const counts = {
         pokemons: pokemons.length,
         costumes: costumes.length,
         costumesNamedFromBulbapedia: named,
         costumesFromBulbapedia,
+        costumesNotInBulbapedia,
         backgrounds: backgrounds.length,
         backgroundEligible: backgrounds.reduce((total, background) => total + background.eligible.length, 0),
         backgroundShinyInherited: shinyInherited,
         backgroundImagesStored: imagesStored,
+        costumeImagesStored,
         pokemonsDeactivated: await upsertAll(GoPokemonModel, pokemons, syncedAt),
         costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt, {}, ['bulbapediaFile']),
         backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt, {manual: {$ne: true}}),

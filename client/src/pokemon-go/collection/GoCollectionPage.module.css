@@ -112,11 +112,31 @@
     background: var(--consus-bg-neutral-soft);
 }
 
-/* Tarjetas chicas: son ~1400 y se recorren con la vista, no se leen. */
+.sizeControl {
+    flex-shrink: 0;
+}
+
+/*
+ * Chicas por defecto: son ~1400 y se recorren con la vista, no se leen.
+ * El tamaño elegido cambia el ancho mínimo de la columna; las imágenes de
+ * GoSlotTile van en % del ancho y las de GoPokemonCard leen `--go-card-sprite`.
+ */
 .grid {
+    --go-card-min: 116px;
+    --go-card-sprite: 72px;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(var(--go-card-min), 1fr));
     gap: var(--consus-space-3);
+}
+
+.grid[data-size='md'] {
+    --go-card-min: 168px;
+    --go-card-sprite: 112px;
+}
+
+.grid[data-size='lg'] {
+    --go-card-min: 232px;
+    --go-card-sprite: 164px;
 }
 
 /*
@@ -215,7 +235,18 @@
     }
 
     .grid {
-        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        --go-card-min: 96px;
         gap: var(--consus-space-2);
+    }
+
+    .grid[data-size='md'] {
+        --go-card-min: 140px;
+        --go-card-sprite: 96px;
+    }
+
+    /* Dos por fila en el celular. */
+    .grid[data-size='lg'] {
+        --go-card-min: 40%;
+        --go-card-sprite: 128px;
     }
 }
