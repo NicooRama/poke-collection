@@ -90,7 +90,23 @@ const SAME_YEAR = 0.16;
  *  disfrazados dan casi igual. Se prefiere el de la misma forma. */
 const OTHER_FORM_PENALTY = 0.05;
 
+/** Los dos códigos empiezan con el mismo evento y año (`GOTOUR_2025_B` y
+ *  `GoTour2025Nate`): en Pikachu los gorritos se parecen tanto que la imagen
+ *  sola no alcanza para distinguirlos. */
+const SAME_EVENT_BONUS = 0.03;
+
+/** Disfraces del Game Master que nunca salieron y se parecen a otros: Pikachu
+ *  `PI` es otra gorra de detective, y por imagen se quedaba con la corona Luna. */
+const UNRELEASED_GM_CODES = new Set(['PI']);
+
 const yearOf = (code: string) => code.match(/(?:19|20)\d{2}/)?.[0];
+
+const sameEvent = (a: string, b: string) => {
+    const x = normalizeCode(a), y = normalizeCode(b);
+    let length = 0;
+    while (length < x.length && x[length] === y[length]) length++;
+    return /(?:19|20)\d{2}/.test(x.slice(0, length));
+};
 
 export interface MatchableGm {
     key: string;
@@ -137,8 +153,9 @@ export const matchCostumes = (gm: MatchableGm[], events: MatchableEvent[], finge
         if (!eventPrint || matches.has(event.file)) return;
         gm.forEach(item => {
             const gmPrint = item.image && fingerprints.get(item.image);
-            if (gmPrint && item.dexNr === event.dexNr && !usedGm.has(item.key)) {
-                const penalty = event.pokemonKey && event.pokemonKey !== item.pokemonKey ? OTHER_FORM_PENALTY : 0;
+            if (gmPrint && item.dexNr === event.dexNr && !usedGm.has(item.key) && !UNRELEASED_GM_CODES.has(item.code)) {
+                const penalty = (event.pokemonKey && event.pokemonKey !== item.pokemonKey ? OTHER_FORM_PENALTY : 0)
+                    - (sameEvent(event.code, item.code) ? SAME_EVENT_BONUS : 0);
                 const year = yearOf(event.code);
                 pairs.push({
                     file: event.file,

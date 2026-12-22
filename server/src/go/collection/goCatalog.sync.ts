@@ -20,6 +20,7 @@ import {
     inheritEvolutionShiny,
     normalizeCode,
     costumeFormKey,
+    disambiguateCostumeNames,
     EventCostume,
     GoCostumeDraft,
     GoPokemonDraft,
@@ -112,11 +113,19 @@ const buildContext = async () => {
 };
 
 /** Upsert por `key` y desactiva lo que no vino en esta corrida (salvo lo que matchea `keep`). */
-const upsertAll = async (model: any, items: any[], syncedAt: Date, keep: Record<string, unknown> = {}) => {
+/** `optional`: campos que se borran si esta corrida no los trae (un disfraz que dejó de cruzar con Bulbapedia). */
+const upsertAll = async (model: any, items: any[], syncedAt: Date, keep: Record<string, unknown> = {}, optional: string[] = []) => {
     if (items.length) {
-        await model.bulkWrite(items.map(item => ({
-            updateOne: {filter: {key: item.key}, update: {$set: {...item, active: true, syncedAt}}, upsert: true},
-        })));
+        await model.bulkWrite(items.map(item => {
+            const unset = Object.fromEntries(optional.filter(field => item[field] === undefined).map(field => [field, '']));
+            return {
+                updateOne: {
+                    filter: {key: item.key},
+                    update: {$set: {...item, active: true, syncedAt}, ...(Object.keys(unset).length ? {$unset: unset} : {})},
+                    upsert: true,
+                },
+            };
+        }));
     }
     const deactivated = await model.updateMany({...keep, key: {$nin: items.map(item => item.key)}, active: true}, {$set: {active: false}});
     return deactivated.modifiedCount || 0;
@@ -296,6 +305,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
     } catch (error: any) {
         warnings.push(`No se pudieron cruzar los disfraces con Bulbapedia: ${error?.message}`);
     }
+    disambiguateCostumeNames(costumes);
 
     const allKeys = new Set(pokemons.map(pokemon => pokemon.key));
     const pokemonKeysByDex = new Map<number, string[]>();
@@ -344,7 +354,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         backgroundShinyInherited: shinyInherited,
         backgroundImagesStored: imagesStored,
         pokemonsDeactivated: await upsertAll(GoPokemonModel, pokemons, syncedAt),
-        costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt),
+        costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt, {}, ['bulbapediaFile']),
         backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt, {manual: {$ne: true}}),
     };
 

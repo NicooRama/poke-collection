@@ -361,6 +361,46 @@ export const parseEventCostumes = (wikitext: string): EventCostume[] => {
     return [...result.values()];
 };
 
+/** Abreviaturas de Bulbapedia que no se entienden solas (Pikachu cosplay y con gorra). */
+const COSTUME_TOKEN_NAMES: Record<string, string> = {
+    Li: 'Libre', Po: 'Pop Star', Ro: 'Rock Star', PhD: 'Ph. D.', Be: 'Belle', Pp: 'Princess',
+    O: 'Original', H: 'Hoenn', Si: 'Sinnoh', U: 'Unova', K: 'Kalos', A: 'Alola', P: 'Partner', W: 'World',
+};
+
+const costumeTokens = (file: string) => file.replace(/^\d{3,4}/, '').match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) || [];
+
+/**
+ * Los disfraces de un mismo pokémon con el mismo nombre (los cuatro "World
+ * Championships", los "Flying Pikachu") se distinguen con lo que cambia en su
+ * código de Bulbapedia: `0025WCS2022` → "World Championships 2022",
+ * `0025FlyGreen` → "Flying Pikachu (Green)".
+ */
+export const disambiguateCostumeNames = <T extends { pokemonKey: string, name?: string, bulbapediaFile?: string }>(costumes: T[]) => {
+    const groups = new Map<string, T[]>();
+    costumes.filter(costume => costume.name && costume.bulbapediaFile).forEach(costume => {
+        const id = `${costume.pokemonKey}|${costume.name}`;
+        groups.set(id, [...(groups.get(id) || []), costume]);
+    });
+    groups.forEach(group => {
+        if (group.length < 2) return;
+        const tokens = group.map(costume => costumeTokens(costume.bulbapediaFile!));
+        const shared = (at: (list: string[], index: number) => string | undefined) => {
+            let count = 0;
+            while (tokens.every(list => list.length > count && at(list, count) === at(tokens[0], count))) count++;
+            return count;
+        };
+        const head = shared((list, index) => list[index]);
+        const tail = shared((list, index) => list[list.length - 1 - index]);
+        group.forEach((costume, index) => {
+            const middle = tokens[index].slice(head, Math.max(head, tokens[index].length - tail));
+            if (!middle.length) return;
+            const label = COSTUME_TOKEN_NAMES[middle.join('')] || middle.map(token => COSTUME_TOKEN_NAMES[token] || token).join(' ');
+            costume.name = /^\d{4}$/.test(label) ? `${costume.name} ${label}` : `${costume.name} (${label})`;
+        });
+    });
+    return costumes;
+};
+
 /** Prefijos de forma en los códigos de disfraz de Bulbapedia: `0710SmHalloween2022`
  *  es el Pumpkaboo chico, `0854ABow` el Sinistea antiguo, `0194PHoliday2026` el
  *  Wooper de Paldea. */
