@@ -138,8 +138,8 @@ export const GoCollectionPage = () => {
 
     /* Varios términos separados por coma ("pikachu,9,weedle"): número exacto o
        parte del nombre. Con "Buscar evoluciones" suma la línea evolutiva entera. */
+    const terms = useMemo(() => search.split(',').map(term => normalize(term.trim())).filter(Boolean), [search]);
     const matchesSearch = useMemo(() => {
-        const terms = search.split(',').map(term => normalize(term.trim())).filter(Boolean);
         if (!terms.length) return () => true;
         const matchesTerm = (pokemon: GoPokemon, term: string) => String(pokemon.dexNr) === term.replace(/^#0*/, '')
             || normalize(pokemon.name).includes(term)
@@ -154,7 +154,7 @@ export const GoCollectionPage = () => {
             dexNrs.add(pokemon.dexNr);
         });
         return (pokemon: GoPokemon) => dexNrs.has(pokemon.dexNr) || (!!pokemon.familyId && families.has(pokemon.familyId));
-    }, [search, withEvolutions, pokemons]);
+    }, [terms, withEvolutions, pokemons]);
 
     /* Las tarjetas de la vista actual, antes de filtrar por estado. */
     const cells: GoCell[] = useMemo(() => {
@@ -168,9 +168,20 @@ export const GoCollectionPage = () => {
                 .map(slot => ({id: slotId(slot), pokemon, slot})));
         }
         if (view === 'all') return visible.map(pokemon => ({id: pokemon.key, pokemon}));
+        /* En las vistas de disfraces la búsqueda también va por el nombre del
+           disfraz ("visor", "world championships"), de cualquier pokémon. */
+        if (view.startsWith('costume') && terms.length) {
+            const matchesCostume = (label: string) => terms.some(term => normalize(label).includes(term));
+            return pokemons.flatMap(pokemon => {
+                const whole = matchesSearch(pokemon);
+                return slotsForView(pokemon, view, index)
+                    .filter(slot => whole || matchesCostume(slot.label))
+                    .map(slot => ({id: slotId(slot), pokemon, slot}));
+            });
+        }
         return visible.flatMap(pokemon => slotsForView(pokemon, view, index)
             .map(slot => ({id: slotId(slot), pokemon, slot})));
-    }, [pokemons, matchesSearch, background, backgroundShiny, view, index]);
+    }, [pokemons, matchesSearch, terms, background, backgroundShiny, view, index]);
 
     const cellStatus = (cell: GoCell): StatusFilter => {
         if (cell.slot) return statusOf(cell.slot) || 'missing';
@@ -246,7 +257,7 @@ export const GoCollectionPage = () => {
                     <div className={styles.headerActions}>
                         <SearchField value={search}
                                      onChange={setSearch}
-                                     placeholder={'Nombres o números: pikachu,9,50'}
+                                     placeholder={view.startsWith('costume') ? 'Pokémon o disfraz: pikachu,visor' : 'Nombres o números: pikachu,9,50'}
                                      width={260}/>
                         <Checkbox checked={withEvolutions} onChange={setWithEvolutions}>
                             Buscar evoluciones
