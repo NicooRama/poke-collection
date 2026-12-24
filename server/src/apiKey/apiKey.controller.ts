@@ -6,7 +6,11 @@ import {apiKeyMessages} from "./apiKey.messages";
 
 const create = async (req: LoggedRequest & UserRequest, res: Response, next: NextFunction): Promise<void> => {
     logger.info('Trying to create api key', {req, result: Result.IN_PROGRESS});
-    const {_id: userId, username} = req.user;
+    const {_id: userId} = req.user;
+    /* El access token de Auth0 trae el mail solo si el tenant tiene la Action
+       que agrega el claim propio: si no, queda el `sub` (lo que identifica a la
+       key es `userId`, el nombre es informativo). */
+    const username = req.user.username || userId;
 
     let created;
     try {
