@@ -115,6 +115,8 @@ export interface GoHundoFamily {
     anchor: { key: string; name: string; nameEs?: string } | null;
     pokemons: GoHundoPokemon[];
     summary: { total: number; owned: number; transfer: number; missing: number };
+    /** Otras líneas de la misma cadena que son familia aparte (líneas regionales completas): el primero de cada una. */
+    otherLines?: { key: string; name: string; nameEs?: string }[];
 }
 
 export interface EvolutionLineInCollection {

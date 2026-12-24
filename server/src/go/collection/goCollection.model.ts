@@ -37,6 +37,8 @@ export interface GoPokemon {
     pokemonId?: number;
     /** Cadena evolutiva de PokeAPI: la comparten todos los de la línea. */
     familyId?: number;
+    /** Las claves del catálogo a las que evoluciona esta forma (VULPIX_ALOLA → NINETALES_ALOLA), del Game Master. */
+    evolvesTo?: string[];
     order: number;
     megas: GoMega[];
     gmax?: { image?: string, shinyImage?: string } | null;
@@ -61,6 +63,7 @@ const GoPokemonSchema = new Schema<GoPokemon & Document>({
     shinyImage: String,
     pokemonId: Number,
     familyId: Number,
+    evolvesTo: {type: [String], default: undefined},
     order: Number,
     megas: [{_id: false, key: String, name: String, image: String, shinyImage: String}],
     gmax: {type: new Schema({image: String, shinyImage: String}, {_id: false}), default: null},

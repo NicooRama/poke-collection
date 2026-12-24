@@ -21,6 +21,8 @@ goCollectionRouter.get('/catalog', goCollectionController.catalog);
 
 /* Lo que usa el MCP: además del token de Auth0 aceptan api key (`x-api-key`). */
 goCollectionRouter.get('/hundos', [validateTokenOrApiKey], goCollectionController.hundoFamily);
+/* Lo que usa golbat-webhook (api key) para la sombra de los spawns del mapa. */
+goCollectionRouter.get('/family-status', [validateTokenOrApiKey], goCollectionController.familyStatus);
 goCollectionRouter.patch('/states/:pokemonKey', [validateTokenOrApiKey, validateBody(slotUpdateSchema, 'required')], goCollectionController.updateSlot);
 
 goCollectionRouter.use(validateToken);

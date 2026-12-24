@@ -300,7 +300,9 @@ export const registerPokeCollectionTools = (server: McpServer, service: PokeColl
             description: [
                 'Estado de los 100% (hundos, IV perfectos) de Pokémon GO del usuario, para TODA la familia evolutiva del pokémon nombrado.',
                 'Usalo cuando el usuario pregunte por SUS 100% de GO: "¿tengo el 100 de charmander?", "¿qué 100 me faltan de la familia de eevee?", "¿tengo hundo de gible?".',
-                'Devuelve `pokemons` (cada miembro de la familia, incluidas formas regionales, con su `key` y su estado en `hundo`) y un `summary` con los totales.',
+                'Devuelve `pokemons` (cada miembro de la familia, con su `key` y su estado en `hundo`) y un `summary` con los totales.',
+                'Cada forma de la primera etapa es OTRA familia: "vulpix" trae Vulpix y Ninetales; Vulpix de Alola y Ninetales de Alola son aparte (pedilos con "vulpix de alola"). Igual con formas no regionales: Unown A, Burmy planta (→ Wormadam planta, Mothim), Shellos mar este (→ Gastrodon mar este). Una evolución regional de algo que no lo es (Raichu de Alola, de Pikachu) sí está en la familia.',
+                '`otherLines` lista esas otras líneas de la misma cadena (el primero de cada una): si el usuario pregunta por "toda la familia" o no aclaró la región, mencionalas o consultalas también con su nombre.',
                 'Las especies con diferencia de género tienen DOS casillas: el macho (key normal, ej. PIKACHU) y la hembra (`gender: "female"`, key `<KEY>_FEMALE`, nombre con ♀). Son 100% distintos.',
                 '`hundo`: "owned" = lo tiene, "transfer" = en camino (lo tiene en otra cuenta y lo está pasando), null = le falta.',
                 'No necesita colección: la colección de GO es una sola por usuario (no uses list_user_collections para esto).',
@@ -308,7 +310,7 @@ export const registerPokeCollectionTools = (server: McpServer, service: PokeColl
                 'Requiere api key: identifica al usuario.',
             ].join('\n'),
             inputSchema: {
-                name: z.string().describe('Nombre (o parte del nombre) de cualquier pokémon de la familia. Ej: "charmander", "eevee".'),
+                name: z.string().describe('Nombre (o parte del nombre) de cualquier pokémon de la familia. Ej: "charmander", "eevee", "vulpix de alola".'),
             },
             annotations: { readOnlyHint: true, openWorldHint: false },
         },
@@ -333,7 +335,7 @@ export const registerPokeCollectionTools = (server: McpServer, service: PokeColl
                 'Usalo cuando el usuario diga que consiguió, está pasando o no tiene un 100%: "conseguí el 100 de charmander", "marcá el hundo de gible como en camino", "sacá el 100 de eevee".',
                 '`status`: "owned" = conseguido, "transfer" = en camino, "pending" = vuelve a "me falta".',
                 'Las `pokemon_keys` salen de search_go_hundos: llamala ANTES para resolver el nombre a su key. NUNCA inventes una key.',
-                'Si el nombre es ambiguo dentro de la familia (Vulpix y Vulpix de Alola, o Pikachu macho y Pikachu ♀ hembra) y el usuario no aclaró, preguntá cuál antes de marcar.',
+                'Si el nombre es ambiguo (Vulpix y Vulpix de Alola —ver `otherLines`—, o Pikachu macho y Pikachu ♀ hembra) y el usuario no aclaró, preguntá cuál antes de marcar.',
                 'Devuelve `updated` (las keys marcadas) y el estado actualizado de la familia, con el mismo formato que search_go_hundos.',
                 'Requiere api key: identifica al usuario.',
             ].join('\n'),

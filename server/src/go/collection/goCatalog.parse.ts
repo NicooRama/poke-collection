@@ -86,8 +86,26 @@ const isReleasedSpinda = (form: any, patterns?: number[]) => {
 /** Donde la imagen de la especie en pokemon-go-api no es la forma común. */
 const DEFAULT_FORMS: Record<number, string> = {710: 'PUMPKABOO_AVERAGE', 711: 'GOURGEIST_AVERAGE'};
 
+/**
+ * Las claves del catálogo a las que lleva cada evolución del Game Master. El
+ * destino viene como formId (NINETALES_ALOLA, PERRSERKER_NORMAL): se busca tal
+ * cual, sin `_NORMAL` y si no, la tarjeta por defecto de la especie.
+ */
+const resolveEvolutions = (evolutions: any[] | undefined, keys: Set<string>, defaultKeyById: Map<string, string>): string[] | undefined => {
+    if (!Array.isArray(evolutions)) return undefined;
+    const result = evolutions.map(evolution => {
+        const formId: string = evolution?.formId || '';
+        return [formId, formId.replace(/_NORMAL$/, '')].find(candidate => candidate && keys.has(candidate))
+            || defaultKeyById.get(evolution?.id);
+    }).filter((key): key is string => !!key);
+    return [...new Set(result)];
+};
+
 export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
     const pokemons: GoPokemonDraft[] = [];
+    /** Evoluciones crudas por clave: se resuelven a claves al final, cuando ya están todas. */
+    const rawEvolutions = new Map<string, any[]>();
+    const defaultKeyById = new Map<string, string>();
     /** La tarjeta que representa a la especie cuando no se aclara la forma
      *  (Bulbapedia escribe "555" para el Darmanitan normal, no el de Galar). */
     const defaultKeyByDex = new Map<number, string>();
@@ -138,8 +156,10 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
             || regionForms[0];
         const defaultKey: string = !baseDuplicated || regionForms.length === 0 ? entry.id : defaultForm?.formId ?? entry.id;
         defaultKeyByDex.set(dexNr, defaultKey);
+        defaultKeyById.set(entry.id, defaultKey);
 
         if (!baseDuplicated || regionForms.length === 0) {
+            rawEvolutions.set(entry.id, entry.evolutions);
             pokemons.push({
                 ...common,
                 key: entry.id,
@@ -191,6 +211,7 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
             const pattern = dexNr === SPINDA_DEX ? Number(suffix) + 1 : 0;
             const label = region !== 'original' ? REGION_LABELS[region] : pattern ? `Pattern ${pattern}` : humanize(suffix);
             const labelEs = pattern ? `Patrón ${pattern}` : label;
+            rawEvolutions.set(form.formId, form.evolutions);
             pokemons.push({
                 ...common,
                 key: form.formId,
@@ -244,6 +265,13 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
                 added.shinyImage = form.shinyImage;
             }
         });
+    }
+
+    const keys = new Set(pokemons.map(pokemon => pokemon.key));
+    for (const pokemon of pokemons) {
+        /* La hembra evoluciona igual que el macho. */
+        const evolvesTo = resolveEvolutions(rawEvolutions.get(pokemon.kind === 'female' ? pokemon.key.replace(/_FEMALE$/, '') : pokemon.key), keys, defaultKeyById);
+        if (evolvesTo) pokemon.evolvesTo = evolvesTo;
     }
 
     const missing = pokemons.filter(pokemon => pokemon.kind === 'regional' && !pokemon.pokemonId);
