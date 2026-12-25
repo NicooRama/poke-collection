@@ -29,11 +29,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://NicooRama@bitbucket.org/NicooRama/alimentary-front.git"
+    "url": "git+https://github.com/NicooRama/poke-collection.git"
   },
   "author": "",
   "license": "ISC",
-  "homepage": "https://bitbucket.org/NicooRama/alimentary-front#readme",
+  "homepage": "https://github.com/NicooRama/poke-collection#readme",
   "dependencies": {
     "rc-slider": "^10.6.2",
     "ssh2": "^1.17.0"
