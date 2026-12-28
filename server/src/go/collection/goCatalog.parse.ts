@@ -343,8 +343,13 @@ export const stripWiki = (text: string): string => {
 /** Separa una tabla wiki en filas y celdas, sacando los `rowspan=N |`. */
 const tableRows = (table: string) => table.split(/\n\|-[^\n]*/).slice(1).map(row => {
     const cells: string[] = [];
+    /* Lo que sigue al cierre de la tabla (títulos, la tabla siguiente) no es de la fila. */
+    let closed = false;
     row.split('\n').forEach(line => {
-        if (line.startsWith('|}')) return;
+        if (closed || line.startsWith('|}')) {
+            closed = true;
+            return;
+        }
         if (line.startsWith('|') || line.startsWith('!')) {
             line.slice(1).split(/\s\|\|\s/).forEach(cell => cells.push(cell.replace(/^\s*(?:rowspan|colspan|style)="?[^|]*\|\s?/, '').trim()));
         } else if (cells.length) {
@@ -535,15 +540,26 @@ export const parseBackgrounds = (rawWikitext: string, index: BackgroundIndex) =>
     const wikitext = rawWikitext.replace(/<!--[\s\S]*?-->/g, '');
     const backgrounds: GoBackgroundDraft[] = [];
     const warnings: string[] = [];
-    const sections: [GoBackground['kind'], string, string][] = [
-        ['location', '===Locations===', '===Special==='],
-        ['special', '===Special===', '==Trivia=='],
+    /*
+     * Las secciones se buscan por título, sin importar el nivel ni los
+     * espacios: antes eran "===Locations===" y "===Special===", ahora
+     * "== List of Location Backgrounds ==" (con una subsección y tabla por tipo
+     * de evento) y "== List of Special Backgrounds ==".
+     */
+    const heading = (title: string) => {
+        const match = new RegExp(`^=+\\s*(?:${title})\\s*=+\\s*$`, 'im').exec(wikitext);
+        return match ? match.index : -1;
+    };
+    const locations = heading('Locations|List of Location Backgrounds');
+    const special = heading('Special|List of Special Backgrounds');
+    const trivia = heading('Trivia');
+    const sections: [GoBackground['kind'], string, number, number][] = [
+        ['location', 'Locations', locations, special],
+        ['special', 'Special', special, trivia],
     ];
 
-    for (const [kind, from, to] of sections) {
-        const start = wikitext.indexOf(from);
-        const end = wikitext.indexOf(to, start + 1);
-        if (start === -1 || end === -1) {
+    for (const [kind, from, start, end] of sections) {
+        if (start === -1 || end === -1 || end < start) {
             warnings.push(`No se encontró la sección ${from} en Background (GO)`);
             continue;
         }

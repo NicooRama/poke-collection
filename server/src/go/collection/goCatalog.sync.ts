@@ -381,9 +381,15 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         const dexNr = dexByKey.get(key);
         return dexNr === undefined ? undefined : context.chainByDex.get(dexNr) ?? -dexNr;
     });
-    /* Si Bulbapedia cambió el formato de la tabla, no pisamos los fondos que había. */
-    if (drafts.length < 20) {
-        throw new Error(`Background (GO) devolvió solo ${drafts.length} fondos: ¿cambió el formato de la página?`);
+    /*
+     * Si Bulbapedia cambió el formato de la tabla, no pisamos los fondos que
+     * había, pero el resto del catálogo (pokémon, disfraces) se guarda igual.
+     */
+    const backgroundsOk = drafts.length >= 20;
+    if (!backgroundsOk) {
+        warnings.push(`Background (GO) devolvió solo ${drafts.length} fondos: ¿cambió el formato de la página? Quedan los fondos que había.`);
+        logger.error('Go catalog backgrounds not updated', {action: 'GO_CATALOG_SYNC', error: new Error(`Background (GO): ${drafts.length} fondos`)});
+        drafts.length = 0;
     }
 
     const imageUrls = await fetchImageUrls([...new Set(drafts.map(draft => draft.imageFile).filter(Boolean) as string[])]);
@@ -407,7 +413,7 @@ const runSync = async (syncId: any, storeImages: boolean) => {
         costumeImagesStored,
         pokemonsDeactivated: await upsertAll(GoPokemonModel, pokemons, syncedAt),
         costumesDeactivated: await upsertAll(GoCostumeModel, costumes, syncedAt, {}, ['bulbapediaFile']),
-        backgroundsDeactivated: await upsertAll(GoBackgroundModel, backgrounds, syncedAt, {manual: {$ne: true}}),
+        backgroundsDeactivated: backgroundsOk ? await upsertAll(GoBackgroundModel, backgrounds, syncedAt, {manual: {$ne: true}}) : 0,
     };
 
     await GoCatalogSyncModel.updateOne({_id: syncId}, {$set: {status: 'success', finishedAt: new Date(), counts, warnings}});
