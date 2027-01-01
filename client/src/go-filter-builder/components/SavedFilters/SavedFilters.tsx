@@ -174,16 +174,16 @@ export const SavedFilters = ({isOpen, onClose, refreshTrigger, onUse}: SavedFilt
                                             variant={'ghost'}
                                             aria-label={t('go.filter.page.saved.rename.action')}
                                             onClick={(event) => startRename(filter, event)}/>
-                                <IconButton icon={faCopy}
-                                            size={'sm'}
-                                            variant={'ghost'}
-                                            aria-label={t('go.filter.page.copy.action')}
-                                            onClick={(event) => copy(filter.filter, event)}/>
                                 <TrashButton circle={false}
-                                             variant={'outline'}
+                                             variant={'ghost'}
                                              size={'sm'}
                                              aria-label={t('go.filter.page.saved.delete.action')}
                                              onClick={(event) => remove(filter._id, event)}/>
+                                <IconButton icon={faCopy}
+                                            size={'sm'}
+                                            variant={'outline'}
+                                            aria-label={t('go.filter.page.copy.action')}
+                                            onClick={(event) => copy(filter.filter, event)}/>
                             </div>
                         </div>
                     ))}
