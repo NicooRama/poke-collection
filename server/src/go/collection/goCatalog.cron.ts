@@ -11,15 +11,17 @@ export const GO_CATALOG_CRON = '0 6 * * 1';
 /**
  * Si el catálogo guardado es de antes de que se guardaran las evoluciones
  * (`evolvesTo`), las familias no se pueden separar por línea (Wooper de Paldea
- * quedaría junto con Wooper): sincroniza al arrancar en vez de esperar al lunes.
+ * quedaría junto con Wooper), y sin `rarity` no anda el filtro de legendarios:
+ * sincroniza al arrancar en vez de esperar al lunes.
  */
 const syncIfCatalogOutdated = async () => {
-    const [active, withEvolutions] = await Promise.all([
+    const [active, withEvolutions, withRarity] = await Promise.all([
         GoPokemonModel.exists({active: true}),
         GoPokemonModel.exists({active: true, evolvesTo: {$exists: true}}),
+        GoPokemonModel.exists({active: true, rarity: {$ne: null}}),
     ]);
-    if (!active || withEvolutions) return;
-    logger.info('Go catalog without evolutions: syncing on startup', {action: 'GO_CATALOG_SYNC', result: Result.IN_PROGRESS});
+    if (!active || (withEvolutions && withRarity)) return;
+    logger.info('Go catalog without evolutions or rarity: syncing on startup', {action: 'GO_CATALOG_SYNC', result: Result.IN_PROGRESS});
     await syncGoCatalog('cron');
 };
 

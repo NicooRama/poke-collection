@@ -14,6 +14,9 @@ import {Document, model, Schema} from 'mongoose';
  *  (Unown, Spinda, Deoxys, estaciones...). */
 export type GoPokemonKind = 'base' | 'female' | 'regional' | 'form';
 
+/** La clase del Game Master. Cada especie tiene una sola: un mítico no viene además como legendario. */
+export type GoRarity = 'legendary' | 'mythical' | 'ultraBeast';
+
 export interface GoMega {
     key: string;
     name: string;
@@ -31,6 +34,8 @@ export interface GoPokemon {
     generation: number;
     region: string;
     types: string[];
+    /** `null` en las especies comunes. */
+    rarity: GoRarity | null;
     image?: string;
     shinyImage?: string;
     /** Id de PokeAPI (el que usa el resto de la app), si se pudo cruzar. */
@@ -59,6 +64,7 @@ const GoPokemonSchema = new Schema<GoPokemon & Document>({
     generation: Number,
     region: String,
     types: [String],
+    rarity: {type: String, default: null},
     image: String,
     shinyImage: String,
     pokemonId: Number,

@@ -1,4 +1,4 @@
-import {GoBackground, GoBackgroundEligible, GoCostume, GoMega, GoPokemon, GoPokemonKind} from "./goCollection.model";
+import {GoBackground, GoBackgroundEligible, GoCostume, GoMega, GoPokemon, GoPokemonKind, GoRarity} from "./goCollection.model";
 
 /*
  * Funciones puras que arman el catálogo de GO a partir de las fuentes:
@@ -47,6 +47,12 @@ const NOT_COSTUME_FORMS = new Set(['MEGA', 'MEGA_X', 'MEGA_Y', 'GIGANTAMAX', 'FE
 /** Los míticos no se pueden intercambiar, así que no pueden ser lucky. Meltan
  *  y Melmetal sí se intercambian. */
 const TRADEABLE_MYTHICS = new Set([808, 809]);
+
+const RARITIES: Record<string, GoRarity> = {
+    POKEMON_CLASS_LEGENDARY: 'legendary',
+    POKEMON_CLASS_MYTHIC: 'mythical',
+    POKEMON_CLASS_ULTRA_BEAST: 'ultraBeast',
+};
 
 const humanize = (code: string) => code.toLowerCase().split('_').filter(Boolean)
     .map(word => word[0].toUpperCase() + word.slice(1)).join(' ');
@@ -140,7 +146,8 @@ export const buildPokemons = (pokedex: any[], context: PokemonContext) => {
             shinyImage: mega.assets?.shinyImage,
         }));
 
-        const common = {dexNr, generation: entry.generation, lucky, familyId: context.chainByDex?.get(dexNr)};
+        const rarity = RARITIES[entry.pokemonClass] || null;
+        const common = {dexNr, generation: entry.generation, rarity, lucky, familyId: context.chainByDex?.get(dexNr)};
 
         /* Una especie sin imagen propia y con formas (Unown) se representa
            solo por sus formas; si la base repite la imagen de una forma

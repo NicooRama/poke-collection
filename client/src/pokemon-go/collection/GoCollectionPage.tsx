@@ -32,10 +32,13 @@ import {
     slotStatus,
     VIEW_MODES,
 } from './goCollection.slots';
+import {sortByFamily} from './goCollection.family';
+import {countFilters, GoFilters, matchesFilters, NO_FILTERS} from './goCollection.filters';
 import {GoPokemonCard, GoProgress} from './components/GoPokemonCard';
 import {GoSlotTile} from './components/GoSlotTile';
 import {GoPokemonDrawer} from './components/GoPokemonDrawer';
 import {GoBackgroundDrawer, GoBackgroundProgress} from './components/GoBackgroundDrawer';
+import {GoFiltersDrawer} from './components/GoFiltersDrawer';
 import styles from './GoCollectionPage.module.css';
 
 type StatusFilter = 'any' | 'missing' | 'owned' | 'transfer';
@@ -99,6 +102,8 @@ export const GoCollectionPage = () => {
     const [backgroundShiny, setBackgroundShiny] = useState<'normal' | 'shiny'>('normal');
     const [openKey, setOpenKey] = useState<string>();
     const [backgroundsOpen, setBackgroundsOpen] = useState(false);
+    const [filters, setFilters] = useState<GoFilters>(NO_FILTERS);
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [limit, setLimit] = useState(PAGE);
     const [cardSize, setCardSize] = useState<CardSize>(storedCardSize);
     useEffect(() => localStorage.setItem(CARD_SIZE_KEY, cardSize), [cardSize]);
@@ -108,6 +113,7 @@ export const GoCollectionPage = () => {
     const index = useMemo(() => buildCatalogIndex(allPokemons, catalog?.costumes || [], catalog?.backgrounds || []), [catalog]);
     /* La hembra no es tarjeta propia: sus casillas van en la del macho. */
     const pokemons = useMemo(() => allPokemons.filter(pokemon => pokemon.kind !== 'female'), [allPokemons]);
+    const pokemonsByFamily = useMemo(() => sortByFamily(pokemons), [pokemons]);
     const pokemonByKey = useMemo(() => new Map(allPokemons.map(pokemon => [pokemon.key, pokemon])), [allPokemons]);
 
     /* Cuántos pokémon de cada fondo tengo, para mostrarlo en el panel de fondos. */
@@ -158,7 +164,9 @@ export const GoCollectionPage = () => {
 
     /* Las tarjetas de la vista actual, antes de filtrar por estado. */
     const cells: GoCell[] = useMemo(() => {
-        const visible = pokemons.filter(matchesSearch);
+        /* Con "Buscar evoluciones" cada línea va junta (Pichu, Pikachu, Raichu) en vez de por pokédex. */
+        const candidates = (withEvolutions ? pokemonsByFamily : pokemons).filter(pokemon => matchesFilters(pokemon, filters));
+        const visible = candidates.filter(matchesSearch);
         if (background.key) {
             const shiny = backgroundShiny === 'shiny';
             const slotKey = `bg:${background.key}${shiny ? ':shiny' : ''}`;
@@ -172,7 +180,7 @@ export const GoCollectionPage = () => {
            disfraz ("visor", "world championships"), de cualquier pokémon. */
         if (view.startsWith('costume') && terms.length) {
             const matchesCostume = (label: string) => terms.some(term => normalize(label).includes(term));
-            return pokemons.flatMap(pokemon => {
+            return candidates.flatMap(pokemon => {
                 const whole = matchesSearch(pokemon);
                 return slotsForView(pokemon, view, index)
                     .filter(slot => whole || matchesCostume(slot.label))
@@ -181,7 +189,7 @@ export const GoCollectionPage = () => {
         }
         return visible.flatMap(pokemon => slotsForView(pokemon, view, index)
             .map(slot => ({id: slotId(slot), pokemon, slot})));
-    }, [pokemons, matchesSearch, terms, background, backgroundShiny, view, index]);
+    }, [pokemons, pokemonsByFamily, withEvolutions, filters, matchesSearch, terms, background, backgroundShiny, view, index]);
 
     const cellStatus = (cell: GoCell): StatusFilter => {
         if (cell.slot) return statusOf(cell.slot) || 'missing';
@@ -227,7 +235,7 @@ export const GoCollectionPage = () => {
         .catch(() => toast.error('No se pudo copiar la búsqueda'));
 
     /* Al cambiar de vista vuelve a la primera tanda. */
-    useEffect(() => setLimit(PAGE), [search, withEvolutions, view, statusFilter, background, backgroundShiny]);
+    useEffect(() => setLimit(PAGE), [search, withEvolutions, view, statusFilter, background, backgroundShiny, filters]);
     useEffect(() => {
         if (inView && limit < filtered.length) setLimit(limit + PAGE);
     }, [inView, limit, filtered.length]);
@@ -239,9 +247,11 @@ export const GoCollectionPage = () => {
         setView('all');
         setStatusFilter('any');
         setBackground(NO_BACKGROUND);
+        setFilters(NO_FILTERS);
     };
 
-    const hasFilters = !!search || view !== 'all' || statusFilter !== 'any' || !!background.key;
+    const filterCount = countFilters(filters);
+    const hasFilters = !!search || view !== 'all' || statusFilter !== 'any' || !!background.key || filterCount > 0;
     const loading = loadingCatalog || loadingStates;
     const lastSync = catalog?.lastSync;
     const percent = counter.total ? Math.round((counter.owned / counter.total) * 100) : 0;
@@ -321,6 +331,23 @@ export const GoCollectionPage = () => {
                                               onChange={setBackgroundShiny}
                                               size={'sm'}/>
                         )}
+                        <div className={styles.backgroundFilter}>
+                            <button type={'button'}
+                                    className={styles.backgroundButton}
+                                    data-active={filterCount > 0}
+                                    onClick={() => setFiltersOpen(true)}>
+                                <span>{filterCount ? `Más filtros (${filterCount})` : 'Más filtros'}</span>
+                                <span aria-hidden className={styles.backgroundChevron}>›</span>
+                            </button>
+                            {filterCount > 0 && (
+                                <button type={'button'}
+                                        className={styles.backgroundClear}
+                                        onClick={() => setFilters(NO_FILTERS)}
+                                        aria-label={'Quitar los filtros de tipo, rareza y región'}>
+                                    ×
+                                </button>
+                            )}
+                        </div>
                         <SegmentedControl label={'Tamaño'}
                                           options={CARD_SIZES}
                                           value={cardSize}
@@ -401,6 +428,12 @@ export const GoCollectionPage = () => {
                                 selectedKey={background.key || undefined}
                                 progress={backgroundProgress}
                                 onSelect={(item) => setBackground(item || NO_BACKGROUND)}/>
+
+            <GoFiltersDrawer open={filtersOpen}
+                             onClose={() => setFiltersOpen(false)}
+                             filters={filters}
+                             onChange={setFilters}
+                             resultCount={filtered.length}/>
 
             <GoPokemonDrawer pokemon={openKey ? pokemonByKey.get(openKey) : undefined}
                              index={index}

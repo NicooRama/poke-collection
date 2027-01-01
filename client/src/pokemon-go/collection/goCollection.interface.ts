@@ -1,6 +1,8 @@
 /** Ver `server/src/go/collection/goCollection.model.ts`. */
 export type GoPokemonKind = 'base' | 'female' | 'regional' | 'form';
 
+export type GoRarity = 'legendary' | 'mythical' | 'ultraBeast';
+
 export interface GoMega {
     key: string;
     name: string;
@@ -18,11 +20,15 @@ export interface GoPokemon {
     generation: number;
     region: string;
     types: string[];
+    /** Falta en un catálogo sin resincronizar. */
+    rarity?: GoRarity | null;
     image?: string;
     shinyImage?: string;
     pokemonId?: number;
     /** Cadena evolutiva: la comparten todos los de la línea. */
     familyId?: number;
+    /** Las claves a las que evoluciona esta forma (VULPIX_ALOLA → NINETALES_ALOLA). */
+    evolvesTo?: string[];
     order: number;
     megas: GoMega[];
     gmax?: { image?: string, shinyImage?: string } | null;
